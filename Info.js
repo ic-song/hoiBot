@@ -164,6 +164,7 @@ const GLOBAL_CONFIG = {
 		totalCharmPerUpgrade: 1000 // 종합매력 계산 시 펫강화 1강당 반영 매력
 	},
 	pendant: { // 펜던트 시스템 설정
+		maxUpgrade: 40,
 		promotionCharmPerLevel: 5000000 // 승급 1단계당 종합매력
 	},
 	happyFoundation: { // 호이행복재단 설정
@@ -1729,17 +1730,7 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
 			resultMsg += "\n━━━ ✦ 장비 정보 ✦ ━━━\n";
 
 			if (petInfo.pendant) {
-				var pendantDurability = "";
-				if (petInfo.pendant.durability !== undefined && petInfo.pendant.maxDurability !== undefined) {
-					pendantDurability = "⚒️" + petInfo.pendant.durability + "/" + petInfo.pendant.maxDurability;
-				}
-				var pendantUpgrade = petInfo.pendant.upgrade !== undefined ? petInfo.pendant.upgrade : 0;
-				var pendantPromotionLevel = Math.max(0, parseInt(petInfo.pendant.promotionLevel || 0, 10) || 0);
-				var pendantDisplayName = petInfo.pendant.name || "";
-				var pendantDisplayIcon = petInfo.pendant.icon || "";
-				if (pendantDisplayIcon && pendantDisplayName.substring(pendantDisplayName.length - pendantDisplayIcon.length) !== pendantDisplayIcon) pendantDisplayName += pendantDisplayIcon;
-				var pendantDisplayGrade = petInfo.pendant.grade + (pendantPromotionLevel > 0 ? "★" + pendantPromotionLevel : "");
-				resultMsg += "펜던트💎: " + pendantDisplayName + "[" + pendantDisplayGrade + "]" + (pendantDurability ? "[" + pendantDurability + "]" : "") + "(+" + pendantUpgrade + ")\n";
+				resultMsg += "펜던트💎: " + formatPendantDisplayForInfo(petInfo.pendant) + "\n";
 			} else {
 				resultMsg += "펜던트💎: 현재 펜던트가 없습니다.\n";
 			}
@@ -4221,11 +4212,25 @@ function getPendantBaseCharmForInfo(grade) {
 	return 200000;
 }
 
+// 펫정보 장비 줄에 펜던트 상세와 같은 강화·내구도·에메랄드 슬롯을 표시한다.
+function formatPendantDisplayForInfo(pendant) {
+	var maxDurability = pendant.maxDurability !== undefined ? pendant.maxDurability : 5;
+	var durability = pendant.durability !== undefined ? pendant.durability : maxDurability;
+	var upgrade = pendant.upgrade !== undefined ? pendant.upgrade : 0;
+	var promotion = Number(pendant.promotionLevel);
+	var grade = pendant.grade + (isFinite(promotion) && promotion > 0 && Math.floor(promotion) === promotion ? "★" + promotion : "");
+	var name = pendant.name || "", icon = pendant.icon || "";
+	if (icon && name.substring(name.length - icon.length) !== icon) name += icon;
+	var slots = Math.floor(Math.max(0, Math.min(GLOBAL_CONFIG.pendant.maxUpgrade, Number(upgrade) || 0)) / 5);
+	return name + "[" + grade + "][⚒️" + durability + "/" + maxDurability + "][💚" +
+		(pendant.emeralds || []).length + "/" + slots + "](+" + upgrade + ")";
+}
+
 // 펜던트 강화 누적 종합매력 반환
 function getPendantUpgradeCharmForInfo(upgrade) {
 	var table = [0, 50000, 100000, 150000, 200000, 250000, 300000, 500000, 750000, 1000000, 1500000, 1500000, 1750000, 2000000, 2500000, 3000000, 3500000, 4000000, 4500000, 5000000, 5500000, 6000000, 7000000, 8000000, 9000000, 10000000, 12500000, 15000000, 17500000, 25000000, 30000000, 30000000, 30000000, 30000000, 30000000, 30000000, 30000000, 30000000, 30000000, 30000000, 30000000];
 	var total = 0;
-	var max = Math.max(0, Math.min(40, parseInt(upgrade || 0, 10)));
+	var max = Math.max(0, Math.min(GLOBAL_CONFIG.pendant.maxUpgrade, parseInt(upgrade || 0, 10)));
 	for (var i = 1; i <= max; i++) total += table[i] || 0;
 	return total;
 }
