@@ -69110,7 +69110,9 @@ function applyGuildWarSupplyContestTicket(state, guild, gid, entry, user) {
         return { source: "supplyContest", right: GLOBAL_CONFIG.guildWar.supplyContest.roles[i], memberChanged: false,
             receipt: { role: i, limit: rights.limits[i], remaining: rights.remaining[i] - 1, left: rights.left - 1, total: rights.total } };
     }
-    throw guildWarInputError("현재 맡은 역할의 쟁탈권을 모두 사용했습니다.");
+    var error = guildWarInputError("현재 맡은 역할의 쟁탈권을 모두 사용했습니다.");
+    error.supplyContestExhausted = true;
+    throw error;
 }
 
 // 현재 점령·길드마스터·일일 사용 여부·대진을 확인하고 보급쟁탈 점령을 해제한다.
@@ -69630,6 +69632,36 @@ function getGuildWarScoutRightCount(state, guild, entry, gid, skills, data) {
     if (!entry.scout || !guild.members[entry.scout] || entry.rights.scout) return 0;
     return getGuildWarPersonalAvailability(state, guild, entry, gid, entry.scout, skills, data).remaining > 0 ? 1 : 0;
 }
+// 일반 전쟁과 보급쟁탈의 선포 가능 명단을 같은 형식으로 표시한다.
+function formatGuildWarAvailableDeclarers(available) {
+    if (!available.length) return "👥 현재 선포 가능한 길드원이 없습니다.";
+    var text = "👥 선포 가능한 길드원";
+    for (var i = 0; i < available.length; i++) text += "\n" + (i === available.length - 1 ? "└ " : "├ ") + available[i];
+    return text;
+}
+
+// 현재 길드원의 미사용 쟁탈권을 닉네임별로 합산해 선포 가능 명단을 만든다.
+function buildGuildWarSupplyContestDeclarers(data, petData, guildData, gid, guild, entry) {
+    var rights = getGuildWarSupplyContestRights(guildData.war24, gid, entry);
+    var names = [guild.master].concat(entry.attack), labels = GLOBAL_CONFIG.guildWar.supplyContest.roleLabels;
+    var rows = [], byName = {};
+    for (var i = 0; i < names.length; i++) {
+        var name = names[i], remaining = rights.remaining[i];
+        if (!name || remaining <= 0 || !Object.prototype.hasOwnProperty.call(guild.members, name) || !guild.members[name]) continue;
+        var row = byName["$" + name];
+        if (!row) {
+            row = { name: name, roles: [], remaining: 0 };
+            byName["$" + name] = row;
+            rows.push(row);
+        }
+        row.roles.push(labels[i]);
+        row.remaining += remaining;
+    }
+    return formatGuildWarAvailableDeclarers(rows.map(function (row) {
+        return "[" + checkRank(data, petData, guildData, row.name) + "] · " + row.roles.join("·") + " · 남은 " + row.remaining + "회";
+    }));
+}
+
 // 소진 안내에 실제 선포 가능한 길드원·역할·잔여량을 표시하는 함수
 function buildGuildWarTicketHelp(data, petData, guildData, gid, sender, skills) {
     var state = guildData.war24, guild = guildData.guilds[gid], entry = getGuildWarEntry(state, gid);
@@ -69643,10 +69675,7 @@ function buildGuildWarTicketHelp(data, petData, guildData, gid, sender, skills) 
         if (right.remaining > 0) available.push("[" + checkRank(data, petData, guildData, name) + "] · " + right.keys.filter(function (key) { return key !== "commander"; }).map(function (key) { return labels[key]; }).join("·") + " · 남은 " + right.remaining + "회");
     }
     var text = "❌ 오늘 개인 전쟁선포권을 모두 사용했습니다.\n━━━━━━━━━━━━\n🎯 내 선포권: 잔여 " + own.remaining + "/" + own.total + "회\n\n";
-    if (!available.length) return text + "👥 현재 선포 가능한 길드원이 없습니다.\n\n👥 편성 확인: /전쟁편성";
-    text += "👥 선포 가능한 길드원";
-    for (var n = 0; n < available.length; n++) text += "\n" + (n === available.length - 1 ? "└ " : "├ ") + available[n];
-    return text + "\n\n👥 편성 확인: /전쟁편성";
+    return text + formatGuildWarAvailableDeclarers(available) + "\n\n👥 편성 확인: /전쟁편성";
 }
 
 // 해당 전쟁이 차감한 같은 날짜·초기화 회차의 역할권만 한 번 환급하는 함수
@@ -70876,10 +70905,10 @@ function compactGuildWarRecords(state, previewOnly) {
 }
 
 // 최근 30건과 미확정 보상 원본을 보관하고 기존 결과 알림을 예약하는 함수
-function recordGuildWar(state, guildData, war, silent) {
+function recordGuildWar(state, guildData, war, silent, attackNoticeSuffix) {
     var ids = [war.attackId, war.defenseId], results = [];
     // 양쪽 결과를 먼저 완성해 표시 오류가 완료 기록 일부만 남기지 않게 한다.
-    for (var r = 0; r < ids.length; r++) if (ids[r]) results[r] = buildGuildWarResult(war, ids[r]);
+    for (var r = 0; r < ids.length; r++) if (ids[r]) results[r] = buildGuildWarResult(war, ids[r]) + (r === 0 && attackNoticeSuffix ? attackNoticeSuffix : "");
     if (!state.recordStore) state.recordStore = {};
     if (state.recordStore[String(war.id)] && state.recordStore[String(war.id)] !== war) throw new Error("길드전쟁 고유 기록 중복 오류");
     state.recordStore[String(war.id)] = war;
@@ -71707,6 +71736,7 @@ function runGuildWarEntry(ctx, sender, room, msg, replier, now, data, callbackEv
                 if (entry.scoutUsed >= GLOBAL_CONFIG.guildWar.scoutLimit) throw guildWarInputError("🔭 남은 단독 정찰 0/2회 · 정찰병 변경으로 복구 불가");
                 if (getGuildWarBattles(state, gid).length) throw guildWarInputError("전쟁 중에는 단독 정찰을 할 수 없습니다.");
             }
+            var contestNoticeSuffix = ""; // 성공 차감 직후 공격 길드에만 표시할 선포 가능 명단
             var attackScout = snapshotGuildWarScout(data, petData, homeData, skills, guildData, guild, entry.scout);
             var defenseScout = snapshotGuildWarScout(data, petData, homeData, skills, guildData, defenderGuild, defenseEntry.scout);
             var success = attackScout.charm > defenseScout.charm;
@@ -71722,6 +71752,7 @@ function runGuildWarEntry(ctx, sender, room, msg, replier, now, data, callbackEv
                 war.ticketSource = ticket.source;
                 if (targetNo === 0) {
                     war.personalTicket = false; war.supplyContestTicket = ticket.receipt;
+                    contestNoticeSuffix = "\n\n" + buildGuildWarSupplyContestDeclarers(data, petData, guildData, gid, guild, entry);
                     rememberGuildWarCommand(entry, warEventId);
                 }
                 else { war.personalTicket = ticket.personal; war.declaredAccountId = ticket.accountId; }
@@ -71731,7 +71762,7 @@ function runGuildWarEntry(ctx, sender, room, msg, replier, now, data, callbackEv
                 if (!defenseId) {
                     war.bloodless = true; war.wins = 3; war.occupied = true; war.finished = now;
                     occupyGuildWarTerritory(data, guildData, war, now, skills); creditGuildWarVictory(guildData, war);
-                    war.ownerName = war.attackName; recordGuildWar(state, guildData, war);
+                    war.ownerName = war.attackName; recordGuildWar(state, guildData, war, false, contestNoticeSuffix);
                     publishGuildWar(data, guildData, true);
                     if (war.ticketSource === "extra" || war.ticketSource === "commander") replier.reply(buildGuildWarDeclarationTicketMessage(war));
                     flushGuildWarNotices(guildData, ctx); scheduleGuildWarWork(ctx); return true;
@@ -71739,7 +71770,7 @@ function runGuildWarEntry(ctx, sender, room, msg, replier, now, data, callbackEv
                 state.active.push(war);
             }
             var scoutNotice = buildGuildWarScoutNotice(request.kind, formatGuildDisplay(guild), defenderGuild ? formatGuildDisplay(defenderGuild) : "미점령", targetNo, success, attackScout, defenseScout, defense, GLOBAL_CONFIG.guildWar.scoutLimit - entry.scoutUsed, request.kind === "declare" ? war.due - now : undefined, request.kind === "recon" ? entry.recon.reward : undefined);
-            if (request.kind === "declare") scoutNotice += buildGuildWarSupplyContestTicketLine(war);
+            if (request.kind === "declare") scoutNotice += buildGuildWarSupplyContestTicketLine(war) + contestNoticeSuffix;
             queueGuildWarNotice(state, guildData, gid, scoutNotice, request.kind === "declare" ? war : null);
             if (request.kind === "declare") queueGuildWarDefenseNotice(state, guildData, war, now);
             else if (!success && defenseScout.name) queueGuildWarNotice(state, guildData, defenseId, buildGuildWarScoutReverse(request.kind, formatGuildDisplay(guild), formatGuildDisplay(defenderGuild), targetNo, attackScout, false, true));
@@ -71752,7 +71783,9 @@ function runGuildWarEntry(ctx, sender, room, msg, replier, now, data, callbackEv
             if (request.kind === "defend") replier.reply("🛡️ " + formatGuildDisplay(guild) + " 방어 참여\n━━━━━━━━━━━━\n⚠️ 방어 참여 처리를 완료하지 못했습니다.\n└ 잠시 후 다시 시도해 주세요.");
             throw error;
         }
-        replier.reply("❌ " + error.message + (request.kind === "ambush" ? "\n공격권과 기습 횟수는 사용되지 않았습니다." : "") + "\n⚔️ ");
+        var rejection = "❌ " + error.message + (request.kind === "ambush" ? "\n공격권과 기습 횟수는 사용되지 않았습니다." : "") + "\n⚔️ ";
+        if (error.supplyContestExhausted) rejection += "\n" + buildGuildWarSupplyContestDeclarers(data, petData, guildData, gid, guild, entry);
+        replier.reply(rejection);
     }
     return true;
 }
