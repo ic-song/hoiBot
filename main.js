@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "2.908"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "2.909"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -5331,24 +5331,21 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
         if (monsterSlotRequest) {
             if (!data.member[sender]) { replier.reply("먼저 /모험시작을 진행해주세요."); return; }
             var monsterSlotPets = loadJsonFile(memberPetPath), monsterSlotGuilds = loadJsonFile(guildPath);
-            if (!hasAttendedToday(data, sender) && !isAttendanceFreeCommand(msg, sender)) { replier.reply(buildAttendanceRequiredMessage(data, monsterSlotPets, monsterSlotGuilds, sender)); return; }
+            if (!hasAttendedToday(data, sender) && !isAttendanceFreeCommand(msg, sender)) { replier.reply(buildAttendanceRequiredMessage(data, monsterSlotPets, monsterSlotGuilds, sender, true)); return; }
             if (monsterSlotRequest.kind !== "guide" && monsterSlotRequest.kind !== "invalid" && (!monsterSlotPets[sender] || !monsterSlotPets[sender].petname)) { replier.reply("모험 시작과 펫 생성을 완료한 뒤 참여해주세요."); return; }
             var monsterSlotHomes = monsterSlotRequest.kind === "guide" || monsterSlotRequest.kind === "invalid" || monsterSlotRequest.kind === "open" ? null : loadJsonFile(homeDataFile);
             var monsterSlotSkills = monsterSlotHomes ? loadJsonFile(petSkillDataPath) : null;
             var monsterSlotOriginal = data.member[sender], monsterSlotResult;
             data.member[sender] = JSON.parse(JSON.stringify(monsterSlotOriginal)); // 계산·검증 실패는 원래 회원 객체로 복구
             try {
-                monsterSlotResult = executeMonsterSlotRequest(data, monsterSlotPets, monsterSlotHomes, monsterSlotGuilds, monsterSlotSkills, sender, checkRank(data, monsterSlotPets, monsterSlotGuilds, sender), monsterSlotRequest, Date.now(), getServerRaidEventId(request.callbackEvent));
+                monsterSlotResult = executeMonsterSlotRequest(data, monsterSlotPets, monsterSlotHomes, monsterSlotGuilds, monsterSlotSkills, sender, checkRank(data, monsterSlotPets, monsterSlotGuilds, sender, true), monsterSlotRequest, Date.now(), getServerRaidEventId(request.callbackEvent));
                 if (monsterSlotResult.changed) saveJsonFile(data, filePath);
                 else data.member[sender] = monsterSlotOriginal;
             } catch (monsterSlotError) { data.member[sender] = monsterSlotOriginal; throw monsterSlotError; }
             if (monsterSlotResult.changed) { endDataSaveTransaction(); beginDataSaveTransaction(); } // 지급 확정 후 전송 오류로 보상·판수를 되돌리지 않음
             try { if (!monsterSlotResult.silent) replier.reply(monsterSlotResult.text); }
             catch (monsterSlotReplyError) { debuggerLog("[몬스터 슬롯 결과 전송 실패] " + monsterSlotReplyError); }
-            if (monsterSlotResult.notice) {
-                try { noticeMsg(monsterSlotResult.notice, getNoticeTargetRooms(ctx)); }
-                catch (monsterSlotNoticeError) { debuggerLog("[몬스터 슬롯 잭팟 알림 전송 실패] " + monsterSlotNoticeError); }
-            }
+            if (monsterSlotResult.notice) sendMonsterSlotJackpotNotice(monsterSlotResult.notice, getNoticeTargetRooms(ctx));
             return;
         }
         if (runHowolDramaEntry(ctx, sender, room, isGroupChat, msg, replier, miniGameRequestAt, serverRaidEvent)) return;
@@ -39996,8 +39993,8 @@ function isAttendanceGameCommand(msg) {
 }
 
 // 출석 전 게임 명령에 보낼 고정 안내를 만드는 함수
-function buildAttendanceRequiredMessage(data, petData, guildData, user) {
-    return getHoiPassPremiumHeader(data, user) + "[" + checkRank(data, petData, guildData, user) + "]님, 출석체크부터 해주세요! ✅\n" +
+function buildAttendanceRequiredMessage(data, petData, guildData, user, readOnlyGuild) {
+    return getHoiPassPremiumHeader(data, user) + "[" + checkRank(data, petData, guildData, user, readOnlyGuild) + "]님, 출석체크부터 해주세요! ✅\n" +
         "━━━━━━━━━━━━\n오늘의 출석체크가 아직 완료되지 않았습니다.\n출석체크를 완료하면 게임을 이용할 수 있어요.\n\n👉 채팅창에 ㅊㅊ을 입력해주세요.";
 }
 
@@ -49860,7 +49857,7 @@ function getMemberRankEmojiForDisplay(member) {
     return member.displaySettings && member.displaySettings.hideRankEmoji === true ? getTierEmojiForMember(member) : (member.rank.emoji || "");
 }
 
-function checkRank(data, petData, guildData, user) {
+function checkRank(data, petData, guildData, user, readOnlyGuild) {
     let userwithrank = user;
     if (!guildData) {
         guildData = loadJsonFile(guildPath);
@@ -49869,8 +49866,8 @@ function checkRank(data, petData, guildData, user) {
         var isCastleGuildMember = false;
 
         if (guildData && data.HoiCastle && data.HoiCastle.lord) {
-            var lordGuildInfo = getMyGuildInfo(data, guildData, data.HoiCastle.lord);
-            var userGuildInfo = getMyGuildInfo(data, guildData, user);
+            var lordGuildInfo = getMyGuildInfo(data, guildData, data.HoiCastle.lord, readOnlyGuild);
+            var userGuildInfo = getMyGuildInfo(data, guildData, user, readOnlyGuild);
 
             if (lordGuildInfo && !lordGuildInfo.error && lordGuildInfo.guild && userGuildInfo && !userGuildInfo.error && userGuildInfo.guild) {
                 if (lordGuildInfo.guild.name === userGuildInfo.guild.name) {
@@ -49905,7 +49902,7 @@ function checkRank(data, petData, guildData, user) {
 
         // 길드 계급 이모지 추가
         if (guildData) {
-            var myGuildInfo = getMyGuildInfo(data, guildData, user);
+            var myGuildInfo = getMyGuildInfo(data, guildData, user, readOnlyGuild);
             if (myGuildInfo && !myGuildInfo.error && myGuildInfo.guild) {
                 var g = myGuildInfo.guild;
                 var guildRank = g.rank;
@@ -65607,7 +65604,7 @@ function isGuildSwordMaster(g, user, petSkillData) {
 }
 
 // 현재 유저의 길드 정보 반환 (길드 객체 + 길드 데이터)
-function getMyGuildInfo(data, guildData, sender) {
+function getMyGuildInfo(data, guildData, sender, readOnly) {
     var gid = getMyGuildId(data, sender);
     if (!gid) return null;
 
@@ -65618,7 +65615,7 @@ function getMyGuildInfo(data, guildData, sender) {
 
     var g = guildData.guilds[gid];
     if (!g) {
-        if (data.member[sender] && data.member[sender].guild) {
+        if (readOnly !== true && data.member[sender] && data.member[sender].guild) {
             delete data.member[sender].guild;
             saveJsonFile(data, filePath);
         }
@@ -65626,7 +65623,7 @@ function getMyGuildInfo(data, guildData, sender) {
     }
 
     if (!g.members || !g.members[sender]) {
-        if (data.member[sender] && data.member[sender].guild) {
+        if (readOnly !== true && data.member[sender] && data.member[sender].guild) {
             delete data.member[sender].guild;
             saveJsonFile(data, filePath);
         }
@@ -74181,7 +74178,9 @@ function applyMonsterSlotHunt(data, user, state, raid, damage, tier, premium, ra
     for (var i = 0; i < 3; i++) symbols.push(pickMonsterSlotWeighted(cfg.weights, random));
     var match = classifyMonsterSlot(symbols);
     var basis = scaleMonsterSlotInteger(damage, cfg.attackPercent, 100); // 최종 공격 데미지의 2%를 먼저 버림
-    var beforeScale = match.grade === 3 ? requireMonsterSlotInteger(cfg.jackpotPoint + basis * cfg.pointMultiplier[3]) : Math.max(cfg.pointMinimum[match.grade], basis * cfg.pointMultiplier[match.grade]);
+    var scaledBasis = basis * cfg.pointMultiplier[match.grade]; // 사냥터 배율과 최소 보상 적용 전의 조합 보상
+    var minimumApplied = (match.grade === 1 || match.grade === 2) && scaledBasis < cfg.pointMinimum[match.grade];
+    var beforeScale = match.grade === 3 ? requireMonsterSlotInteger(cfg.jackpotPoint + scaledBasis) : Math.max(cfg.pointMinimum[match.grade], scaledBasis);
     var point = scaleMonsterSlotInteger(beforeScale, state.region * cfg.pointStep, cfg.pointScale);
     var expBeforeBooster = scaleMonsterSlotInteger(cfg.experience[match.grade] + tier, cfg.experienceStart + (state.region - 1) * cfg.experienceStep, cfg.experienceScale);
     var nextPoint = requireMonsterSlotInteger(member.point + point), drops = [];
@@ -74198,7 +74197,7 @@ function applyMonsterSlotHunt(data, user, state, raid, damage, tier, premium, ra
     if (feverTriggered) state.fever = requireMonsterSlotInteger(state.fever + cfg.feverCount);
     member.monsterSlot = state;
     return { changed: true, symbols: symbols, top: top, bottom: bottom, grade: match.grade, symbol: match.symbol, basis: basis,
-        point: point, experience: experience, expBeforeBooster: expBeforeBooster, tier: tier, damage: damage, raid: raid,
+        point: point, minimumApplied: minimumApplied, experience: experience, expBeforeBooster: expBeforeBooster, tier: tier, damage: damage, raid: raid,
         drops: drops, feverTriggered: feverTriggered, feverRound: feverRound, state: state, premium: premium, unlimited: unlimited, remaining: Math.max(0, limit - state.used) };
 }
 
@@ -74294,7 +74293,12 @@ function buildMonsterSlotResult(data, user, nickname, result, pet, effectiveUpgr
     text += "🅟 공격 데미지의 2%: " + numberWithCommas(result.basis) + "\n";
     if (result.grade === 3) text += "잭팟 20억 + 기준 ×15 · 사냥터 ×" + rates.point + "\n";
     else if (result.grade === 0) text += "꽝 100만 · 사냥터 ×" + rates.point + "\n";
-    else text += (result.grade === 2 ? "보스 성공 ×3" : "일반 성공 ×1") + " · 사냥터 ×" + rates.point + "\n";
+    else {
+        var rewardLabel = result.grade === 2 ? "보스 성공 ×3" : "일반 성공 ×1";
+        if (result.minimumApplied) {
+            text += rewardLabel + "\n" + (result.grade === 2 ? "보스 최소: 1,000만" : "일반 최소: 500만") + " · 사냥터 ×" + rates.point + "\n";
+        } else text += rewardLabel + " · 사냥터 ×" + rates.point + "\n";
+    }
     text += "최종 지급: " + numberWithCommas(result.point) + "\n━━━━━━━━━━━━\n📊 기본 " + cfg.experience[result.grade] + " + " + (data.member[user].rank ? data.member[user].rank.tier : "새싹") + " 티어 " + result.tier + "\n사냥터 ×" + rates.exp + " → " + numberWithCommas(result.expBeforeBooster) + "exp\n✨ 가호 추가 +" + numberWithCommas(booster.extraExperience) + "exp\n가호 소비 " + numberWithCommas(booster.usedBooster) + "개 · 남은 가호 " + numberWithCommas(data.member[user].boostercnt || 0) + "개\n최종 지급: " + numberWithCommas(exp.total) + "exp\n\n";
     var member = data.member[user], required = getLevelRequiredExperience(member.lv), percent = required > 0 ? member.exp / required * 100 : 0;
     return text + "🌟 모험가 Lv." + member.lv + "\nEXP " + numberWithCommas(member.exp) + "/" + numberWithCommas(required) + " · " + percent.toFixed(2) + "%";
@@ -74304,6 +74308,18 @@ function buildMonsterSlotResult(data, user, nickname, result, pet, effectiveUpgr
 function buildMonsterSlotJackpotNotice(nickname, result) {
     var region = GLOBAL_CONFIG.monsterSlot.regions[result.state.region - 1], monster = region.monsters[result.symbol], rates = getMonsterSlotRates(result.state.region);
     return "[🎰 전체알림] " + monster.name + " 잭팟!\n━━━━━━━━━━━━\n🎰 🎰 🎰\n🍀 JACKPOT! " + monster.emoji + " " + monster.name + " 등장!\n📍 " + region.name + " · Lv" + result.state.region + ". 🅟 포인트 ×" + rates.point + "🔺\n\n🎉 [" + nickname + "] 님이\n" + monster.name + " 잭팟을 터뜨렸습니다!\n\n💰 잭팟 상금: 🅟" + numberWithCommas(result.point) + "\n미니펫 강화석💫: +5개\n━━━━━━━━━━━━";
+}
+
+// 보상이 저장된 뒤 방별로 잭팟을 알리고 실패한 방을 기록하는 함수
+function sendMonsterSlotJackpotNotice(message, rooms) {
+    for (var i = 0; i < rooms.length; i++) {
+        var room = rooms[i];
+        try {
+            if (noticeMsg(message, [room]) === false) debuggerLog("[ERROR : 몬스터 슬롯 잭팟 알림 전송 실패] " + room);
+        } catch (error) {
+            debuggerLog("[ERROR : 몬스터 슬롯 잭팟 알림 전송 실패] " + room + " · " + error);
+        }
+    }
 }
 
 // 잘못된 슬롯 입력에 실행 없이 필요한 사용법만 표시하는 함수
