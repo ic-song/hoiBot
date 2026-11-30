@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "2.916"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "2.917"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -4995,6 +4995,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                 return;
             }
             ctx.dataCleanupConfirmed = true;
+            replier.reply("🧹 데이터 정리를 시작합니다.\n완료되면 알려드릴게요.");
         var dataCleanupUiSummary = dataCleanupPreview.summary;
         }
         if (msg === "/데이터정리" && !ctx.dataCleanupConfirmed) return;
