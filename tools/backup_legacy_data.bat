@@ -3,6 +3,9 @@ chcp 65001 > nul
 setlocal EnableExtensions EnableDelayedExpansion
 
 if not defined ADB_EXE set "ADB_EXE=C:\LDPlayer\LDPlayer9\adb.exe"
+if not defined LD_CONSOLE_EXE set "LD_CONSOLE_EXE=C:\LDPlayer\LDPlayer9\ldconsole.exe"
+if not defined TARGET_LD_INDEX set "TARGET_LD_INDEX=auto"
+set "BACKUP_BOT_FILE=/storage/emulated/0/hoiland/hoiland/Bots/main/main.js"
 if not defined TARGET_ADB_DEVICE set "TARGET_ADB_DEVICE=auto"
 set "REMOTE_DATA_DIR=/storage/emulated/0/호이랜드"
 set "PROD_BRANCH=feature/prod"
@@ -35,6 +38,7 @@ for /f %%t in ('powershell -NoProfile -Command "Get-Date -Format yyyyMMdd_HHmmss
 set "SOURCE_BRANCH=feature/hoi-data-snapshot-%RUN_TS%-%RANDOM%"
 set "PULL_ROOT=%TEMP%\hoibot_adb_pull_%RUN_TS%_%RANDOM%"
 set "PULLED_DATA_DIR=%PULL_ROOT%\data"
+set "CONNECTION_RESULT_FILE=%PULL_ROOT%\connection.env"
 set "INCOMING_DIR=%TARGET_REPO%\.hoibot_data_incoming_%RUN_TS%_%RANDOM%"
 set "ROLLBACK_DIR=%TARGET_REPO%\.hoibot_data_rollback_%RUN_TS%_%RANDOM%"
 set "FAILED_PULL_DIR=%TARGET_REPO%\.hoibot_data_failed_%RUN_TS%_%RANDOM%"
@@ -69,26 +73,18 @@ if exist "%FAILED_PULL_DIR%\" goto FAIL_PATH_COLLISION
 mkdir "%PULL_ROOT%" > nul 2>&1
 if errorlevel 1 goto FAIL_PULL_ROOT
 
-echo [2/7] ADB device 확인
+echo [2/7] 메인봇 백업 대상 확인
 echo ------------------------------------------------------------
-"%ADB_EXE%" devices
-if errorlevel 1 goto FAIL_ADB
-echo.
-
-if /i "%TARGET_ADB_DEVICE%"=="auto" (
-    set "DEVICE_COUNT=0"
-    set "FIRST_DEVICE="
-    for /f "skip=1 tokens=1,2" %%a in ('"%ADB_EXE%" devices') do (
-        if "%%b"=="device" (
-            set /a DEVICE_COUNT+=1
-            if "!FIRST_DEVICE!"=="" set "FIRST_DEVICE=%%a"
-        )
-    )
-    if "!DEVICE_COUNT!"=="0" goto FAIL_NO_DEVICE
-    if not "!DEVICE_COUNT!"=="1" goto FAIL_MULTI_DEVICE
-    set "TARGET_ADB_DEVICE=!FIRST_DEVICE!"
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0connect_legacy_adb.ps1" -AdbExe "%ADB_EXE%" -LdConsoleExe "%LD_CONSOLE_EXE%" -TargetFile "%BACKUP_BOT_FILE%" -TargetLdIndex "%TARGET_LD_INDEX%" -TargetDevice "%TARGET_ADB_DEVICE%" -ResultFile "%CONNECTION_RESULT_FILE%"
+if errorlevel 1 goto FAIL_TARGET_DEVICE
+if not exist "%CONNECTION_RESULT_FILE%" goto FAIL_TARGET_DEVICE
+set "VERIFIED_BACKUP_DEVICE="
+for /f "usebackq tokens=1,* delims==" %%a in ("%CONNECTION_RESULT_FILE%") do (
+    if "%%a"=="TARGET_ADB_DEVICE" set "VERIFIED_BACKUP_DEVICE=%%b"
 )
-echo [OK] TARGET_ADB_DEVICE = !TARGET_ADB_DEVICE!
+if not defined VERIFIED_BACKUP_DEVICE goto FAIL_TARGET_DEVICE
+set "TARGET_ADB_DEVICE=!VERIFIED_BACKUP_DEVICE!"
+echo [OK] 메인봇 백업 대상 = !TARGET_ADB_DEVICE!
 echo.
 
 echo [3/7] LDPlayer /호이랜드 확인
@@ -255,14 +251,9 @@ goto FAIL_END
 :FAIL_PULL_ROOT
 echo [FAIL] TEMP 폴더 생성 실패: !PULL_ROOT!
 goto FAIL_END
-:FAIL_ADB
-echo [FAIL] adb devices 실행 실패
-goto FAIL_END
-:FAIL_NO_DEVICE
-echo [FAIL] 연결된 ADB 기기 없음
-goto FAIL_END
-:FAIL_MULTI_DEVICE
-echo [FAIL] 연결된 ADB 기기가 2개 이상임
+:FAIL_TARGET_DEVICE
+echo [FAIL] 메인봇 백업 대상 확인 실패 - 위 연결 진단을 확인하세요.
+echo [INFO] 대상이 여러 개이면 TARGET_LD_INDEX 또는 TARGET_ADB_DEVICE를 지정하세요.
 goto FAIL_END
 :FAIL_REMOTE_DATA
 echo [FAIL] LDPlayer 경로 확인 실패: %REMOTE_DATA_DIR%
