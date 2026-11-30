@@ -11,10 +11,9 @@ const NOTICE_CONFIG = {
         "💜3040대친목 반말방🐻 24시 보이스룸💜",
         "💜20대 30대 반말방💙친목.보룸.수다",
         "공성전",
-        "🤩30대 월루 도파민 반말방❤️보룸,봇,친목",
         "🐤30대 40대 반말방💛신생/친목/보룸/수다/벙/봇",
         "🐹신생🐹 30대 반말방 보이스룸 수다 벙🍒",
-        "🌷20대 30대 반말🌻친목/보룸/봇/벙🌻",
+        "🍋 2030｜초면인데 반말 좀 할게 | 수다ㆍ보이스룸",
         "호이월드 GM 관리자방"
     ],
     errorRoom: "호이월드 GM 관리자방",
@@ -35,6 +34,7 @@ var noticeRuntimeSchedule = null;
  * (string) packageName
  */
 function response(room, msg, sender, isGroupChat, replier, imageDB, packageName) {
+    if (String(room) === "🥲30대반말방💬어른이된건사고였다🎙️보룸·수다·벙" || String(room) === "😎 2030 어 왔냐? 앉아 반말해🍿" || String(room) === "🚨30대 반말방💊도파민 비상사태💥" || String(room) === "🤩30대 월루 도파민 반말방❤️보룸,봇,친목" || String(room) === "🌷20대 30대 반말🌻친목/보룸/봇/벙🌻") return;
     if (!isNoticeCommand(msg)) return;
 
     if (!isNoticeOperator(sender)) {
@@ -52,12 +52,12 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
         }
 
         if (msg === "/알림리셋") {
-            clearNoticeRuntimeSchedule();
             state.content = "";
             state.scheduleActive = false;
             state.scheduleToken = "";
             state.nextRunAt = 0;
             saveNoticeState(state);
+            clearNoticeRuntimeSchedule();
             replier.reply("✅ 전체알림을 초기화했습니다.\n저장된 알림 문구를 삭제하고 반복 예약을 중지했습니다.");
             return;
         }
@@ -181,8 +181,8 @@ function broadcastNotice(content) {
 
     for (var i = 0; i < NOTICE_CONFIG.targetRooms.length; i++) {
         try {
-            Api.replyRoom(NOTICE_CONFIG.targetRooms[i], message);
-            successCount++;
+            if (Api.replyRoom(NOTICE_CONFIG.targetRooms[i], message) === false) failedCount++;
+            else successCount++;
         } catch (error) {
             failedCount++;
         }
@@ -247,11 +247,12 @@ function clearNoticeRuntimeSchedule() {
 
 // 기존 예약을 무효화하고 지금부터 70분 뒤의 단일 예약으로 교체하는 함수
 function replaceNoticeSchedule(state) {
-    clearNoticeRuntimeSchedule();
     state.scheduleActive = true;
     state.scheduleToken = createNoticeScheduleToken();
     state.nextRunAt = Date.now() + NOTICE_CONFIG.intervalMs;
     saveNoticeState(state);
+    // 새 예약 저장이 실패하면 기존 정상 타이머를 유지한다.
+    clearNoticeRuntimeSchedule();
     createNoticeTimeout(state);
 }
 

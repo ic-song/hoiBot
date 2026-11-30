@@ -7,6 +7,20 @@ const room92 = "서버관리자";
 const BASE_CRIT_DAMAGE_MULTIPLIER = 1.7; // 크리티컬 데미지
 const PET_SKILL_MAX_EQUIP_SLOT = 30;
 const GLOBAL_CONFIG = {
+    monsterSlot: {"regions":[{"name":"🌲 고블린 숲","minimum":0},{"name":"⛏️ 폐광 동굴","minimum":3000000},{"name":"🌿 늪지 유적","minimum":5000000},{"name":"🏜️ 사막 왕릉","minimum":10000000},{"name":"❄️ 얼어붙은 협곡","minimum":20000000},{"name":"🌋 화산 요새","minimum":35000000},{"name":"🏚️ 망령의 성","minimum":50000000},{"name":"🌊 심해 신전","minimum":75000000},{"name":"☁️ 천공 성채","minimum":100000000},{"name":"🔥 마계 전초기지","minimum":150000000},{"name":"🌀 혼돈의 왕좌","minimum":300000000},{"name":"⚙️ 태엽 도시","minimum":400000000},{"name":"🪞 거울 미궁","minimum":500000000},{"name":"🎭 악몽 극장","minimum":1000000000},{"name":"🌻 황금 정원","minimum":1500000000},{"name":"🌙 달의 궁전","minimum":2000000000},{"name":"🌠 별똥별 평원","minimum":3000000000},{"name":"⏳ 시간의 균열","minimum":4000000000},{"name":"⚖️ 신들의 심판장","minimum":5000000000}],"pointStep":3,"pointScale":10,"experienceStart":100,"experienceStep":5,"experienceScale":100,"premiumHeader":"👑호이패스 프리미엄👑\n"}, // Main과 같은 슬롯 입장·배율 표시 기준
+
+    adventureGem: { // Main과 같은 보석 원본·집계 캐시 검증 설정
+        accountPrefix: "adventureGemAccount_", charmStep: 10000,
+        cachePrefix: "hoiBot.adventureGem.summary.", revisionPrefix: "hoiBot.adventureGem.revision.",
+        grades: [
+            { name: "하급", min: 300000, max: 500000 }, { name: "중급", min: 600000, max: 900000 },
+            { name: "상급", min: 1000000, max: 1500000 }, { name: "최상급", min: 1800000, max: 2800000 },
+            { name: "초월", min: 3500000, max: 5500000 }, { name: "창세", min: 7000000, max: 10000000 },
+            { name: "🌌창조", min: 14000000, max: 20000000 }
+        ]
+    },
+
+    guildWar: { lordTaxRate: 20 },
     adventurePublication: { pendingName: "adventureGrowthPending.json" },
     guildCombatItems: {
         maxSafe: 9007199254740991,
@@ -58,7 +72,7 @@ const GLOBAL_CONFIG = {
     doll: { boxes: { itemNames: ["일반인형상자⚪(/인형상자오픈일반 숫자)", "고급인형상자🟢(/인형상자오픈고급 숫자)", "희귀인형상자🔵(/인형상자오픈희귀 숫자)", "영웅인형상자🟣(/인형상자오픈영웅 숫자)", "전설인형상자🟡(/인형상자오픈전설 숫자)", "신화인형상자🔴(/인형상자오픈신화 숫자)", "초월인형상자🌌(/인형상자오픈초월 숫자)", "창세인형상자🌠(/인형상자오픈창세 숫자)", "창조인형상자👑(/인형상자오픈창조 숫자)", "엘리트인형상자✡️(/인형상자오픈엘리트 숫자)"] } }, // MAIN과 동일한 인형상자 아이템명·사용법
     adventureQuest: { historyPendingName: "adventureQuestHistoryPending.json" },
     serverRaid: { commands: { additionalExact: ["/정보", "/포인트", "ㅍㅍㅍ", "/펫정보"] } }, // Info에서 처리하는 추가 허용 명령
-	pointShop: { limits: { maxPurchaseQuantity: 9999 } }, // 포인트 상점 1회 구매 한도
+	pointShop: { vacantTaxRate: 5, limits: { maxPurchaseQuantity: 9999 } }, // 포인트 상점 기본 세율·1회 구매 한도
 	permissions: { // 서버관리자방과 동일한 권한을 허용할 추가 운영방
 		additionalServerAdminRooms: ["원탁의 호월", "호이월드 GM 관리자방", "주문기록방"],
 		orderLogRoom: "주문기록방"
@@ -152,6 +166,7 @@ const GLOBAL_CONFIG = {
 		totalCharmPerUpgrade: 1000 // 종합매력 계산 시 펫강화 1강당 반영 매력
 	},
 	pendant: { // 펜던트 시스템 설정
+		maxUpgrade: 40,
 		promotionCharmPerLevel: 5000000 // 승급 1단계당 종합매력
 	},
 	happyFoundation: { // 호이행복재단 설정
@@ -214,8 +229,8 @@ const GLOBAL_CONFIG = {
 	},
 	guildContributionCube: { // 길드공헌 큐브 조회 설정
 		options: {
-			"1": { key: "castle", maxUnits: 500 },
-			"2": { key: "raid", maxUnits: 500 }
+			"1": { key: "castle", maxUnits: 700 },
+			"2": { key: "raid", maxUnits: 700 }
 		}
 	},
 	freeMarket: { // 자유시장 설정
@@ -468,6 +483,11 @@ function buildInfoLevelMessage(data, petData, guildData, user) {
 	for (var i = 0; i < 10; i++) gauge += i < filled ? "■" : "□";
 	var summary = getInfoAdventureLevelSummary(level);
 	var statState = getAdventureStatState(member); // 조회는 최초 소급 잔고도 저장 없이 계산
+	var gemSummary = getAdventureGemSummary(data, user), gemSlots = Math.floor(level / 10) + gemSummary.extraSlots;
+	var gemLine = "🪽 보석 [" + gemSummary.count + "/" + gemSlots + "칸]" + (gemSummary.creation ? " · 🌌창조 " + gemSummary.creation : "") + (gemSummary.hidden ? " · 💚히든 " + gemSummary.hidden : "") + "\n";
+	if (gemSummary.count) gemLine += "└ ⚔️ +" + (gemSummary.castle / 10000) + "만 · 👾 +" + (gemSummary.raid / 10000) + "만\n";
+	gemLine += "  └ /보석정보 · /보석가방\n";
+	var canInvestStats = statState.points > 0 && GLOBAL_CONFIG.adventureStats.trees.some(function (tree) { return statState[tree.key][0] < GLOBAL_CONFIG.adventureStats.maxStage; }); // 미완성 트리가 있을 때만 투자 안내
 	var promotionCount = Math.floor(level / 10); // 대승급을 포함한 전체 10레벨 단위 승급 차수
 	var nextPromotion = (Math.floor(level / 10) + 1) * 10;
 	var nextMajor = (Math.floor(level / 100) + 1) * 100;
@@ -478,8 +498,9 @@ function buildInfoLevelMessage(data, petData, guildData, user) {
 		"🌟 Lv." + numberWithCommas(level) + " [" + gauge + "]\n" +
 		"📊 EXP: " + formatInfoAdventureExperience(exp) + " / " + formatInfoAdventureExperience(required) + " (" + (ratio * 100).toFixed(3) + "%)\n" +
 		"✨ 호월신의 가호 (경험치 3배): " + numberWithCommas(member.boostercnt || 0) + "개\n\n" +
-		"🌳 모험가 스탯트리\n🆙 사용 가능한 스탯 포인트: " + numberWithCommas(statState.points) + "개\n" + buildAdventureStatProgress(statState) + "\n" +
-		(statState.points > 0 ? "✨ 투자 가능한 스탯 포인트가 있습니다!\n" : "") + "👉 스탯트리 정보 /스탯\n\n" +
+		gemLine + "\n" +
+		"🌳 모험가 스탯트리\n🆙 사용 가능한 스탯 포인트: " + numberWithCommas(statState.points) + "개\n" + buildAdventureStatProgress(statState) + "\n└\n" +
+		(canInvestStats ? "✨ 투자 가능한 스탯 포인트가 있습니다!\n" : "") + "👉 스탯트리 정보 /스탯\n\n" +
 		"🎯 다음 승급까지: Lv." + numberWithCommas(nextPromotion) + " · " + numberWithCommas(nextPromotion - level) + "레벨 남음\n" +
 		"🏆 다음 대승급까지: Lv." + numberWithCommas(nextMajor) + " · " + numberWithCommas(nextMajor - level) + "레벨 남음\n" +
 		"━━━━━━━━━━━━\n" +
@@ -577,61 +598,61 @@ function getInfoUnreadPetHomeAlertCount(activityData, user) {
 }
 //미니펫
 var MINIPET_MAX_LV = 300;
-var ELITE_MINIPET_MAX_LV = MINIPET_MAX_LV;
+var MASTER_MINIPET_MAX_LV = 1000;
 
 //티어티켓정보
 const ticketTierData = {
-	새싹: { emoji: "🌱", ticket: 0, highticket: 0, exp: 0, low: 0.95, high: 0.7, bonusP: 0.02 },
-	브론즈: { emoji: "🥉", ticket: 1, highticket: 0, exp: 50, low: 0.95, high: 0.75, bonusP: 0.05 },
-	실버: { emoji: "🥈", ticket: 10, highticket: 0, exp: 50, low: 0.95, high: 0.82, bonusP: 0.07 },
-	골드: { emoji: "🥇", ticket: 30, highticket: 0, exp: 50, low: 0.95, high: 0.88, bonusP: 0.1 },
-	플레티넘: { emoji: "🔰", ticket: 70, highticket: 0, exp: 50, low: 0.95, high: 0.95, bonusP: 0.15 },
-	에메랄드: { emoji: "💠", ticket: 150, highticket: 0, exp: 50, low: 1.0, high: 0.97, bonusP: 0.18 },
-	다이아: { emoji: "💎", ticket: 300, highticket: 0, exp: 100, low: 1.0, high: 1.01, bonusP: 0.2 },
-	마스터: { emoji: "🔮", ticket: 700, highticket: 0, exp: 300, low: 1.0, high: 1.05, bonusP: 0.23 },
-	그랜드마스터: { emoji: "⚜️", ticket: 1200, highticket: 0, exp: 900, low: 1.0, high: 1.1, bonusP: 0.25 },
-	챌린저: { emoji: "🏆", ticket: 2500, highticket: 0, exp: 1500, low: 1.0, high: 1.15, bonusP: 0.3 },
-	킹: { emoji: "👑", ticket: 6000, highticket: 50, exp: 3000, low: 1.0, high: 1.2, bonusP: 0.4 },
-	엠퍼러: { emoji: "🪽", ticket: 11000, highticket: 100, exp: 10000, low: 1.0, high: 1.35, bonusP: 0.5 },
-	올마이티: { emoji: "🪬", ticket: 15000, highticket: 200, exp: 10000, low: 1.0, high: 1.5, bonusP: 0.7 },
-	하얀하트: { emoji: "🤍", ticket: 20000, highticket: 300, exp: 10000, low: 1.0, high: 1.5, bonusP: 0.7 },
-	하늘하트: { emoji: "🩵", ticket: 25000, highticket: 400, exp: 10000, low: 1.0, high: 1.5, bonusP: 0.7 },
-	노랑하트: { emoji: "💛", ticket: 30000, highticket: 500, exp: 10000, low: 1.0, high: 1.5, bonusP: 0.7 },
-	보라하트: { emoji: "💜", ticket: 35000, highticket: 600, exp: 10000, low: 1.0, high: 1.5, bonusP: 0.7 },
-	빨강하트: { emoji: "❤️", ticket: 40000, highticket: 750, exp: 10000, low: 1.0, high: 1.5, bonusP: 0.7 },
-	블랙하트: { emoji: "🖤", ticket: 45000, highticket: 850, exp: 10000, low: 1.0, high: 1.5, bonusP: 0.7 },
-	반짝하트: { emoji: "💖", ticket: 50000, highticket: 950, exp: 10000, low: 1.0, high: 1.5, bonusP: 0.7 },
-	열정하트: { emoji: "❤️‍🔥", ticket: 60000, highticket: 1050, exp: 10000, low: 1.0, high: 1.5, bonusP: 0.7 },
-	화살하트: { emoji: "💘", ticket: 75000, highticket: 1170, exp: 20000, low: 1.0, high: 1.5, bonusP: 0.7 },
-	두근하트: { emoji: "💗", ticket: 85000, highticket: 1270, exp: 20000, low: 1.0, high: 1.5, bonusP: 0.7 },
-	심장하트: { emoji: "❤️‍🩹", ticket: 95000, highticket: 1370, exp: 20000, low: 1.0, high: 1.5, bonusP: 0.7 },
-	보라보라하트: { emoji: "💟", ticket: 110000, highticket: 1470, exp: 21000, low: 1.0, high: 1.5, bonusP: 0.7 },
-	손하트: { emoji: "🫶", ticket: 130000, highticket: 1570, exp: 22000, low: 1.0, high: 1.5, bonusP: 0.7 },
-	스페이드: { emoji: "♠️", ticket: 150000, highticket: 1680, exp: 23000, low: 1.0, high: 1.5, bonusP: 0.7 },
-	하트: { emoji: "♥️", ticket: 170000, highticket: 1780, exp: 24000, low: 1.0, high: 1.5, bonusP: 0.7 },
-	다이아몬드: { emoji: "♦️", ticket: 200000, highticket: 1890, exp: 25000, low: 1.0, high: 1.5, bonusP: 0.7 },
-	클로바: { emoji: "♣️", ticket: 230000, highticket: 1990, exp: 250000, low: 1.0, high: 1.5, bonusP: 0.7 },
-	풀하우스: { emoji: "🃏", ticket: 260000, highticket: 2190, exp: 250000, low: 1.0, high: 1.5, bonusP: 0.7 },
-	곰찌: { emoji: "🧸", ticket: 300000, highticket: 2390, exp: 250000, low: 1.0, high: 1.5, bonusP: 0.7 },
-	초심: { emoji: "🌱", ticket: 350000, highticket: 2550, exp: 500000, low: 1.0, high: 1.5, bonusP: 0.7 },
-	벛꽃: { emoji: "🌸", ticket: 400000, highticket: 2750, exp: 500000, low: 1.0, high: 1.5, bonusP: 0.7 },
-	해피왕: { emoji: "🎲", ticket: 500000, highticket: 3000, exp: 500000, low: 1.0, high: 1.5, bonusP: 0.7 },
-	마왕: { emoji: "😈", ticket: 600000, highticket: 3250, exp: 750000, low: 1.0, high: 1.5, bonusP: 0.7 },
-	페가수스: { emoji: "🦄", ticket: 700000, highticket: 3600, exp: 750000, low: 1.0, high: 1.5, bonusP: 0.7 },
-	유령왕: { emoji: "👻", ticket: 800000, highticket: 4000, exp: 750000, low: 1.0, high: 1.5, bonusP: 0.7 },
-	왕왕왕: { emoji: "🐶", ticket: 900000, highticket: 4400, exp: 750000, low: 1.0, high: 1.5, bonusP: 0.7 },
-	용용용: { emoji: "🐉", ticket: 1000000, highticket: 4800, exp: 750000, low: 1.0, high: 1.5, bonusP: 0.7 },
-	피닉스: { emoji: "🐦‍🔥", ticket: 2000000, highticket: 5500, exp: 1000000, low: 1.0, high: 1.5, bonusP: 0.7 },
-	스타로드: { emoji: "🌠", ticket: 2250000, highticket: 6000, exp: 2500000, low: 1.0, high: 1.5, bonusP: 0.7 },
-	코스모스: { emoji: "🪐", ticket: 2500000, highticket: 6500, exp: 3000000, low: 1.0, high: 1.5, bonusP: 0.7 },
-	갤럭시: { emoji: "🌌", ticket: 2750000, highticket: 7000, exp: 3500000, low: 1.0, high: 1.5, bonusP: 0.7 },
-	초월자: { emoji: "🔱", ticket: 3000000, highticket: 7500, exp: 4000000, low: 1.0, high: 1.5, bonusP: 0.7 },
-	창세자: { emoji: "⚛️", ticket: 3250000, highticket: 8000, exp: 4500000, low: 1.0, high: 1.5, bonusP: 0.7 },
-	오리진: { emoji: "🧬", ticket: 3500000, highticket: 8500, exp: 5000000, low: 1.0, high: 1.5, bonusP: 0.7 },
-	이터널: { emoji: "♾️", ticket: 3750000, highticket: 9000, exp: 5500000, low: 1.0, high: 1.5, bonusP: 0.7 },
-	태양신: { emoji: "☀️", ticket: 4000000, highticket: 9500, exp: 6000000, low: 1.0, high: 1.5, bonusP: 0.7 },
-	월광신: { emoji: "🌙", ticket: 4250000, highticket: 10000, exp: 6500000, low: 1.0, high: 1.5, bonusP: 0.7 },
-	호월신: { emoji: "🌟", ticket: 4500000, highticket: 10500, exp: 7000000, low: 1.0, high: 1.5, bonusP: 0.7 }
+	새싹: { emoji: "🌱", ticket: 0, highticket: 0, exp: 0, low: 0.95, high: 0.7, bonusP: 0.02, experienceBonus: 1 },
+	브론즈: { emoji: "🥉", ticket: 1, highticket: 0, exp: 50, low: 0.95, high: 0.75, bonusP: 0.05, experienceBonus: 2 },
+	실버: { emoji: "🥈", ticket: 10, highticket: 0, exp: 50, low: 0.95, high: 0.82, bonusP: 0.07, experienceBonus: 3 },
+	골드: { emoji: "🥇", ticket: 30, highticket: 0, exp: 50, low: 0.95, high: 0.88, bonusP: 0.1, experienceBonus: 4 },
+	플레티넘: { emoji: "🔰", ticket: 70, highticket: 0, exp: 50, low: 0.95, high: 0.95, bonusP: 0.15, experienceBonus: 5 },
+	에메랄드: { emoji: "💠", ticket: 150, highticket: 0, exp: 50, low: 1.0, high: 0.97, bonusP: 0.18, experienceBonus: 6 },
+	다이아: { emoji: "💎", ticket: 300, highticket: 0, exp: 100, low: 1.0, high: 1.01, bonusP: 0.2, experienceBonus: 7 },
+	마스터: { emoji: "🔮", ticket: 700, highticket: 0, exp: 300, low: 1.0, high: 1.05, bonusP: 0.23, experienceBonus: 9 },
+	그랜드마스터: { emoji: "⚜️", ticket: 1200, highticket: 0, exp: 900, low: 1.0, high: 1.1, bonusP: 0.25, experienceBonus: 11 },
+	챌린저: { emoji: "🏆", ticket: 2500, highticket: 0, exp: 1500, low: 1.0, high: 1.15, bonusP: 0.3, experienceBonus: 13 },
+	킹: { emoji: "👑", ticket: 6000, highticket: 50, exp: 3000, low: 1.0, high: 1.2, bonusP: 0.4, experienceBonus: 15 },
+	엠퍼러: { emoji: "🪽", ticket: 11000, highticket: 100, exp: 10000, low: 1.0, high: 1.35, bonusP: 0.5, experienceBonus: 18 },
+	올마이티: { emoji: "🪬", ticket: 15000, highticket: 200, exp: 10000, low: 1.0, high: 1.5, bonusP: 0.7, experienceBonus: 21 },
+	하얀하트: { emoji: "🤍", ticket: 20000, highticket: 300, exp: 10000, low: 1.0, high: 1.5, bonusP: 0.7, experienceBonus: 24 },
+	하늘하트: { emoji: "🩵", ticket: 25000, highticket: 400, exp: 10000, low: 1.0, high: 1.5, bonusP: 0.7, experienceBonus: 27 },
+	노랑하트: { emoji: "💛", ticket: 30000, highticket: 500, exp: 10000, low: 1.0, high: 1.5, bonusP: 0.7, experienceBonus: 30 },
+	보라하트: { emoji: "💜", ticket: 35000, highticket: 600, exp: 10000, low: 1.0, high: 1.5, bonusP: 0.7, experienceBonus: 33 },
+	빨강하트: { emoji: "❤️", ticket: 40000, highticket: 750, exp: 10000, low: 1.0, high: 1.5, bonusP: 0.7, experienceBonus: 36 },
+	블랙하트: { emoji: "🖤", ticket: 45000, highticket: 850, exp: 10000, low: 1.0, high: 1.5, bonusP: 0.7, experienceBonus: 39 },
+	반짝하트: { emoji: "💖", ticket: 50000, highticket: 950, exp: 10000, low: 1.0, high: 1.5, bonusP: 0.7, experienceBonus: 42 },
+	열정하트: { emoji: "❤️‍🔥", ticket: 60000, highticket: 1050, exp: 10000, low: 1.0, high: 1.5, bonusP: 0.7, experienceBonus: 45 },
+	화살하트: { emoji: "💘", ticket: 75000, highticket: 1170, exp: 20000, low: 1.0, high: 1.5, bonusP: 0.7, experienceBonus: 48 },
+	두근하트: { emoji: "💗", ticket: 85000, highticket: 1270, exp: 20000, low: 1.0, high: 1.5, bonusP: 0.7, experienceBonus: 51 },
+	심장하트: { emoji: "❤️‍🩹", ticket: 95000, highticket: 1370, exp: 20000, low: 1.0, high: 1.5, bonusP: 0.7, experienceBonus: 54 },
+	보라보라하트: { emoji: "💟", ticket: 110000, highticket: 1470, exp: 21000, low: 1.0, high: 1.5, bonusP: 0.7, experienceBonus: 57 },
+	손하트: { emoji: "🫶", ticket: 130000, highticket: 1570, exp: 22000, low: 1.0, high: 1.5, bonusP: 0.7, experienceBonus: 60 },
+	스페이드: { emoji: "♠️", ticket: 150000, highticket: 1680, exp: 23000, low: 1.0, high: 1.5, bonusP: 0.7, experienceBonus: 64 },
+	하트: { emoji: "♥️", ticket: 170000, highticket: 1780, exp: 24000, low: 1.0, high: 1.5, bonusP: 0.7, experienceBonus: 68 },
+	다이아몬드: { emoji: "♦️", ticket: 200000, highticket: 1890, exp: 25000, low: 1.0, high: 1.5, bonusP: 0.7, experienceBonus: 72 },
+	클로바: { emoji: "♣️", ticket: 230000, highticket: 1990, exp: 250000, low: 1.0, high: 1.5, bonusP: 0.7, experienceBonus: 76 },
+	풀하우스: { emoji: "🃏", ticket: 260000, highticket: 2190, exp: 250000, low: 1.0, high: 1.5, bonusP: 0.7, experienceBonus: 80 },
+	곰찌: { emoji: "🧸", ticket: 300000, highticket: 2390, exp: 250000, low: 1.0, high: 1.5, bonusP: 0.7, experienceBonus: 85 },
+	초심: { emoji: "🌱", ticket: 350000, highticket: 2550, exp: 500000, low: 1.0, high: 1.5, bonusP: 0.7, experienceBonus: 90 },
+	벛꽃: { emoji: "🌸", ticket: 400000, highticket: 2750, exp: 500000, low: 1.0, high: 1.5, bonusP: 0.7, experienceBonus: 95 },
+	해피왕: { emoji: "🎲", ticket: 500000, highticket: 3000, exp: 500000, low: 1.0, high: 1.5, bonusP: 0.7, experienceBonus: 100 },
+	마왕: { emoji: "😈", ticket: 600000, highticket: 3250, exp: 750000, low: 1.0, high: 1.5, bonusP: 0.7, experienceBonus: 106 },
+	페가수스: { emoji: "🦄", ticket: 700000, highticket: 3600, exp: 750000, low: 1.0, high: 1.5, bonusP: 0.7, experienceBonus: 112 },
+	유령왕: { emoji: "👻", ticket: 800000, highticket: 4000, exp: 750000, low: 1.0, high: 1.5, bonusP: 0.7, experienceBonus: 118 },
+	왕왕왕: { emoji: "🐶", ticket: 900000, highticket: 4400, exp: 750000, low: 1.0, high: 1.5, bonusP: 0.7, experienceBonus: 124 },
+	용용용: { emoji: "🐉", ticket: 1000000, highticket: 4800, exp: 750000, low: 1.0, high: 1.5, bonusP: 0.7, experienceBonus: 130 },
+	피닉스: { emoji: "🐦‍🔥", ticket: 2000000, highticket: 5500, exp: 1000000, low: 1.0, high: 1.5, bonusP: 0.7, experienceBonus: 138 },
+	스타로드: { emoji: "🌠", ticket: 2250000, highticket: 6000, exp: 2500000, low: 1.0, high: 1.5, bonusP: 0.7, experienceBonus: 146 },
+	코스모스: { emoji: "🪐", ticket: 2500000, highticket: 6500, exp: 3000000, low: 1.0, high: 1.5, bonusP: 0.7, experienceBonus: 154 },
+	갤럭시: { emoji: "🌌", ticket: 2750000, highticket: 7000, exp: 3500000, low: 1.0, high: 1.5, bonusP: 0.7, experienceBonus: 162 },
+	초월자: { emoji: "🔱", ticket: 3000000, highticket: 7500, exp: 4000000, low: 1.0, high: 1.5, bonusP: 0.7, experienceBonus: 172 },
+	창세자: { emoji: "⚛️", ticket: 3250000, highticket: 8000, exp: 4500000, low: 1.0, high: 1.5, bonusP: 0.7, experienceBonus: 182 },
+	오리진: { emoji: "🧬", ticket: 3500000, highticket: 8500, exp: 5000000, low: 1.0, high: 1.5, bonusP: 0.7, experienceBonus: 192 },
+	이터널: { emoji: "♾️", ticket: 3750000, highticket: 9000, exp: 5500000, low: 1.0, high: 1.5, bonusP: 0.7, experienceBonus: 202 },
+	태양신: { emoji: "☀️", ticket: 4000000, highticket: 9500, exp: 6000000, low: 1.0, high: 1.5, bonusP: 0.7, experienceBonus: 214 },
+	월광신: { emoji: "🌙", ticket: 4250000, highticket: 10000, exp: 6500000, low: 1.0, high: 1.5, bonusP: 0.7, experienceBonus: 226 },
+	호월신: { emoji: "🌟", ticket: 4500000, highticket: 10500, exp: 7000000, low: 1.0, high: 1.5, bonusP: 0.7, experienceBonus: 238 }
 };
 
 const TIER_PET_SKILL_EXP = {
@@ -705,6 +726,7 @@ try {
 }
 
 function response(room, msg, sender, isGroupChat, replier, imageDB, packageName) {
+    if (String(room) === "🥲30대반말방💬어른이된건사고였다🎙️보룸·수다·벙" || String(room) === "😎 2030 어 왔냐? 앉아 반말해🍿" || String(room) === "🚨30대 반말방💊도파민 비상사태💥" || String(room) === "🤩30대 월루 도파민 반말방❤️보룸,봇,친목" || String(room) === "🌷20대 30대 반말🌻친목/보룸/봇/벙🌻") return;
 	var ctx = createCommandContext(isDevCommandMessage(msg), room);
 	var prevCtx = enterCommandContext(ctx);
 	try {
@@ -715,6 +737,8 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
 			if (msg === "/ㅍㅍㅍ") msg = "ㅍㅍㅍ"; // 기존 포인트 단축어로 DEV 입력 정규화
 		}
 		if (getMessageFilterRequest(msg)) return; // 관리 명령은 Main에서만 처리
+		if (/^\/(?:길드서버이동|미니펫이름|미니펫외형)(?:\s|$)/.test(msg)) return; // 변경과 응답은 Main의 확인 흐름에서만 처리
+		if (msg === "/세율5적용") return; // 1회 세율 보정의 권한·저장·응답은 Main에서만 처리
 		if (ctx.isDev && /^\/(?:\d+(?:[ \t]+[^\r\n]+)?|1삭제|2취소)$/.test(msg)) msg = msg.substring(1);
 		if (msg === "/초기화" || msg === "/댓글초기화" || msg === "/피드초기화" || msg === "1삭제" || msg === "2취소" || /^\d+(?:[ \t]+[^\r\n]+)?$/.test(msg)) return;
 		if (msg === "/필터데이터정리" || msg === "/필터리스트") return;
@@ -1265,14 +1289,16 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
 			replier.reply("출석한 유저 목록:\n" + userListText1 + allsee + "\n" + userListText2);
 		}
 		if (msg === "/상점") {
+			var shopPetSkillData = loadJsonFile(petSkillDataPath);
+			var shopTaxRate = getPointShopTaxRate(data, shopPetSkillData);
 			let itemList = getPointShopNumberedItems(data).map(function (row) {
                 var itemName = row.name;
 				let itemDetails = data.shop[itemName];
 				let itemPrice = numberWithCommas(itemDetails);
 				let itemTax = ""; //  세금
-				if (data.HoiCastle && data.HoiCastle.taxRate) {
+				if (shopTaxRate > 0) {
 					// 세율이 존재하는 경우, 세금 계산 로직
-					let taxRate = data.HoiCastle.taxRate; // 세율
+					let taxRate = shopTaxRate; // 실제 적용 세율
 					let taxAmount = itemDetails * (taxRate / 100); // 세금 계산
 					itemTax = "\n(세금: 🅟" + numberWithCommas(taxAmount.toFixed(0)) + ")"; // 소수점 이하 버림
 				}
@@ -1293,7 +1319,7 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
 					}
 				}
 
-				let taxRate = data.HoiCastle ? "\n호월킹덤 영주: 🏰" + data.HoiCastle.lord + lordGuildText + "\n(세금💲: " + data.HoiCastle.taxRate + "%)" : null;
+				let taxRate = data.HoiCastle ? "\n호월킹덤 영주: 🏰" + data.HoiCastle.lord + lordGuildText + "\n(세금💲: " + shopTaxRate + "%)" : null;
 
 				let responseMessage = "🛍호월킹덤 포인트 상점🛍\n" + (taxRate ? taxRate : "") + "\n\n(구매방법:/구매 [번호] [갯수])\n" + "※ 1회 최대 " + numberWithCommas(GLOBAL_CONFIG.pointShop.limits.maxPurchaseQuantity) + "개 구매 가능\n" + "※ 상품을 보시려면 전체보기를 눌러주세요\n";
 				// ✅ 여기! 아이템 리스트 출력 직전에 allsee 삽입
@@ -1706,17 +1732,7 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
 			resultMsg += "\n━━━ ✦ 장비 정보 ✦ ━━━\n";
 
 			if (petInfo.pendant) {
-				var pendantDurability = "";
-				if (petInfo.pendant.durability !== undefined && petInfo.pendant.maxDurability !== undefined) {
-					pendantDurability = "⚒️" + petInfo.pendant.durability + "/" + petInfo.pendant.maxDurability;
-				}
-				var pendantUpgrade = petInfo.pendant.upgrade !== undefined ? petInfo.pendant.upgrade : 0;
-				var pendantPromotionLevel = Math.max(0, parseInt(petInfo.pendant.promotionLevel || 0, 10) || 0);
-				var pendantDisplayName = petInfo.pendant.name || "";
-				var pendantDisplayIcon = petInfo.pendant.icon || "";
-				if (pendantDisplayIcon && pendantDisplayName.substring(pendantDisplayName.length - pendantDisplayIcon.length) !== pendantDisplayIcon) pendantDisplayName += pendantDisplayIcon;
-				var pendantDisplayGrade = petInfo.pendant.grade + (pendantPromotionLevel > 0 ? "★" + pendantPromotionLevel : "");
-				resultMsg += "펜던트💎: " + pendantDisplayName + "[" + pendantDisplayGrade + "]" + (pendantDurability ? "[" + pendantDurability + "]" : "") + "(+" + pendantUpgrade + ")\n";
+				resultMsg += "펜던트💎: " + formatPendantDisplayForInfo(petInfo.pendant) + "\n";
 			} else {
 				resultMsg += "펜던트💎: 현재 펜던트가 없습니다.\n";
 			}
@@ -1780,27 +1796,19 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
 			replier.reply(resultMsg);
 		}
 		if (msg === "/캐슬매력순위") {
-			petData = loadJsonFile(memberPetPath);
-			petSkillData = loadJsonFile(petSkillDataPath) || {};
-			let homeData = loadJsonFile(homeDataFile);
-			homeData = initSweetHomeUser(homeData, sender);
-			let castleRanking = generateCastleRanking(petData, data, homeData, guildData, petSkillData);
-
-			let resultMsg = "🏆 [펫] 캐슬매력 순위 🏆\n\n";
-			resultMsg += castleRanking.rankingMsg1 + allsee + castleRanking.rankingMsg2;
-
-			replier.reply(resultMsg);
-		}
+            petData = loadJsonFile(memberPetPath);
+            petSkillData = loadJsonFile(petSkillDataPath);
+            var charmRankingHome = loadJsonFile(homeDataFile);
+            replier.reply(buildInfoCharmRanking(petData, data, charmRankingHome, guildData, petSkillData, sender, false));
+            return;
+        }
 		if (msg === "/레이드매력순위") {
-			petData = loadJsonFile(memberPetPath);
-			petSkillData = loadJsonFile(petSkillDataPath) || {};
-			let homeData = loadJsonFile(homeDataFile);
-			homeData = initSweetHomeUser(homeData, sender);
-			let raidRanking = generateRaidRanking(petData, data, homeData, guildData, petSkillData);
-			let resultMsg = "🏆 [펫]레이드매력 순위 🏆\n\n";
-			resultMsg += raidRanking.rankingMsg1 + allsee + raidRanking.rankingMsg2;
-			replier.reply(resultMsg);
-		}
+            petData = loadJsonFile(memberPetPath);
+            petSkillData = loadJsonFile(petSkillDataPath);
+            var charmRankingHome = loadJsonFile(homeDataFile);
+            replier.reply(buildInfoCharmRanking(petData, data, charmRankingHome, guildData, petSkillData, sender, true));
+            return;
+        }
 		if (msg == "/시련의탑순위") {
 			petData = loadJsonFile(memberPetPath);
 			var trialTower = loadJsonFile(trialTowerPath);
@@ -3142,6 +3150,18 @@ function getEquippedPetSkillNames(petSkillData, user) {
 		return !!name;
 	});
 }
+// 영주가 명시한 저장 세율을 조회하고 미점령 징수를 구분하는 함수
+function getHoiCastleTaxRate(data, petSkillData) {
+    var castle = data.HoiCastle;
+    if (!castle || !castle.lord) return 0;
+    return castle.taxRate === undefined ? (hasPetSkill(petSkillData, castle.lord, "악덕한 영주") ? GLOBAL_CONFIG.guildWar.lordTaxRate : 0) : Number(castle.taxRate || 0);
+}
+
+// 미점령 포인트 상점의 기본 과세와 점령 영주의 기존 세율을 구분하는 함수
+function getPointShopTaxRate(data, petSkillData) {
+    return !data.HoiCastle || !data.HoiCastle.lord ? GLOBAL_CONFIG.pointShop.vacantTaxRate : getHoiCastleTaxRate(data, petSkillData);
+}
+
 // 특정 스킬이 장착되어 있는지 확인하는 함수
 function hasPetSkill(petSkillData, user, skillName) {
 	skillName = normalizePetSkillName(skillName);
@@ -4186,11 +4206,25 @@ function getPendantBaseCharmForInfo(grade) {
 	return 200000;
 }
 
+// 펫정보 장비 줄에 펜던트 상세와 같은 강화·내구도·에메랄드 슬롯을 표시한다.
+function formatPendantDisplayForInfo(pendant) {
+	var maxDurability = pendant.maxDurability !== undefined ? pendant.maxDurability : 5;
+	var durability = pendant.durability !== undefined ? pendant.durability : maxDurability;
+	var upgrade = pendant.upgrade !== undefined ? pendant.upgrade : 0;
+	var promotion = Number(pendant.promotionLevel);
+	var grade = pendant.grade + (isFinite(promotion) && promotion > 0 && Math.floor(promotion) === promotion ? "★" + promotion : "");
+	var name = pendant.name || "", icon = pendant.icon || "";
+	if (icon && name.substring(name.length - icon.length) !== icon) name += icon;
+	var slots = Math.floor(Math.max(0, Math.min(GLOBAL_CONFIG.pendant.maxUpgrade, Number(upgrade) || 0)) / 5);
+	return name + "[" + grade + "][⚒️" + durability + "/" + maxDurability + "][💚" +
+		(pendant.emeralds || []).length + "/" + slots + "](+" + upgrade + ")";
+}
+
 // 펜던트 강화 누적 종합매력 반환
 function getPendantUpgradeCharmForInfo(upgrade) {
 	var table = [0, 50000, 100000, 150000, 200000, 250000, 300000, 500000, 750000, 1000000, 1500000, 1500000, 1750000, 2000000, 2500000, 3000000, 3500000, 4000000, 4500000, 5000000, 5500000, 6000000, 7000000, 8000000, 9000000, 10000000, 12500000, 15000000, 17500000, 25000000, 30000000, 30000000, 30000000, 30000000, 30000000, 30000000, 30000000, 30000000, 30000000, 30000000, 30000000];
 	var total = 0;
-	var max = Math.max(0, Math.min(40, parseInt(upgrade || 0, 10)));
+	var max = Math.max(0, Math.min(GLOBAL_CONFIG.pendant.maxUpgrade, parseInt(upgrade || 0, 10)));
 	for (var i = 1; i <= max; i++) total += table[i] || 0;
 	return total;
 }
@@ -4201,7 +4235,13 @@ function calculatePendantItemInfoForInfo(pendant) {
 	var promotionLevel = Math.max(0, parseInt(pendant.promotionLevel || 0, 10) || 0);
 	var charm = getPendantBaseCharmForInfo(pendant.grade) + getPendantUpgradeCharmForInfo(pendant.upgrade) + promotionLevel * GLOBAL_CONFIG.pendant.promotionCharmPerLevel;
 	var raid = Math.floor(charm / 2);
-	return { battleExp: 0, raidExp: raid, castleExp: charm - raid };
+	var castle = charm - raid;
+	var gems = pendant.emeralds || [];
+	for (var i = 0; i < gems.length; i++) {
+		castle += gems[i].castle;
+		raid += gems[i].raid;
+	}
+	return { battleExp: 0, raidExp: raid, castleExp: castle };
 }
 
 // 정령 보상 수량과 영구 매력을 안전한 음이 아닌 정수로 검증하는 함수
@@ -4231,6 +4271,8 @@ function calculateItemInfoAll(memberName, data, petData) {
 	returnObj.battleExp = elementalInfo.battleExp + ringInfo.battleExp + pendantInfo.battleExp + bagInfo.battleExp;
 	returnObj.raidExp = elementalInfo.raidExp + ringInfo.raidExp + pendantInfo.raidExp + bagInfo.raidExp;
 	returnObj.castleExp = elementalInfo.castleExp + ringInfo.castleExp + pendantInfo.castleExp + bagInfo.castleExp;
+	var gemInfo = getAdventureGemSummary(data, memberName);
+	returnObj.castleExp += gemInfo.castle; returnObj.raidExp += gemInfo.raid;
 	return returnObj;
 }
 
@@ -4339,13 +4381,9 @@ function getMiniPetGradeStats(petData, gradeTable) {
 
 function getMiniPetUpgradeDisplay(miniPetObj) {
 	if (!miniPetObj) return "";
-	if (isElite(miniPetObj) && miniPetObj.upgrade == ELITE_MINIPET_MAX_LV) {
-		return "MAX";
-	} else if (!isElite(miniPetObj) && miniPetObj.upgrade == MINIPET_MAX_LV) {
-		return "MAX";
-	} else {
-		return miniPetObj.upgrade ? "+" + miniPetObj.upgrade : "";
-	}
+	var maxLevel = miniPetObj.grade === "마스터" ? MASTER_MINIPET_MAX_LV : MINIPET_MAX_LV;
+	if (Number(miniPetObj.upgrade) >= maxLevel) return "MAX";
+	return miniPetObj.upgrade ? "+" + miniPetObj.upgrade : "";
 }
 
 function isElite(mini) {
@@ -4979,4 +5017,150 @@ function getPointShopNumberedItems(data) {
 // 종료 콘텐츠는 복구된 보유분에서도 화면에 다시 노출하지 않는 함수
 function isRetiredCarrotValue(value) {
     return typeof value === "string" && (value === GLOBAL_CONFIG.items.carrotName || value === GLOBAL_CONFIG.items.carrotThermometerName || value === "🌡️당근온도기" || GLOBAL_CONFIG.carrotRetirement.itemNames.indexOf(value) !== -1);
+}
+
+
+// 보석의 횟수·슬롯을 기존 숫자 저장 범위 안에서 검증하는 함수
+function isAdventureGemInteger(value, minimum) {
+    return typeof value === "number" && isFinite(value) && Math.floor(value) === value && value >= minimum && value <= 9007199254740991;
+}
+
+
+// 닉네임과 독립적인 실제 계정 ID를 반환하는 함수
+function getAdventureGemAccountId(data, user) {
+    var member = data.member && data.member[user], account = member && member.serverRaidAccount;
+    if (account && typeof account.id === "string" && account.id) return account.id;
+    if (member && member.adventureGemInitialized) throw new Error("보석 계정 식별자 누락");
+    return null;
+}
+
+
+// 계정 ID를 안전한 고정 파일명으로 변환하고 반복 해시를 피하는 함수
+function getAdventureGemFileName(id, receipt) {
+    if (typeof id !== "string" || !id || id.length > 512) throw new Error("보석 계정 식별자 형식 오류");
+    var keys = getAdventureGemFileName.keys || (getAdventureGemFileName.keys = {}), token = keys["$" + id];
+    if (!token) {
+        var digest = java.security.MessageDigest.getInstance("SHA-256").digest(new java.lang.String(id).getBytes("UTF-8")), parts = [];
+        for (var i = 0; i < digest.length; i++) { var hex = (digest[i] & 255).toString(16); parts.push(hex.length === 1 ? "0" + hex : hex); }
+        token = keys["$" + id] = parts.join("");
+    }
+    return (receipt ? GLOBAL_CONFIG.adventureGem.receiptPrefix : GLOBAL_CONFIG.adventureGem.accountPrefix) + token + ".json";
+}
+
+
+// 파일이 없는 미사용 계정의 조회에만 쓰는 메모리 기본 상태를 만드는 함수
+function createAdventureGemState(owner) {
+    return { version: 1, owner: owner || "", extraSlots: 0, pity: 0, hasAcquired: false, gems: [] };
+}
+
+
+// 실제 종류·등급별 범위와 장착 위치·개체 중복을 검증하는 함수
+function requireAdventureGemState(store, owner) {
+    if (!store || store.version !== 1 || typeof owner !== "string" || store.owner !== owner || typeof store.hasAcquired !== "boolean" || store.receiptVersion !== undefined && store.receiptVersion !== 1 || !isAdventureGemInteger(store.extraSlots, 0) || !isAdventureGemInteger(store.pity, 0) || store.pity > 99 || !Array.isArray(store.gems)) throw new Error("보석 저장 형식 오류");
+    var ids = {}, slots = {}, grades = GLOBAL_CONFIG.adventureGem.grades, step = GLOBAL_CONFIG.adventureGem.charmStep;
+    for (var i = 0; i < store.gems.length; i++) {
+        var gem = store.gems[i], grade = gem && grades[gem.grade];
+        if (!gem || typeof gem.id !== "string" || !gem.id || gem.id.length > 128 || ids["$" + gem.id] || !isAdventureGemInteger(gem.grade, 0) || !grade || ["ruby", "sapphire", "emerald"].indexOf(gem.kind) === -1 || !isAdventureGemInteger(gem.slot, 0) || !isAdventureGemInteger(gem.castle, 0) || !isAdventureGemInteger(gem.raid, 0)) throw new Error("보석 개체 형식 오류");
+        var castleValid = gem.castle >= grade.min && gem.castle <= grade.max && gem.castle % step === 0;
+        var raidValid = gem.raid >= grade.min && gem.raid <= grade.max && gem.raid % step === 0;
+        if (gem.kind === "ruby" && (!castleValid || gem.raid !== 0) || gem.kind === "sapphire" && (!raidValid || gem.castle !== 0) || gem.kind === "emerald" && (!castleValid || !raidValid)) throw new Error("보석 매력 범위 오류");
+        if (gem.slot && slots[gem.slot]) throw new Error("보석 장착 슬롯 중복");
+        ids["$" + gem.id] = true;
+        if (gem.slot) slots[gem.slot] = true;
+    }
+    return store;
+}
+
+
+// 장착 개체의 실제 캐슬·레이드 합계와 화면 집계만 계산하는 함수
+function summarizeAdventureGems(store) {
+    var result = { castle: 0, raid: 0, count: 0, creation: 0, hidden: 0, extraSlots: store.extraSlots };
+    for (var i = 0; i < store.gems.length; i++) {
+        var gem = store.gems[i];
+        if (!gem.slot) continue;
+        result.castle += gem.castle; result.raid += gem.raid; result.count++;
+        if (gem.grade === GLOBAL_CONFIG.adventureGem.grades.length - 1) result.creation++;
+        if (gem.kind === "emerald") result.hidden++;
+    }
+    if (!isFinite(result.castle) || !isFinite(result.raid)) throw new Error("보석 합산 수치 표현 범위 오류");
+    return result;
+}
+
+
+// 요청 내 재사용과 파일·게시 세대 검증으로 전체 보석 파일의 반복 읽기를 피하는 함수
+function getAdventureGemSummary(data, user) {
+    var id = getAdventureGemAccountId(data, user);
+    if (!id) return summarizeAdventureGems(createAdventureGemState(""));
+    var config = GLOBAL_CONFIG.adventureGem, path = resolveActiveDataPath(DATA_ROOT_PATH + getAdventureGemFileName(id));
+    var revision = String(java.lang.System.getProperty(config.revisionPrefix + path, ""));
+    var context = getCurrentContext(), local = context.adventureGemSummaries || (context.adventureGemSummaries = {});
+    if (local[path] && local[path].revision === revision) return local[path].summary;
+    var file = new java.io.File(path), summary;
+    if (!file.exists()) {
+        if (data.member[user].adventureGemInitialized) throw new Error("보석 저장 원본 누락: " + path);
+        summary = summarizeAdventureGems(createAdventureGemState(id));
+    } else {
+        var cacheText = java.lang.System.getProperty(config.cachePrefix + path), cached = null;
+        if (cacheText !== null) { try { cached = JSON.parse(String(cacheText)); } catch (cacheError) { java.lang.System.clearProperty(config.cachePrefix + path); } }
+        var modified = Number(file.lastModified()), bytes = Number(file.length()); // 외부 백업 복원도 파일 지문이 바뀌면 다시 검증
+        if (cached && cached.revision === revision && cached.modified === modified && cached.bytes === bytes) summary = cached.summary;
+        else {
+            var store = requireAdventureGemState(JSON.parse(String(FileStream.read(path, "utf-8")).replace(/^\uFEFF/, "")), id);
+            summary = summarizeAdventureGems(store);
+            java.lang.System.setProperty(config.cachePrefix + path, JSON.stringify({ revision: revision, modified: modified, bytes: bytes, summary: summary }));
+        }
+    }
+    local[path] = { revision: revision, summary: summary };
+    return summary;
+}
+
+// 실제 조회자의 위치·다음 목표·상위 세 명·전체 목록을 한 화면으로 구성하는 함수
+function buildInfoCharmRanking(petData, data, homeData, guildData, petSkillData, sender, raidMode) {
+    var rows = [], calculate = raidMode ? calculateRaidExp : calculateCastleExp;
+    for (var user in petData) {
+        if (!Object.prototype.hasOwnProperty.call(petData, user) || !data.member[user]) continue;
+        var score = calculate(user, data, petData, homeData, petSkillData, false, guildData);
+        if (score > 5) rows.push({ user: user, score: score });
+    }
+    rows.sort(function (a, b) { return b.score - a.score; });
+    var position = -1;
+    for (var r = 0; r < rows.length; r++) if (rows[r].user === sender) position = r;
+    var premium = isInfoSupportPassActive(data, sender, "premium");
+    var text = (premium ? GLOBAL_CONFIG.monsterSlot.premiumHeader : "") + (raidMode ? "🏆 [펫] 레이드매력 순위" : "🏰 [펫] 캐슬매력 순위") + "\n━━━━━━━━━━━━\n[" + checkRank(data, petData, guildData, sender) + "] 님\n";
+    var pet = petData[sender];
+    if (pet) text += "🐾 " + (pet.petimg || "") + (pet.pettitle || "") + " " + (pet.petname || "") + "\n";
+    if (position === -1) text += "아직 순위에 등록되지 않았어요\n";
+    else {
+        text += "내 순위 " + (position + 1) + "위 · " + (raidMode ? "👾" : "⚔") + numberWithCommas(rows[position].score) + "\n";
+        text += position === 0 ? "현재 1위입니다\n" : "🎯 " + position + "위 추월까지 +" + numberWithCommas(rows[position - 1].score + 1 - rows[position].score) + "\n";
+    }
+    if (raidMode && data.member[sender] && pet) {
+        var raid = position >= 0 ? rows[position].score : calculateRaidExp(sender, data, petData, homeData, petSkillData, false, guildData);
+        var slotRanking = buildInfoMonsterSlotRanking(data.member[sender], pet, raid, calculateEffectivePetUpgradeLevel(sender, data, petData));
+        if (slotRanking) text += "\n" + slotRanking;
+    }
+    text += "━━━━━━━━━━━━\n";
+    for (var i = 0; i < Math.min(3, rows.length); i++) text += buildInfoCharmRankingRow(rows[i], i + 1, data, petData, guildData, raidMode) + "\n";
+    text += "📖 전체 순위 " + allsee + "\n";
+    for (var j = 3; j < rows.length; j++) text += buildInfoCharmRankingRow(rows[j], j + 1, data, petData, guildData, raidMode) + "\n";
+    return text + "━━━━━━━━━━━━\n" + (raidMode ? "🎰 /슬롯 · 🗺️ /슬롯사냥터" : "👾 슬롯 사냥터는 /레이드매력순위에서 확인");
+}
+
+// 소유자 닉네임과 펫 이름을 함께 표시하는 순위 한 행을 만드는 함수
+function buildInfoCharmRankingRow(row, rank, data, petData, guildData, raidMode) {
+    var pet = petData[row.user];
+    return (rank <= 3 ? ["🥇", "🥈", "🥉"][rank - 1] : rank + "위") + " " + checkRank(data, petData, guildData, row.user) + "\n└ " + (pet.petimg || "") + (pet.pettitle || "") + " " + (pet.petname || "") + "\n└ " + (raidMode ? "👾 " : "⚔ ") + numberWithCommas(row.score) + "\n";
+}
+
+// 회원의 선택 사냥터와 다음 입장 목표·유효 치명타·티어 경험치를 읽기만 하는 함수
+function buildInfoMonsterSlotRanking(member, pet, raid, effectiveUpgrade) {
+    var cfg = GLOBAL_CONFIG.monsterSlot, saved = member.monsterSlot, no = saved === undefined ? 1 : saved && saved.region;
+    if (saved !== undefined && (!saved || saved.version !== 1 || typeof no !== "number" || Math.floor(no) !== no || no < 1 || no > cfg.regions.length)) return "";
+    var region = cfg.regions[no - 1], highest = 1; // 선택 지역과 최고 입장 가능 지역은 서로 구분
+    for (var i = 1; i < cfg.regions.length; i++) if (raid >= cfg.regions[i].minimum) highest = i + 1;
+    var text = "📍 선택 사냥터: " + region.name + " Lv" + no + "." + (raid < region.minimum ? " · 입장 불가" : "") + "\n🅟 포인트 ×" + (no * cfg.pointStep / cfg.pointScale).toFixed(1) + "🔺 · 📊 경험치 ×" + ((cfg.experienceStart + (no - 1) * cfg.experienceStep) / cfg.experienceScale).toFixed(2) + "🔺\n";
+    text += highest < cfg.regions.length ? "다음 입장 목표 Lv" + (highest + 1) + "까지 👾+" + numberWithCommas(cfg.regions[highest].minimum - raid) + "\n" : "모든 사냥터 입장 가능\n";
+    text += "⭐ 실제 " + (pet.upgrade || 0) + "강 · 💥" + getCritChance(effectiveUpgrade) + "% · " + getCritMultiplier(effectiveUpgrade).toFixed(2) + "배\n";
+    var tierName = member.rank && member.rank.tier ? member.rank.tier : "새싹", tier = ticketTierData[tierName === "벚꽃" ? "벛꽃" : tierName];
+    return text + "🎖️ " + (tier ? tier.emoji : "") + tierName + " · 티어 경험치 +" + (tier && tier.experienceBonus ? tier.experienceBonus : 0) + "exp\n";
 }

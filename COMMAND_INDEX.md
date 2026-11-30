@@ -2,6 +2,55 @@
 
 Status: PARTIAL
 
+## 데이터정리 안내 문구 (2026-11-24)
+
+Status: VERIFIED
+
+- `/데이터정리`의 미리보기·완료 문구는 `buildDataCleanupSummaryLines`, `buildDataCleanupPreviewMessage`, `buildDataCleanupResultMessage`로 생성한다. 실제 대상이 있는 항목을 표시하고 포인트 내림 금액·종료 콘텐츠 삭제·구형 패키지 전환·기록 보관과 보존 효과는 유지한다. 0건 나열·글자 수·저장 형식·원장·식별자 표현과 잘못된 백업 불변 단정은 제거한다.
+- 원본의 대상 계산과 확인 서명·권한·확인/취소·만료·삭제·변환·분리·저장 함수는 유지한다. 실행 시 재계산한 표시 요약은 같은 명령의 지역 변수로만 보관한다. 완료 화면의 기존 전체보기 위치와 미리보기의 계정 이름 목록 전체보기는 유지한다. 중간 보관 완료 후 나머지 정리를 위해 재실행해야 하는 경우를 안내한다.
+
+## 2차 패키지·세금·보석·레벨·샵·길드 이동 수정 (2026-11-24)
+
+Status: VERIFIED
+
+- 이 절은 아래 과거 길드장 본인 이동·악덕한 영주 조회 시 무조건 20%·미점령 길드상점 0% 설명보다 우선한다.
+- 패키지 작성은 `makePackageBulkInputRow`→`acceptPackageWritingRow` / `answerPackageWritingRow`로 후보·누락값·오류·수량을 같은 경로에서 처리한다. `buildPackageCandidatePrompt`는 종류·사용자 지정 여부·지급 위치를 표시하며, `buildPackageRowQuestion`과 `buildPackageBulkReview`는 현재 항목 또는 원래 오류 번호를 안내한다. 전체 표기 재입력에서도 선택 종류와 충돌하지 않는 이름·외형·수량·가격을 보존한다.
+- `splitPackageComposition(input, definitions)`는 잘못된 수량의 항목 경계도 유지하고 천 단위 쉼표·실제 아이템 이름의 쉼표·옵션 보조 줄을 구분한다. `readPackageRewardInput`은 0·음수·소수·손상된 쉼표를 임의 숫자나 이름으로 보정하지 않고 수량 오류로 넘긴다.
+- `rememberPackageRow`의 한 항목 보완 기록으로 직전 질문으로 돌아가며, 보류한 일괄 구성이 있으면 완료 전에 다시 확인한다. `buildPackageWritingQuestion`이 잘못된 입력의 현재 질문과 편집 상위 화면을 재표시한다. 편집 후 전체 미리보기를 확인하고 최종 등록에서만 저장한다. 작성 중에는 기획서의 이전·취소 안내를 한 번 표시하며 한 응답으로 전송한다.
+- 기존 접수별 응답 재사용·등록 식별자 검증은 유지한다. 저장 직후 재조회도 실패하면 `awaitingRegistration` 상태로 결과를 미확정 안내하고, 다음 입력에서 원본 조회로 확인한다. 확인 전 취소도 상품 미저장으로 단정하지 않는다. 이 상태 외의 JSON 읽기 실패는 그대로 오류 처리한다.
+- `/세금 5`는 현재 영주와 기존 방 제한 아래 저장 성공 후 정상 조정 공지를 보낸다. 수동 허용값 `GLOBAL_CONFIG.guildWar.manualTaxRate`(5%)와 새 점령 기본값 `defaultTaxRate`(12%)는 분리하며, 스킬 유무와 관계없이 수동 5%를 허용한다. Main/Info의 `getHoiCastleTaxRate`는 명시한 저장 세율을 사용한다. 실제 악덕한 영주 장착·해제, 새 점령 및 기존 유효 강제징수 입력은 각각 기존 20%/기본 세율 효과를 적용하며, 단순 조회·구매는 5%를 덮어쓰지 않는다. 새 영구 우선권 표식이나 과거 거래 정산은 추가하지 않는다.
+- 길드상점 목록·구매는 `getPointShopTaxRate`로 미점령 기본 5%를 적용한다. 기존 반올림·길드상점 감면 범위를 유지하고 같은 세액을 잔액 검사·차감·영수증·`applyTax(..., true)` 적립에 쓴다. 미점령은 재단 전액, 점령 중은 기존 길드15%·재단85%이며 조회는 적립하지 않는다. 저장 성공 전에 구매 완료 응답을 보내지 않는다.
+- `/길드서버이동 길드명 서버`는 공통 `isMaster` 권한·방 판정을 먼저 수행한다. `prepareGuildServerMove`는 명령 끝의 가장 긴 등록 서버명과 정확한 길드 이름을 사용한다. 길드 미가입 MASTER도 실행하며, ADMIN·길드장만으로는 실행할 수 없다. 동일 서버·중복 길드명·옛 서버 단독 형식은 변경하지 않고 저장 실패 시 원래 서버 필드 존재 여부까지 복원한다.
+- `/보석정보` 제목은 `━━━━━━💛 빈 슬롯 목록━━━━━━`, 고정 슬롯 번호·ALLSEE·일반/대량 출력은 유지한다. Info `/레벨`은 보석 바로가기와 스탯 현황 다음 단독 `└` 줄을 표시하고 투자 안내는 잔여 포인트와 미완성 트리를 함께 확인한다. `/샵오픈`은 결과 생성기의 앞쪽 등급만 제거하며 이름 안의 괄호·뒤쪽 등급·확률·6번 앞 ALLSEE·추첨·차감·보관은 유지한다.
+- 보석 확률식은 변경하지 않는다. 일반 회차 초월6%(루비3%+사파이어3%), 천장 창세99.8%/창조0.2%, 매력 범위·단위·순차 초기화를 검증하며 운영 계정 자원은 사용하지 않는다.
+
+## 미점령 포인트 상점 기본 세율 및 1회 보정 (2026-11-23)
+
+Status: VERIFIED
+
+- `/호월킹덤`의 기존 `세율💲` 줄은 `getPointShopTaxRate`를 사용해 미점령에도 포인트 상점과 같은 기본 세율 5%를 표시한다. 점령 중 일반 세율·악덕한 영주 20%와 문구·줄바꿈·데이터는 유지하며 조회에서 세율 보정이나 완료 표식을 변경하지 않는다.
+- 이 절은 아래 과거의 미점령 포인트 상점 세율 0% 설명보다 우선한다. Main/Info의 `getPointShopTaxRate`는 영주가 없으면 `GLOBAL_CONFIG.pointShop.vacantTaxRate=5`, 점령 중이면 기존 `getHoiCastleTaxRate`를 사용한다. 현재 미점령에도 조회·구매 시 즉시 적용하며 기존 저장 세율을 자동 정리하거나 변경하지 않는다. 길드상점·메달 자동 구매 등 다른 경로는 기존 영주 세율 함수를 유지한다.
+- `buildPointShopPurchaseQuote`는 기존 할인 후 상품 전체 금액에 기본 세율과 탈세자 70% 감면을 순서대로 적용하고 기존 반올림을 사용한다. `/구매`의 안내·총액·잔액 확인·차감은 같은 견적을 사용한다. `applyTax`의 포인트 상점 경로는 미점령 세금을 전액 기존 재단 장부에 적립하며 이전 영주 수익·길드자금에 지급하지 않는다. 점령 중 15% 길드·85% 재단 분배와 악덕한 영주 20%는 유지한다. `isPointShopTaxSettlementSafe`는 미점령 전액 적립의 잔액 한도도 변경 전에 검증한다.
+- `/세율5적용`은 MQ 및 명령 실행부에서 MASTER 신원을 확인하며 정확한 입력에만 실행한다. Info는 DEV 접두어 정규화 뒤 해당 입력을 반환해 별도 출석 안내·중복 응답을 만들지 않는다. `applyOneTimeCastleTaxRate`가 현행 `HoiCastle.taxRate`와 `tax5Applied=true`를 같은 회원 저장으로 확정하고 점령·영주·누적 수익을 보존한다. 저장 성공을 확정한 뒤 승인 문구 `세율 5% 적용 완료`를 응답하며, 재시작 후에도 완료 표식을 확인해 `이미 적용했습니다.`만 응답하고 다시 변경하지 않는다. 점령 중 스킬의 실효 세율을 덮어쓰지 않으며 다른 JSON 정리나 보관 백업 일괄 변경은 수행하지 않는다.
+- 실제 `/리셋`·자폭·새 점령은 기존 점령 정책을 유지한다. 미점령 전환 직후 포인트 상점 기본 과세 5%가 적용되며 같은 날 재실행과 새 점령으로 1회 보정 권한이 다시 열리지 않는다. 가이드의 세금 설명은 후속 기획서 원고로 교체하고 기존 ALLSEE 위치를 유지한다.
+
+## 호월킹덤 게임일 점령·탈환 및 악덕한 영주 세율 (2026-11-22)
+
+Status: VERIFIED
+
+- 이 절은 아래 과거 길드전쟁의 일일 초기화·킹덤 지도·세율 설명보다 우선한다. `initializeGuildWarKingdomTerm`은 현재 [9] 점령 길드만 `war24.kingdomTerm.captured`에 최초 기록하며 과거 점령을 추정하거나 기존 전투·재산·기록을 정리하지 않는다.
+- `occupyGuildWarTerritory`의 실제 무혈입성·전투 점령 성공만 중복 없이 기록한다. 당일 상실·재탈환에도 성공 길드를 유지하며 공격 실패·정찰·방어·자폭에는 추가하지 않는다. 새 목록은 `requireGuildWarKingdomTerm`으로 검증하고 전투 정산 실패 시 `snapshotGuildWarSettlement` / `restoreGuildWarSettlement`로 함께 복구한다.
+- 일반 조회는 게임일이나 일일 권리를 전환하지 않는다. `/리셋`의 기존 저장 성공 뒤 `resetGuildWarDay`가 새 KST 날짜에 한 번만 `transitionGuildWarKingdomDay`를 실행한다. 미확정 [9] 전투마다 기존 소비 영수증으로 권리를 환급한 뒤 일일 권리를 초기화하고, 전체 성공 목록을 다음 게임일 제한으로 옮기며 킹덤·영주·세금·탐험 혜택을 종료한다. 같은 날 재실행은 새 점령·전투·권리를 보존한다. 1~8번 진행 전투와 기존 재산·확정 보상은 유지한다.
+- 전환은 최종 회원·길드 게시 저널로 함께 확정한다. 완료 전 실패 시 이전 점령·기록으로 복구하며 이전 예약은 잠금 안에서 최신 활성 전투를 다시 읽는다. 날짜 차이가 여러 날이어도 직전 게임일의 성공 목록만 다음 제한으로 사용한다. 새 목록 도입은 기존 JSON 정리 명령의 대상 확장이나 자동 데이터 삭제를 수행하지 않는다.
+- `/쟁탈포기`는 등록된 자기 길드톡에서 현재 점령 길드의 길드마스터만 길드당 게임일 1회 성공할 수 있다. 0번 전투 준비·진행 중을 거절하며, 성공한 날과 점령 해제를 함께 저장한다.
+- `/전쟁선포 0`은 기존 진형과 별도 역할 쟁탈권을 읽는다. 소진 거절과 선포 직후에는 쟁탈권이 남은 길드원과 닉네임별 잔여 횟수를 표시한다. 0번의 소유권·정산 양측 군량미 및 방어 한도는 기존 길드전쟁 게시·복구 경로로 저장하며, 방어 지급 기록은 당시 확정액을 표시한다.
+- `getGuildWarAdvance`와 직접 `/전쟁선포 9`는 전날 성공 길드를 무혈입성·개인권·추가권 차감보다 먼저 제한한다. 미점령 [9]에도 현재 [8] 루미에르 요새 보유를 요구한다. 지도·진격 가능 목록도 같은 판정을 사용한다. 자폭·1~8번에는 임기 제한을 적용하지 않는다.
+- Main/Info의 `getHoiCastleTaxRate`는 실제 영주 장착 스킬이 악덕한 영주이면 20%, 영주가 없으면 0%, 그 외에는 기존 저장 세율을 반환한다. `/세금`, `/호월킹덤`, 포인트·길드 상점 표시, 구매 견적·차감·정산 및 메달 자동 구매에 같은 값을 사용한다. 기존 세금 감면과 15% 길드·85% 재단 분배는 유지한다. Info는 `/상점` 진입에서만 스킬을 읽어 전달한다.
+
+## 다이아상점 구매·후원 안내
+
+- `buildDiamondShopView`의 일반 화면은 `🅱️구매: /다이아구매 번호 갯수` 바로 아래 `💎후원방법`과 `GLOBAL_CONFIG.diamondShop.sponsorUrl`을 독립 줄로 표시하고 시세 갱신 안내만 제외한다. 닉네임·잔액·실시간 시세·등락·상품 목록·기존 allsee·관리 화면과 구매·조합·갱신 정책은 유지한다.
+
 - 2026-11-20, ver_2.877: `buildPendantBagMessage`는 주요 명령·첫 5개 펜던트 뒤에 해제/내구도 안내를 한 번 표시하고 6번 앞에 기존 `allsee`를 둔다. 승급·조합 안내는 가방 첫 화면에서 제외한다. 빈 가방 문구·정렬·번호·실제 명령 처리는 유지한다.
 
 - 2026-11-20, ver_2.876: `prepareGuildWarMapMigration`은 `archiveGuildWarMatchup`이 지역번호 없이 저장한 이전 대진 원문을 그대로 보존한다. 최상위 전쟁 기록은 기존 1~8 지역번호를 필수 검증하며, 지역번호를 가진 이전 대진도 같은 검증과 번호 이동을 적용한다. 실제 전환은 `/데이터정리` 확정에서만 저장한다.
@@ -31,6 +80,7 @@ Status: VERIFIED
 - 길드전쟁 지도1~9: 동부1·중앙2·서부3·북부4·펫스킬5·다이아6·미강석7·요새8·킹덤9. 금광 네 곳 합계1, 각 단계1·총4 점령 한도와 기본/추가 공격권·보급·정액 보상은 유지한다.
 - 기존8개 거점의 번호 전환은 `/데이터정리` 미리보기 지문→확인에서만 `prepareGuildWarMapMigration`으로 옮긴다. 소유자/점령 시각/진행 전투/양측 공유 기록/중첩 대진/예약 알림은 고유 거점에 맞춰 한 번 이동하고 북부만 미점령으로 생성한다. 기존 상태의 자동 작업·전쟁 실행은 전환 전 유예하며, 새 빈 전쟁 상태만 초기 생성 시9개 거점으로 만든다. 기존 보관 백업을 별도로 열거나 정리하지 않는다.
 - `getGuildWarVisibleOwner`는 우리 점령·킹덤 공개, 타 길드1~8 기본???·실제 미점령 표시를 적용한다. `/정찰 1~9` 성공은 `knownTerritories`에 고유 거점/점령 회차를 기록한다. `transferGuildWarTerritory`가 소유자 변경 시 회차를 올리고 이전 공개를 제거해 재점령으로 부활하지 않는다. 날짜 변경·재시작·다른 거점 정찰은 유지한다.
+- `buildGuildWarMain`의 킹덤 행도 같은 `getGuildWarVisibleOwner`를 사용한다. 전날 점령 제한·공격 가능 안내와 현재 점령 길드명은 별도로 표시하며, 과거 예시인 `특별(🎁)`을 고정 출력하지 않는다. `/전쟁지도`도 같은 출력이며 점령·영주·전쟁 기록을 수정하지 않는다.
 - 사용자 확정 정책: 정찰병이 우리 거점·킹덤·파악한 동일 점령 상태·미점령을 조회하면 기존 지도만 반환하고 횟수/보상을 소모하지 않는다. 기존 정찰병 권한·등록방·일2회·교체 규칙은 유지한다. 실패한 수동 정찰은 숨은 길드명을 출력하지 않고 기존 정찰병 역공개를 유지한다. 선포 자동 정찰의 판정·정보·버프는 유지하며 지도 공개 기록을 늘리지 않는다.
 - `/길드전쟁 길드명`은 상대 정보 없이 지정 안내만 반환한다. `/전쟁지도`와 미가입자에도 같은 공개 정책을 적용한다. 편성/전체보기/정찰 안내/가이드는 `/정찰 길드전쟁번호`로 통일한다.
 
@@ -59,15 +109,23 @@ Status: VERIFIED
 - `compactGuildWarRecords(state, previewOnly)`는 순수 계산이며 과거 전환 실행은 확인된 `/데이터정리` 분기 한 곳에만 있다. 미리보기 지문에 원본을 포함해 변경 시 재확인하고, 같은 번호의 다른 내용이나 참조 누락은 오류로 거절한다. 일반 명령·컴파일·기동에서 과거 기록을 전환하거나 보관 백업을 정리하지 않는다.
 - `/길드전쟁`·`/전쟁지도`는 선행 조건 문구를 생략하되 🔒/⚔️/🏴·진격 조건·점령 한도를 유지한다. `/자유시장판매가이드`·`자유시장 판매가이드`는 거래 자료 로드·매물 회수·변경 배치 전에 기존 `buildFreeMarketV2Guide`만 출력한다. 삼성전자 설명은 육백만전자로 표기한다.
 
+## READY 레거시 변경 (2026-11-24)
+
+- 반말방 room10·room13 운영 등록 해제: main.js 수신·유입·발송 목록, 보존된 예약 대상 검사, 별도 notice.js 발송 목록과 네 스크립트의 확인된 이전 이름 수신 제외. 호이서버6·7 기존 소속과 이동 가능 목록은 유지.
+- 패키지 추가: handlePackageActualFlowMessage → buildPackageBulkReview → finishPackageBulkInput → 보상 선택 메뉴. 미니펫 개별 추가도 완료 시 보상 선택 메뉴로 복귀한다. 3번과 8번의 완료 응답은 맨 위에 이번 보상과 합산 후 전체 항목 수를 표시한다. 개별·일괄 입력 모두 가방에서 복사한 미니펫의 목록 번호와 수량 뒤에 남은 구분 쉼표를 구분한다. 컬렉션 미니펫 8종은 기존 지급 정의로 확인한다. 9에서 미확정 개별 보상을 보완하고 미리보기를 연다. 수정 후 같은 옵션은 수량을 합산. 미리보기 등록만 기존 등록 ID 및 packageInfoPath 저장 절차를 실행. 등록과 개봉은 getPackageMiniRewardDefinitions에서 같은 컬렉션 미니펫 정의를 읽는다.
+- 보석: applyAdventureGemDraw에서 일반 등급·보장 등급 확률 분리, 공통 1만 단위 추첨. formatAdventureGem에서 실매력 품질을 계산하고 resolvePackageRewardInput에서 신·구 입력 호환. Info.js의 기존 보석 조회 검증 단위도 1만. 자유시장 완료 기록의 구형 표기는 읽을 때만 변환.
+- 가이드: /펜던트가이드 1~9·/가구가이드 1~8은 buildEquipmentGuideMessage에서 조회. /미니펫가이드는 가방에서 옮긴 사용법을 표시.
+- 멘트: processPremiumMentCommand의 본인 등록·삭제는 회원 원본 저장 후 응답. getPremiumMentReplies는 방과 서버 소속에 관계없이 수신 원문 전체가 호출 이름과 일치할 때 활성 등록자를 조회. 기존 채팅 집계를 마친 후 응답. 지원 종료·재가입·KST 일일 정리에서 만료 멘트 제거.
+
 ## 보급대·보급 지원·군량미 (2026-11-13, ver_2.840)
 
 Status: VERIFIED
 
 - 진입: 정확한 무인수 /길드보급 → getGuildWarRequest → runGuildWarEntry → applyGuildWarSupply. 기존 응답 MQ·전체 데이터 잠금 안에서 최신 회원과 실제 길드 소속을 재확인한다. 등록 길드톡·출석·정지·개인톡의 공통 조건을 유지하며 수량·안내문이 붙으면 지급하지 않는다. 사용자 후속 확정으로 보급대만 참여할 수 있다. getGuildWarSupplyMembers로 실제 최신 정찰·자폭·공격3·방어3 역할 중 하나라도 있으면 저장 전에 거부하며 일반 직책만 있는 회원은 허용한다. 편성 변경 시 당일 지원 기록은 유지한다. 마지막 전쟁 역할이 해제될 때 recordGuildWarSupplyRoleRelease가 회원의 guildSupplyRoleReleasedDay에 현재 KST 주기를 남긴다. 직접/일괄/전체 초기화·탈퇴/제명·가입 정리·길드 해산/전체 초기화·소속 정리 모두 동일 기록을 사용한다. hasGuildWarSupplyRoleReleaseToday가 당일 보급을 차단하고 다음 주기에만 해제한다. 단순 순서 변경·남은 겸직·실패한 편성은 새 제한을 만들지 않는다. 편성/정리 명령은 회원과 길드를 함께 게시한다. 전쟁 중·공용/개인 선포권 소진 중에도 보급대는 지원 가능하다.
-- GLOBAL_CONFIG.guildWar.supply는 개인 포인트 200,000,000·군량미1·전환단위100을 정의한다. 회원의 guildSupplyDay를 getVaultRobberyDay 기준으로 확인하므로 회원 데이터 이관·길드 이동·편성 변경·재시작·동일 주기 초기화로 재지원할 수 없다. helpers에서 신규 IO를 하지 않는다.
+- GLOBAL_CONFIG.guildWar.supply는 개인 포인트 200,000,000·군량미5·전환단위100을 정의한다. 회원의 guildSupplyDay를 getVaultRobberyDay 기준으로 확인하므로 회원 데이터 이관·길드 이동·편성 변경·재시작·동일 주기 초기화로 재지원할 수 없다. helpers에서 신규 IO를 하지 않는다.
 - getGuildWarSupplyRice는 war24.guilds[gid].supplyRice 부재만0으로 읽고 손상은 오류로 전파한다. 합산값의 몫은 calculateGuildWarExtraTickets로 기존 정규화된 큰 정수 문자열 extraTickets에 더하고 나머지는 보존한다. 기존 적립량은 축소하지 않으며 실물 아이템·개인 선포권·기본권·지휘관권을 지급/차감/복구하지 않는다. 기존 일일/관리자 초기화는 군량미와 추가권을 유지한다.
 - 회원 지원 기록·개인 포인트·길드 군량미·추가권은 publishGuildWar(data, guildData, true)로 기존 회원/길드 게시·복구 범위에 함께 저장한 뒤 응답한다. 저장 전 오류는 성공 응답 없이 중단하고 기존 롤백/재시작 복구를 따르며, 성공 응답 실패 후 재입력도 회원 기록으로 중복 차단한다.
-- getGuildWarSupplyMembers는 정찰·자폭·공격3·방어3 중 아무 역할도 없는 고유 현재 길드원을 계산한다. 일반 직책은 보존한다. /길드전쟁의 보급 인원·군량미 표시는 2026-11-16 통합 지도에서 제외했다. 보급 기능·전쟁편성 명단은 유지한다. /전쟁편성은 기존 번호·능력치·8칸·allsee를 유지하고 미편성 명단을 오늘 지원 완료/가능 보급대 명단으로 바꾼다. /전쟁지도는 2026-11-16부터 /길드전쟁과 같은 지도를 출력한다. /길드전쟁가이드와 별칭 /전쟁가이드는 같은 본문을 출력한다.
+- getGuildWarSupplyMembers는 정찰·자폭·공격3·방어3 중 아무 역할도 없는 고유 현재 길드원을 계산한다. 일반 직책은 보존한다. /길드전쟁 통합 지도에서 길드 군량미 진행률을 표시한다. 보급 기능·전쟁편성 명단은 유지한다. /전쟁편성은 기존 번호·능력치·8칸·allsee를 유지하고 미편성 명단을 오늘 지원 완료/가능 보급대 명단으로 바꾼다. /전쟁지도는 2026-11-16부터 /길드전쟁과 같은 지도를 출력한다. /길드전쟁가이드와 별칭 /전쟁가이드는 번호 생략 시 같은 목차, 1~14번 입력 시 같은 항목 한 개를 출력한다. 목차·5·12·13은 전체 노출, 나머지는 원고의 [ALLSEE] 위치에서 접으며 잘못된 인자는 가이드 전용 사용법을 표시한다. 신규 선포는 60초 준비와 8초 간격을 사용하며 저장된 진행 전쟁은 기존 시간표를 유지한다.
 
 ## 길드 전투 아이템 기부·사용처 (2026-11-12, ver_2.832)
 
@@ -112,7 +170,7 @@ Status: VERIFIED
 - 이 절은 아래 과거 길드전쟁 UI·교체·보상 설명보다 우선한다. `buildGuildWarMain`은 가입/미가입 모두 6곳을 접지 않고 표시하고, 공용 공격권·소유 지역번호·전쟁톡·정찰/자폭 잔여량은 가입자에게만 표시한다. 영주 줄은 호월킹덤 점령 중에만 표시한다.
 - `buildGuildWarFormation`은 8슬롯과 길마 기본권·정찰 역할권·공격자 개인 합계를 구분한다. 정찰·자폭은 횟수를 제목 줄에, 담당자·실행 안내를 다음 줄에 표시한다. 공격·방어 자리는 `🥇선/🥈중/🥉대`로 축약하고 방어 캐슬버프는 한 줄로 표시한다. 개인 선포·교체·정찰·자폭 횟수는 모두 잔여/총이며 전체보기 패딩은 `📚 길드원 현황·편성 설명·방법 전체보기` 직후 한 번이다. 겸직 제한·범례·전환 제한 안내와 기존 전체 길드원 상세는 접힌 영역에 보존한다. `/정찰`은 기존 길드명 인자 형식을 유지한다.
 - 잔여 표기는 `getGuildWarPersonalAvailability.remaining`을 재사용하며 길마·정찰 행은 해당 역할 소진 여부도 확인한다. 정찰 역할 잔여는 공용 재고와 별도이고 실제 선포 판정은 유지한다. 교체는 기존 한도에서 사용량을 한 번 빼며 초기 무료 편성·동일 재입력·미기록 구 진형 사용량0·기존 이력/리셋을 유지한다. `buildGuildWarTicketHelp`는 실제6개 인수의 회원 자료로 잔여 개인 합계와 다른 선포자를 안내한다.
-- 자폭 성공확률은 `GLOBAL_CONFIG.guildWar.bombSuccessRate = 0.5`이며 실제 `applyGuildWarBomb` 판정과 편성 완료·가이드·교육·스케줄 안내가 모두 50%로 일치한다. 일일 실행·교체 한도와 보상·점령 처리·저장 흐름은 유지한다. `buildGuildWarRosterDetails`는 `/길드정보` 번호와 현재 직책·캐슬/종합 계산을 유지해 고유 길드원 한 명당 두 줄로 표시한다. 전체 명령·규칙·보상은 `GLOBAL_CONFIG.guildWar.guide`의 7개 장에 통합한다.
+- 자폭은 `GLOBAL_CONFIG.guildWar.bombSuccessRates`를 사용해 게임일·길드 공용 첫 50%, 두 번째 30%로 판정한다. 0~9번은 같은 횟수를 공유하고 `/전쟁편성`에 다음 확률과 종료 상태를 표시한다. 일일 실행·교체 한도와 보상·점령 처리·저장 흐름은 유지한다. `buildGuildWarRosterDetails`는 `/길드정보` 번호와 현재 직책·캐슬/종합 계산을 유지해 고유 길드원 한 명당 두 줄로 표시한다. 전체 명령·규칙·보상은 `GLOBAL_CONFIG.guildWar.guide`의 9개 장에 통합한다.
 - `commitGuildWarRoster`는 정찰·자폭·공격·방어 후보 전체를 검증한 뒤 유형별 교체를 함께 반영한다. 공격·방어·자폭은 각각 2회, 최초 무료·동일 재입력 무료·해제/초기화/재편성 이력 유지이며 소진한 행동권을 복구하지 않는다. 기존 저장본의 없는 공격/방어 교체 필드만 기존 편성 유무로 시작하고, 존재하는 손상 필드는 `requireGuildWarState`에서 거절한다. `resetGuildWarDay`에서 기존 일일 기준으로 교체 횟수를 초기화한다.
 - `setGuildWarFormation`은 진행 중 방어 인원·자리 변경을 전부 차단한다. 공격 정찰 승리 시 해당 전쟁 기존 3명의 임시 순서 변경은 유지하며 기본 진형/교체 한도에 합산하지 않는다. 전체 길드원 공격 편성·직책 유지·최대2역·공방 중복 금지·개인 선포권 보호는 유지한다.
 - `/방어`는 `getGuildWarRequest`의 정확 일치로만 실행한다. `runGuildWarEntry` → `applyGuildWarDefenseJoin`에서 등록 길드톡·확정 방어자·준비 시간·현재 소속을 검증하고, 시작이 빠른 대상 전투 한 건에만 캐슬+5%·방어확률+5%·개인5천만을 반영한다. `requireGuildWarDefenseJoins`가 전투/계정 중복·기한·보상 기록을 검증한다. `getGuildWarDefenseBonuses`를 UI/실제 `resolveGuildWarMatch`에서 공용으로 사용해 13/8/15/5% 가산을 일치시킨다.
@@ -449,8 +507,8 @@ Status: VERIFIED
 - `/길드마블`: 현재 소속 길드의 참가비·고정 상금·오늘 횟수와 모집/진행/정산 상태. `/마블판`: 현재 차례·선택과 최신 참가자/16칸 게임판. `/마블가이드`: 별도 전체보기 규칙.
 - 길드마스터·부길드마스터는 `/마블시작`으로 모집을 연다. 현재 길드원인 기존 부길마 목록의 최대 2명만 인정한다. `/마블참가비 숫자`(1~10억 포인트), `/마블모집취소`, `/마블중단`은 길드마스터만 실행한다. 운영자 MASTER는 길드 역할을 대신하지 않으며, 모집을 연 사람도 직접 `/마블준비`해야 플레이한다.
 - `/마블준비`, `/마블준비취소`: 같은 길드 4명 모집. 네 번째 준비 시 소속·잔액을 전원 재검증하고 실제 시작 때만 참가비와 길드 일일 이용 횟수 차감. 실패자는 준비 해제하며 나머지는 유지.
-- `/마블굴리기`, `/마블구매`, `/마블건설`, `/마블통과`: 본인 차례와 단계에 맞는 정확한 명령만 실행. 부족해도 구매/건설 대기는 자동 진행하지 않는다. 추가 안내 문구/인수는 실행하지 않는다.
-- 정확한 `ㅁㅂ`, `ㅁㄱ`, `ㅁㅌ`는 굴리기·구매/건설·통과 별칭이다. `ㅁㄱ`는 앞뒤 공백을 제외한 전체 일치만 허용하고 BUY/BUILD 대기에 따라 기존 구매/건설 처리로 연결한다. 필터·제재·영지전 잠금·출석 조건과 DEV 격리·쓰기 잠금을 유지한다.
+- `/마블굴리기`, `/마블구매`, `/마블건설`, `/마블인수`, `/마블통과`: 본인 차례와 단계에 맞는 정확한 명령만 실행. 상대 Lv.1 땅에서 통행료를 완납하면 인수 또는 통과를 선택한다. 인수 시 기본가의 2배를 기존 주인에게 지급하고 Lv.1을 유지한다. `ㅁㄱ`는 구매·건설·인수 공용이다.
+- 정확한 `ㅁㅂ`, `ㅁㄱ`, `ㅁㅌ`는 굴리기·구매/건설/인수·통과 별칭이다. `ㅁㄱ`는 앞뒤 공백을 제외한 전체 일치만 허용하고 현재 선택 단계로 연결한다. 필터·제재·영지전 잠금·출석 조건과 DEV 격리·쓰기 잠금을 유지한다.
 - 기본 통행료는 땅 가격 200/300/400에 각각 75/120/150골드, Lv2는 3배다. 구매·건설비는 유지한다. 행운 두 칸은 항상 +100골드이며 추가 추첨하지 않는다. 기회는 기존 50% +200/-100골드다.
 - 4명 순서는 시작 시 무작위, 골드는 1,000/1,020/1,030/1,040. 10라운드 홀수 정순·짝수 역순, 탈락자 예정 차례 제외. 통행료·이벤트 손실로 골드가 부족하면 잔액만 지급하고 파산하며 땅 초기화. 정확히 0골드는 생존.
 - 생존자 1명 또는 40번째 예정 차례 완료 시 종료. 생존자는 골드+지역/건설 원가 총자산순, 동점 생존자만 추첨, 탈락자는 먼저 탈락한 순서로 하위 순위. 참가비 총액의 10% 수수료를 제외한 풀을 40/30/20/10% 지급(참가비 별도 반환 없음).
@@ -1061,12 +1119,13 @@ Status: VERIFIED
 - `!알림내용 내용`은 줄바꿈을 유지한 본문을 독립 데이터 파일에 저장한다.
 - 반복 예약의 활성 여부·실행 토큰·다음 발송 시각은 독립 데이터 파일에 저장하며 알림 내용 변경 시 다음 발송부터 새 본문을 사용한다.
 - `!알림정보`는 현재 문구와 저장된 예약 상태·남은 시간을 조회하고, 재컴파일 뒤 새 실행 컨텍스트가 예약을 인계할 때 실행 토큰을 갱신해 이전 타이머를 무효화한다.
-- `/알림리셋`은 실행 타이머를 해제하고 저장된 알림 문구·예약 상태·실행 토큰·다음 발송 시각을 초기화한 뒤 독립 데이터 파일을 한 번 저장한다.
+- `/알림리셋`은 알림 문구·예약 상태·실행 토큰·다음 발송 시각의 초기화 내용을 독립 파일에 먼저 저장하고 성공한 뒤 실행 타이머를 해제한다. 저장 실패 시 기존 정상 타이머를 유지한다.
 
 ## Notes
 
 - `NOTICE_CONFIG.operators`에서 운영자 계정을, `NOTICE_CONFIG.targetRooms`에서 전체 발송 대상 방을 관리한다.
 - 대상 방 발송과 반복 오류 보고는 기존 `noticeMsg`와 같은 `Api.replyRoom` 방식으로 처리한다.
+- `broadcastNotice`는 `Api.replyRoom`의 명시적 `false`와 예외를 실패로 집계하고 다음 방을 계속 처리한다. 반환값이 없는 기존 전송 환경의 동작은 유지한다. `replaceNoticeSchedule`은 새 예약의 저장 성공 뒤 기존 타이머를 해제·교체하며 저장 실패로 기존 정상 예약을 중지하지 않는다. 기존 발송 문구와 단일 예약 정책은 유지한다.
 - `!알림시작`은 즉시 1회 발송한 뒤 기존 예약 토큰을 무효화하고 하나의 70분 반복 예약만 유지한다.
 - `!알림초기화`는 실행 중인 모든 반복 예약을 해제하고, 즉시 발송 없이 70분 뒤부터 하나의 반복 예약으로 다시 시작한다.
 - `!알림정보`는 현재 저장된 알림 문구, 실제 저장된 반복 예약 상태, 다음 발송까지 남은 시·분·초를 표시한다.
@@ -1908,6 +1967,7 @@ Status: VERIFIED
 
 - Search in `main.js`: `/길드큐브`
 - Guard: exact usage command or two complete numeric arguments
+- Permission: actual members of the guild may use the cube with their own contribution.
 
 ## Files
 
@@ -2680,6 +2740,8 @@ Status: VERIFIED
 
 Status: VERIFIED
 
+- 수동 대전과 자동 일퀘 모두 신청자·상대 후보의 가방 최소 보유 수를 검사하지 않는다. 대표 장착과 신청자의 가방 상한 검사는 유지한다.
+
 - 정상 완료 보상은 `awardDailyBattlePoints`의 25,000,000P로 고정한다. 완료 보상의 야수의 본능 2배 계산·안내는 적용하지 않으며 기존 경험치·아이템·별도 약탈 효과와 횟수 정책은 유지한다.
 
 ## Command Anchors
@@ -2971,6 +3033,8 @@ Status: VERIFIED
 # /패키지리스트
 
 Status: VERIFIED
+
+- `buildPackageListMessage`는 기존 `📦 패키지 리스트` 제목 바로 뒤에 실제 `allsee`를 넣는다. 조회 진입에서 전체 본문을 `replier.reply`로 한 번 출력하며, 기존 번호·설명·구성·필터·권한을 유지한다. 다른 패키지 등록/사용 출력은 기존 `replyPackageContent` 분할을 유지한다.
 
 ## Command Anchors
 
@@ -5046,6 +5110,12 @@ Status: VERIFIED
 - 신규 방에서 모험을 시작하면 기존 가입 대기 파일에 `server`를 보존한다. 다른 방에서 `출발한다`를 입력해도 가입 완료 시 그 소속을 적용한다. 대기 소속이 없으면 가입 완료 방이 신규 방일 때만 해당 유입을 적용한다.
 - 회원 변경은 기존 진입 흐름에서 `filePath`에 저장하며 가입 완료는 기존 초기화·경량 출석 이관·가입 대기 제거 순서를 따른다. 헬퍼는 이미 로드한 회원 데이터만 변경하고 파일 IO가 없다. DEV는 기존 경로 컨텍스트를 사용한다.
 - 신규 방을 공통 공지·대승급 공지·출첵 시작 알림 대상에 추가한다. 레이드 공격·전체 초기화 허용방은 공성전·팻 테스트방으로 유지하며 운영 시작·종료는 모든 방에서 허용한다.
+
+## 호이서버7 신규 ROOM
+
+- `main.js`의 `room16`과 `roomToServer`는 `🍋 2030｜초면인데 반말 좀 할게 | 수다ㆍ보이스룸`을 기존 `호이서버7[2030]`에 연결한다.
+- `getSignupRoomServer`로 서버6·7 신규 유입 방을 구분하고, 미지정 회원 또는 가입 완료 시에만 기존 회원 저장 흐름으로 적용한다. `/모험시작`에서 기록한 유입은 다른 방에서 가입을 마쳐도 이어진다.
+- 공통 알림, 출석 시작 알림, `notice.js` 전체알림 대상에 추가한다. Info의 서버 집계와 레이드는 기존 서버7 소속값을 사용한다.
 - `node tools/test_room_server6_ingress.js`: 실제 가입·초기화·경량 출석 분기/함수를 합성 데이터로 실행해 7개 검증 그룹을 검증한다. 신규/기존 계정·반복 채팅·방 이동·일대일·DEV 분리·저장 실패·서버 순위 집계를 포함한다.
 
 ---
@@ -6064,8 +6134,9 @@ Status: VERIFIED
 ## Related Helpers
 
 - `loadJsonFile`
-- `initSweetHomeUser`
-- `generateCastleRanking`
+- `buildInfoCharmRanking`
+- `buildInfoCharmRankingRow`
+- `buildInfoCharmRanking`
 - `calculateCastleExp`
 - `getGuildContributionCubeMemberPercent`
 
@@ -6089,8 +6160,8 @@ Status: VERIFIED
 ## AI Notes
 
 - Castle-focused charm leaderboard that depends on loaded home data
-- `generateCastleRanking`은 명령 흐름에서 로드된 `petSkillData`를 받아 `calculateCastleExp`로 각 유저의 최종 매력을 한 번 계산한다. 펫스킬·홈뱃지·길드 큐브·레벨·퀘스트 보너스가 반영된 같은 값으로 정렬과 표시를 처리한다.
-- Re-check `initSweetHomeUser` when home normalization affects ranking totals
+- `buildInfoCharmRanking`은 각 유저의 현재 최종 매력을 한 번 계산해 같은 값으로 정렬·표시하며, 내 위치 → 바로 위 추월 목표 → 상위 3명 → allsee 뒤 4위부터 나머지 순서로 출력한다. 소유자와 펫 이름을 함께 표시한다.
+- 조회는 회원·펫·집 데이터를 변경하거나 저장하지 않는다.
 
 ---
 
@@ -6109,8 +6180,9 @@ Status: VERIFIED
 ## Related Helpers
 
 - `loadJsonFile`
-- `initSweetHomeUser`
-- `generateRaidRanking`
+- `buildInfoCharmRanking`
+- `buildInfoCharmRankingRow`
+- `buildInfoMonsterSlotRanking`
 - `calculateRaidExp`
 - `getGuildContributionCubeMemberPercent`
 
@@ -6134,10 +6206,12 @@ Status: VERIFIED
 ## AI Notes
 
 - Raid-focused charm leaderboard parallel to `/캐슬매력순위`
-- `generateRaidRanking`은 명령 흐름에서 로드된 `petSkillData`를 받아 `calculateRaidExp`로 각 유저의 최종 매력을 한 번 계산한다. 펫스킬·홈뱃지·길드 큐브·레벨·퀘스트 보너스가 반영된 같은 값으로 정렬과 표시를 처리한다.
+- `buildInfoCharmRanking`은 각 유저의 현재 최종 매력을 한 번 계산해 같은 값으로 정렬·표시하며, 내 위치 → 바로 위 추월 목표 → 상위 3명 → allsee 뒤 4위부터 나머지 순서로 출력한다. 소유자와 펫 이름을 함께 표시한다.
 - Good anchor when raid total calculations diverge from displayed pet/home state
 
 ---
+
+- `buildInfoMonsterSlotRanking`은 `data.member[sender].monsterSlot.region`(미생성 시 Lv.1), 레이드매력, 유효 강화, `ticketTierData.experienceBonus`로 현재 사냥터·다음 입장 목표·치명타·티어 경험치를 표시한다. 슬롯 지역 값이 유효하지 않으면 사냥터 영역을 생략하고 순위는 표시한다.
 
 # /가구통계
 
@@ -6464,10 +6538,11 @@ Status: VERIFIED
 ## Related Commands
 
 - `/가방거래등록 [가방번호] [갯수] [판매금액]`
-- `/미니펫거래등록 [미니펫가방번호] [갯수] [판매금액]`
-- `/가구거래등록 [가구가방번호] [갯수] [판매금액]`
-- `/스킬거래등록 [스킬가방번호] [갯수] [판매금액]`
+- `/미니펫거래등록 [미니펫가방번호] [판매금액]`
+- `/가구거래등록 [가구가방번호] [판매금액]`
+- `/스킬거래등록 [스킬가방번호] [판매금액]`
 - `/펜던트거래등록 [펜던트가방번호] [판매금액]`
+- `/보석거래등록 [보석가방번호] [판매금액]`
 - `자유시장거래`
 - `자유시장거래취소`
 - `/자유시장구매 [번호]`
@@ -6482,11 +6557,11 @@ Status: VERIFIED
 ## AI Notes
 
 - Free-market storage is isolated in `freeMarket.json`; item ownership still mutates the original owner/buyer storage files
-- Active listing numbers are display-order numbers from recent-first `/자유시장`; purchase confirmation stores the immutable listing id to avoid buying a shifted listing
+- 판매 관리는 판매번호를, 공개 구매는 대기 해제 시 발급한 구매번호를 사용한다. 구매 확정은 같은 매물과 구매번호를 다시 확인한다.
 - Registration and purchase commands show a confirmation UI first; `자유시장거래` re-runs validation before mutation, and `자유시장거래취소` clears the pending request
-- Mini-pet same-item matching includes name, emoji, grade, upgrade, battleExp, castleExp, and raidExp
+- 미니펫과 가구는 지정 가방 번호의 개체 한 개를 보관한다. 스킬북·펜던트·보석도 한 개만 등록하며 가방 아이템은 입력 수량을 사용한다.
 - Completed logs keep only sold trades, newest first, capped at 100 entries
-- Registration fees consume `🥕당근이세요?` immediately; cancel/force-cancel refunds the stored `carrotFee` only when the seller currently holds `자유시장회원권🏪`
+- 신규 등록은 무료이며 등록 완료 화면은 기존 판매 수수료율과 실제 판매 시작일을 표시한다.
 - Sale fee is paid by the seller from proceeds and recorded to the foundation ledger without paying the foundation captain account; base fee is 20%, and sellers holding `자유시장회원권🏪` use 10%
 - `/자유시장거래현황` displays the original completed trade price (`price`), while settlement still uses `sellerReceive`
 - `/자유시장거래현황` appends the logged member fee rate only when `memberFeeApplied: true`; old 5%/7% rows keep their recorded rate.
@@ -6496,9 +6571,9 @@ Status: VERIFIED
 - Free-market registration requires tier `킹` or higher; purchase re-checks that both buyer and seller are currently tier `킹` or higher before points or items move.
 - Free-market active listing-count limit is additive: base 1 + equipped `타고난 장사꾼📙` 2 + `자유시장회원권🏪` 7, so ticket-only allows 8 active listings and both active bonuses allow 10 active listings; listing quantity itself is not capped by this limit
 - `자유시장회원권🏪` checks tolerate bag-name suffixes such as parenthesized guide text
-- `/펜던트거래등록 [펜던트가방번호] [판매금액]` is handled before the common invalid registration usage guard so it does not require a quantity argument.
+- 여섯 등록 명령은 `parseFreeMarketRegistration`에서 인수 개수와 안전 정수를 공통 확인하며, 가방 아이템만 수량을 받는다.
 - `/펜던트거래등록 [펜던트가방번호] [판매금액]` now follows the same confirmation flow as other free-market registrations: confirmation message first, `자유시장거래` to register, `자유시장거래취소` to cancel.
-- Invalid `/가방거래등록`, `/미니펫거래등록`, `/가구거래등록`, `/스킬거래등록`, and malformed `/펜던트거래등록` input replies with the registration usage guide
+- Invalid `/가방거래등록`, `/미니펫거래등록`, `/가구거래등록`, `/스킬거래등록`, `/펜던트거래등록`, and `/보석거래등록` input replies with the registration usage guide and ALLSEE
 - Furniture listings display furniture charm as `(+n💕)[grade]` in free-market item text when payload furniture data exists
 
 # /탐
@@ -6578,9 +6653,9 @@ Status: VERIFIED
 - `/탐 [숫자]` 예약 안내와 `/지도`의 상단 성공확률·상세 수식 최종값은 `formatPercent1`로 소수점 둘째 자리에서 반올림해 소수점 한 자리까지 표시한다.
 - 일반·이벤트 탐험 예약 안내와 지도 상세의 펜던트 보너스는 `formatPendantPercent`로 표시해 소수점 계산 오차가 긴 숫자로 노출되지 않도록 한다. 공용 성공률 계산과 실제 정산 판정에는 표시용 반올림을 적용하지 않는다.
 - `doPetExploreInterval` uses the shared success-rate calculation immediately before consuming the selected probability-UP item and rolling the result, so premium, pendant, home-badge, and penalty values match the displayed formula and the final rate remains capped at 100%
-- 일반 광산 1~3에서 이벤트 던전 `E` 보상으로 전환되어도 성공률은 입장권 재확인까지 끝난 원래 광산 기준으로 계산하므로 `광산탐험가📙` 효과가 사라지지 않는다.
+- 현행 광산 1·2에서 이벤트 던전 `E` 보상으로 전환되어도 성공률은 입장권 재확인까지 끝난 원래 광산 기준으로 계산하므로 `광산탐험가📙` 효과가 사라지지 않는다.
 - `moveEventMineBetsToRandomMine` moves existing `/탐 0` participants to random regular mines 1~3 when `/펫탐험이벤트비활성화` runs
-- `getExploreTraitBonusPercent` applies `광산탐험가📙` only to `/탐 1~3`, `던전탐험가📙` only to `/탐 4~7` plus event guild raid `/탐 10`.
+- `getExploreTraitBonusPercent`는 `광산탐험가📙`를 표시 번호 1·2(내부 키 1·2)에, `던전탐험가📙`를 표시 번호 3·4(내부 키 4·5)에만 적용한다. 적용 지역에서 기존 성공률 보정 5를 반환한다.
 - The trait check must be based on the selected dungeon range first, so users with both `광산탐험가📙` and `던전탐험가📙` still receive the correct +5% for each range
 - Event mine slot `0` rewards `다이아광산박스💎(/다이아박스오픈)` and is shown above regular mines in `/지도` while active.
 - `/펫탐험이벤트활성화` and `/펫탐험이벤트비활성화` toggle `petExploreData.eventMine.active` and save `petExploreData`.
@@ -6927,6 +7002,10 @@ Status: VERIFIED
 ## Related Helpers
 - `isSealedVaultCommandMessage`
 - `isSealedVaultMutationCommandMessage`
+- `isSealedVaultRewardSettingWriteMessage`
+- `parseSealedVaultRewardSetting`
+- `buildSealedVaultRewardSettingMessage`
+- `buildSealedVaultRewardSettingError`
 - `runSealedVaultCommand`
 - `runSealedVaultOpen`
 - `drawSealedVaultWeightedReward`
@@ -6947,7 +7026,7 @@ Status: VERIFIED
 ## Save Flow
 - `/봉인금고오픈 [숫자]`는 요청 횟수만큼 `호이의 봉인금고🔒(/봉인금고오픈 숫자)`와 `해방의 열쇠🗝️(/봉인금고오픈 숫자)`를 모두 보유한 회원만 실행할 수 있다.
 - `/봉인금고오픈 [숫자]`는 1~100개의 봉인금고와 열쇠를 한 번에 사용하며, 각 회차를 순서대로 추첨한 뒤 두 아이템 차감·보상·누적 상태를 `member.json`에 한 번 저장한다.
-- 30번째 개봉마다 해당 회차의 일반·플래티넘·초대형 최종 보상을 2배 지급하고 부스터 누적을 초기화한다.
+- 기존 `GLOBAL_CONFIG.sealedVault.boosterCycle` 주기마다 해당 회차의 일반·플래티넘·초대형 최종 보상을 2배 지급하고 부스터 누적을 초기화한다.
 - 플래티넘이 199회 연속 나오지 않으면 200번째 개봉에서 플래티넘을 확정한다. 초대형 보상은 플래티넘 미등장 누적을 초기화하지 않는다.
 - 플래티넘과 초대형 보상은 정상 지급하고 저장 완료 후 전체 알림을 시도한다. 개인·전체 희귀 기록은 생성하지 않는다.
 - `/해방열쇠조합 [숫자]`는 열쇠 1개당 봉인금고 100개를 소모한다. 성공 결과에 사용자 체크랭크, 소모·획득 수량, 남은 호봉과 현재 열쇠 수량을 표시한다. `runSealedVaultKeyCombine`은 메모리만 변경하고 기존 명령 진입부에서 `member.json`에 한 번 저장한다. 재료 부족·0·계산 범위 초과는 차감하지 않고 후행 안내문이 붙은 입력은 실행하지 않는다.
@@ -6959,6 +7038,9 @@ Status: VERIFIED
 - 같은 아이템도 일반 획득분과 2배 부스터 적용분을 별도 합산해 일반 줄 다음에 `🔥2배` 줄을 표시한다. 플래티넘·초대형 전체 알림도 실제 최종 지급량과 부스터 적용 여부를 같은 기준으로 표시하며, 당첨 요약은 횟수를 함께 안내한다.
 - 플래티넘 금고에서 획득한 보상은 일반 보상과 별도로 합산하고 해당 보상 줄 바로 아래에 `└ 플래티넘 금고💎 당첨`을 표시한다. 2배 부스터가 함께 적용되면 최종 지급 수량 뒤의 `🔥2배` 표시도 유지한다.
 - 관리자 명령은 열쇠 지급·회수, 계정 상태 조회, 부스터·천장 누적 조정, 월별 초대형 보상 설정을 지원한다.
+- `/봉인금고보상설정`은 KST 이번 달 구성·사용법, `YYYY-MM`만 붙이면 해당 월 구성만 조회하며 저장하지 않는다. 자유 설정은 공식 아이템명 뒤 수량을 쉼표로 나열하고 마지막 쉼표를 허용한다. 품목 수 상한 없이 입력 순서를 유지하며, 전체 목록의 이름·중복·빈 항목·정수 수량 1~10억을 검사한 뒤 지정 월만 한 번 저장한다. 기존 숫자 3개 입력은 만능상자→홈뱃지 큐브→다이아상자 순서와 0 허용을 유지한다.
+- 공식 아이템 목록과 패키지는 설정 명령 진입점에서만 읽어 파서에 전달한다. 조회·명령 목록에서는 해당 파일을 추가로 읽지 않는다. 새 설정 입력도 기존 쓰기 잠금과 관리자 변경 이력·회원 저장 흐름을 사용한다.
+- `/봉인금고명령어`는 기존 `isMaster`를 통과한 호출자에게만 기획서 전체 목록을 표시하며, ADMIN의 기존 설정 권한은 유지한다. 실제 품목 지급·2배와 당첨 공지 함수는 그대로 사용한다. 저장된 보상이나 기본값이 비어 있거나 잘못됐거나 전부 0이면 원본은 보존하고 개봉 차감 전에 기존 미설정 안내로 중단한다.
 - `해방의 열쇠🗝️`는 가방 특수 아이템에 표시하며 판매·당근 거래를 막는다.
 - 데이터 변경 명령은 기존 회원 데이터 명령 단위 잠금과 저장 실패 롤백 흐름을 재사용한다.
 - 희귀 기록 조회 두 명령은 종료했다. 기존 개인/전체 `rareRecords`와 레이드 `serverRaidAccount.latest`는 `/데이터정리` 미리보기→확인 때만 `cleanupMemberRecordRedundancy`로 제거한다. 기존 백업/복구본은 별도로 열거나 정리하지 않으며 초기화·일반 명령·정산은 이 필드를 다시 만들지 않는다. 개봉·부스터·플래티넘 확정 진행도·월별 보상·관리자 이력·계정 ID·레이드 누적 전적·길드기부 영수증은 보존한다.
@@ -6971,6 +7053,8 @@ Status: VERIFIED
 - `/봉인금고부스터설정 [아이디] [숫자]`
 - `/봉인금고천장설정 [아이디] [숫자]`
 - `/봉인금고보상설정 [YYYY-MM] [만능상자] [홈뱃지큐브] [다이아상자]`
+- `/봉인금고보상설정 [YYYY-MM] 아이템명 수량, 아이템명 수량`
+- `/봉인금고명령어`
 
 ---
 
@@ -7977,8 +8061,9 @@ Status: VERIFIED
 - `/펜던트확률`
 - `/펜던트가방`
 - `/펜던트순위`
-- `/펜던트정보 [펜던트가방번호]`
+- `/펜던트정보 [펜던트가방번호]` → 본인 조회의 전체보기 아래에 남은 장착 공간을 표시한다. 빈 슬롯이 있으면 보석가방 원본을 읽어 실제 가방번호를 유지한 에메랄드 후보와 빈 슬롯별 명령을 안내한다. 일반방과 교육방이 같은 조회를 사용하며 자유시장 상세는 기존 공용 출력만 사용한다.
 - `/펜던트장착 [펜던트가방번호]`
+- `/펜던트보석장착 [펜던트번호] [슬롯번호] [보석가방번호]` → 기존 보석 확인·취소 명령. 펜던트는 0이 장착, 1 이상이 가방이다. 확인 시 계정 보석·접수 기록·`member_pet.json`을 함께 확정 게시한다.
 - `장착할래`
 - `생각해볼게`
 - `/펜던트해제`
@@ -8067,7 +8152,7 @@ Status: VERIFIED
 ## AI Notes
 
 - `/펜던트오픈`은 운영 제한 없이 사용할 수 있다.
-- `/펜던트장착 [번호]`는 장착 펜던트가 없으면 즉시 장착하고, 이미 장착 중이면 `장착할래` / `생각해볼게` 확인 단계를 거친다.
+- `/펜던트장착 [번호]`는 장착 펜던트가 없으면 즉시 장착하고, 이미 장착 중이면 `장착할래` / `생각해볼게` 확인 단계를 거친다. 보석이 박힌 펜던트는 소멸시키는 장착 교체·판매·재료 소모·정리에서 보호한다.
 - `/펜던트오픈` 결과 목록은 등급 내림차순으로 정렬하고 번호와 각 펜던트의 뽑기 확률을 함께 표시한다.
 - `/펜던트오픈` 결과는 5번째 항목부터 `allsee` 뒤에 표시한다.
 - `/펜던트오픈` 전체알림은 신화 이상 펜던트마다 1개씩 송출하고, 창세/창조처럼 1% 미만인 획득 확률도 소수점으로 보존해 함께 표시한다. 최상급+ `심판의 펜던트`는 전체알림에서 제외한다.
@@ -8841,7 +8926,7 @@ Status: VERIFIED
 - 같은 길드의 신규 동일 단계 선포는 준비 중 포함 한 건만 접수한다. 기존 초과 점령과 진행 전쟁은 임의 회수·취소하지 않는다. 마지막 경기 승리 시 이미 같은 단계가 차 있으면 `captureBlocked`로 점령만 차단하며 길드 점령/실패 보상 없이 기존 개인 참가 보상을 확정한다.
 - `/기습공격`은 무변경 조회, `/기습공격 숫자`만 실행한다. 현재 공격 대장·등록 자기 길드톡·점령0곳·상대 금광1~3·진행전쟁 없음·길드 KST 하루1회와 선포권을 검사한 뒤 50%를 한 번 판정한다. 공통 MQ·데이터 잠금·출석·정지 조건을 유지한다.
 - `applyGuildWarAmbush`는 기존 `applyGuildWarDeclarationTicket`을 사용한다. 성공·실패 모두 실제 선택한 권리와 기습1회를 소모한다. 지휘관 공용권 미소모·개인권 소진 후 충전권 경로·계정별 사용 이력은 유지한다. 기습 성공만 금광5억+큐브, 실패 길드보상/방어보상/3대3보상 없음. 시도자 첫 기습 개인1억은 회원 `guildWarRewards.ambush`의 KST 일자로 중복 차단한다.
-- 정찰·자폭 개인 보상은 각각 성공·실패1억/계정/일, 자폭50%·길드 하루2회이다. 기본 공격권5·정찰/자폭/진형 교체2회·군량미·추가권·방어 참여·아이템 발동/전투원 보상은 기존 흐름을 유지한다. `resetGuildWarDay`는 기습도 새 KST 주기에만 복구한다.
+- 정찰·자폭 개인 보상은 각각 성공·실패1억/계정/일, 자폭 첫 50%·둘째 30%·길드 하루2회이다. 기본 공격권5·정찰/자폭/진형 교체2회·군량미·추가권·방어 참여·아이템 발동/전투원 보상은 기존 흐름을 유지한다. `resetGuildWarDay`는 기습도 새 KST 주기에만 복구한다.
 - `buildGuildWarFormation` 제목에 실제 편성수/8칸, 기습 잔여·조건을 표시한다. 지도는 같은 상태로 상단 개수/번호와 하단 단계별 실제 개수를 산출한다. 초과 점령을 1/1로 숨기지 않는다. 요새는 전용 버프·아이템·시간 생산이 없다.
 - 지도 지역 행의 `· 금광 한도`·`· 핵심 광산 한도` 접미 문구는 표시하지 않는다. 잠금 아이콘·하단 점령 수와 실제 한도 검사·거절 안내는 유지한다.
 - `buildGuildWarRecords`는 최신5건 요약과 allsee 아래 나머지 요약만 표시한다. `/전쟁기록 고유번호`는 자기 등록 길드톡의 현재 길드 최근30건에서 한 건만 찾는다. 목록·상세·오류는 한 메시지, 자동 분할/페이지 명령 없음. 기록은 기존30건+미정산 개인보상 추가 보존, 현재 능력치로 과거를 재구성하지 않는다.
@@ -8961,3 +9046,109 @@ Status: VERIFIED
 - 펫스킬·다이아·미강석 세 광산은 같은 단계 합계1곳 한도·예약을 공유하며 미강석 보유도 요새 진격을 허용한다. 기습은 계속 금광1~3만 대상으로 한다.
 - 실제 공격 점령/무혈입성/방어 성공에만 기존 길드창고 `miniPet` 잔고에 강화석5개를 더한다. 실패·취소·한도 초과·자폭·단순 방어 참여에는 지급하지 않는다. 길드자금의 큐브 보정은 유지하며 강화석 수량은 보정하지 않는다.
 - `war.reward.miniPetStones`는 기존 전투/점령 고유번호와 함께 확정되어 중복 정산을 차단한다. 결과와 기록은 실제 지급 수량을 표시한다. 지도/가이드/선포·자폭 번호 안내는 1~8을 사용한다.
+
+
+# /길드서버이동 · /미니펫이름 · /미니펫외형 (2026-11-23)
+
+Status: VERIFIED
+
+- Files: `main.js`, `Info.js`(변경 명령 무응답 위임).
+- `/길드서버이동 길드명 서버`는 상단 2차 수정 절의 MASTER 지정 길드 이동을 적용한다. 옛 서버 단독 입력으로 실행자의 길드를 선택하지 않으며 개인 서버·길드원·창고·전쟁 기록은 유지한다.
+- `advanceMiniPetEdit`는 대표/보조 선택→입력→최종 확인을 처리한다. 기존 인자형도 선택·확인을 거친다. `miniPetEditSessions`는 환경·실제 계정 ID에 한 건만 유지하고 시작 방·그룹·닉네임을 검사한다. 선택 개체의 기존 `id`를 사용하며 식별값 없는 장착 개체에는 정상 명령 진입에서 `cosmeticId`를 한 번 부여한다. 기존 ID·능력치·수집 기록은 변경하지 않는다. 정렬 번호를 식별값으로 쓰지 않는다.
+- 최종 확인에서 장착 개체·이름/외형·입력값·재료를 재검증한다. 실제 장착/해제 명령은 `invalidateMiniPetEditTarget`로 이전 선택을 무효화한다. 이름은 기존 UTF-16 길이 4, 외형은 5 제한을 유지하고 유효한 결합 문자 전체를 저장한다. 숫자 이름은 허용하며 다른 명령·단축어는 입력값으로 사용하지 않는다.
+- 기존 `GLOBAL_CONFIG.miniPetCollection.confirmationTimeoutMs`의 60초를 사용한다. 0/취소·만료·미장착·동일 값·입력 오류·대상 교체·재료 부족은 차감하지 않는다. 새 변경 명령은 이전 미완료 변경을 대체한다. 선택·입력·재입력·부족·취소·완료 응답은 기획서 원문과 기존 문구만 사용한다.
+- 변경과 기존 변경권 1개 차감은 `publishAdventureMutation`으로 회원·펫·회원 분리 저장본을 확정 게시한다. 저장이 중단되면 기존 `adventureGrowthPending.json` 복구를 재사용하고 Info의 기존 게시 대기 검사가 부분 조회를 차단한다. 확정 전 오류는 미반영, 확정 원문 이후 중단은 재시작 시 같은 결과로 복구하며 중복 확인은 세션 제거로 재차감하지 않는다. 성공 응답은 게시 완료 후에만 보낸다.
+- 새 변경 시작 시 같은 방의 초기화·데이터 정리 숫자 대기를 해제한다. 실제 JSON 일괄 정리·변환은 추가하거나 실행하지 않는다. 신규 미니펫컬렉션 세트 패키지는 제외한다.
+
+## 패키지 실물·일괄 등록, 길드 성장, 모험가 보석 (2026-11-23)
+
+- ver_2.889 후속: `appendPackageAddCancelGuide`는 작성 중 응답·상태 조회에 기존 취소 안내를 한 번만 추가한다. 일반 입력 `취소`는 작성 계정·방·환경 검증 후 구성 파일 읽기 전에 상태만 종료한다. 접수별 응답 재사용과 최종 등록 저장은 유지한다.
+- 사용자 지정 미니펫의 명시 등급은 `isMiniPetCreationGrade`로 확인하며 기존 생성 명령처럼 뽑기 목록에 없는 비숫자 등급도 허용한다. 생성 권한·누락 옵션 확인·실물 지급은 유지한다. `/미니펫추가`의 가격·매력은 `parsePackageOptionInteger`로 올바른 천 단위 쉼표와 안전한 정수를 검증한다.
+- `replyAdventureGemResult`는 개봉 결과만 ALLSEE를 유지해 한 번 전송한다. 접수 재전달도 동일 경로이며 추첨·차감·저장을 다시 실행하지 않는다. 디버깅 모드에는 기존 확률표를 같은 메시지에 추가하며 일반 회차 초월 6%·100회 보장은 변경하지 않는다. 다른 보석 화면의 분할·대량 슬롯 전송은 유지한다.
+- `/보석정보`와 본인 `/펜던트정보`의 장착 보석은 항목 사이 빈 줄 한 줄, 후보는 줄바꿈 한 번을 적용한다. 두 목록에서 에메랄드 매력 줄은 공백 5칸을 유지한다. `/보석정보`의 슬롯추가 아이템 표시는 명령 괄호만 제거하고 저장 이름은 유지한다. 빈 슬롯 제목은 `💛 빈 슬롯 목록`, 각 고정 번호 행은 기존 `🔓 빈 슬롯`이다. `/펜던트가방`의 해제·내구도 안내는 사용자 재요청대로 목록 앞에 표시하고 6번 앞 ALLSEE는 유지한다.
+
+Status: VERIFIED
+
+- `/패키지추가시작`: 기존 관리자·방 제한 안에서 이름→설명→보상→미리보기→등록. 보상 1~4 의미 유지, 5 미니펫·6 가구·7 펜던트·8 혼합 일괄·9 지정 스킬·10 완성 보석. 실제 `itemList.json`의 `nonItems`/`untradableList`와 현재 상점·실물 정의를 전달하며 누락 옵션·수량, 동명 후보, 일괄 오류 항목만 보완한다. `splitPackageComposition`, `resolvePackageRewardInput`, `handlePackageActualFlowMessage` 사용. 빠른 추가·수정도 같은 검증기를 거친다.
+- 일괄 보상을 합산한 뒤 수정할 때 표시 번호와 편집 원본을 일치시킨다. `parsePackageOptionInteger`는 옵션의 잘못된 천 단위 쉼표를 거절하며, `normalizePackageLookup`·구성 분리는 이름 안의 쉼표를 보존한다. 기존 미니펫 `💞`·`(+강화💫)`·`(MAX💫)` 복사를 지원하고 실제 강화 표기를 재사용한다. `getPackageRewardEditChoices`는 실제 옵션이 있는 보상에만 옵션 편집을 제공한다. 최종 등록에서 정의가 바뀌면 새 미리보기 후 재확인한다. `/패키지사용` 수량의 `1000`·`1,000`은 같은 파서로 실행·레이드 예외를 판정한다.
+- `getPackageActualDefinitions`는 이미 읽은 정의와 기존 생성 권한(미니펫: 호이 남·주문기록방 봇, 가구: Admin/Master, 펜던트: Master)을 전달한다. `resolvePackageCustomRewardInput`은 명시한 사용자 지정 이름·실제 옵션만 공통 실물 규격으로 구성하며, 미니펫의 이름/외형 경계·가격 등 미확정 값은 기존 누락 옵션 단계에서 확인한다. `applyPackageActualInputResult`는 개별·후보·옵션 보완 결과를 같은 수량/추가 경로에 연결한다. 개별/일괄/빠른 등록·수정·최종 등록에 같은 권한을 적용하고, 사용 시에는 저장된 `custom: true` 구성의 필드·수량을 다시 검증해 일반 수령자도 확정 실물을 받는다. 과거 정의를 일괄 수정하지 않는다. 정식 이름 완전 일치를 공백 별칭보다 우선하며, 일반 아이템과 실물 표시가 같으면 종류 선택을 받는다.
+- `getPackageOptionDraft`의 후보에도 미입력 필드와 수량을 유지한다. 개별/일괄 후보 선택 후 실제 매력을 입력받으며, 이름만 있는 부분 표기에서도 정식 이름을 우선한다. 이미 완성된 펜던트 표기는 공통 검증기로 정규화해 빈 옵션 질문을 만들지 않는다. 입력 오류·저장 전 실패는 작성 상태를 보존하고, 등록 후 오류는 기존 등록 ID의 저장 결과 확인 경로를 유지한다.
+- `runPackageActualUseEntry`→`usePackageFromBag`→`grantPackageActualReward`: 패키지 N개에 구성품 N배, 모든 가방 초과 전량 수령. 실제 미니펫·가구·펜던트·보석은 새 개체 ID, 지정 스킬은 현재 유효 정의 수량 가산. 자동 장착·컬렉션·보석 추첨·천장·조합비·전체알림을 실행하지 않는다. 회원·분리 원본·변경된 각 가방·기존 `packageLog.json`을 `publishOperationalRows`로 함께 게시한다. 사용 접수 결과는 기존 1,000건 로그 보존 정책에 따라 재사용하며 신규 지급 실적을 더하지 않는다.
+- 220번 신규 목록·지급·재사용 차단. 원래 상품은 전용권 1개+미강석 1,000개인지 검증한 뒤 8종 실물+1,000개로, 전용권은 8종 실물만 공통 사용한다. 조회에서 JSON을 쓰지 않는다. `prepareLegacyMiniPackageMigration`은 실제 회원/시장 보관 수량을 확인하고 `/데이터정리` 미리보기 지문과 확인 실행에만 연결한다. 확인 시 220 자리와 다른 번호는 유지하고 보유 권리용 비공개 공통 정의를 연결한다. 기존 가방 키·수량·지급 기록은 보존하며 신규 판매 상품을 자동 등록하지 않는다.
+- 길드 레벨 22~30은 기존 누적 공헌 표 의미를 유지한다. 25·30은 길드창고 다이아 각 2,000개, 27은 달성 시점 소속 길드원 각 펫먹이 350,000개. `checkGuildLevelUp`의 길드별 최초 지급 표시와 회원 보상을 동일 게시로 확정한다. `/길드공헌`·관리자 공헌·`runOpenAll`의 두 진입에서 `buildGuildProgressPublicationRows`를 사용하며 기존 1~21 보상·인원 제한은 유지한다.
+- 길드 큐브는 길드장만 1~100회, 최대 700/700/2000/250의 0.1% 단위. 요청 전체 공헌을 사전 확인하되 최대치 조기 도달 시 실제 시도만 차감한다. Main/Info 효과 상한을 함께 변경하며 기존 옵션을 자동 상승시키지 않는다.
+- 보석 진입은 기존 게임 공통 제한 뒤의 `getAdventureGemRequest`→`runAdventureGemEntry`. 가방·정보/장착보석·확률·가이드, 최대 100회 뽑기, 슬롯추가, 장착/교체/조합 확인, 개인 판매/구간 판매를 처리한다. 가방 50·전 종류/등급 판매 2천만 포인트. 시작 정원 검사는 뽑기에만 적용하며 순차 100회 보장과 초과 전량 지급을 유지한다. 레벨 10당 슬롯+영구 추가칸, 고정 슬롯번호, 장착 귀속·교체 소멸, 같은 등급 루비+사파이어의 두 매력 계승을 적용한다.
+- `adventureGemAccount_<계정ID SHA256>.json`: 실제 개체·영구 추가칸·천장·최초 획득만 계정별 보관. `adventureGemReceipt_<동일 해시>.json`은 최근 20개 접수 결과. 실제 콜백 식별자가 없으면 기존 request 객체의 UUID를 재사용하며 새 정상 메시지를 시간으로 차단하지 않는다. 7인수 콜백을 유지한다. 확인은 계정/방/환경·60초·개체 서명 검증이며 새 시작이 기존 대상을 덮지 않는다. 변경 성공에서만 계정 원본과 회원 표시를 생성하고 조회·오류·취소·미리보기는 생성하지 않는다.
+- Main/Info `getAdventureGemSummary`는 현재 계정 원본과 요청/파일 지문/게시 revision 캐시를 사용한다. 캐슬·레이드 장비 합산에 한 번만 더하며 기존 % 적용 순서를 유지한다. `/레벨`, 교육7, 자유시장 등록/검색/구매/취소/가격 수정/기록과 `/글자수전체정리`에 연결한다. 정리에서는 강함순 앞 50개·장착분을 보존하고 초과분만 무보상 삭제한다.
+- `adventureGemNotices.json`은 초월 이상 실제 뽑기·천장·조합의 보석 1개별 공지 대기만 보관한다. 별도 Java 작업자에서 잠금 밖 전송, 방별 성공 기록·재시도, 전송 결과 불명확 시 자동 중복 전송을 막는다. 대량 슬롯 표시는 작은 묶음으로 생성해 별도 작업자에서 전송하고 같은 계정/방의 새 보석 요청은 이전 대량 출력을 중단한다. 컴파일 시 전체 보석·백업 파일을 읽지 않는다.
+
+## /펫스킬가이드 · /펫스킬가방 · /티어 · /교육 4~8
+
+Status: VERIFIED
+
+- `main.js`: `buildPetSkillGuideMessage`은 목차와 1~10 상세 원고를, `formatSkillBagMessage`는 가방 목록의 6번부터 전체보기를 출력한다. `buildMiniPetBagRenewedMessage`는 가방 상단에 미니펫 가이드 한 줄을 표시한다.
+- `buildCurrentTierWeaponStatus`는 현재 티어에 대응하는 정의와 실제 장착 스킬을 대조한다. `buildGmEducationManual`은 4~8장의 승인 원고를 표시한다.
+
+## /미니펫가이드 · 마스터 미니펫 강화
+
+Status: VERIFIED
+
+- `buildMiniPetNumberedGuideMessage`은 목차 및 1~13 상세를 표시한다. 일반 뽑기 확률은 `getMiniPetDrawGradeRates`를 뽑기·확률 조회와 공유한다.
+- `getMiniPetUpgradeMaxLevel`과 `getCharmGainFor`는 마스터 1,000강과 목표 단계별 상승량을 결정한다. `runMiniPetUpgradeOnce`는 대표 0, 보조 00, 가방 번호에서 실제 대상에 동일 규칙을 적용한다.
+
+## 자유시장 구매 대기·공개 구매번호
+
+Status: VERIFIED
+
+- `addFreeMarketListing`과 실제 가격 변경은 새 구매 대기를 시작한다. 기존 활성 매물은 가격수정 전까지 종전 번호와 구매 가능 상태를 유지한다.
+- `/리셋` 완료 시 `advanceFreeMarketPurchaseReset`이 등록·수정일 뒤 두 번째 한국 날짜를 확인한다. 리셋 일자와 새 공개 구매번호는 `freeMarket.json`에 함께 저장된다.
+- `/자유시장구매`는 현재 공개번호로 요청하고 확정 시에도 대기 상태와 같은 번호를 검사한다. 가격수정·취소는 계속 판매번호를 사용한다.
+- 메인은 구매 가능 상품의 카테고리별 개당 최저가 3건과 구매 대기 전체를 최신 등록순으로 표시한다. 검색은 기존 필터와 전체 결과를 사용한다.
+
+---
+
+# /슬롯 · /슬롯사냥터 · /득템오픈 · /몬스터슬롯가이드
+
+Status: VERIFIED
+
+## Files
+
+- main.js (명령·계산·저장·가이드)
+- Info.js (레이드매력순위의 선택 지역 요약)
+
+## Related Helpers
+
+- getMonsterSlotRequest, getMonsterSlotState, executeMonsterSlotRequest
+- applyMonsterSlotHunt, classifyMonsterSlot, pickMonsterSlotWeighted, scaleMonsterSlotInteger
+- applyMonsterSlotBox, grantMonsterSlotItem
+- buildMonsterSlotRegions, buildMonsterSlotResult, buildMonsterSlotLocked, buildMonsterSlotJackpotNotice
+- buildAdventureLevelUpMessage (사냥 결과 뒤 공통 레벨업 안내)
+- blockMatzangFieldCommand, deliverMonsterSlotHuntReply, rememberMonsterSlotEvent
+- sendMonsterSlotJackpotNotice (방별 전송과 실패 기록)
+- calculateRaidExp, calculateEffectivePetUpgradeLevel, calculateCriticalDamage
+- getTierExperienceBonus, addMemberExperienceWithTierBonus (배율 전 티어 합산 후 excludeTierBonus=true), applyAdventureExperienceBooster
+
+## Data Usage
+
+- GLOBAL_CONFIG.monsterSlot: 사냥터 19·몬스터 95·추첨·보상·가이드 원고
+- data.member[sender].monsterSlot: version, day, region, used, fever, notices, receipts, 선택적 pendingReply
+- data.member[sender].point / exp / lv / adventureStats / boostercnt / diamond / bag
+- 펫·집·길드·스킬은 입장 매력·공격 계산용 조회만 수행
+
+## Save Flow
+
+- response의 명령 진입점에서 기존 환경 경로로 자료를 로드하고 회원 한 명의 사본에서 계산한다. 신규 파일·별도 저장 경로 없음.
+- 유효한 이동·사냥·상자 개봉의 회원 변경은 saveJsonFile(data, filePath)으로 게시한다. 사냥은 결과와 레벨업 안내도 같은 저장에 포함한다. 계산·저장 실패 시 원래 회원 객체로 복구하고 기존 저장 트랜잭션 실패를 전파한다.
+- 지급 확정 후 사냥 결과와 레벨업 안내를 순서대로 전송하고, 전송 진행 상태를 따로 저장한다. 실패는 진단 로그에 남기며 다음 /슬롯은 남은 응답을 전송한다. 이때 추가 보상·판수 차감은 없고, 자정이 지나도 미전송 응답은 유지한다.
+- 잭팟 알림은 지급을 확정한 회차에 방별로 전송한다. 실패한 방을 진단 로그에 남기고 나머지 방에 계속 전송한다. 선택적 이벤트 ID의 최근 처리 기록은 중복 실행을 막으며 ID 없는 7인수 레거시 콜백도 사용 가능하다.
+- 조회·가이드·오입력·입장 거절·판수 소진은 슬롯 재화·상태를 저장하지 않는다. 슬롯 닉네임과 출석 안내는 읽기 전용 길드 조회를 사용한다. 공통 전처리의 기존 저장은 별도이다.
+- 맞짱필드 전투 중에는 슬롯 처리 전에 기존 명령 제한을 적용한다.
+
+## Rules
+
+- 기본 일반5/프리미엄6, used 기준으로 활성화 시 남은 1판만 추가. 지정 호이 남만 기본판 제한 예외. 피버부터 사용하며 피버판은 재발동하지 않는다.
+- KST 게임일 변경 시 기본 사용량·피버·상위 이동 안내만 초기화, 선택 지역·선택적 처리 기록 유지.
+- 포인트는 공격 D의2%를 먼저 버림 → 결과별 최소·배수 → 선택 지역 배율을 한 번 적용하고 버림.
+- 경험치는 기본+티어 → 지역 배율 → 버림 → 기존 가호·레벨업. 직접 드롭·상자1%·기본판 피버2%는 각각 독립 추첨.
+- 다이아 상자 보상은 기존 diamond 잔액, 가호는 기존 가방 아이템에 지급한다. 개봉은 경험치·충전 가호·판수를 사용하지 않는다.
+- 가이드 목차·1·7 전체 노출, 2·3·4·5·6·8·9·10은 제목 직후 allsee. 교육9는 12챕터 안에서 안내만 추가하며 실제 실행은 완료 조건이 아니다.
