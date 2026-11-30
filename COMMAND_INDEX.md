@@ -125,7 +125,7 @@ Status: VERIFIED
 - GLOBAL_CONFIG.guildWar.supply는 개인 포인트 200,000,000·군량미5·전환단위100을 정의한다. 회원의 guildSupplyDay를 getVaultRobberyDay 기준으로 확인하므로 회원 데이터 이관·길드 이동·편성 변경·재시작·동일 주기 초기화로 재지원할 수 없다. helpers에서 신규 IO를 하지 않는다.
 - getGuildWarSupplyRice는 war24.guilds[gid].supplyRice 부재만0으로 읽고 손상은 오류로 전파한다. 합산값의 몫은 calculateGuildWarExtraTickets로 기존 정규화된 큰 정수 문자열 extraTickets에 더하고 나머지는 보존한다. 기존 적립량은 축소하지 않으며 실물 아이템·개인 선포권·기본권·지휘관권을 지급/차감/복구하지 않는다. 기존 일일/관리자 초기화는 군량미와 추가권을 유지한다.
 - 회원 지원 기록·개인 포인트·길드 군량미·추가권은 publishGuildWar(data, guildData, true)로 기존 회원/길드 게시·복구 범위에 함께 저장한 뒤 응답한다. 저장 전 오류는 성공 응답 없이 중단하고 기존 롤백/재시작 복구를 따르며, 성공 응답 실패 후 재입력도 회원 기록으로 중복 차단한다.
-- getGuildWarSupplyMembers는 정찰·자폭·공격3·방어3 중 아무 역할도 없는 고유 현재 길드원을 계산한다. 일반 직책은 보존한다. /길드전쟁 통합 지도에서 길드 군량미 진행률을 표시한다. 보급 기능·전쟁편성 명단은 유지한다. /전쟁편성은 기존 번호·능력치·8칸·allsee를 유지하고 미편성 명단을 오늘 지원 완료/가능 보급대 명단으로 바꾼다. /전쟁지도는 2026-11-16부터 /길드전쟁과 같은 지도를 출력한다. /길드전쟁가이드와 별칭 /전쟁가이드는 같은 본문을 출력한다. 신규 선포는 60초 준비와 8초 간격을 사용하며 저장된 진행 전쟁은 기존 시간표를 유지한다.
+- getGuildWarSupplyMembers는 정찰·자폭·공격3·방어3 중 아무 역할도 없는 고유 현재 길드원을 계산한다. 일반 직책은 보존한다. /길드전쟁 통합 지도에서 길드 군량미 진행률을 표시한다. 보급 기능·전쟁편성 명단은 유지한다. /전쟁편성은 기존 번호·능력치·8칸·allsee를 유지하고 미편성 명단을 오늘 지원 완료/가능 보급대 명단으로 바꾼다. /전쟁지도는 2026-11-16부터 /길드전쟁과 같은 지도를 출력한다. /길드전쟁가이드와 별칭 /전쟁가이드는 번호 생략 시 같은 목차, 1~14번 입력 시 같은 항목 한 개를 출력한다. 목차·5·12·13은 전체 노출, 나머지는 원고의 [ALLSEE] 위치에서 접으며 잘못된 인자는 가이드 전용 사용법을 표시한다. 신규 선포는 60초 준비와 8초 간격을 사용하며 저장된 진행 전쟁은 기존 시간표를 유지한다.
 
 ## 길드 전투 아이템 기부·사용처 (2026-11-12, ver_2.832)
 
@@ -6128,8 +6128,9 @@ Status: VERIFIED
 ## Related Helpers
 
 - `loadJsonFile`
-- `initSweetHomeUser`
-- `generateCastleRanking`
+- `buildInfoCharmRanking`
+- `buildInfoCharmRankingRow`
+- `buildInfoCharmRanking`
 - `calculateCastleExp`
 - `getGuildContributionCubeMemberPercent`
 
@@ -6153,8 +6154,8 @@ Status: VERIFIED
 ## AI Notes
 
 - Castle-focused charm leaderboard that depends on loaded home data
-- `generateCastleRanking`은 명령 흐름에서 로드된 `petSkillData`를 받아 `calculateCastleExp`로 각 유저의 최종 매력을 한 번 계산한다. 펫스킬·홈뱃지·길드 큐브·레벨·퀘스트 보너스가 반영된 같은 값으로 정렬과 표시를 처리한다.
-- Re-check `initSweetHomeUser` when home normalization affects ranking totals
+- `buildInfoCharmRanking`은 각 유저의 현재 최종 매력을 한 번 계산해 같은 값으로 정렬·표시하며, 내 위치 → 바로 위 추월 목표 → 상위 3명 → allsee 뒤 4위부터 나머지 순서로 출력한다. 소유자와 펫 이름을 함께 표시한다.
+- 조회는 회원·펫·집 데이터를 변경하거나 저장하지 않는다.
 
 ---
 
@@ -6173,8 +6174,9 @@ Status: VERIFIED
 ## Related Helpers
 
 - `loadJsonFile`
-- `initSweetHomeUser`
-- `generateRaidRanking`
+- `buildInfoCharmRanking`
+- `buildInfoCharmRankingRow`
+- `buildInfoMonsterSlotRanking`
 - `calculateRaidExp`
 - `getGuildContributionCubeMemberPercent`
 
@@ -6198,10 +6200,12 @@ Status: VERIFIED
 ## AI Notes
 
 - Raid-focused charm leaderboard parallel to `/캐슬매력순위`
-- `generateRaidRanking`은 명령 흐름에서 로드된 `petSkillData`를 받아 `calculateRaidExp`로 각 유저의 최종 매력을 한 번 계산한다. 펫스킬·홈뱃지·길드 큐브·레벨·퀘스트 보너스가 반영된 같은 값으로 정렬과 표시를 처리한다.
+- `buildInfoCharmRanking`은 각 유저의 현재 최종 매력을 한 번 계산해 같은 값으로 정렬·표시하며, 내 위치 → 바로 위 추월 목표 → 상위 3명 → allsee 뒤 4위부터 나머지 순서로 출력한다. 소유자와 펫 이름을 함께 표시한다.
 - Good anchor when raid total calculations diverge from displayed pet/home state
 
 ---
+
+- `buildInfoMonsterSlotRanking`은 `data.member[sender].monsterSlot.region`(미생성 시 Lv.1), 레이드매력, 유효 강화, `ticketTierData.experienceBonus`로 현재 사냥터·다음 입장 목표·치명타·티어 경험치를 읽기만 한다.
 
 # /가구통계
 
@@ -9094,3 +9098,46 @@ Status: VERIFIED
 - `/리셋` 완료 시 `advanceFreeMarketPurchaseReset`이 등록·수정일 뒤 두 번째 한국 날짜를 확인한다. 리셋 일자와 새 공개 구매번호는 `freeMarket.json`에 함께 저장된다.
 - `/자유시장구매`는 현재 공개번호로 요청하고 확정 시에도 대기 상태와 같은 번호를 검사한다. 가격수정·취소는 계속 판매번호를 사용한다.
 - 메인은 구매 가능 상품의 카테고리별 개당 최저가 3건과 구매 대기 전체를 최신 등록순으로 표시한다. 검색은 기존 필터와 전체 결과를 사용한다.
+
+---
+
+# /슬롯 · /슬롯사냥터 · /득템오픈 · /몬스터슬롯가이드
+
+Status: VERIFIED
+
+## Files
+
+- main.js (명령·계산·저장·가이드)
+- Info.js (레이드매력순위의 선택 지역 요약)
+
+## Related Helpers
+
+- getMonsterSlotRequest, getMonsterSlotState, executeMonsterSlotRequest
+- applyMonsterSlotHunt, classifyMonsterSlot, pickMonsterSlotWeighted, scaleMonsterSlotInteger
+- applyMonsterSlotBox, grantMonsterSlotItem
+- buildMonsterSlotRegions, buildMonsterSlotResult, buildMonsterSlotLocked, buildMonsterSlotJackpotNotice
+- calculateRaidExp, calculateEffectivePetUpgradeLevel, calculateCriticalDamage
+- getTierExperienceBonus, addMemberExperienceWithTierBonus (배율 전 티어 합산 후 excludeTierBonus=true), applyAdventureExperienceBooster
+
+## Data Usage
+
+- GLOBAL_CONFIG.monsterSlot: 사냥터 19·몬스터 95·추첨·보상·가이드 원고
+- data.member[sender].monsterSlot: version, day, region, used, fever, notices, receipts
+- data.member[sender].point / exp / lv / adventureStats / boostercnt / diamond / bag
+- 펫·집·길드·스킬은 입장 매력·공격 계산용 조회만 수행
+
+## Save Flow
+
+- response의 명령 진입점에서 기존 환경 경로로 자료를 로드하고 회원 한 명의 사본에서 계산한다. 신규 파일·별도 저장 경로 없음.
+- 유효한 이동·사냥·상자 개봉만 saveJsonFile(data, filePath) 한 번으로 회원 변경을 게시한다. 계산·저장 실패 시 원래 회원 객체로 복구하고 기존 저장 트랜잭션 실패를 전파한다.
+- 저장 확정 후 응답·잭팟 알림을 전송한다. 전달된 선택적 이벤트 ID의 최근 처리 기록은 중복 실행을 막으며, ID 없는 7인수 레거시 콜백도 사용 가능하다.
+- 조회·가이드·오입력·입장 거절·판수 소진은 슬롯 재화·상태를 저장하지 않는다. 공통 전처리의 기존 저장은 별도이다.
+
+## Rules
+
+- 기본 일반5/프리미엄6, used 기준으로 활성화 시 남은 1판만 추가. 지정 호이 남만 기본판 제한 예외. 피버부터 사용하며 피버판은 재발동하지 않는다.
+- KST 게임일 변경 시 기본 사용량·피버·상위 이동 안내만 초기화, 선택 지역·선택적 처리 기록 유지.
+- 포인트는 공격 D의2%를 먼저 버림 → 결과별 최소·배수 → 선택 지역 배율을 한 번 적용하고 버림.
+- 경험치는 기본+티어 → 지역 배율 → 버림 → 기존 가호·레벨업. 직접 드롭·상자1%·기본판 피버2%는 각각 독립 추첨.
+- 다이아 상자 보상은 기존 diamond 잔액, 가호는 기존 가방 아이템에 지급한다. 개봉은 경험치·충전 가호·판수를 사용하지 않는다.
+- 가이드 목차·1·7 전체 노출, 2·3·4·5·6·8·9·10은 제목 직후 allsee. 교육9는 12챕터 안에서 안내만 추가하며 실제 실행은 완료 조건이 아니다.
