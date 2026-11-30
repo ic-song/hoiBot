@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "2.912"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "2.913"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -5336,24 +5336,41 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
         if (runGuildWarEntry(ctx, sender, room, msg, replier, Date.now(), data, request.callbackEvent)) return;
         var monsterSlotRequest = getMonsterSlotRequest(msg);
         if (monsterSlotRequest) {
+            var monsterSlotNow = Date.now();
+            if (blockMatzangFieldCommand(data.matzangField, sender, msg, replier, monsterSlotNow)) return;
             if (!data.member[sender]) { replier.reply("먼저 /모험시작을 진행해주세요."); return; }
             var monsterSlotPets = loadJsonFile(memberPetPath), monsterSlotGuilds = loadJsonFile(guildPath);
             if (!hasAttendedToday(data, sender) && !isAttendanceFreeCommand(msg, sender)) { replier.reply(buildAttendanceRequiredMessage(data, monsterSlotPets, monsterSlotGuilds, sender, true)); return; }
             if (monsterSlotRequest.kind !== "guide" && monsterSlotRequest.kind !== "invalid" && (!monsterSlotPets[sender] || !monsterSlotPets[sender].petname)) { replier.reply("모험 시작과 펫 생성을 완료한 뒤 참여해주세요."); return; }
-            var monsterSlotHomes = monsterSlotRequest.kind === "guide" || monsterSlotRequest.kind === "invalid" || monsterSlotRequest.kind === "open" ? null : loadJsonFile(homeDataFile);
-            var monsterSlotSkills = monsterSlotHomes ? loadJsonFile(petSkillDataPath) : null;
             var monsterSlotOriginal = data.member[sender], monsterSlotResult;
+            var monsterSlotRecovering = monsterSlotRequest.kind === "hunt" && monsterSlotOriginal.monsterSlot && monsterSlotOriginal.monsterSlot.pendingReply !== undefined;
+            var monsterSlotHomes = monsterSlotRecovering || monsterSlotRequest.kind === "guide" || monsterSlotRequest.kind === "invalid" || monsterSlotRequest.kind === "open" ? null : loadJsonFile(homeDataFile);
+            var monsterSlotSkills = monsterSlotHomes ? loadJsonFile(petSkillDataPath) : null;
+            var monsterSlotEventId = getServerRaidEventId(request.callbackEvent);
             data.member[sender] = JSON.parse(JSON.stringify(monsterSlotOriginal)); // 계산·검증 실패는 원래 회원 객체로 복구
             try {
-                monsterSlotResult = executeMonsterSlotRequest(data, monsterSlotPets, monsterSlotHomes, monsterSlotGuilds, monsterSlotSkills, sender, checkRank(data, monsterSlotPets, monsterSlotGuilds, sender, true), monsterSlotRequest, Date.now(), getServerRaidEventId(request.callbackEvent));
+                monsterSlotResult = executeMonsterSlotRequest(data, monsterSlotPets, monsterSlotHomes, monsterSlotGuilds, monsterSlotSkills, sender, checkRank(data, monsterSlotPets, monsterSlotGuilds, sender, true), monsterSlotRequest, monsterSlotNow, monsterSlotEventId);
                 if (monsterSlotResult.changed) saveJsonFile(data, filePath);
                 else data.member[sender] = monsterSlotOriginal;
             } catch (monsterSlotError) { data.member[sender] = monsterSlotOriginal; throw monsterSlotError; }
             if (monsterSlotResult.changed) { endDataSaveTransaction(); beginDataSaveTransaction(); } // 지급 확정 후 전송 오류로 보상·판수를 되돌리지 않음
-            try { if (!monsterSlotResult.silent) replier.reply(monsterSlotResult.text); }
-            catch (monsterSlotReplyError) { debuggerLog("[몬스터 슬롯 결과 전송 실패] " + monsterSlotReplyError); }
-            try { if (monsterSlotResult.levelUpMessage) replier.reply(monsterSlotResult.levelUpMessage); }
-            catch (monsterSlotLevelUpError) { debuggerLog("[몬스터 슬롯 레벨업 안내 전송 실패] " + monsterSlotLevelUpError); }
+            if (monsterSlotResult.pendingReply) {
+                var monsterSlotRemainingReply = deliverMonsterSlotHuntReply(replier, monsterSlotResult.pendingReply);
+                if (monsterSlotRemainingReply !== monsterSlotResult.pendingReply) {
+                    var monsterSlotSaved = data.member[sender].monsterSlot;
+                    var monsterSlotReplyState = getMonsterSlotState(data.member[sender], getVaultRobberyDay(monsterSlotNow));
+                    if (monsterSlotRemainingReply) monsterSlotReplyState.pendingReply = monsterSlotRemainingReply;
+                    else delete monsterSlotReplyState.pendingReply;
+                    rememberMonsterSlotEvent(monsterSlotReplyState, monsterSlotEventId);
+                    data.member[sender].monsterSlot = monsterSlotReplyState;
+                    try { saveJsonFile(data, filePath); }
+                    catch (monsterSlotDeliverySaveError) {
+                        data.member[sender].monsterSlot = monsterSlotSaved;
+                        rollbackDataSaveTransaction();
+                        debuggerLog("[ERROR : 몬스터 슬롯 응답 상태 저장 실패] " + monsterSlotDeliverySaveError);
+                    }
+                }
+            } else if (!monsterSlotResult.silent) replyMonsterSlotSafely(replier, monsterSlotResult.text, "결과");
             if (monsterSlotResult.notice) sendMonsterSlotJackpotNotice(monsterSlotResult.notice, getNoticeTargetRooms(ctx));
             return;
         }
@@ -6424,17 +6441,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
             matzangField.restUntil = 0;
             saveJsonFile(data, filePath);
         }
-        var isMatzangOperator = isMaster(sender) || isAdmin(sender) || sender === "오픈채팅봇"; // 맞짱필드 운영 명령 사용 가능 대상
-        var isMatzangOperatorCommand = (isMatzangOperator && isMatzangOperatorCommandMessage(msg)) || isCastleSiegeRoomOperatorCommand(sender, msg) || isGlobalOperatorCommandAllowed(sender, msg); // 운영자에게만 허용할 관리 명령 여부
-        if (matzangField.active && !matzangField.resting && !isMatzangOperatorCommand && !isMatzangAllowedDuringFieldCommand(msg)) {
-            if (msg.indexOf("/") === 0 || isMatzangBlockedPlainCommandAlias(msg)) {
-                replier.reply(
-                    "👊 맞짱필드 진행 중에는 맞짱 관련 명령어만 사용할 수 있습니다.\n\n" +
-                    "허용 명령어: /참여(ㅊㅇ), /맞짱(ㅁㅁ), /맞짱필드목록, /맞짱순위"
-                );
-            }
-            return;
-        }
+        if (blockMatzangFieldCommand(matzangField, sender, msg, replier, Date.now())) return;
         if (msg === "/인형전체초기화") {
             if (!isMaster(sender)) {
                 replier.reply("❌ MASTER만 사용할 수 있는 명령어입니다.");
@@ -31685,6 +31692,20 @@ function isGuildTerritoryAllowedDuringWarCommand(msg) {
 function isGuildTerritoryBlockedDuringWarCommand(msg) {
     if (typeof msg !== "string") return false;
     return !isGuildTerritoryAllowedDuringWarCommand(msg);
+}
+
+// 전투 중인 맞짱필드에 기존 명령 허용 기준과 차단 응답을 적용하는 함수
+function blockMatzangFieldCommand(field, sender, msg, replier, now) {
+    if (!field || field.active !== true) return false;
+    if (field.resting === true && !(typeof field.restUntil === "number" && field.restUntil && now >= field.restUntil)) return false;
+    var operator = isMaster(sender) || isAdmin(sender) || sender === "오픈채팅봇";
+    if ((operator && isMatzangOperatorCommandMessage(msg)) || isCastleSiegeRoomOperatorCommand(sender, msg) ||
+        isGlobalOperatorCommandAllowed(sender, msg) || isMatzangAllowedDuringFieldCommand(msg)) return false;
+    if (msg.indexOf("/") === 0 || isMatzangBlockedPlainCommandAlias(msg)) {
+        replier.reply("👊 맞짱필드 진행 중에는 맞짱 관련 명령어만 사용할 수 있습니다.\n\n" +
+            "허용 명령어: /참여(ㅊㅇ), /맞짱(ㅁㅁ), /맞짱필드목록, /맞짱순위");
+    }
+    return true;
 }
 
 // 맞짱필드 진행 중 허용되는 맞짱 관련 명령어인지 확인하는 함수
@@ -71629,7 +71650,7 @@ function runGuildWarEntry(ctx, sender, room, msg, replier, now, data, callbackEv
     if (request.kind === "reconInvalid") { replier.reply("사용법: /정찰 길드전쟁번호 (0~9) · 예: /정찰 2"); return true; }
     var guildData = loadJsonFile(guildPath);
     var directReply = replier;
-    var directNickname = data && data.member && data.member[sender] ? checkRank(data, null, guildData, sender) : sender;
+    var directNickname = data && data.member && data.member[sender] ? checkRank(data, null, guildData, sender, request.kind === "guide") : sender;
     replier = { reply: function (text) { return directReply.reply((request.kind === "main" || request.kind === "map" || request.kind === "formation" ? "" : buildGuildWarDirectHeader(directNickname)) + text); } };
     if (request.kind === "attackFormationInvalid") { replier.reply("❌ 공격 편성은 길드원 번호 3개만 입력해주세요.\n/전쟁공격편성 번호 번호 번호"); return true; }
     if (request.kind === "supplyInvalid") { replier.reply("❌ 보급 지원은 수량 없이 /길드보급으로 입력해주세요."); return true; }
@@ -74142,8 +74163,21 @@ function getMonsterSlotState(member, day) {
     if (saved.day > day || saved.region < 1 || saved.region > GLOBAL_CONFIG.monsterSlot.regions.length || saved.receipts.length > GLOBAL_CONFIG.monsterSlot.receiptLimit) throw new Error("몬스터 슬롯 날짜·사냥터 원본 확인 필요");
     for (var i = 0; i < saved.notices.length; i++) if (typeof saved.notices[i] !== "string") throw new Error("몬스터 슬롯 안내 원본 확인 필요");
     for (var j = 0; j < saved.receipts.length; j++) if (typeof saved.receipts[j] !== "string" || !saved.receipts[j]) throw new Error("몬스터 슬롯 처리 기록 확인 필요");
-    return { version: 1, day: day, region: saved.region, used: saved.day === day ? saved.used : 0, fever: saved.day === day ? saved.fever : 0,
+    var state = { version: 1, day: day, region: saved.region, used: saved.day === day ? saved.used : 0, fever: saved.day === day ? saved.fever : 0,
         notices: saved.day === day ? saved.notices.slice() : [], receipts: saved.receipts.slice() };
+    if (saved.pendingReply !== undefined) {
+        var pending = saved.pendingReply;
+        if (!pending || typeof pending.text !== "string" || typeof pending.levelUpMessage !== "string" || (!pending.text && !pending.levelUpMessage)) throw new Error("몬스터 슬롯 응답 원본 확인 필요");
+        state.pendingReply = pending;
+    }
+    return state;
+}
+
+// 슬롯 명령의 콜백 ID를 제한된 최근 처리 기록에 남기는 함수
+function rememberMonsterSlotEvent(state, eventId) {
+    if (!eventId || state.receipts.indexOf(eventId) !== -1) return;
+    state.receipts.push(eventId);
+    if (state.receipts.length > GLOBAL_CONFIG.monsterSlot.receiptLimit) state.receipts.shift();
 }
 
 // 현재 매력으로 입장 가능한 최고 사냥터 번호를 반환하는 함수
@@ -74339,6 +74373,24 @@ function sendMonsterSlotJackpotNotice(message, rooms) {
     }
 }
 
+// 슬롯 응답의 반환 실패와 예외를 운영 진단에 남기는 함수
+function replyMonsterSlotSafely(replier, message, label) {
+    try {
+        if (replier.reply(message) !== false) return true;
+        debuggerLog("[ERROR : 몬스터 슬롯 " + label + " 전송 실패]");
+    } catch (error) {
+        debuggerLog("[ERROR : 몬스터 슬롯 " + label + " 전송 실패] " + error);
+    }
+    return false;
+}
+
+// 먼저 결과를 보내고 아직 전송하지 못한 안내만 남기는 함수
+function deliverMonsterSlotHuntReply(replier, pending) {
+    if (pending.text && !replyMonsterSlotSafely(replier, pending.text, "결과")) return pending;
+    if (!pending.levelUpMessage || replyMonsterSlotSafely(replier, pending.levelUpMessage, "레벨업 안내")) return null;
+    return pending.text ? { text: "", levelUpMessage: pending.levelUpMessage } : pending;
+}
+
 // 잘못된 슬롯 입력에 실행 없이 필요한 사용법만 표시하는 함수
 function buildMonsterSlotUsage(command) {
     if (command === "슬롯사냥터") return "1~19번 중 원하는 번호를 입력해주세요.\n예: /슬롯사냥터 10";
@@ -74352,10 +74404,11 @@ function executeMonsterSlotRequest(data, pets, homes, guilds, skills, user, nick
     if (request.kind === "invalid") return { changed: false, text: buildMonsterSlotUsage(request.command) };
     if (request.kind === "guide") return { changed: false, text: (premium ? cfg.premiumHeader : "") + cfg.guides[request.no].split("{nickname}").join("[" + nickname + "] 님").replace(/\/\/ALLSEE/g, allsee) };
     var state = getMonsterSlotState(data.member[user], getVaultRobberyDay(now));
+    if (request.kind === "hunt" && state.pendingReply) return { changed: false, pendingReply: state.pendingReply };
     if (eventId && state.receipts.indexOf(eventId) !== -1) return { changed: false, silent: true };
     var raid = request.kind === "open" ? 0 : calculateRaidExp(user, data, pets, homes, skills, false, guilds);
     requireMonsterSlotInteger(raid);
-    var result, text, notice = null, levelUpMessage = "";
+    var result, text, notice = null;
     if (request.kind === "regions") return { changed: false, text: buildMonsterSlotRegions(nickname, premium, state, raid) };
     if (request.kind === "move") {
         var region = cfg.regions[request.no - 1];
@@ -74378,9 +74431,9 @@ function executeMonsterSlotRequest(data, pets, homes, guilds, skills, user, nick
         result = applyMonsterSlotHunt(data, user, state, raid, damage, getTierExperienceBonus(data, user), premium, Math.random);
         result.critical = critical.critical;
         text = buildMonsterSlotResult(data, user, nickname, result, pets[user], effective);
-        levelUpMessage = buildAdventureLevelUpMessage(data, pets, guilds, user, result.experience.levelUps, nickname);
+        state.pendingReply = { text: text, levelUpMessage: buildAdventureLevelUpMessage(data, pets, guilds, user, result.experience.levelUps, nickname) };
         if (result.grade === 3) notice = buildMonsterSlotJackpotNotice(nickname, result);
     }
-    if (eventId) { state.receipts.push(eventId); if (state.receipts.length > cfg.receiptLimit) state.receipts.shift(); }
-    return { changed: true, text: text, notice: notice, levelUpMessage: levelUpMessage };
+    rememberMonsterSlotEvent(state, eventId);
+    return { changed: true, text: text, notice: notice, pendingReply: request.kind === "hunt" ? state.pendingReply : null };
 }

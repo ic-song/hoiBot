@@ -5136,7 +5136,8 @@ function buildInfoCharmRanking(petData, data, homeData, guildData, petSkillData,
     }
     if (raidMode && data.member[sender] && pet) {
         var raid = position >= 0 ? rows[position].score : calculateRaidExp(sender, data, petData, homeData, petSkillData, false, guildData);
-        text += "\n" + buildInfoMonsterSlotRanking(data.member[sender], pet, raid, calculateEffectivePetUpgradeLevel(sender, data, petData));
+        var slotRanking = buildInfoMonsterSlotRanking(data.member[sender], pet, raid, calculateEffectivePetUpgradeLevel(sender, data, petData));
+        if (slotRanking) text += "\n" + slotRanking;
     }
     text += "━━━━━━━━━━━━\n";
     for (var i = 0; i < Math.min(3, rows.length); i++) text += buildInfoCharmRankingRow(rows[i], i + 1, data, petData, guildData, raidMode) + "\n";
@@ -5154,7 +5155,7 @@ function buildInfoCharmRankingRow(row, rank, data, petData, guildData, raidMode)
 // 회원의 선택 사냥터와 다음 입장 목표·유효 치명타·티어 경험치를 읽기만 하는 함수
 function buildInfoMonsterSlotRanking(member, pet, raid, effectiveUpgrade) {
     var cfg = GLOBAL_CONFIG.monsterSlot, saved = member.monsterSlot, no = saved === undefined ? 1 : saved && saved.region;
-    if (saved !== undefined && (!saved || saved.version !== 1 || typeof no !== "number" || Math.floor(no) !== no || no < 1 || no > cfg.regions.length)) throw new Error("몬스터 슬롯 사냥터 원본 확인 필요");
+    if (saved !== undefined && (!saved || saved.version !== 1 || typeof no !== "number" || Math.floor(no) !== no || no < 1 || no > cfg.regions.length)) return "";
     var region = cfg.regions[no - 1], highest = 1; // 선택 지역과 최고 입장 가능 지역은 서로 구분
     for (var i = 1; i < cfg.regions.length; i++) if (raid >= cfg.regions[i].minimum) highest = i + 1;
     var text = "📍 선택 사냥터: " + region.name + " Lv" + no + "." + (raid < region.minimum ? " · 입장 불가" : "") + "\n🅟 포인트 ×" + (no * cfg.pointStep / cfg.pointScale).toFixed(1) + "🔺 · 📊 경험치 ×" + ((cfg.experienceStart + (no - 1) * cfg.experienceStep) / cfg.experienceScale).toFixed(2) + "🔺\n";
