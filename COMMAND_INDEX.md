@@ -9170,7 +9170,7 @@ Status: VERIFIED
 - 개인 진행: trialTower.json.user, punchRankData.json.member, currencyLog.json.user, attendanceLight.json.users, adventureQuestHistory.json.users, miniPetRobberyHistory.json.users의 대상.
 - 펫탐험: petExploreData.json의 userBet·autoFixedDungeon·record·recentResults. 펫홈 댓글/핀: petHomeComments.json의 comments·pinnedComments. 소셜/알림/방문: petHomeActivityData.json의 alerts·recentVisitors·petHomeSocial. 모두 대상 키만 복원한다.
 - 인형: dollIndex.json과 dollRecords_0~15.json의 users[대상]. GM 교육(gmEducation.json), 드라마(howolDrama.json), 주사위 개인 진행(miniGameState.json.dice.users)은 고정 계정 ID 키로 복원한다.
-- 길드: guildData.json에서 기준 길드의 두 회원 행, 개인 공격 횟수·성장/전투 스냅샷·war24 개인 권리만 복원한다. 길드 전체 레벨·재산·전쟁 및 다른 회원은 유지한다.
+- 길드: guildData.json에서 기준 길드의 두 회원 행만 복원한다. territoryWar·war24의 개인 선포/공격 사용량·공용 권리·성장/전투 스냅샷 등 공유 전쟁 진행 기록과 길드 전체 레벨·재산·다른 회원은 현재 값으로 유지한다.
 - 계정 전용 파일: 두 ID의 halloweenAccount 및 SHA-256 파일명의 adventureGemAccount/adventureGemReceipt. 기준에 없던 전용 파일은 제거하고 보석 캐시 버전을 갱신한다.
 - 자유시장: 현재 두 계정 판매 등록을 기준 시점 판매 보관분으로 복원한다. 이미 완료된 거래번호는 재사용하지 않고 새 번호로 보관 물품을 복구하며 다른 판매자와 completedLogs는 보존한다.
 - 저장 진입: 명령 흐름·데이터 공통 잠금 → 전체 원문 검증/차이 계산 → accountRecoveryBefore.json 원본 보존 → accountRecoveryPending.json 확정 결과 → recoverAccountRecoveryPublication → accountRecoveryDone.json 마지막 게시. 확정 이후 재시작/저장 실패는 동일 결과를 재게시하며 중복 처벌하지 않는다.
