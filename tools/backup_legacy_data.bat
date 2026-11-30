@@ -2,8 +2,8 @@
 chcp 65001 > nul
 setlocal EnableExtensions EnableDelayedExpansion
 
-if not defined ADB_EXE set "ADB_EXE=C:\LDPlayer\LDPlayer9\adb.exe"
-if not defined TARGET_ADB_DEVICE set "TARGET_ADB_DEVICE=auto"
+set "ADB_EXE=C:\LDPlayer\LDPlayer9\adb.exe"
+set "TARGET_ADB_DEVICE=auto"
 set "REMOTE_DATA_DIR=/storage/emulated/0/호이랜드"
 set "PROD_BRANCH=feature/prod"
 set "WORK_BRANCH=feature/hoi"
@@ -42,13 +42,8 @@ set "GIT_STATUS_FILE=%TEMP%\hoibot_git_status_%RUN_TS%_%RANDOM%.txt"
 
 echo [1/7] Git 사전 안전 확인
 echo ------------------------------------------------------------
-set "CURRENT_BRANCH="
 for /f "delims=" %%b in ('git branch --show-current') do set "CURRENT_BRANCH=%%b"
-if "!HOI_BACKUP_ISOLATED!"=="1" (
-    if defined CURRENT_BRANCH goto FAIL_SOURCE_BRANCH
-) else (
-    if not "!CURRENT_BRANCH!"=="%PROD_BRANCH%" if not "!CURRENT_BRANCH!"=="%WORK_BRANCH%" goto FAIL_SOURCE_BRANCH
-)
+if not "!CURRENT_BRANCH!"=="%PROD_BRANCH%" if not "!CURRENT_BRANCH!"=="%WORK_BRANCH%" goto FAIL_SOURCE_BRANCH
 
 git status --porcelain=v1 --untracked-files=all > "%GIT_STATUS_FILE%"
 if errorlevel 1 goto FAIL_GIT_STATUS
@@ -172,7 +167,6 @@ echo [7/7] 동일 commit을 %PROD_BRANCH%에 반영 및 원격 검증
 echo ------------------------------------------------------------
 git fetch origin %PROD_BRANCH%
 if errorlevel 1 goto FAIL_GIT_AFTER_DATA
-if "!HOI_BACKUP_ISOLATED!"=="1" goto REFLECT_PROD_ISOLATED
 git switch %PROD_BRANCH%
 if errorlevel 1 goto FAIL_PROD_SWITCH
 git merge --ff-only origin/%PROD_BRANCH%
@@ -181,24 +175,11 @@ git merge --ff-only !SNAPSHOT_COMMIT!
 if errorlevel 1 goto FAIL_PROD_REFLECT
 git push origin %PROD_BRANCH%
 if errorlevel 1 goto FAIL_PROD_PUSH
-goto VERIFY_PROD
-
-:REFLECT_PROD_ISOLATED
-rem Keep the operator's production checkout unchanged and reject concurrent remote changes.
-git merge-base --is-ancestor origin/%PROD_BRANCH% !SNAPSHOT_COMMIT!
-if errorlevel 1 goto FAIL_PROD_REFLECT
-git push origin !SNAPSHOT_COMMIT!:refs/heads/%PROD_BRANCH%
-if errorlevel 1 goto FAIL_PROD_PUSH
-
-:VERIFY_PROD
 git fetch origin %PROD_BRANCH%
 if errorlevel 1 goto FAIL_GIT_AFTER_DATA
 for /f %%h in ('git rev-parse origin/%PROD_BRANCH%') do set "REMOTE_PROD_HEAD=%%h"
 if /i not "!SNAPSHOT_COMMIT!"=="!REMOTE_PROD_HEAD!" goto FAIL_PROD_VERIFY
-if "!DATA_CHANGED!"=="0" (
-    if "!HOI_BACKUP_ISOLATED!"=="1" git switch --detach !SNAPSHOT_COMMIT! > nul 2>&1
-    git branch -d %SOURCE_BRANCH% > nul 2>&1
-)
+if "!DATA_CHANGED!"=="0" git branch -d %SOURCE_BRANCH% > nul 2>&1
 echo [OK] origin/%PROD_BRANCH% = !SNAPSHOT_COMMIT!
 goto SUCCESS
 
@@ -216,7 +197,7 @@ echo ============================================================
 echo  SUCCESS - 운영 데이터 pull + PROD 반영 완료
 echo ============================================================
 echo  내려받은 파일: !PULL_COUNT!개
-if not "!HOI_BACKUP_ISOLATED!"=="1" echo  대상 data: !LOCAL_DATA_DIR!
+echo  대상 data: !LOCAL_DATA_DIR!
 echo  source/prod commit: !SNAPSHOT_COMMIT!
 echo ============================================================
 goto SUCCESS_END
@@ -327,10 +308,10 @@ echo 운영 원본과 DB는 변경하지 않았습니다.
 if defined PULL_ROOT if exist "%PULL_ROOT%\" echo TEMP 진단 경로: !PULL_ROOT!
 if defined INCOMING_DIR if exist "%INCOMING_DIR%\" echo 교체 후보 보존 경로: !INCOMING_DIR!
 if "%DID_PUSHD%"=="1" popd > nul 2>&1
-if not "!HOI_BACKUP_ISOLATED!"=="1" pause
+pause
 exit /b 1
 
 :SUCCESS_END
 if "%DID_PUSHD%"=="1" popd > nul 2>&1
-if not "!HOI_BACKUP_ISOLATED!"=="1" pause
+pause
 exit /b 0
