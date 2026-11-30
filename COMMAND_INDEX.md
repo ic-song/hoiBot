@@ -9122,6 +9122,7 @@ Status: VERIFIED
 - applyMonsterSlotHunt, classifyMonsterSlot, pickMonsterSlotWeighted, scaleMonsterSlotInteger
 - applyMonsterSlotBox, grantMonsterSlotItem
 - buildMonsterSlotRegions, buildMonsterSlotResult, buildMonsterSlotLocked, buildMonsterSlotJackpotNotice
+- buildAdventureLevelUpMessage (사냥 결과 뒤 공통 레벨업 안내)
 - sendMonsterSlotJackpotNotice (방별 전송과 실패 기록)
 - calculateRaidExp, calculateEffectivePetUpgradeLevel, calculateCriticalDamage
 - getTierExperienceBonus, addMemberExperienceWithTierBonus (배율 전 티어 합산 후 excludeTierBonus=true), applyAdventureExperienceBooster
@@ -9137,7 +9138,7 @@ Status: VERIFIED
 
 - response의 명령 진입점에서 기존 환경 경로로 자료를 로드하고 회원 한 명의 사본에서 계산한다. 신규 파일·별도 저장 경로 없음.
 - 유효한 이동·사냥·상자 개봉만 saveJsonFile(data, filePath) 한 번으로 회원 변경을 게시한다. 계산·저장 실패 시 원래 회원 객체로 복구하고 기존 저장 트랜잭션 실패를 전파한다.
-- 저장 확정 후 응답·잭팟 알림을 전송한다. 방별 알림 전송이 실패해도 다른 방에 계속 전송하고 실패한 방을 진단 로그에 남긴다. 전달된 선택적 이벤트 ID의 최근 처리 기록은 중복 실행을 막으며, ID 없는 7인수 레거시 콜백도 사용 가능하다.
+- 저장 확정 후 사냥 결과, 레벨업 안내(발생 시), 잭팟 알림(당첨 시) 순으로 전송한다. 방별 알림 전송이 실패해도 다른 방에 계속 전송하고 실패한 방을 진단 로그에 남긴다. 전달된 선택적 이벤트 ID의 최근 처리 기록은 중복 실행을 막으며, ID 없는 7인수 레거시 콜백도 사용 가능하다.
 - 조회·가이드·오입력·입장 거절·판수 소진은 슬롯 재화·상태를 저장하지 않는다. 슬롯 닉네임과 출석 안내는 읽기 전용 길드 조회를 사용한다. 공통 전처리의 기존 저장은 별도이다.
 
 ## Rules
