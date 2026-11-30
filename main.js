@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "2.915"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "2.916"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -30944,17 +30944,18 @@ function buildAccountRecoveryPlan(baseline, originals) {
     for (var i = 0; i < specs.length; i++) {
         var spec = specs[i], saved = baseline.files[i], original = originals[spec.name];
         if (!saved || saved.name !== spec.name || typeof original !== "string" && original !== null) throw new Error("계정 복구 원본 목록 불일치");
-        fingerprintRows.push([spec.name, original]);
         var current = original === null ? null : parseJsonContent(original, spec.name);
         if (original !== null && (!current || typeof current !== "object" || Array.isArray(current))) throw new Error("계정 복구 원본 형식 오류: " + spec.name);
         var changed = false, next = current;
         if (spec.whole) {
+            fingerprintRows.push([spec.name, current]); // 두 계정 전용 파일만 전체 비교
             if (typeof saved.exists !== "boolean" || saved.exists && (!saved.value || typeof saved.value !== "object" || Array.isArray(saved.value))) throw new Error("계정 복구 전용 파일 형식 오류");
             next = saved.exists ? saved.value : null;
             changed = JSON.stringify(current) !== JSON.stringify(next);
             if (changed) changes.push(spec.name + " · " + describeAccountRecoveryChange(current === null ? undefined : current, next === null ? undefined : next));
         } else if (spec.market) {
             if (!current || !Array.isArray(current.listings)) throw new Error("자유시장 원본 형식 오류");
+            fingerprintRows.push([spec.name, current.listings.filter(function (listing) { return listing && config.targets.indexOf(listing.seller) !== -1; })]);
             var originalListings = JSON.stringify(current.listings); // 완료 거래는 보존하고 판매 보관분만 기준 상태로 복원
             restoreAccountRecoveryListings(current, saved.listings);
             changed = originalListings !== JSON.stringify(current.listings);
@@ -30967,9 +30968,13 @@ function buildAccountRecoveryPlan(baseline, originals) {
                 var key = keyMode === "id" ? identity.id : keyMode === "dollarId" ? "$" + identity.id : identity.name;
                 var entry = saved.entries[entryIndex++];
                 if (!entry || entry.key !== key || JSON.stringify(entry.path) !== JSON.stringify(spec.maps[m]) || typeof entry.exists !== "boolean") throw new Error("계정 복구 항목 대상 불일치");
-                if (!current) { if (entry.exists || spec.name === "member.json") throw new Error("계정 복구 현재 파일 누락: " + spec.name); continue; }
+                if (!current) {
+                    if (entry.exists || spec.name === "member.json") throw new Error("계정 복구 현재 파일 누락: " + spec.name);
+                    fingerprintRows.push([spec.name, spec.maps[m], key, false, null]); continue;
+                }
                 var map = getAccountRecoveryMap(current, spec.maps[m], false), before = map && Object.prototype.hasOwnProperty.call(map, key) ? map[key] : undefined;
                 if (!map && entry.exists) throw new Error("계정 복구 현재 저장 맵 누락: " + spec.name);
+                fingerprintRows.push([spec.name, spec.maps[m], key, before !== undefined, before]); // 다른 회원·전역 저장은 확인을 무효화하지 않음
                 if (spec.name === "member.json") {
                     if (!before || !entry.exists || before.join !== identity.join || !before.serverRaidAccount || before.serverRaidAccount.id !== identity.id) throw new Error("현재 계정과 복구 기준의 고정 ID 불일치: " + identity.name);
                     if ((before.guild && before.guild.id || "") !== identity.guildId || (before.guild && before.guild.role || "") !== (entry.value.guild && entry.value.guild.role || "")) throw new Error("계정 복구 전 길드 소속·직책 확인 필요: " + identity.name);
