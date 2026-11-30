@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "2.909"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "2.910"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -172,8 +172,8 @@ const PET_SKILL_LIST = [
     { name: "구원", grade: "B", rate: 2.3, effect: "시련의탑 50% 확률로 순간 매력 50만 지원" },
     { name: "나 혼자만 레벨업", grade: "B", rate: 2.3, openable: false, showUnopenableRate: true, retired: true, collectionEligible: false, effect: "레벨 리뉴얼로 폐지되어 효과가 종료되었습니다.\n※펫스킬오픈으로 획득 불가" },
     { name: "헌터", grade: "B", rate: 2.4, effect: "/미니펫대전 시 7% 확률로 미니펫뽑기 1개 획득" },
-    { name: "광산탐험가", grade: "B", rate: 2.5, effect: "펫강화/친밀도/행운 탐험 성공확률 5% 상승" },
-    { name: "던전탐험가", grade: "B", rate: 2.5, effect: "전도르/양계장/땅문서/샵오픈 탐험 성공확률 5% 상승" },
+    { name: "광산탐험가", grade: "B", rate: 2.5, effect: "펫강화/친밀도 탐험 성공확률 5% 상승" },
+    { name: "던전탐험가", grade: "B", rate: 2.5, effect: "전도르/양계장 탐험 성공확률 5% 상승" },
     { name: "무쌍신화", grade: "B", rate: 0.9195, equipComment: "슈슉..슈슈슉..챙..챙..챙!", equipCommentNoColon: true, effect: "펫무쌍 대회 시작 시 개인 공격 횟수가 1회 증가합니다." },
     { name: "인플루언서", grade: "B", rate: 2.0, followerBonus: 1000, equipComment: "여러분 안녕 이건 뒷광고 ㄴㄴ 내돈내산이야루~", equipCommentNoColon: true, effect: "팔로워가 1,000명 증가합니다.\n셀럽 스킬과 중복 적용할 수 있습니다.\n펫스킬을 해제하면 증가한 팔로워 1,000명은 회수됩니다." },
     { name: "큐피드의 활", grade: "B", rate: 1.5, raidExp: 250000, castleExp: 250000, effect: "상대의 마음을 단번에 사로잡는 사랑의 활입니다.\n장착 시 레이드매력 25만과 캐슬매력 25만, 총 종합매력 50만을 획득합니다.\n펫스킬을 해제하면 지급된 매력은 회수됩니다.\n※ 종합매력 상승 펫스킬은 중복 착용이 가능합니다." },
@@ -832,6 +832,7 @@ const room11 = "🎇3040, 도파민 디스코팡팡🎇";
 const room12 = "🎀30대,주파수가 맞는 사이🌙,보룸 수다 벙 반말";
 const room14 = "🐶30대 반말방💞친목🐩봇,보룸,수다,벙🎤";
 const room15 = "🚨 30대 반말방｜도파민 폭주구역 💣🔥";
+const room16 = "🍋 2030｜초면인데 반말 좀 할게 | 수다ㆍ보이스룸";
 const room90 = "호이월드 GM 관리자방";
 const room91 = "통합스텝";
 const room92 = "서버관리자";
@@ -852,7 +853,13 @@ roomToServer[room11] = "호이서버4[3040]";
 roomToServer[room12] = "벨라서버2[30]";
 roomToServer[room14] = "호이서버1[30]";
 roomToServer[room15] = "호이서버6[30]";
+roomToServer[room16] = "호이서버7[2030]";
 roomToServer[room90] = "호이월드 운영진[GM]";
+
+// 일반 채팅과 가입 시작 때 미지정 소속을 결정하는 단체방의 서버를 반환하는 함수
+function getSignupRoomServer(room, isGroupChat) {
+    return isGroupChat === true && (room === room15 || room === room16) ? roomToServer[room] : "";
+}
 
 // 이미 생성된 회원의 미지정 소속만 유입 서버로 지정하는 함수
 function assignUnspecifiedMemberServer(data, user, server) {
@@ -6013,7 +6020,8 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
             Object.defineProperty(data, "__adventureRecordContext", { value: { store: adventureDeletionStore, text: adventureDeletionText, deletion: true }, configurable: true, enumerable: false });
         }
         var pointShopBootstrapChanged = syncStoneBoxShopItems(data); // 돌멩이 단가와 상자 가격 동기화
-        var incomingServerChanged = room === room15 && isGroupChat === true && assignUnspecifiedMemberServer(data, sender, roomToServer[room]); // 신규 방은 짧은 일반 채팅에서도 미지정 소속을 결정
+        var incomingRoomServer = getSignupRoomServer(room, isGroupChat); // 미지정 회원과 신규 가입에 사용할 방의 소속
+        var incomingServerChanged = assignUnspecifiedMemberServer(data, sender, incomingRoomServer);
         if (pointShopBootstrapChanged || incomingServerChanged) saveJsonFile(data, filePath);
         var guestMentReplies = isGroupChat === true && !data.member[sender] ? getPremiumMentReplies(data, sender, request.msg, request.callbackEvent, ctx) : null;
         if (!data.member[sender] && (isPlainChatInput(msg) || guestMentReplies)) {
@@ -6208,7 +6216,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     return;
                 }
                 adventureOnboardingData.users[sender] = { stage: "WAIT_START", startedAt: formatDateTime(new Date()) };
-                if (room === room15 && isGroupChat === true) adventureOnboardingData.users[sender].server = roomToServer[room];
+                if (incomingRoomServer) adventureOnboardingData.users[sender].server = incomingRoomServer;
                 saveJsonFile(adventureOnboardingData, adventureOnboardingPath);
                 replier.reply(buildAdventureStartMessage(sender));
                 return;
@@ -6228,7 +6236,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     return;
                 }
                 initializeMember(sender, data, petData);
-                var signupIncomingServer = preMemberOnboarding.server === roomToServer[room15] ? preMemberOnboarding.server : (room === room15 && isGroupChat === true ? roomToServer[room] : ""); // 모험 시작 방에서 정한 유입을 가입 완료까지 유지
+                var signupIncomingServer = preMemberOnboarding.server === roomToServer[room15] || preMemberOnboarding.server === roomToServer[room16] ? preMemberOnboarding.server : incomingRoomServer; // 시작할 때 확정한 소속을 가입 완료까지 유지
                 if (signupIncomingServer) assignUnspecifiedMemberServer(data, sender, signupIncomingServer);
                 data.member[sender].agree = true;
                 data.member[sender].adventureOnboarding = createAdventureOnboardingMemberState();
@@ -34048,7 +34056,7 @@ function resetServerRaid(data, generation) {
 
 // 등록된 일반 운영방과 기존 운영방의 공지 대상을 반환하는 함수
 function getNoticeTargetRooms(ctx) {
-    return ctx.isDev ? [isDebuggerFlag ? testRoom : room8] : [room1, room2, room3, room5, room6, room7, room8, room11, room12, room15, room90];
+    return ctx.isDev ? [isDebuggerFlag ? testRoom : room8] : [room1, room2, room3, room5, room6, room7, room8, room11, room12, room15, room16, room90];
 }
 
 // 공지방과 입력방을 중복 제외한 발송 대기 상태를 추가하는 함수
@@ -40213,7 +40221,7 @@ function resetAttendance(petData, data, replier) {
     }
     data.attend_list = []; // 오늘 출석 목록 초기화
     replier.reply("출첵시작! 리셋 완료");
-    const rooms = [room1, room2, room3, testRoom, room5, room6, room7, room11, room12, room15];
+    const rooms = [room1, room2, room3, testRoom, room5, room6, room7, room11, room12, room15, room16];
     const checkinMessage = "출석체크가 시작 되었습니다!\nㅊㅊ 가즈아!!";
     rooms.forEach((room) => Api.replyRoom(room, checkinMessage));
 }
@@ -42496,7 +42504,7 @@ function noticeMsgExceptRoom(msg, originRoom) {
         if (devRoom !== originRoom) Api.replyRoom(devRoom, ctx.header(msg));
         return;
     }
-    var rooms = [room1, room2, room3, room5, room6, room7, room8, room11, room12, room15, room90];
+    var rooms = getNoticeTargetRooms(ctx);
     for (var i = 0; i < rooms.length; i++) {
         if (rooms[i] !== originRoom) Api.replyRoom(rooms[i], msg);
     }
@@ -64710,17 +64718,18 @@ function buildPetExploreStatusMessage(data, petData, homeData, guildData, petSki
 
 
 
+// 현재 지도에 남은 광산·던전에만 탐험가 스킬 효과를 적용하는 함수
 function getExploreTraitBonusPercent(petSkillData, user, dungeonKey) {
     if (!dungeonKey) return 0;
     dungeonKey = String(dungeonKey);
 
-    // 광산(1~3): 펫강화/친밀도/행운
-    if (isRegularMineExploreSlot(dungeonKey)) {
+    // 표시 1·2번은 기존 펫강화·친밀도 광산 키 1·2를 사용한다.
+    if (dungeonKey === "1" || dungeonKey === "2") {
         return hasPetSkill(petSkillData, user, "광산탐험가") ? 5 : 0;
     }
 
-    // 던전(4~7, 10): 전도르/양계장/땅문서/샵오픈/길드레이드
-    if (isRegularDungeonExploreSlot(dungeonKey) || dungeonKey === "10") {
+    // 표시 3·4번은 기존 전도르·양계장 던전 키 4·5를 사용한다.
+    if (dungeonKey === "4" || dungeonKey === "5") {
         return hasPetSkill(petSkillData, user, "던전탐험가") ? 5 : 0;
     }
 

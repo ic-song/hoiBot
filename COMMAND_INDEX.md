@@ -5110,6 +5110,12 @@ Status: VERIFIED
 - 신규 방에서 모험을 시작하면 기존 가입 대기 파일에 `server`를 보존한다. 다른 방에서 `출발한다`를 입력해도 가입 완료 시 그 소속을 적용한다. 대기 소속이 없으면 가입 완료 방이 신규 방일 때만 해당 유입을 적용한다.
 - 회원 변경은 기존 진입 흐름에서 `filePath`에 저장하며 가입 완료는 기존 초기화·경량 출석 이관·가입 대기 제거 순서를 따른다. 헬퍼는 이미 로드한 회원 데이터만 변경하고 파일 IO가 없다. DEV는 기존 경로 컨텍스트를 사용한다.
 - 신규 방을 공통 공지·대승급 공지·출첵 시작 알림 대상에 추가한다. 레이드 공격·전체 초기화 허용방은 공성전·팻 테스트방으로 유지하며 운영 시작·종료는 모든 방에서 허용한다.
+
+## 호이서버7 신규 ROOM
+
+- `main.js`의 `room16`과 `roomToServer`는 `🍋 2030｜초면인데 반말 좀 할게 | 수다ㆍ보이스룸`을 기존 `호이서버7[2030]`에 연결한다.
+- `getSignupRoomServer`로 서버6·7 신규 유입 방을 구분하고, 미지정 회원 또는 가입 완료 시에만 기존 회원 저장 흐름으로 적용한다. `/모험시작`에서 기록한 유입은 다른 방에서 가입을 마쳐도 이어진다.
+- 공통 알림, 출석 시작 알림, `notice.js` 전체알림 대상에 추가한다. Info의 서버 집계와 레이드는 기존 서버7 소속값을 사용한다.
 - `node tools/test_room_server6_ingress.js`: 실제 가입·초기화·경량 출석 분기/함수를 합성 데이터로 실행해 7개 검증 그룹을 검증한다. 신규/기존 계정·반복 채팅·방 이동·일대일·DEV 분리·저장 실패·서버 순위 집계를 포함한다.
 
 ---
@@ -6647,9 +6653,9 @@ Status: VERIFIED
 - `/탐 [숫자]` 예약 안내와 `/지도`의 상단 성공확률·상세 수식 최종값은 `formatPercent1`로 소수점 둘째 자리에서 반올림해 소수점 한 자리까지 표시한다.
 - 일반·이벤트 탐험 예약 안내와 지도 상세의 펜던트 보너스는 `formatPendantPercent`로 표시해 소수점 계산 오차가 긴 숫자로 노출되지 않도록 한다. 공용 성공률 계산과 실제 정산 판정에는 표시용 반올림을 적용하지 않는다.
 - `doPetExploreInterval` uses the shared success-rate calculation immediately before consuming the selected probability-UP item and rolling the result, so premium, pendant, home-badge, and penalty values match the displayed formula and the final rate remains capped at 100%
-- 일반 광산 1~3에서 이벤트 던전 `E` 보상으로 전환되어도 성공률은 입장권 재확인까지 끝난 원래 광산 기준으로 계산하므로 `광산탐험가📙` 효과가 사라지지 않는다.
+- 현행 광산 1·2에서 이벤트 던전 `E` 보상으로 전환되어도 성공률은 입장권 재확인까지 끝난 원래 광산 기준으로 계산하므로 `광산탐험가📙` 효과가 사라지지 않는다.
 - `moveEventMineBetsToRandomMine` moves existing `/탐 0` participants to random regular mines 1~3 when `/펫탐험이벤트비활성화` runs
-- `getExploreTraitBonusPercent` applies `광산탐험가📙` only to `/탐 1~3`, `던전탐험가📙` only to `/탐 4~7` plus event guild raid `/탐 10`.
+- `getExploreTraitBonusPercent`는 `광산탐험가📙`를 표시 번호 1·2(내부 키 1·2)에, `던전탐험가📙`를 표시 번호 3·4(내부 키 4·5)에만 적용한다. 적용 지역에서 기존 성공률 보정 5를 반환한다.
 - The trait check must be based on the selected dungeon range first, so users with both `광산탐험가📙` and `던전탐험가📙` still receive the correct +5% for each range
 - Event mine slot `0` rewards `다이아광산박스💎(/다이아박스오픈)` and is shown above regular mines in `/지도` while active.
 - `/펫탐험이벤트활성화` and `/펫탐험이벤트비활성화` toggle `petExploreData.eventMine.active` and save `petExploreData`.
