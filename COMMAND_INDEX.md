@@ -6211,7 +6211,7 @@ Status: VERIFIED
 
 ---
 
-- `buildInfoMonsterSlotRanking`은 `data.member[sender].monsterSlot.region`(미생성 시 Lv.1), 레이드매력, 유효 강화, `ticketTierData.experienceBonus`로 현재 사냥터·다음 입장 목표·치명타·티어 경험치를 읽기만 한다.
+- `buildInfoMonsterSlotRanking`은 `data.member[sender].monsterSlot.region`(미생성 시 Lv.1), 레이드매력, 유효 강화, `ticketTierData.experienceBonus`로 현재 사냥터·다음 입장 목표·치명타·티어 경험치를 표시한다. 슬롯 지역 값이 유효하지 않으면 사냥터 영역을 생략하고 순위는 표시한다.
 
 # /가구통계
 
@@ -9123,6 +9123,7 @@ Status: VERIFIED
 - applyMonsterSlotBox, grantMonsterSlotItem
 - buildMonsterSlotRegions, buildMonsterSlotResult, buildMonsterSlotLocked, buildMonsterSlotJackpotNotice
 - buildAdventureLevelUpMessage (사냥 결과 뒤 공통 레벨업 안내)
+- blockMatzangFieldCommand, deliverMonsterSlotHuntReply, rememberMonsterSlotEvent
 - sendMonsterSlotJackpotNotice (방별 전송과 실패 기록)
 - calculateRaidExp, calculateEffectivePetUpgradeLevel, calculateCriticalDamage
 - getTierExperienceBonus, addMemberExperienceWithTierBonus (배율 전 티어 합산 후 excludeTierBonus=true), applyAdventureExperienceBooster
@@ -9130,16 +9131,18 @@ Status: VERIFIED
 ## Data Usage
 
 - GLOBAL_CONFIG.monsterSlot: 사냥터 19·몬스터 95·추첨·보상·가이드 원고
-- data.member[sender].monsterSlot: version, day, region, used, fever, notices, receipts
+- data.member[sender].monsterSlot: version, day, region, used, fever, notices, receipts, 선택적 pendingReply
 - data.member[sender].point / exp / lv / adventureStats / boostercnt / diamond / bag
 - 펫·집·길드·스킬은 입장 매력·공격 계산용 조회만 수행
 
 ## Save Flow
 
 - response의 명령 진입점에서 기존 환경 경로로 자료를 로드하고 회원 한 명의 사본에서 계산한다. 신규 파일·별도 저장 경로 없음.
-- 유효한 이동·사냥·상자 개봉만 saveJsonFile(data, filePath) 한 번으로 회원 변경을 게시한다. 계산·저장 실패 시 원래 회원 객체로 복구하고 기존 저장 트랜잭션 실패를 전파한다.
-- 저장 확정 후 사냥 결과, 레벨업 안내(발생 시), 잭팟 알림(당첨 시) 순으로 전송한다. 방별 알림 전송이 실패해도 다른 방에 계속 전송하고 실패한 방을 진단 로그에 남긴다. 전달된 선택적 이벤트 ID의 최근 처리 기록은 중복 실행을 막으며, ID 없는 7인수 레거시 콜백도 사용 가능하다.
+- 유효한 이동·사냥·상자 개봉의 회원 변경은 saveJsonFile(data, filePath)으로 게시한다. 사냥은 결과와 레벨업 안내도 같은 저장에 포함한다. 계산·저장 실패 시 원래 회원 객체로 복구하고 기존 저장 트랜잭션 실패를 전파한다.
+- 지급 확정 후 사냥 결과와 레벨업 안내를 순서대로 전송하고, 전송 진행 상태를 따로 저장한다. 실패는 진단 로그에 남기며 다음 /슬롯은 남은 응답을 전송한다. 이때 추가 보상·판수 차감은 없고, 자정이 지나도 미전송 응답은 유지한다.
+- 잭팟 알림은 지급을 확정한 회차에 방별로 전송한다. 실패한 방을 진단 로그에 남기고 나머지 방에 계속 전송한다. 선택적 이벤트 ID의 최근 처리 기록은 중복 실행을 막으며 ID 없는 7인수 레거시 콜백도 사용 가능하다.
 - 조회·가이드·오입력·입장 거절·판수 소진은 슬롯 재화·상태를 저장하지 않는다. 슬롯 닉네임과 출석 안내는 읽기 전용 길드 조회를 사용한다. 공통 전처리의 기존 저장은 별도이다.
+- 맞짱필드 전투 중에는 슬롯 처리 전에 기존 명령 제한을 적용한다.
 
 ## Rules
 
