@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "2.911"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "2.912"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -74293,7 +74293,7 @@ function buildMonsterSlotResult(data, user, nickname, result, pet, effectiveUpgr
     else if (result.grade === 1) {
         var last = String(petName).trim().slice(-1).charCodeAt(0); // 한글 이름의 마지막 음절에서 받침을 확인
         var particle = last >= 0xAC00 && last <= 0xD7A3 && (last - 0xAC00) % 28 !== 0 ? "과" : "와";
-        text += "🟢 WIN! " + monster.name + " 2개 일치!\n⚔️ " + petName + particle + " 함께 사냥에 성공했어요!\n\n";
+        text += "🟢 WIN! " + monster.emoji + " " + monster.name + " [2개] 일치!\n⚔️ " + petName + particle + " 함께 사냥에 성공했어요!\n\n";
     }
     else if (result.grade === 2) text += "⚔️ ━━ BOSS WIN ━━ ⚔️\n" + monster.emoji + " " + monster.name + " · 보스 토벌 성공!\n";
     else text += "🍀 JACKPOT! " + monster.emoji + " " + monster.name + " 등장!\n";
