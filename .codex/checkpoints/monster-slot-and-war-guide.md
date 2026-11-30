@@ -1,7 +1,7 @@
 # 길드전쟁가이드·몬스터 슬롯
 
-- 상태: 검증 완료
-- 체크포인트 버전: 3
+- 상태: 작업 완료
+- 체크포인트 버전: 4
 - 마지막 갱신: 2026-11-30 KST
 - 작업 폴더: C:/Users/user/.codex/worktrees/hoibot-monster-slot
 - 브랜치: feature/monster-slot-and-war-guide
@@ -17,5 +17,7 @@
 - 검증: node --check main.js / Info.js 통과, git diff --check 통과. 실제 소스 추출 23개 로컬 검증 묶음 통과: 가이드15화면 원고·실제 진입, 슬롯125조합·확률·19입장경계·일반 전체 화면 일치·보스/잭팟 예시·가호·마지막 기본/피버·프리미엄전환·테스트 계정·일자변경·상자5상품·레벨업·오버플로/잘못된원본·실제 명령 진입 저장실패/응답실패/선택적이벤트중복·순위/동률·쟁탈포기 회귀.
 - 한계: Android/Rhino 실기기·실제 채팅 출력·실제 파일시스템 중단 복구는 미검증. 외부 티스토리 구독상품 본문은 수정하지 않았고 원고는 노션에 존재. 기존 7인수 콜백에서는 원본 이벤트ID가 없어 별도 이벤트 재전송 식별을 보장하지 않음.
 - 임시 검증 파일: C:/Users/user/AppData/Local/Temp/hoiBot/monster-slot 의 이 작업 파일만 개별 삭제했고 경로 부재(False) 확인 완료.
-- 다음: 범위 파일만 커밋·작업 브랜치 push·원격 확인. 운영 반영 및 Notion DEV/실제 날짜·버전 갱신·Kakao 알림은 feature/prod를 갱신할 때 수행. 기존 원본 체크아웃 변경은 보존.
+- 개발 결과 저장: e5f37825993dbed0d28c78d230c778b7ad76d609 를 origin/feature/monster-slot-and-war-guide 에 push했고 git ls-remote 동일 해시 확인. 체크포인트도 이 커밋에 포함됨.
+- 원격 운영: origin/feature/prod 는 ac892e020f6a51913c18d8d6a5e3af1794b958da (ver_2.906) 그대로임을 재확인.
+- 다음: 개발 범위 완료. 운영 반영 요청 시 최신 prod 확인·충돌 재검증 후 반영하고 Notion DEV/실제 날짜·버전·Kakao 알림을 함께 처리. 운영 반영 전까지 해당 Notion READY 두 건은 변경하지 않음. 외부 티스토리 상품 안내 편집은 별도 작업.
 - 정리 후보: 아니요
