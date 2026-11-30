@@ -9154,3 +9154,25 @@ Status: VERIFIED
 - 경험치는 기본+티어 → 지역 배율 → 버림 → 기존 가호·레벨업. 직접 드롭·상자1%·기본판 피버2%는 각각 독립 추첨.
 - 다이아 상자 보상은 기존 diamond 잔액, 가호는 기존 가방 아이템에 지급한다. 개봉은 경험치·충전 가호·판수를 사용하지 않는다.
 - 가이드 목차·1·7 전체 노출, 2·3·4·5·6·8·9·10은 제목 직후 allsee. 교육9는 12챕터 안에서 안내만 추가하며 실제 실행은 완료 조건이 아니다.
+
+
+# /개새끼처벌 · /집행
+
+Status: VERIFIED
+
+- main.js: /개새끼처벌은 인수 없는 정확 일치 미리보기, /집행은 인수 없는 정확 일치 실행이다. 이전 /처벌 및 일반 확인 입력은 사용하지 않는다.
+- 기존 isMaster와 방 권한을 적용한다. 다른 대상 인수는 받지 않으며 먕먕 여·뭉뭉 남으로 고정한다. 미리보기는 같은 운영자·방·DEV/PROD·그룹 여부에 5분간 유효하고, 현재 원문이 바뀌면 새 미리보기만 표시한다.
+- 기준: Git 866199e7의 2026-11-18 10:06:59 데이터 스냅샷에서 두 계정만 추출해 GLOBAL_CONFIG.accountRecovery.baselineChunks에 내장했다. 운영에 과거 JSON·_back.json·별도 기준 파일이 없어도 실행한다. 고정값의 SHA-256과 대상 고정 ID·가입일을 검증한다. 현재 공유 원본 누락·파싱 실패와 길드 소속·직책 불일치는 실행을 중단한다.
+- getAccountRecoveryStoreSpecs / buildAccountRecoveryPlan: 46개 저장 파일 위치를 확인하고 두 계정 항목의 변경분만 계산한다. 다른 회원 항목·공유 메타데이터·완료 거래·운영 원장 전체는 과거 파일로 덮어쓰지 않는다.
+- 회원·재화·가방·패스·개인 성장/콘텐츠 상태: member.json의 member[대상] 전체. 현재 회원 분리 마커와 다른 회원·전역 값은 유지한다.
+- 펫·미니펫 보관/장착·지원·강화·펜던트 보관/장착: member_pet.json의 대상 전체. 펫스킬·스킬 도감: petSkillData.json의 대상 전체.
+- 가구/집/장착: petSweetHomeData.json, petHomePlacedFurniture.json의 대상 전체. 칭호/도감: member_title.json, pet_title.json, miniPet_title.json, miniPet_collection.json의 member[대상].
+- 개인 진행: trialTower.json.user, punchRankData.json.member, currencyLog.json.user, attendanceLight.json.users, adventureQuestHistory.json.users, miniPetRobberyHistory.json.users의 대상.
+- 펫탐험: petExploreData.json의 userBet·autoFixedDungeon·record·recentResults. 펫홈 댓글/핀: petHomeComments.json의 comments·pinnedComments. 소셜/알림/방문: petHomeActivityData.json의 alerts·recentVisitors·petHomeSocial. 모두 대상 키만 복원한다.
+- 인형: dollIndex.json과 dollRecords_0~15.json의 users[대상]. GM 교육(gmEducation.json), 드라마(howolDrama.json), 주사위 개인 진행(miniGameState.json.dice.users)은 고정 계정 ID 키로 복원한다.
+- 길드: guildData.json에서 기준 길드의 두 회원 행, 개인 공격 횟수·성장/전투 스냅샷·war24 개인 권리만 복원한다. 길드 전체 레벨·재산·전쟁 및 다른 회원은 유지한다.
+- 계정 전용 파일: 두 ID의 halloweenAccount 및 SHA-256 파일명의 adventureGemAccount/adventureGemReceipt. 기준에 없던 전용 파일은 제거하고 보석 캐시 버전을 갱신한다.
+- 자유시장: 현재 두 계정 판매 등록을 기준 시점 판매 보관분으로 복원한다. 이미 완료된 거래번호는 재사용하지 않고 새 번호로 보관 물품을 복구하며 다른 판매자와 completedLogs는 보존한다.
+- 저장 진입: 명령 흐름·데이터 공통 잠금 → 전체 원문 검증/차이 계산 → accountRecoveryBefore.json 원본 보존 → accountRecoveryPending.json 확정 결과 → recoverAccountRecoveryPublication → accountRecoveryDone.json 마지막 게시. 확정 이후 재시작/저장 실패는 동일 결과를 재게시하며 중복 처벌하지 않는다.
+- loadJsonFile / saveJsonFile / writeVerifiedJsonFile은 미완료 게시 중 일반 접근을 차단한다. Info.js도 응답 진입과 공통 loadJsonFile에서 부분 조회를 차단한다. DEV는 resolveActiveDataPath를 통해 분리한다.
+- 성공: 🔨 개새끼처벌! / 재실행: 🔨 이미 처벌했어!
