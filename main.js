@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "2.918"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "2.919"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -1101,6 +1101,23 @@ var accountRecoveryPublishingThread = new java.lang.ThreadLocal(); // 계정 복
 
 // 운영 설정값을 한 곳에서 관리하는 전역 설정
 const GLOBAL_CONFIG = {
+    supportCoupon: {
+        itemName: "후원 할인쿠폰🎟️(/할인오픈)",
+        fileName: "hoi-coupons-20261130-v1.json",
+        batchId: "HOI-COUPONS-20261130-V1",
+        fileBytes: 124715,
+        maxFixtureBytes: 150000,
+        hash: "4c2372cb36a8f80561ba5861043a2f72b6954cbd95771adeee836b577b70c6f2",
+        privateRoots: { production: "/sdcard/호이랜드_private/", development: "/sdcard/호이랜드_dev_private/" },
+        website: "https://hoi-world.netlify.app",
+        stockWarningPercent: 20,
+        couponsPerReply: 8,
+        tiers: [
+            { id: "common", name: "일반", initial: 800, weight: 80, minimum: 30000, discount: 3000 },
+            { id: "rare", name: "희귀", initial: 150, weight: 15, minimum: 50000, discount: 5000 },
+            { id: "legendary", name: "전설", initial: 50, weight: 5, minimum: 100000, discount: 10000 }
+        ]
+    },
     accountRecovery: { // 지정된 두 계정의 단회 백업 복구 설정
         targets: ["먕먕 여", "뭉뭉 남"], sourceCommit: "866199e7",
         baselineHash: "d90b6ecb942730a1dd2e61408f107e74eee763dddbe9fc27a0e74feb44d764e5",
@@ -6627,6 +6644,13 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
             saveJsonFile(data, filePath);
         }
         if (blockMatzangFieldCommand(matzangField, sender, msg, replier, Date.now())) return;
+        // 메신저봇전용: /할인오픈 · /할인오픈 숫자 (HW 미이관 대상)
+        var supportCouponRequest = getSupportCouponRequest(msg);
+        if (supportCouponRequest !== null) {
+            var supportCouponHeader = "[" + checkRank(data, petData, guildData, sender, true) + "] 님\n";
+            runSupportCouponCommand(ctx, data, sender, room, isGroupChat, supportCouponRequest, request.callbackEvent, replier, supportCouponHeader);
+            return;
+        }
         if (msg === "/인형전체초기화") {
             if (!isMaster(sender)) {
                 replier.reply("❌ MASTER만 사용할 수 있는 명령어입니다.");
@@ -31934,6 +31958,7 @@ function isExclusiveDataMutationCommandMessage(msg) {
     if (command.trim() === "ㅎㅈ") return true;
     if (/^[ \t]*ㅁㄱ[ \t]*$/.test(command)) return true;
     if (isDevCommandMessage(command)) command = stripDevCommandPrefix(command);
+    if (getSupportCouponRequest(command) !== null) return true;
     if (getAdventureGemRequest(command)) return true;
     if (isFreeMarketRegisterCommand(command) || command === "자유시장거래" || /^\/(?:거래확인|자유시장구매|자유시장취소|거래소강제취소)(?:\s|$)/.test(command)) return true;
     if (/^\/길드공헌(?:추가)?(?:\s|$)/.test(command) || command === "/전체오픈" || command === "/정리" || command === "ㅇㅇㅇ") return true;
@@ -53062,6 +53087,7 @@ function getFreeMarketItemPolicyName(name) {
 // 확정된 금지 품목과 재화 전용 묶음만 시장 거래에서 제외하는 함수
 function isFreeMarketTradableItem(name, packages, items) {
     if (isFreeMarketBlockedCurrency(name)) return false;
+    if (getFreeMarketItemPolicyName(name) === getFreeMarketItemPolicyName(GLOBAL_CONFIG.supportCoupon.itemName)) return false;
     var tickets = GLOBAL_CONFIG.passDuration.tickets;
     for (var t = 0; t < tickets.length; t++) if (getFreeMarketItemPolicyName(name) === getFreeMarketItemPolicyName(tickets[t].itemName)) return false;
     if (getFreeMarketItemPolicyName(name) === getFreeMarketItemPolicyName(GLOBAL_CONFIG.passDuration.legacyPremiumItem)) return false;
@@ -74610,6 +74636,223 @@ function buildPackageWritingQuestion(state) {
     if (state.step === "EDIT_NAME") return "✏️ 새 패키지 이름을 입력해주세요.\n현재 이름: " + state.name;
     if (state.step === "EDIT_DESC") return "✏️ 새 패키지 설명을 입력해주세요.\n현재 설명: " + state.desc;
     return state.step === "NAME" ? "패키지 이름을 입력해주세요." : "2단계: 패키지 설명을 입력해주세요.\n예: 3000";
+}
+
+// 메신저봇전용: /할인오픈 명령에서 정확한 개봉 수량을 반환하는 함수
+function getSupportCouponRequest(message) {
+    if (message === "/할인오픈") return { quantity: 1 };
+    if (!/^\/할인오픈(?:\s|$)/.test(message)) return null;
+    var match = /^\/할인오픈[ \t]+([0-9]+)$/.exec(message);
+    var quantity = match && match[0] === message ? Number(match[1]) : 0;
+    return { quantity: isSupportCouponInteger(quantity) && quantity > 0 ? quantity : 0 };
+}
+
+// 쿠폰 원장과 가방의 수량을 검증하는 함수
+function isSupportCouponInteger(value) {
+    return typeof value === "number" && isFinite(value) && value >= 0 && Math.floor(value) === value && value <= 9007199254740991;
+}
+
+// 검증된 원본에서 인덱스로 조회할 수 있도록 번호와 등급을 구성하는 함수
+function validateSupportCouponCatalog(catalog, isDev) {
+    var cfg = GLOBAL_CONFIG.supportCoupon, tiers = cfg.tiers;
+    if (!catalog || catalog.schemaVersion !== 1 || catalog.batchId !== cfg.batchId || catalog.currency !== "KRW" || !Array.isArray(catalog.coupons)) throw new Error("후원 할인쿠폰 원본 형식 오류");
+    var tierById = {}, counts = {}, seen = {}, coupons = [];
+    for (var i = 0; i < tiers.length; i++) { tierById[tiers[i].id] = tiers[i]; counts[tiers[i].id] = 0; }
+    var format = isDev ? /^HOI-TEST-TEST-[A-Z0-9]{4}$/ : /^HOI-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/;
+    for (var j = 0; j < catalog.coupons.length; j++) {
+        var row = catalog.coupons[j], tier = row && Object.prototype.hasOwnProperty.call(tierById, row.tier) && tierById[row.tier];
+        if (!tier || typeof row.code !== "string" || !format.test(row.code) ||
+            seen[row.code] || row.minPurchase !== tier.minimum || row.discount !== tier.discount) throw new Error("후원 할인쿠폰 번호·등급 오류");
+        seen[row.code] = true;
+        counts[row.tier]++;
+        coupons.push({ code: row.code, tier: tier });
+    }
+    for (var k = 0; k < tiers.length; k++) if (counts[tiers[k].id] !== tiers[k].initial) throw new Error("후원 할인쿠폰 원본 수량 오류");
+    return coupons;
+}
+
+// 관리자 전용 경로에서 원본 바이트와 지문을 확인한 뒤 코드 목록을 반환하는 함수
+function readSupportCouponCatalog(isDev) {
+    var cfg = GLOBAL_CONFIG.supportCoupon;
+    var path = (isDev ? cfg.privateRoots.development : cfg.privateRoots.production) + cfg.fileName;
+    var file = new java.io.File(path);
+    var length = Number(file.length());
+    if (!file.isFile() || (isDev ? length <= 0 || length > cfg.maxFixtureBytes : length !== cfg.fileBytes)) throw new Error("후원 할인쿠폰 원본 누락·크기 오류");
+    var bytes = java.lang.reflect.Array.newInstance(java.lang.Byte.TYPE, length);
+    var input = new java.io.DataInputStream(new java.io.FileInputStream(file));
+    try {
+        input.readFully(bytes);
+        if (input.read() !== -1) throw new Error("후원 할인쿠폰 원본 크기 오류");
+    } finally { input.close(); }
+    if (!isDev) {
+        var digest = java.security.MessageDigest.getInstance("SHA-256");
+        if (getJsonDigestHex(digest.digest(bytes)) !== cfg.hash) throw new Error("후원 할인쿠폰 원본 지문 오류");
+    }
+    return validateSupportCouponCatalog(JSON.parse(String(new java.lang.String(bytes, "UTF-8"))), isDev);
+}
+
+// 원장에 기록된 발급 번호·이벤트를 검증하고 재사용할 수 없는 번호를 모으는 함수
+function inspectSupportCouponBook(book, catalog, owner, eventId, isDev) {
+    var cfg = GLOBAL_CONFIG.supportCoupon;
+    var batchId = isDev ? cfg.batchId + "-DEV" : cfg.batchId;
+    if (book === undefined) book = { version: 1, batchId: batchId, records: [] };
+    if (!book || book.version !== 1 || book.batchId !== batchId || !Array.isArray(book.records) || book.records.length > catalog.length) throw new Error("후원 할인쿠폰 발급 원장 오류");
+    var issued = {}, events = {}, pendingOwners = {}, pendingIndex = -1, duplicate = false;
+    for (var i = 0; i < book.records.length; i++) {
+        var row = book.records[i];
+        if (!row || typeof row.owner !== "string" || !row.owner || typeof row.room !== "string" || !row.room || typeof row.event !== "string" || !Array.isArray(row.indices) || !row.indices.length ||
+            !isSupportCouponInteger(row.sent) || row.sent > row.indices.length || (row.sent < row.indices.length && row.sent % cfg.couponsPerReply !== 0)) throw new Error("후원 할인쿠폰 발급 기록 오류");
+        if (row.event) {
+            if (events["$" + row.event]) throw new Error("후원 할인쿠폰 접수 기록 중복");
+            events["$" + row.event] = true;
+            if (row.event === eventId) duplicate = true;
+        }
+        if (row.sent < row.indices.length) {
+            if (pendingOwners["$" + row.owner]) throw new Error("후원 할인쿠폰 미전송 기록 중복");
+            pendingOwners["$" + row.owner] = true;
+            if (row.owner === owner) pendingIndex = i;
+        }
+        for (var j = 0; j < row.indices.length; j++) {
+            var index = row.indices[j];
+            if (!isSupportCouponInteger(index) || index >= catalog.length || issued[index]) throw new Error("후원 할인쿠폰 발급 번호 중복");
+            issued[index] = true;
+        }
+    }
+    return { book: book, issued: issued, pendingIndex: pendingIndex, duplicate: duplicate };
+}
+
+// 고정 확률로 발급할 번호의 인덱스만 예약하고 재고 부족 시 남은 개봉을 중단하는 함수
+function planSupportCouponDraw(catalog, issued, quantity, random) {
+    var cfg = GLOBAL_CONFIG.supportCoupon, tiers = cfg.tiers, stock = {}, before = {}, warnings = [], indices = [];
+    var remaining = []; // 등급 순서대로 미발급 번호의 수를 유지
+    for (var i = 0; i < tiers.length; i++) stock[tiers[i].id] = [];
+    for (var j = 0; j < catalog.length; j++) if (!issued[j]) stock[catalog[j].tier.id].push(j);
+    for (var k = 0; k < tiers.length; k++) { remaining[k] = stock[tiers[k].id].length; before[tiers[k].id] = remaining[k]; }
+    var weights = tiers.map(function (tier) { return tier.weight; });
+    while (indices.length < quantity && remaining.indexOf(0) === -1) {
+        var selected = pickMonsterSlotWeighted(weights, random), tier = tiers[selected];
+        indices.push(stock[tier.id][--remaining[selected]]);
+    }
+    for (var n = 0; n < tiers.length; n++) {
+        var row = tiers[n], threshold = row.initial * cfg.stockWarningPercent / 100;
+        if (before[row.id] > threshold && remaining[n] <= threshold || before[row.id] > 0 && remaining[n] === 0) {
+            warnings.push(row.name + " " + remaining[n] + "/" + row.initial + "개");
+        }
+    }
+    return { indices: indices, warnings: warnings, stopped: indices.length < quantity };
+}
+
+// 기획서 원고로 승인된 비공개 응답 한 편을 생성하는 함수
+function buildSupportCouponReply(header, catalog, indices, from, end) {
+    var cfg = GLOBAL_CONFIG.supportCoupon, text = header + "🎟️ 후원 할인쿠폰 개봉!\n━━━━━━━━━━━━━\n";
+    for (var i = from; i < end; i++) {
+        var coupon = catalog[indices[i]], tier = coupon.tier;
+        if (i > from) text += "\n━━━━━━━━━━━━━\n";
+        text += "🎉 [" + tier.name + "] " + numberWithCommas(tier.discount) + "원 할인쿠폰 당첨!\n\n" +
+            "💰 할인금액: " + numberWithCommas(tier.discount) + "원\n🛒 " + numberWithCommas(tier.minimum) + "원 이상 구매 시 사용 가능\n🎟️ 쿠폰번호: " + coupon.code;
+    }
+    return text + "\n━━━━━━━━━━━━━\n🌐 " + cfg.website + "\n\n※ 사용기한 없음\n※ 쿠폰당 1회 사용 가능\n※ 중복 할인 불가\n※ 계좌이체 주문 전용";
+}
+
+// 승인된 요청 방으로 발급 결과를 보내고 실제 전송 위치를 반환하는 함수
+function deliverSupportCouponReply(replier, header, catalog, record) {
+    var sent = record.sent, pageSize = GLOBAL_CONFIG.supportCoupon.couponsPerReply;
+    while (sent < record.indices.length) {
+        var end = Math.min(sent + pageSize, record.indices.length);
+        try {
+            if (replier.reply(buildSupportCouponReply(header, catalog, record.indices, sent, end)) === false) break;
+        } catch (error) { break; } // 예외에 포함될 수 있는 실제 쿠폰번호는 로그에 남기지 않음
+        sent = end;
+    }
+    return sent;
+}
+
+// 발급 상태와 가방 차감을 하나의 회원 파일 저장으로 확정하는 함수
+function commitSupportCouponDraw(data, user, book, quantity, owner) {
+    var beforeBook = data.supportCouponBook, beforeMember = data.member[user];
+    data.member[user] = JSON.parse(JSON.stringify(beforeMember));
+    data.supportCouponBook = book;
+    try {
+        var member = data.member[user];
+        if (!member.serverRaidAccount) member.serverRaidAccount = { id: owner, period: 0, server: normalizeHoiServerLabel(member.server), total: null };
+        else if (member.serverRaidAccount.id === undefined) member.serverRaidAccount.id = owner;
+        removeItem(data, user, GLOBAL_CONFIG.supportCoupon.itemName, quantity);
+        saveJsonFile(data, filePath);
+    } catch (error) {
+        data.member[user] = beforeMember;
+        if (beforeBook === undefined) delete data.supportCouponBook;
+        else data.supportCouponBook = beforeBook;
+        throw error;
+    }
+}
+
+// 번호를 다시 발급하지 않고 전송 위치만 별도 저장으로 갱신하는 함수
+function commitSupportCouponDelivery(data, book, index, sent) {
+    var records = book.records.slice();
+    var record = records[index];
+    records[index] = { owner: record.owner, room: record.room, event: record.event, indices: record.indices, sent: sent };
+    data.supportCouponBook = { version: book.version, batchId: book.batchId, records: records };
+    try { saveJsonFile(data, filePath); }
+    catch (error) {
+        data.supportCouponBook = book;
+        rollbackDataSaveTransaction();
+        debuggerLog("[ERROR : 후원 할인쿠폰 전송 기록 저장 실패]");
+    }
+}
+
+// 전체톡 요청의 개봉 또는 같은 방에서 중단된 이전 전송을 처리하는 함수
+function openSupportCoupons(data, user, owner, room, quantity, catalog, eventId, replier, header, random, ctx) {
+    var checked = inspectSupportCouponBook(data.supportCouponBook, catalog, owner, eventId, ctx.isDev);
+    var book = checked.book, index = checked.pendingIndex, plan = null;
+    if (index === -1) {
+        if (checked.duplicate) return { kind: "duplicate" };
+        var member = data.member[user], bag = member.bag, itemName = GLOBAL_CONFIG.supportCoupon.itemName;
+        if (bag !== undefined && (!bag || typeof bag !== "object" || Array.isArray(bag))) throw new Error("후원 할인쿠폰 가방 오류");
+        var held = bag && Object.prototype.hasOwnProperty.call(bag, itemName) ? bag[itemName] : 0;
+        if (!isSupportCouponInteger(held)) throw new Error("후원 할인쿠폰 수량 오류");
+        if (held < quantity) return { kind: "shortage" };
+        plan = planSupportCouponDraw(catalog, checked.issued, quantity, random);
+        if (!plan.indices.length) return { kind: "exhausted" };
+        index = book.records.length;
+        var record = { owner: owner, room: room, event: eventId || "", indices: plan.indices, sent: 0 };
+        book = { version: book.version, batchId: book.batchId, records: book.records.concat([record]) };
+        commitSupportCouponDraw(data, user, book, record.indices.length, owner);
+        endDataSaveTransaction(); beginDataSaveTransaction(); // 응답·응답 상태 저장 실패가 앞서 완료된 발급을 되돌리지 않음
+        if (plan.warnings.length) notifySupportCouponStock(ctx, plan.warnings);
+    }
+    var pending = book.records[index];
+    if (pending.room !== room) return { kind: "otherRoom" };
+    var sent = deliverSupportCouponReply(replier, header, catalog, pending);
+    if (sent !== pending.sent) commitSupportCouponDelivery(data, book, index, sent);
+    return { kind: sent === pending.indices.length ? "delivered" : "pending", stopped: !!(plan && plan.stopped) };
+}
+
+// 번호를 포함하지 않는 재고 경고를 운영 관리자방으로 보내는 함수
+function notifySupportCouponStock(ctx, warnings) {
+    var message = "[WARN : 후원 할인쿠폰 재고] " + warnings.join(", ");
+    try { if (noticeMsg(message, [ctx.isDev ? testRoom : room90])) return; }
+    catch (error) {}
+    debuggerLog(message);
+}
+
+// 명령 형식·전체톡 권한을 확인하고 원본 오류가 나도 번호를 노출하지 않는 함수
+function runSupportCouponCommand(ctx, data, user, room, isGroupChat, command, callback, replier, header) {
+    if (!command.quantity) { replier.reply(header + "사용법: /할인오픈 [수량]"); return; }
+    if (isGroupChat !== true) { replier.reply(header + "전체톡에서 /할인오픈을 입력해주세요."); return; }
+    var result;
+    try {
+        var owner = getGuildWarAccountId(data, user) || String(java.util.UUID.randomUUID());
+        var catalog = readSupportCouponCatalog(ctx.isDev);
+        result = openSupportCoupons(data, user, owner, room, command.quantity, catalog, getServerRaidEventId(callback), replier, header, Math.random, ctx);
+    } catch (error) {
+        rollbackDataSaveTransaction();
+        debuggerLog("[ERROR : 후원 할인쿠폰 원본 조회 또는 발급 저장 실패]");
+        replier.reply(header + "잠시 후 다시 시도하거나 관리자에게 문의해 주세요.");
+        return;
+    }
+    if (result.kind === "shortage") replier.reply(header + "❌ " + GLOBAL_CONFIG.supportCoupon.itemName + " 아이템이 부족합니다.");
+    if (result.kind === "exhausted" || result.stopped) replier.reply(header + "후원 할인쿠폰 번호 재고가 소진되었습니다.");
+    if (result.kind === "otherRoom") replier.reply(header + "처음 개봉한 채팅방에서 /할인오픈을 입력해주세요.");
 }
 
 // 메신저봇전용: /슬롯, /슬롯사냥터, /득템오픈, /몬스터슬롯가이드와 재시도 인자를 구분하는 함수
