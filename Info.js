@@ -1697,6 +1697,7 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
 			var weeklyQuestCnt = Math.max(0, Math.min(parseInt(data.member[sender].weeklyQuestCnt, 10) || 0, weeklyQuestMax));
 			var weeklyQuestRemain = Math.max(0, weeklyQuestMax - weeklyQuestCnt);
 
+			// 메신저봇전용: /펫정보의 몬스터 슬롯 잔량 표시 (공통 펫정보는 별도)
 			var slot = buildInfoMonsterSlotStatus(data.member[sender], getEquippedPetSkillNames(petSkillData, sender), sender, hasPremiumPass, Date.now());
 			var nick = checkRank(data, petData, guildData, sender);
 			var resultMsg = "🐶 [" + nick + "]의 펫정보" + (memberRank ? " · 👑" + memberRank + "등" : "") + "\n";
@@ -5067,6 +5068,7 @@ function buildPetInfoGuideMessage(message, nickname) {
     if (message === "/펫정보가이드") return PET_INFO_GUIDE_COPY[0];
     var match = /^\/펫정보가이드[ \t]+([1-6])$/.exec(message);
     if (!match || match[0] !== message) return PET_INFO_GUIDE_USAGE;
+    // 메신저봇전용: /펫정보가이드 6의 몬스터 슬롯·피버 안내
     return PET_INFO_GUIDE_COPY[Number(match[1])].split("{nickname}").join("[" + nickname + "] 님").split("[ALLSEE]").join(allsee);
 }
 
@@ -5123,6 +5125,7 @@ function buildInfoCharmRanking(petData, data, homeData, guildData, petSkillData,
     }
     if (raidMode && data.member[sender] && pet) {
         var raid = position >= 0 ? rows[position].score : calculateRaidExp(sender, data, petData, homeData, petSkillData, false, guildData);
+        // 메신저봇전용: 레이드매력 순위의 몬스터 슬롯 사냥터 요약
         var slotRanking = buildInfoMonsterSlotRanking(data.member[sender], pet, raid, calculateEffectivePetUpgradeLevel(sender, data, petData), getEquippedPetSkillNames(petSkillData, sender));
         if (slotRanking) text += "\n" + slotRanking;
     }

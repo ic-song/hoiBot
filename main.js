@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "2.917"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "2.918"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -5499,6 +5499,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
             replier.reply(homeGuideHead + buildHoiNumberedGuide(msg, "/홈뱃지큐브가이드", HOI_GUIDE_COPY.home, HOI_GUIDE_COPY.homeUsage));
             return;
         }
+        // 메신저봇전용: 몬스터 슬롯 실행·조회·상자 개봉·가이드 (HW 미이관 대상)
         var monsterSlotRequest = getMonsterSlotRequest(msg);
         if (monsterSlotRequest) {
             var monsterSlotNow = Date.now();
@@ -8355,6 +8356,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     }
                     var equipName = skillBagList[equipIndex - 1];
                     var slotEquipName = normalizePetSkillName(equipName);
+                    // 메신저봇전용: 일반 펫스킬 장착 명령 중 몬스터 슬롯 스킬 3종의 전용 처리
                     var slotEquip = slotEquipName === MONSTER_SLOT_SKILLS.step || slotEquipName === MONSTER_SLOT_SKILLS.one || slotEquipName === MONSTER_SLOT_SKILLS.two;
                     var slotEquipNick = slotEquip ? "[" + checkRank(data, petData, guildData, sender, true) + "] 님\n" : "";
                     var tierEquipCheck = canEquipTierPetSkill(data, sender, equipName);
@@ -74610,7 +74612,7 @@ function buildPackageWritingQuestion(state) {
     return state.step === "NAME" ? "패키지 이름을 입력해주세요." : "2단계: 패키지 설명을 입력해주세요.\n예: 3000";
 }
 
-// 몬스터 슬롯의 정확한 명령과 조회·실행 요청을 구분하는 함수
+// 메신저봇전용: /슬롯, /슬롯사냥터, /득템오픈, /몬스터슬롯가이드와 재시도 인자를 구분하는 함수
 function getMonsterSlotRequest(msg) {
     if (msg === "/슬롯") return { kind: "hunt" };
     if (msg === "/슬롯 새판") return { kind: "hunt", startNew: true };
