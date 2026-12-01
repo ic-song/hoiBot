@@ -274,6 +274,16 @@ const petHomeActivityFile = "/sdcard/호이랜드/petHomeActivityData.json"; // 
 const petExplorePath = "/sdcard/호이랜드/petExploreData.json"; // 펫탐험
 const guildPath = "/sdcard/호이랜드/guildData.json"; // 길드 데이터
 var allsee = "​".repeat(500);
+var PET_INFO_GUIDE_COPY = [
+    "🐶 펫정보 가이드\n━━━━━━━━━━━━\n1. 🐾 기본정보·친밀도·순위\n2. 👑 종합매력·캐슬·레이드\n3. ⭐ 펫강화·펫스킬\n4. 💎 펜던트·미니펫·펫홈\n5. 📋 일일·주간 퀘스트\n6. 🎰 몬스터슬롯·피버\n━━━━━━━━━━━━\n📖 조회: /펫정보가이드 [번호]\n예: /펫정보가이드 4\n🐶 내 펫 확인: /펫정보\n📚 전체 가이드: /가이드",
+    "🐶 펫정보 가이드 · 1/6\n【 🐾 기본정보·친밀도·순위 】[ALLSEE]\n━━━━━━━━━━━━\n/펫정보는 내 펫의 상태·스탯·장비와\n오늘의 퀘스트·슬롯 횟수를 확인하는 화면이에요.\n\n📝 이름과 외형\n이름 옆 이모지는 현재 펫의 외형이에요.\n\n♻️ 속성\n펫에 부여된 땅·하늘 속성을 표시해요.\n\n😶 성격\n현재 펫에 설정된 성격을 표시해요.\n\n🐾 친밀도: Lv.1892\n펫 친밀도가 1,892레벨이라는 뜻이에요.\n모험가 레벨과는 별도의 성장 정보예요.\n\n👑 이름 줄의 순위: 종합매력 순위\n🍼 친밀도 줄의 순위: 펫 친밀도 순위\n두 순위는 기준이 달라 서로 다를 수 있어요.\n━━━━━━━━━━━━\n친밀도 100레벨마다 기본 펫스킬 칸이 1칸 늘어요.\n친밀도 3,000에서 기본 칸은 최대 30칸이에요.\n확장권·스킬·프리미엄으로 더해지는 칸은\n별도로 합산하며, 현재 한도는 /펫스킬에서 확인해요.\n\n상단에는 핵심 정보가 먼저 보이고,\n전체보기를 펼치면 장비·퀘스트·슬롯 상세가 나와요.\n━━━━━━━━━━━━\n🐶 내 펫: /펫정보\n📙 장착 상태: /펫스킬\n📖 친밀도와 슬롯: /펫스킬가이드 4\n📚 목차: /펫정보가이드 · 전체: /가이드",
+    "🐶 펫정보 가이드 · 2/6\n【 👑 종합매력·캐슬·레이드 】[ALLSEE]\n━━━━━━━━━━━━\n👑 종합매력\n전체 성장 상태와 종합순위를 확인하는 수치예요.\n\n종합매력 계산\n캐슬매력 + 레이드매력 + 펫강화 단계 × 1,000\n\n예: 펫강화 222강의 기여분은 222,000이에요.\n캐슬·레이드에 이미 반영된 장비·보너스를\n종합매력에 한 번 더 더하지 않아요.\n━━━━━━━━━━━━\n⚔️ 캐슬매력\n캐슬대전 등 캐슬매력을 사용하는 콘텐츠의\n기준이 되는 수치예요.\n\n👾 레이드매력\n레이드 공격의 기준이 되는 수치예요.\n몬스터슬롯 사냥터 입장 조건도 레이드매력으로 확인해요.\n\n치명타가 발동한 공격 데미지는\n기본 레이드매력과 다르게 표시될 수 있어요.\n━━━━━━━━━━━━\n💡 표시 숫자를 더했는데 조금 달라요!\n‘1.3억’처럼 줄여 표시한 값과 실제 계산값은\n차이가 날 수 있어요.\n또한 종합매력에는 펫강화 기여분도 포함돼요.\n\n장비마다 표시 매력의 적용 방식도 달라요.\n미니펫·펜던트·가구의 개별 표시값을\n모두 같은 방식으로 합산하지 말아주세요.\n━━━━━━━━━━━━\n👑 순위 확인: /종합순위\n💎 장착 펜던트: /펜던트정보 0\n🐹 대표·보조 미니펫: /미니펫정보\n🏡 가구·평수 적용 매력: /가구정보\n📚 목차: /펫정보가이드 · 전체: /가이드",
+    "🐶 펫정보 가이드 · 3/6\n【 ⭐ 펫강화·펫스킬 】[ALLSEE]\n━━━━━━━━━━━━\n⭐ 펫강화: 222강 · 💥82.20% · 1.7배\n\n222강: 현재 실제 펫강화 단계\n💥82.20%: 표시된 치명타 발동 확률\n1.7배: 표시된 치명타 데미지 배율\n\n💥 수치는 펫강화 성공확률이 아니에요.\n현재 강화와 전투 계산 기준에 따라 표시되는 값이며,\n모든 유저에게 82.20%·1.7배가 고정되는 것은 아니에요.\n\n펫강화 확인·진행: /펫강화\n모험가 스탯트리의 교감을 완성하면\n실제 펫강화 수치가 증가할 수 있어요.\n이미 반영된 교감 보너스를 다시 더하지 않아요.\n━━━━━━━━━━━━\n📙 펫스킬: 25/45 장착\n\n25: 현재 장착한 스킬 수\n45: 현재 장착 가능한 최대 칸\n가방에 보유한 스킬 수나 가방 용량과는 달라요.\n\n보유한 스킬: /펫스킬가방\n장착한 스킬·현재 칸: /펫스킬\n━━━━━━━━━━━━\n🧩 장착 칸이 늘어나는 방법\n친밀도 100레벨마다 기본 +1칸 · 최대 30칸\n펫스킬 학개론 장착: +3칸\n호이패스 프리미엄 이용 중: +7칸\n펫스킬 슬롯 확장권: 사용한 1개당 영구 +1칸\n모두 합친 장착 한도는 최대 100칸이에요.\n\n프리미엄 종료나 학개론 제거로 한도가 줄어도\n기존 장착 스킬과 확장권 누적분은 보존돼요.\n초과 장착 상태에서는 추가 장착이 제한돼요.\n━━━━━━━━━━━━\n🔎 효과·조건: /펫스킬정보 [스킬이름]\n📖 전체 목록: /펫스킬확률\n📙 자세한 설명: /펫스킬가이드\n📚 목차: /펫정보가이드 · 전체: /가이드",
+    "🐶 펫정보 가이드 · 4/6\n【 💎 펜던트·미니펫·펫홈 】[ALLSEE]\n━━━━━━━━━━━━\n💎 펜던트\n테스트🪬[창조★2][⚒️4/5][💚1/1](+6)\n\n창조: 펜던트 등급\n★2: 창조 펜던트 승급 단계\n⚒️4/5: 현재 내구도 4 / 최대 내구도 5\n💚1/1: 장착 보석 1개 / 열린 보석 슬롯 1칸\n(+6): 강화 단계\n\n승급·내구도·보석칸·강화는 각각 다른 정보예요.\n보석칸은 강화 5단계마다 1칸씩 열려요.\n펜던트에는 에메랄드를 장착할 수 있어요.\n\n기본·강화·승급의 종합매력은\n캐슬과 레이드에 각각 50%씩 반영돼요.\n에메랄드는 자체 캐슬·레이드 수치를 각각 더해요.\n\n내 장착 펜던트: /펜던트정보 0\n보유 목록: /펜던트가방\n자세한 설명: /펜던트가이드\n━━━━━━━━━━━━\n🐹 미니펫\n이름 · 표시 매력 · 등급 · 강화 단계를 확인해요.\n[엘리트]는 등급, (+84💫)는 강화 단계예요.\n\n대표 1마리와 보조 1마리를 장착할 수 있어요.\n대표는 원본 매력의 100%, 보조는 50%가\n캐슬·레이드에 각각 반영돼요.\n가방에 보유만 한 미니펫의 매력은 적용되지 않아요.\n\n/미니펫정보의 보조 표시 매력은\n이미 50%가 적용된 값이므로 다시 절반으로 줄이지 않아요.\n\n대표·보조 상세: /미니펫정보\n자세한 설명: /미니펫가이드\n━━━━━━━━━━━━\n🏡 펫홈\n집 이름 · 표시 매력 · 현재 평수를 확인해요.\n[+41평]은 집의 평수이며 가구 장착 수와는 달라요.\n\n집 1평당 캐슬 +75,000 / 레이드 +75,000이 더해져요.\n장착 가구·가구스킬·빌리지·평수 보너스는\n각자의 기준으로 적용돼요.\n펫홈 한 줄만으로 모든 보너스를 다시 계산하지 말고\n/가구정보에서 상세 적용 매력을 확인해주세요.\n\n내 집: /펫홈\n장착·가구스킬·평수·별채: /가구정보\n자세한 설명: /가구가이드\n━━━━━━━━━━━━\n📚 목차: /펫정보가이드 · 전체: /가이드",
+    "🐶 펫정보 가이드 · 5/6\n【 📋 일일·주간 퀘스트 】[ALLSEE]\n━━━━━━━━━━━━\n[😈❌][🏆❌][🐹❌][⛰️❌]\n오늘의 일반 일일퀘스트 진행 상태예요.\n각 조건을 달성하면 해당 표시가 ✅로 바뀌어요.\n\n😈 시련탑: 5회\n🏆 캐슬대전: 5회\n🐹 미니펫대전: 5회\n⛰️ 펫탐험: 10회\n\n[1/5]는 오늘의 일퀘 진행 1회 / 목표 5회예요.\n일퀘 목표와 콘텐츠의 하루 이용 한도는 다를 수 있어요.\n\n오른쪽의 층수·pt·누적 승수·승률·순위는\n콘텐츠 기록이며, 오늘의 일퀘 횟수와 구분해서 봐요.\n━━━━━━━━━━━━\n👑 호이패스 전용 일퀘\n💗 마음 주기 1회: /마음 닉네임\n🧸 인형뽑기 1회: /인형뽑기\n🔔 홈알림 열기 1회: /홈알림\n\n인형뽑기는 성공·실패나 중복 여부와 관계없이\n정상적으로 1회 진행하면 인정돼요.\n실행 오류·이용 제한·재료 부족 등으로\n실제로 진행되지 않은 명령은 인정되지 않아요.\n\n전용 일퀘는 호이패스 이용 대상에게 적용돼요.\n미이용자는 회원전용으로 표시돼요.\n━━━━━━━━━━━━\n📋 일퀘 보상: 미지급\n오늘 일퀘 보상이 아직 지급되지 않았다는 뜻이에요.\n각 조건의 달성과 실제 보상 지급은 구분해서 확인해요.\n\n전체 조건·보상 확인: /퀘스트 또는 /ㅋ\n조건을 충족했다면: /일퀘완료\n\n일일 보상은 하루 1회 수령하며,\n조회만으로 보상이나 주간 진행도가 늘지 않아요.\n━━━━━━━━━━━━\n🦋 주간: 2/7 · 보상까지 일퀘 5회\n일일퀘스트 완료가 2회 누적된 상태예요.\n7회까지 5회가 더 필요해요.\n\n개별 콘텐츠를 7판 하는 조건이 아니라\n일일퀘스트를 7회 완료하는 조건이에요.\n주간 보상과 현재 진행은 /퀘스트에서 확인해주세요.\n━━━━━━━━━━━━\n🎰 몬스터슬롯은 별도 콘텐츠예요.\n슬롯 이용 횟수와 피버는\n일일퀘스트 완료 조건에 포함되지 않아요.\n━━━━━━━━━━━━\n📚 목차: /펫정보가이드 · 전체: /가이드",
+    "{nickname}\n🐶 펫정보 가이드 · 6/6\n【 🎰 몬스터슬롯·피버 】[ALLSEE]\n━━━━━━━━━━━━\n몬스터슬롯은 일일퀘스트와 별개의 사냥 콘텐츠예요.\n사냥은 /슬롯으로 진행해요.\n\n일반: 하루 기본 5판\n호이패스 프리미엄: 하루 기본 6판\n\n📙 슬롯 추가판 스킬\n한 판만 더📙[A]: 장착 중 하루 기본 +1판\n아 두 판만 더📙[SS]: 장착 중 하루 기본 +2판\n※ 동일 스킬 및 두 스킬 서로 중복 장착 불가\n장착을 바꿔도 오늘 사용한 기본판은 초기화되지 않아요.\n늘어난 기본판도 피버 확률은 1판당 2%예요.\n기본판은 대전권 없이 이용해요.\n가방의 몬스터슬롯대전권🎰 1개로\n추가 사냥 1판을 진행할 수 있어요.\n━━━━━━━━━━━━\n🎰 슬롯: 기본 5판 남음 · 대전권 3개\n지금 기본판 5판과 가방 대전권 3개가 남았어요.\n\n🎰 기본 [2/7] 사용 · 대전권 3개\n프리미엄 6판에 한 판만 더 1판을 더한\n하루 기본 7판 중 2판을 사용한 예시예요.\n장착한 추가판 스킬에 맞는 한도로 표시돼요.\n피버판·대전권판은 기본판 사용 수에 더하지 않아요.\n\n🔥피버 3판 남음\n기본판과 별도로 받은 추가판이 3판 남았어요.\n피버가 없을 때는 피버 표시를 숨겨요.\n━━━━━━━━━━━━\n🔥 피버가 뜨는 조건\n실제로 실행한 기본판·대전권판마다 독립적으로 2%!\n당첨되면 피버 5판을 받아요.\n\n꽝·일반 성공·보스·잭팟 결과와 별도로 추첨해요.\n마지막 기본판과 마지막 대전권판도 동일하게 발동할 수 있어요.\n매력·사냥터·치명타로 발동률이 높아지지 않으며,\n실패가 누적돼도 확률이 오르거나 확정되지 않아요.\n\n피버판의 재발동 확률은 0%예요.\n피버판의 마지막 판에서도 재발동하지 않아요.\n━━━━━━━━━━━━\n사용 순서: 피버 → 기본 → 대전권\n피버판에서는 기본판과 대전권이 줄지 않아요.\n기본판에서는 대전권이 줄지 않아요.\n기본판이 0판이어도 남은 피버로 계속 사냥할 수 있어요.\n\n기본 0판 + 피버 5판 → 5판 더 사냥 가능!\n기본 0판 + 피버 0판 + 대전권 있음 → 대전권으로 사냥\n기본 0판 + 피버 0판 + 대전권 0개 → 오늘 횟수 소진\n\n사냥터를 옮겨도 남은 피버는 유지돼요.\n미사용 피버는 다음 일일 초기화 때 사라져요.\n가방의 미사용 대전권은 다음 날에도 남아요.\n조회·이동·가이드에서는 판수·대전권을 쓰거나 피버를 추첨하지 않아요.\n━━━━━━━━━━━━\n🧪 지정된 테스트 계정은 기본판 무제한으로 표시돼요.\n일반·프리미엄의 하루 횟수와 구분해서 봐주세요.\n━━━━━━━━━━━━\n🎰 사냥: /슬롯\n🗺️ 사냥터: /슬롯사냥터\n📖 전체 규칙: /몬스터슬롯가이드\n🔥 피버 확률 상세: /몬스터슬롯가이드 9\n📚 목차: /펫정보가이드 · 전체: /가이드"
+];
+var PET_INFO_GUIDE_USAGE = "번호를 확인해주세요.\n사용법: /펫정보가이드 [1~6]\n예: /펫정보가이드 4\n목차: /펫정보가이드";
 const ACCOUNT_SUSPENSION_BLOCKED_PLAIN_MESSAGES = ["ㅈㅈㅈ", "ㅍㅍㅍ", "ㅁㅁㅁ"];
 //테스트데이터
 const filePath2 = "/sdcard/호이랜드/member2.json";
@@ -1585,10 +1595,15 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
 			}
 		}
 
+		if (/^\/펫정보가이드(?:\s|$)/.test(msg)) {
+			var petGuideNick = data.member[sender] ? checkRank(data, null, guildData, sender) : sender;
+			replier.reply(buildPetInfoGuideMessage(msg, petGuideNick));
+			return;
+		}
+
 		if (msg === "/펫정보" || msg === "/ㅎ" || msg === "ㅁㅁㅁ") {
 			petData = loadJsonFile(memberPetPath);
 			petSkillData = loadJsonFile(petSkillDataPath) || {};
-			petTitleData = loadJsonFile(petTitlePath);
 			var homeData = loadJsonFile(homeDataFile);
 			homeData = initSweetHomeUser(homeData, sender);
 			var petExploreData = loadJsonFile(petExplorePath);
@@ -1612,16 +1627,14 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
 			var homeTotalExp = getHomeTotalExp(homeData, sender) || 0;
 
 			// 미니펫(없으면 0)
-			var miniPet = petData[sender] && petData[sender].miniPet ? petData[sender].miniPet : { raidExp: 0, castleExp: 0, petexp: 0 };
+
 
 			// 치명타
 			var effectivePetUpgrade = calculateEffectivePetUpgradeLevel(sender, data, petData);
 			var critChance = getCritChance(effectivePetUpgrade);
 
 			// 친밀도
-			var intimacyMsg = getIntimacyLvFromBag(data.member[sender].bag); // 친밀도 표기
 			var intimacyRank = getIntimacyUserRank(data, sender); // 친밀도 랭킹
-			var intimacyExp = getUserIntimacyInfo(data, sender).exp;
 
 			// 레이드/캐슬 원본 수치(기존 /펫정보식)
 			var castleRaidCommon = {}; // 같은 조회의 레이드→캐슬 순서를 유지하며 순수 입력만 공유
@@ -1639,12 +1652,9 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
 
 			// 랭킹/칭호
 			var memberRank = getMemberRank(sender, data, petData, homeData, petSkillData, guildData, memberRankingTotalExp);
-			var activePetTitle = getTitle(data.member[sender], petTitleData.member[sender]);
 
 			// 펫강화 라인
 			var critMul = getCritMultiplier(effectivePetUpgrade);
-			var upgradeLine = "펫강화⭐️: " + effectivePetUpgrade + "강";
-			upgradeLine += "(💥" + critChance + "%)[" + critMul + "배]";
 
 			var skillStore = initPetSkillUser(petSkillData, sender);
 			var skillSlot = getPetSkillSlotCount(data, petSkillData, sender);
@@ -1659,7 +1669,7 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
 			var castleUsed = battleObj ? battleObj.count || 0 : 0;
 			var castleMax = GLOBAL_CONFIG.daily.questTargets.castle;
 			var castleScore = battleObj ? battleObj.score || 0 : 0;
-			var castleRankName = getCastleBattleRankEmoji(data.member[sender].battle.score, castleBattleData);
+			var castleRankName = getCastleBattleRankEmoji(castleScore, castleBattleData);
 
 			// 일퀘 기록: 미니펫대전 목표
 			var miniBattle = petData[sender] && petData[sender].miniPetBattle ? petData[sender].miniPetBattle : { win: 0, lose: 0, count: 0 };
@@ -1670,17 +1680,11 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
 			var miniUsed = miniBattle.count || 0;
 			var miniMax = GLOBAL_CONFIG.daily.questTargets.mini;
 
-			// 기록: 레이드(요구사항: 5)
-			var raidUsed = petData[sender] && petData[sender].raidItemCount ? petData[sender].raidItemCount : 0;
-			var raidMax = 5;
-			var raidItemCnt = data.member[sender].bag["혼자레이드리셋권😝"] || 0;
-
 			var rec = petExploreData.record && petExploreData.record[sender] ? petExploreData.record[sender] : null;
 			var win = rec && typeof rec.win === "number" ? rec.win : 0;
-			var lose = rec && typeof rec.lose === "number" ? rec.lose : 0;
+
 			var exploreCount = data.member[sender].exploreCnt;
 			var dailyQuestRewardDone = ((data.member[sender] && data.member[sender].dailyQuestCnt) || 0) >= 1;
-			var dailyQuestRewardMsg = dailyQuestRewardDone ? "[🅾️일일퀘스트 보상지급 완료🅾️]" : "[❌일일퀘스트 보상지급 미완료❌]";
 			var hasPassDailyQuest = hasInfoPrivateChatPass(data, sender); // 기본·프리미엄 패스 전용 일퀘 표시 여부
 			var hasPremiumPass = isInfoSupportPassActive(data, sender, "premium");
 			var passHeartGiveUsed = Math.min(GLOBAL_CONFIG.daily.passHeartGiveMax, Math.max(0, parseInt(data.member[sender].passHeartGiveCnt, 10) || 0));
@@ -1692,108 +1696,32 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
 			var weeklyQuestMax = 7;
 			var weeklyQuestCnt = Math.max(0, Math.min(parseInt(data.member[sender].weeklyQuestCnt, 10) || 0, weeklyQuestMax));
 			var weeklyQuestRemain = Math.max(0, weeklyQuestMax - weeklyQuestCnt);
-			var weeklyQuestGuideMsg = weeklyQuestRemain <= 0 ? "(주간퀘스트🦋 보상 수령 가능✅)" : "(주간퀘스트🦋 보상까지 " + weeklyQuestRemain + "번 남았습니다)";
-			var questGuideMessages = ["('/정리' or 'ㅇㅇㅇ'만 해도 자동지급!)", "(👉전부 ✅ /일퀘완료 or /ㅇ 시 보상지급!)", "(일일퀘스트 7번을 완료하면 주간보상!)", weeklyQuestGuideMsg];
-			var questGuideMsg = questGuideMessages[Math.floor(Math.random() * questGuideMessages.length)];
 
-			// 메시지 구성
-			var resultMsg = "";
-			if (activePetTitle) {
-				resultMsg += "⭒━" + activePetTitle + "━⭒\n";
-			}
-
-			resultMsg += "[" + checkRank(data, petData, guildData, sender) + "]의 펫정보🐶";
-			if (memberRank) resultMsg += "(" + memberRank + "등👑)";
-			resultMsg += "\n";
-
-			resultMsg += "이름📝: " + petInfo.petname + " " + petInfo.petimg + " | 속성♻️: " + petInfo.pettype + "\n";
-			resultMsg += "성격😶: " + petInfo.pettitle + "\n";
-			resultMsg += intimacyMsg + "(" + (intimacyRank > 0 ? intimacyRank + "등🍼" : "순위없음") + ")\n"; //친밀도
-
-			resultMsg += "━━━ ✦ 종합 스탯 ✦ ━━━\n";
-			resultMsg += "종합매력👑: " + formatKoreanShort(totalExpNum) + "💞\n";
-			resultMsg += "└ 합산: 캐슬매력⚔️: " + castleShort + "\n";
-			resultMsg += " └ 레이드매력👾: " + raidShort + "\n";
-			resultMsg += upgradeLine + "\n";
-			resultMsg += "펫스킬📙: [장착중 " + skillStore.equipped.length + "/" + skillSlot + '] "/펫스킬"\n';
-			// 기록
-			resultMsg += "━ ✦ (일일주간 · 장비 상세보기) ✦ ━ \n";
-			resultMsg +=
-				"[😈" +
-				getC(towerUsed >= towerMax) +
-				"]" +
-				"[🏆" +
-				getC(castleUsed >= castleMax) +
-				"]" +
-				"[🐹" +
-				getC(miniUsed >= miniMax) +
-				"]" +
-				"[⛰️" +
-				getC(exploreCount >= GLOBAL_CONFIG.daily.petExploreMax) +
-				"]" +
-				"\n" +
-				passDailyIconMsg +
-				dailyQuestRewardMsg +
-				"\n" +
-				questGuideMsg +
-				allsee;
-
-			resultMsg += "\n━━━ ✦ 장비 정보 ✦ ━━━\n";
-
-			if (petInfo.pendant) {
-				resultMsg += "펜던트💎: " + formatPendantDisplayForInfo(petInfo.pendant) + "\n";
-			} else {
-				resultMsg += "펜던트💎: 현재 펜던트가 없습니다.\n";
-			}
-
-			// 미니펫/홈
-			if (petData[sender] && petData[sender].miniPet) {
-				resultMsg += "미니🐹: " + formatPetInfo(petData[sender].miniPet);
-				if (petData[sender].miniPet.upgrade) {
-					resultMsg += "(" + getMiniPetUpgradeDisplay(petData[sender].miniPet) + "💫)";
-				}
-				resultMsg += "\n";
-			} else {
-				resultMsg += "미니펫🐹: 펫 나만 없어..\n";
-			}
-
-			if (homeData[sender]) {
-				resultMsg += "펫홈🏡: " + homeData[sender].houseName + "(+" + numberWithCommas(homeTotalExp) + "💞)" + "[+" + homeData[sender].floor + "평]\n";
-			}
-
-			resultMsg += "━ ✦ (일일 · 주간 퀘스트 상세정보) ✦ ━ \n";
-
-			resultMsg += formatDoneLine("시련탑😈", towerUsed, towerMax, towerFloor + "층 공략") + "\n";
-			resultMsg += formatDoneLine("캐대전🏆", castleUsed, castleMax, numberWithCommas(castleScore) + "pt(" + castleRankName + ")") + "\n";
-			resultMsg += formatDoneLine("미대전🐹", miniUsed, miniMax, numberWithCommas(miniWin) + "승(" + miniRate + "%)") + "\n";
-			// resultMsg += formatDoneLine("레이드👾", raidUsed, raidMax, "남은 혼레리:" + numberWithCommas(raidItemCnt) + "개") + "\n";
-
-			// 펫 탐험
-			var rec = petExploreData.record && petExploreData.record[sender] ? petExploreData.record[sender] : null;
-			var win = rec && typeof rec.win === "number" ? rec.win : 0;
-			var lose = rec && typeof rec.lose === "number" ? rec.lose : 0;
-
+			var slot = buildInfoMonsterSlotStatus(data.member[sender], getEquippedPetSkillNames(petSkillData, sender), sender, hasPremiumPass, Date.now());
+			var nick = checkRank(data, petData, guildData, sender);
+			var resultMsg = "🐶 [" + nick + "]의 펫정보" + (memberRank ? " · 👑" + memberRank + "등" : "") + "\n";
+			resultMsg += "📝 이름: " + petInfo.petname + " " + petInfo.petimg + " | ♻️ 속성: " + petInfo.pettype + "\n😶 성격: " + petInfo.pettitle + "\n";
+			resultMsg += "🐾 친밀도: Lv." + getUserIntimacyInfo(data, sender).level + " · 🍼" + (intimacyRank > 0 ? intimacyRank + "등" : "순위없음") + "\n\n";
+			resultMsg += "━━━ ✦ 종합 스탯 ✦ ━━━\n👑 종합매력: " + formatKoreanShort(totalExpNum) + "💞\n└ ⚔️캐슬 " + castleShort + " · 👾레이드 " + raidShort + "\n";
+			resultMsg += "⭐ 펫강화: " + effectivePetUpgrade + "강 · 💥" + Number(critChance).toFixed(2) + "% · " + critMul + "배\n📙 펫스킬: " + skillStore.equipped.length + "/" + skillSlot + " 장착\n\n";
+			resultMsg += "━ ✦ 일일·주간 · 장비 상세보기 ✦ ━\n[😈" + getC(towerUsed >= towerMax) + "][🏆" + getC(castleUsed >= castleMax) + "][🐹" + getC(miniUsed >= miniMax) + "][⛰️" + getC(exploreCount >= GLOBAL_CONFIG.daily.petExploreMax) + "]\n" + passDailyIconMsg;
+			if (slot.summary) resultMsg += slot.summary + "\n";
+			resultMsg += "📋 일퀘 보상: " + (dailyQuestRewardDone ? "지급 완료" : "미지급") + "\n🦋 주간: " + weeklyQuestCnt + "/" + weeklyQuestMax + " · " + (weeklyQuestRemain ? "보상까지 일퀘 " + weeklyQuestRemain + "회" : getWeeklyQuestRemainText(weeklyQuestCnt, weeklyQuestMax)) + allsee;
+			resultMsg += "\n━━━ ✦ 장비 정보 ✦ ━━━\n💎 펜던트: " + (petInfo.pendant ? formatPendantDisplayForInfo(petInfo.pendant) : "현재 펜던트가 없습니다.") + "\n";
+			var miniPet = petInfo.miniPet;
+			resultMsg += "🐹 미니: " + (miniPet ? formatPetInfo(miniPet) + (miniPet.upgrade ? "(" + getMiniPetUpgradeDisplay(miniPet) + "💫)" : "") : "펫 나만 없어..") + "\n";
+			if (homeData[sender]) resultMsg += "🏡 펫홈: " + homeData[sender].houseName + "(+" + numberWithCommas(homeTotalExp) + "💞)[+" + homeData[sender].floor + "평]\n";
 			var rankInfo = getPetExploreRank(data, petExploreData, sender);
-			var rankText = rankInfo ? rankInfo.rank + "등" : "순위없음";
-
-			resultMsg += formatDoneLine("펫탐험⛰️", exploreCount, 10, numberWithCommas(win) + "승 (순위: " + rankText + ")") + "\n";
-			resultMsg += "━━━━━━━━━━━━━━━━\n";
-			resultMsg += "【 🐶호이패스 전용 일퀘 조건 】\n";
-			resultMsg += "━━━━━━━━━━━━━━━━\n";
-			if (hasPassDailyQuest) {
-				resultMsg += "마음 주기💗(/마음 닉네임)[" + passHeartGiveUsed + "/" + GLOBAL_CONFIG.daily.passHeartGiveMax + "][" + getC(passHeartGiveUsed >= GLOBAL_CONFIG.daily.passHeartGiveMax) + "]\n";
-				resultMsg += "인형뽑기🧸(/인형뽑기)[" + passDollDrawUsed + "/" + GLOBAL_CONFIG.daily.passDollDrawMax + "][" + getC(passDollDrawUsed >= GLOBAL_CONFIG.daily.passDollDrawMax) + "]\n";
-				resultMsg += "홈알림 열기🔔(/홈알림)[" + homeAlertOpenUsed + "/" + GLOBAL_CONFIG.daily.passHomeAlertOpenMax + "][" + getC(homeAlertOpenUsed >= GLOBAL_CONFIG.daily.passHomeAlertOpenMax) + "]\n";
-			} else {
-				resultMsg += "마음 주기💗(/마음 닉네임)[호이패스 회원전용]\n";
-				resultMsg += "인형뽑기🧸(/인형뽑기)[호이패스 회원전용]\n";
-				resultMsg += "홈알림 열기🔔(/홈알림)[호이패스 회원전용]\n";
-			}
-			resultMsg += "주간퀘스트🦋[" + weeklyQuestCnt + "/" + weeklyQuestMax + "]: " + getWeeklyQuestRemainText(weeklyQuestCnt, weeklyQuestMax) + "\n";
-
-			// 출력
-			replier.reply(petInfo.petimg);
-			replier.reply(resultMsg);
+			resultMsg += "\n━━━ ✦ 일일퀘스트 ✦ ━━━\n😈 시련탑 [" + Math.min(towerUsed, towerMax) + "/" + towerMax + "] · " + numberWithCommas(towerFloor) + "층 공략";
+			resultMsg += "\n🏆 캐대전 [" + Math.min(castleUsed, castleMax) + "/" + castleMax + "] · " + numberWithCommas(castleScore) + "pt(" + castleRankName + ")";
+			resultMsg += "\n🐹 미대전 [" + Math.min(miniUsed, miniMax) + "/" + miniMax + "] · " + numberWithCommas(miniWin) + "승(" + miniRate + "%)";
+			resultMsg += "\n⛰️ 펫탐험 [" + Math.min(exploreCount || 0, GLOBAL_CONFIG.daily.petExploreMax) + "/" + GLOBAL_CONFIG.daily.petExploreMax + "] · " + numberWithCommas(win) + "승(" + (rankInfo ? rankInfo.rank + "등" : "순위없음") + ")";
+			resultMsg += "\n\n━━━ ✦ 호이패스 전용 일퀘 ✦ ━━━\n";
+			resultMsg += "💗 마음 주기 " + (hasPassDailyQuest ? "[" + passHeartGiveUsed + "/" + GLOBAL_CONFIG.daily.passHeartGiveMax + "] · /마음 닉네임" : "[호이패스 회원전용]") + "\n";
+			resultMsg += "🧸 인형뽑기 " + (hasPassDailyQuest ? "[" + passDollDrawUsed + "/" + GLOBAL_CONFIG.daily.passDollDrawMax + "] · /인형뽑기" : "[호이패스 회원전용]") + "\n";
+			resultMsg += "🔔 홈알림 열기 " + (hasPassDailyQuest ? "[" + homeAlertOpenUsed + "/" + GLOBAL_CONFIG.daily.passHomeAlertOpenMax + "] · /홈알림" : "[호이패스 회원전용]") + "\n";
+			if (slot.detail) resultMsg += "━━━ ✦ 몬스터슬롯 ✦ ━━━\n" + slot.detail + "\n";
+			replier.reply(resultMsg + "📚 펫정보 가이드: /펫정보가이드");
 			return;
 		}
 
@@ -5134,6 +5062,40 @@ function getAdventureGemSummary(data, user) {
     return summary;
 }
 
+// 펫정보 가이드 목차 또는 하나의 유효한 챕터를 반환하는 함수
+function buildPetInfoGuideMessage(message, nickname) {
+    if (message === "/펫정보가이드") return PET_INFO_GUIDE_COPY[0];
+    var match = /^\/펫정보가이드[ \t]+([1-6])$/.exec(message);
+    if (!match || match[0] !== message) return PET_INFO_GUIDE_USAGE;
+    return PET_INFO_GUIDE_COPY[Number(match[1])].split("{nickname}").join("[" + nickname + "] 님").split("[ALLSEE]").join(allsee);
+}
+
+// 기존 KST 게임일과 장착 상태를 읽어 상단·상세에 같은 슬롯 잔량을 표시하는 함수
+function buildInfoMonsterSlotStatus(member, equipped, sender, premium, now) {
+    var saved = member.monsterSlot, day = Math.floor((now + 9 * 60 * 60 * 1000) / 86400000);
+    var used = 0, fever = 0;
+    if (saved !== undefined) {
+        if (!saved || saved.version !== 1 || !isFinite(saved.day) || saved.day > day || typeof saved.used !== "number" ||
+            typeof saved.fever !== "number" || !isFinite(saved.used) || !isFinite(saved.fever) ||
+            saved.used < 0 || saved.fever < 0 || Math.floor(saved.used) !== saved.used || Math.floor(saved.fever) !== saved.fever) return {};
+        if (saved.day === day) { used = saved.used; fever = saved.fever; }
+    }
+    var ticketName = "몬스터슬롯대전권🎰(/슬롯)";
+    var tickets = member.bag && Object.prototype.hasOwnProperty.call(member.bag, ticketName) ? member.bag[ticketName] : 0;
+    if (typeof tickets !== "number" || !isFinite(tickets) || tickets < 0 || Math.floor(tickets) !== tickets || tickets > 9007199254740991) return {};
+    var bonus = equipped.indexOf("아 두 판만 더") !== -1 ? 2 : equipped.indexOf("한 판만 더") !== -1 ? 1 : 0;
+    var limit = (premium ? 6 : 5) + bonus, remaining = Math.max(0, limit - used);
+    var ticketText = "대전권 " + numberWithCommas(tickets) + "개";
+    var feverSummary = "🔥피버 " + fever + "판 남음";
+    var summary = remaining ? "기본 " + remaining + (fever ? "판 · " + feverSummary : "판 남음") : fever ? feverSummary : tickets ? ticketText + "로 사냥 가능" : "오늘 횟수 소진";
+    if (sender === "호이 남") summary = fever ? "🧪 무제한 · " + feverSummary : "🧪 테스트 계정 · 사냥 무제한";
+    return {
+        summary: "🎰 슬롯: " + summary + (sender !== "호이 남" && !remaining && !fever && tickets ? "" : " · " + ticketText),
+        detail: "🎰 기본 " + (sender === "호이 남" ? "무제한" : "[" + used + "/" + limit + "] 사용") +
+            (fever ? " · 🔥" + fever + "판 남음" : "") + " · " + ticketText + " · /슬롯"
+    };
+}
+
 // 실제 조회자의 위치·다음 목표·상위 세 명·전체 목록을 한 화면으로 구성하는 함수
 function buildInfoCharmRanking(petData, data, homeData, guildData, petSkillData, sender, raidMode) {
     var rows = [], calculate = raidMode ? calculateRaidExp : calculateCastleExp;
@@ -5156,7 +5118,7 @@ function buildInfoCharmRanking(petData, data, homeData, guildData, petSkillData,
     }
     if (raidMode && data.member[sender] && pet) {
         var raid = position >= 0 ? rows[position].score : calculateRaidExp(sender, data, petData, homeData, petSkillData, false, guildData);
-        var slotRanking = buildInfoMonsterSlotRanking(data.member[sender], pet, raid, calculateEffectivePetUpgradeLevel(sender, data, petData));
+        var slotRanking = buildInfoMonsterSlotRanking(data.member[sender], pet, raid, calculateEffectivePetUpgradeLevel(sender, data, petData), getEquippedPetSkillNames(petSkillData, sender));
         if (slotRanking) text += "\n" + slotRanking;
     }
     text += "━━━━━━━━━━━━\n";
@@ -5173,13 +5135,15 @@ function buildInfoCharmRankingRow(row, rank, data, petData, guildData, raidMode)
 }
 
 // 회원의 선택 사냥터와 다음 입장 목표·유효 치명타·티어 경험치를 읽기만 하는 함수
-function buildInfoMonsterSlotRanking(member, pet, raid, effectiveUpgrade) {
+function buildInfoMonsterSlotRanking(member, pet, raid, effectiveUpgrade, equipped) {
     var cfg = GLOBAL_CONFIG.monsterSlot, saved = member.monsterSlot, no = saved === undefined ? 1 : saved && saved.region;
     if (saved !== undefined && (!saved || saved.version !== 1 || typeof no !== "number" || Math.floor(no) !== no || no < 1 || no > cfg.regions.length)) return "";
     var region = cfg.regions[no - 1], highest = 1; // 선택 지역과 최고 입장 가능 지역은 서로 구분
     for (var i = 1; i < cfg.regions.length; i++) if (raid >= cfg.regions[i].minimum) highest = i + 1;
-    var text = "📍 선택 사냥터: " + region.name + " Lv" + no + "." + (raid < region.minimum ? " · 입장 불가" : "") + "\n🅟 포인트 ×" + (no * cfg.pointStep / cfg.pointScale).toFixed(1) + "🔺 · 📊 경험치 ×" + ((cfg.experienceStart + (no - 1) * cfg.experienceStep) / cfg.experienceScale).toFixed(2) + "🔺\n";
-    text += highest < cfg.regions.length ? "다음 입장 목표 Lv" + (highest + 1) + "까지 👾+" + numberWithCommas(cfg.regions[highest].minimum - raid) + "\n" : "모든 사냥터 입장 가능\n";
+    var normal = highest;
+    if (equipped.indexOf("한 걸음 더") !== -1) highest = Math.min(cfg.regions.length, highest + 1);
+    var text = "📍 선택 사냥터: " + region.name + " Lv" + no + "." + (no > highest ? " · 입장 불가" : no > normal ? " · 👣 한 걸음 더📙" : "") + "\n🅟 포인트 ×" + (no * cfg.pointStep / cfg.pointScale).toFixed(1) + "🔺 · 📊 경험치 ×" + ((cfg.experienceStart + (no - 1) * cfg.experienceStep) / cfg.experienceScale).toFixed(2) + "🔺\n";
+    text += highest < cfg.regions.length ? "다음 입장 목표 Lv" + (highest + 1) + "까지 👾+" + numberWithCommas(cfg.regions[normal].minimum - raid) + "\n" : "모든 사냥터 입장 가능\n";
     text += "⭐ 실제 " + (pet.upgrade || 0) + "강 · 💥" + getCritChance(effectiveUpgrade) + "% · " + getCritMultiplier(effectiveUpgrade).toFixed(2) + "배\n";
     var tierName = member.rank && member.rank.tier ? member.rank.tier : "새싹", tier = ticketTierData[tierName === "벚꽃" ? "벛꽃" : tierName];
     return text + "🎖️ " + (tier ? tier.emoji : "") + tierName + " · 티어 경험치 +" + (tier && tier.experienceBonus ? tier.experienceBonus : 0) + "exp\n";
