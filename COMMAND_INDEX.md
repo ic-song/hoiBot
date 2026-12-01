@@ -9128,7 +9128,7 @@ Status: VERIFIED
 
 ## Related Helpers
 
-- getMonsterSlotRequest, getMonsterSlotState, getMonsterSlotAccess, getMonsterSlotRound, executeMonsterSlotRequest
+- getMonsterSlotRequest, getMonsterSlotState, getMonsterSlotAccess, getMonsterSlotEntryMinimum, getMonsterSlotRound, executeMonsterSlotRequest
 - buildInfoMonsterSlotStatus (같은 게임일과 추가 기본 한도로 /펫정보 표시)
 - applyMonsterSlotHunt, classifyMonsterSlot, pickMonsterSlotWeighted, scaleMonsterSlotInteger
 - applyMonsterSlotBox, grantMonsterSlotItem
@@ -9161,7 +9161,7 @@ Status: VERIFIED
 
 - 기본 일반5/프리미엄6, used 기준으로 활성화 시 남은 1판만 추가. 지정 호이 남만 기본판 제한 예외. 피버 → 기본판 → 가방의 몬스터슬롯대전권🎰(/슬롯) 순서로 하나를 사용한다. 피버판은 재발동하지 않는다.
 - KST 게임일 변경 시 기본 사용량·피버·상위 이동 안내만 초기화, 선택 지역·선택적 처리 기록·보유 대전권 유지.
-- 펫스킬 한 걸음 더는 최고 입장 지역 +1(Lv.19 상한), 한 판만 더와 아 두 판만 더는 기본 한도 +1/+2이며 서로 중복할 수 없다. 스킬 변경 시 당일 사용량·선택 지역을 유지한다.
+- 펫스킬 한 걸음 더는 최고 입장 지역 +1(Lv.19 상한), 한 판만 더와 아 두 판만 더는 기본 한도 +1/+2이며 서로 중복할 수 없다. 스킬 변경 시 당일 사용량·선택 지역을 유지한다. 사냥터 목록의 다음 목표와 입장 거절 안내는 장착 상태가 적용된 필요 매력을 사용한다.
 - 포인트는 공격 D의2%를 먼저 버림 → 결과별 최소·배수 → 선택 지역 배율을 한 번 적용하고 버림.
 - 경험치는 기본+티어 → 지역 배율 → 버림 → 기존 가호·레벨업. 직접 드롭·상자1%·기본판/대전권판 피버2%는 각각 독립 추첨.
 - 다이아 상자 보상은 기존 diamond 잔액, 가호는 기존 가방 아이템에 지급한다. 개봉은 경험치·충전 가호·판수를 사용하지 않는다.

@@ -74709,6 +74709,12 @@ function getMonsterSlotAccess(petSkillData, user, raid) {
         bonus: names.indexOf(MONSTER_SLOT_SKILLS.two) !== -1 ? 2 : names.indexOf(MONSTER_SLOT_SKILLS.one) !== -1 ? 1 : 0 };
 }
 
+// 장착 중인 입장 스킬을 적용한 사냥터별 최소 레이드매력을 반환하는 함수
+function getMonsterSlotEntryMinimum(regionNo, access) {
+    var requiredRegion = access.step ? Math.max(1, regionNo - 1) : regionNo;
+    return GLOBAL_CONFIG.monsterSlot.regions[requiredRegion - 1].minimum;
+}
+
 // 장착 성공 시 현재 이용 한도와 추가 입장 지역을 실제 상태로 안내하는 함수
 function buildMonsterSlotEquipMessage(data, user, header, name, raid, now) {
     var cfg = GLOBAL_CONFIG.monsterSlot, member = data.member[user], skill = getPetSkillData(name);
@@ -74824,9 +74830,10 @@ function monsterSlotHeader(nickname, premium, title) {
 }
 
 // 선택 사냥터 조건 부족을 사냥 횟수 변화 없이 안내하는 함수
-function buildMonsterSlotLocked(nickname, premium, state, raid, highest) {
+function buildMonsterSlotLocked(nickname, premium, state, raid, access) {
     var cfg = GLOBAL_CONFIG.monsterSlot, region = cfg.regions[state.region - 1];
-    return (premium ? cfg.premiumHeader : "") + "🎰 몬스터 슬롯 · [" + nickname + "] 님\n━━━━━━━━━━━━\n🔒 " + region.name + " Lv." + state.region + " 입장 조건이 부족해요.\n필요 👾" + numberWithCommas(region.minimum) + " · 현재 👾" + numberWithCommas(raid) + "\n🧭 " + cfg.regions[highest - 1].name + " Lv." + highest + "까지 입장 가능\n👉 /슬롯사냥터 " + highest;
+    var highest = access.highest, minimum = getMonsterSlotEntryMinimum(state.region, access);
+    return (premium ? cfg.premiumHeader : "") + "🎰 몬스터 슬롯 · [" + nickname + "] 님\n━━━━━━━━━━━━\n🔒 " + region.name + " Lv." + state.region + " 입장 조건이 부족해요.\n필요 👾" + numberWithCommas(minimum) + " · 현재 👾" + numberWithCommas(raid) + "\n🧭 " + cfg.regions[highest - 1].name + " Lv." + highest + "까지 입장 가능\n👉 /슬롯사냥터 " + highest;
 }
 
 // 현재 위치·이동 목표·몬스터를 먼저 표시하고 전체 지역만 접는 함수
@@ -74839,7 +74846,7 @@ function buildMonsterSlotRegions(nickname, premium, state, raid, access) {
     if (stepRegion) text += "👣 한 걸음 더📙 적용\n✅ " + highName + " 입장 가능\n" + highRateText + "👉 /슬롯사냥터 " + highest + "\n━━━━━━━━━━━━\n";
     else if (access.step) text += "👣 현재 추가로 열리는 사냥터가 없어요.\n━━━━━━━━━━━━\n";
     else if (highest > state.region) text += "✅ " + highName + " 입장 가능\n" + highRateText + "━━━━━━━━━━━━\n";
-    if (highest < cfg.regions.length) text += "🎯 다음 목표: " + cfg.regions[highest].name + " Lv." + (highest + 1) + "\n👾" + (stepRegion ? " " : "") + numberWithCommas(cfg.regions[access.normal].minimum - raid) + " 더 필요해요." + (stepRegion ? " · 한 걸음 더 적용 기준" : "") + "\n━━━━━━━━━━━━\n";
+    if (highest < cfg.regions.length) text += "🎯 다음 목표: " + cfg.regions[highest].name + " Lv." + (highest + 1) + "\n👾" + (stepRegion ? " " : "") + numberWithCommas(getMonsterSlotEntryMinimum(highest + 1, access) - raid) + " 더 필요해요." + (stepRegion ? " · 한 걸음 더 적용 기준" : "") + "\n━━━━━━━━━━━━\n";
     else text += "모든 사냥터 입장 가능\n━━━━━━━━━━━━\n";
     text += "원하는 번호로 이동: /슬롯사냥터 번호\n예: /슬롯사냥터 " + highest + "\n\n🐾 현재 사냥터 몬스터\n";
     for (var m = 0; m < region.monsters.length; m++) text += (m + 1) + ". " + region.monsters[m].emoji + " " + region.monsters[m].name + (m === region.monsters.length - 1 ? " · 잭팟 몬스터" : "") + "\n";
@@ -75012,7 +75019,10 @@ function executeMonsterSlotRequest(data, pets, homes, guilds, skills, user, nick
     if (request.kind === "regions") return { changed: false, text: buildMonsterSlotRegions(nickname, premium, state, raid, access) };
     if (request.kind === "move") {
         var region = cfg.regions[request.no - 1];
-        if (request.no > access.highest) return { changed: false, text: monsterSlotHeader(nickname, premium, "") + "🔒 " + region.name + " Lv." + request.no + " 입장 조건이 부족해요.\n필요 👾" + numberWithCommas(region.minimum) + " · 👾" + numberWithCommas(region.minimum - raid) + " 더 필요해요.\n🗺️ /슬롯사냥터" };
+        if (request.no > access.highest) {
+            var requiredRaid = getMonsterSlotEntryMinimum(request.no, access);
+            return { changed: false, text: monsterSlotHeader(nickname, premium, "") + "🔒 " + region.name + " Lv." + request.no + " 입장 조건이 부족해요.\n필요 👾" + numberWithCommas(requiredRaid) + " · 👾" + numberWithCommas(requiredRaid - raid) + " 더 필요해요.\n🗺️ /슬롯사냥터" };
+        }
         if (state.region === request.no) return { changed: false, text: monsterSlotHeader(nickname, premium, "") + "이미 이곳에 있어요. /슬롯으로 사냥하세요" };
         state.region = request.no;
         var rates = getMonsterSlotRates(state.region);
@@ -75026,7 +75036,7 @@ function executeMonsterSlotRequest(data, pets, homes, guilds, skills, user, nick
         state.pendingBoxReply = pendingReply;
         data.member[user].monsterSlot = state;
     } else {
-        if (state.region > access.highest) return { changed: false, text: buildMonsterSlotLocked(nickname, premium, state, raid, access.highest) };
+        if (state.region > access.highest) return { changed: false, text: buildMonsterSlotLocked(nickname, premium, state, raid, access) };
         var round = getMonsterSlotRound(data.member[user], user, state, premium, access.bonus);
         if (!round.kind) return { changed: false, text: monsterSlotHeader(nickname, premium, "") + "━━━━━━━━━━━━\n오늘의 기본판과 피버를 모두 사용했어요.\n🎰 보유 대전권: 0개\n\n기본판은 다음 게임일에 초기화돼요.\n몬스터슬롯대전권🎰이 있으면\n/슬롯으로 추가 사냥할 수 있어요.\n🗺️ /슬롯사냥터" };
         var effective = calculateEffectivePetUpgradeLevel(user, data, pets), critical = {};

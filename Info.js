@@ -5070,19 +5070,24 @@ function buildPetInfoGuideMessage(message, nickname) {
     return PET_INFO_GUIDE_COPY[Number(match[1])].split("{nickname}").join("[" + nickname + "] 님").split("[ALLSEE]").join(allsee);
 }
 
+// 슬롯 저장값의 날짜·횟수·가방 수량을 검증하는 함수
+function isInfoMonsterSlotInteger(value) {
+    return typeof value === "number" && isFinite(value) && value >= 0 && Math.floor(value) === value && value <= 9007199254740991;
+}
+
 // 기존 KST 게임일과 장착 상태를 읽어 상단·상세에 같은 슬롯 잔량을 표시하는 함수
 function buildInfoMonsterSlotStatus(member, equipped, sender, premium, now) {
     var saved = member.monsterSlot, day = Math.floor((now + 9 * 60 * 60 * 1000) / 86400000);
     var used = 0, fever = 0;
     if (saved !== undefined) {
-        if (!saved || saved.version !== 1 || !isFinite(saved.day) || saved.day > day || typeof saved.used !== "number" ||
-            typeof saved.fever !== "number" || !isFinite(saved.used) || !isFinite(saved.fever) ||
-            saved.used < 0 || saved.fever < 0 || Math.floor(saved.used) !== saved.used || Math.floor(saved.fever) !== saved.fever) return {};
+        if (!saved || saved.version !== 1 || !isInfoMonsterSlotInteger(saved.day) || saved.day > day ||
+            !isInfoMonsterSlotInteger(saved.used) || !isInfoMonsterSlotInteger(saved.fever)) return {};
         if (saved.day === day) { used = saved.used; fever = saved.fever; }
     }
-    var ticketName = "몬스터슬롯대전권🎰(/슬롯)";
-    var tickets = member.bag && Object.prototype.hasOwnProperty.call(member.bag, ticketName) ? member.bag[ticketName] : 0;
-    if (typeof tickets !== "number" || !isFinite(tickets) || tickets < 0 || Math.floor(tickets) !== tickets || tickets > 9007199254740991) return {};
+    var ticketName = "몬스터슬롯대전권🎰(/슬롯)", bag = member.bag;
+    if (bag !== undefined && (!bag || typeof bag !== "object" || Array.isArray(bag))) return {};
+    var tickets = bag && Object.prototype.hasOwnProperty.call(bag, ticketName) ? bag[ticketName] : 0;
+    if (!isInfoMonsterSlotInteger(tickets)) return {};
     var bonus = equipped.indexOf("아 두 판만 더") !== -1 ? 2 : equipped.indexOf("한 판만 더") !== -1 ? 1 : 0;
     var limit = (premium ? 6 : 5) + bonus, remaining = Math.max(0, limit - used);
     var ticketText = "대전권 " + numberWithCommas(tickets) + "개";
