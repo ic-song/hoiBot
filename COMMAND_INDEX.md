@@ -126,7 +126,7 @@ Status: VERIFIED
 - GLOBAL_CONFIG.guildWar.supply는 개인 포인트 200,000,000·군량미5·전환단위100을 정의한다. 회원의 guildSupplyDay를 getVaultRobberyDay 기준으로 확인하므로 회원 데이터 이관·길드 이동·편성 변경·재시작·동일 주기 초기화로 재지원할 수 없다. helpers에서 신규 IO를 하지 않는다.
 - getGuildWarSupplyRice는 war24.guilds[gid].supplyRice 부재만0으로 읽고 손상은 오류로 전파한다. 합산값의 몫은 calculateGuildWarExtraTickets로 기존 정규화된 큰 정수 문자열 extraTickets에 더하고 나머지는 보존한다. 기존 적립량은 축소하지 않으며 실물 아이템·개인 선포권·기본권·지휘관권을 지급/차감/복구하지 않는다. 기존 일일/관리자 초기화는 군량미와 추가권을 유지한다.
 - 회원 지원 기록·개인 포인트·길드 군량미·추가권은 publishGuildWar(data, guildData, true)로 기존 회원/길드 게시·복구 범위에 함께 저장한 뒤 응답한다. 저장 전 오류는 성공 응답 없이 중단하고 기존 롤백/재시작 복구를 따르며, 성공 응답 실패 후 재입력도 회원 기록으로 중복 차단한다.
-- getGuildWarSupplyMembers는 정찰·자폭·공격3·방어3 중 아무 역할도 없는 고유 현재 길드원을 계산한다. 일반 직책은 보존한다. /길드전쟁 통합 지도에서 길드 군량미 진행률을 표시한다. 보급 기능·전쟁편성 명단은 유지한다. /전쟁편성은 기존 번호·능력치·8칸·allsee를 유지하고 미편성 명단을 오늘 지원 완료/가능 보급대 명단으로 바꾼다. /전쟁지도는 2026-11-16부터 /길드전쟁과 같은 지도를 출력한다. /길드전쟁가이드와 별칭 /전쟁가이드는 번호 생략 시 같은 목차, 1~14번 입력 시 같은 항목 한 개를 출력한다. 목차·5·12·13은 전체 노출, 나머지는 원고의 [ALLSEE] 위치에서 접으며 잘못된 인자는 가이드 전용 사용법을 표시한다. 신규 선포는 60초 준비와 8초 간격을 사용하며 저장된 진행 전쟁은 기존 시간표를 유지한다.
+- getGuildWarSupplyMembers는 정찰·자폭·공격3·방어3 중 아무 역할도 없는 고유 현재 길드원을 계산한다. 일반 직책은 보존한다. /길드전쟁 통합 지도에서 길드 군량미 진행률을 표시한다. 보급 기능·전쟁편성 명단은 유지한다. /전쟁편성은 기존 번호·능력치·8칸·allsee를 유지하고 미편성 명단을 오늘 지원 완료/가능 보급대 명단으로 바꾼다. /전쟁지도는 2026-11-16부터 /길드전쟁과 같은 지도를 출력한다. /길드전쟁가이드와 별칭 /전쟁가이드는 번호 생략 시 같은 목차, 1~14번 입력 시 같은 항목 한 개를 출력한다. 목차·5·12·13은 전체 노출, 나머지는 원고의 [ALLSEE] 위치에서 접으며 잘못된 인자는 가이드 전용 사용법을 표시한다. 신규 선포는 일반전 40초·쟁탈전 20초 준비 후 선봉·중견을 통합 공개하고, 각 4초 간격으로 대장전과 최종 결과를 공개한다. 저장된 진행 전쟁은 기존 시간표를 유지한다.
 
 ## 길드 전투 아이템 기부·사용처 (2026-11-12, ver_2.832)
 
@@ -1563,6 +1563,7 @@ Status: VERIFIED
 - `/홈뱃지오픈2 [숫자]` requires a full numeric argument from 1–100, consumes `data.member[sender].bag["홈뱃지뽑기🛡️[2](/홈뱃지오픈2)"]`, runs under the response data write lock, uniformly draws one of 20 `MBTI01`–`MBTI20` badges per item, stores unique IDs in `petHomeActivityFile`, and applies the existing duplicate-point, permanent-delete, single-reply, and two-file rollback behavior.
 - `/홈뱃지오픈3 [숫자]` opens 1 badge when the count is omitted or accepts a full numeric argument from 1–100, consumes `data.member[sender].bag["홈뱃지뽑기🛡️[3](/홈뱃지오픈3)"]`, runs under the response data write lock, uniformly draws one of 50 `LOVE01`–`LOVE50` relationship-type badges per item, stores unique IDs in `petHomeActivityFile`, and applies the existing duplicate-point, permanent-delete, single-reply, and two-file rollback behavior.
 - `/홈뱃지큐브 [장착슬롯] [옵션] [횟수]` is available without a pass and targets the badge currently in slot 1 or 2. Slot 1 allows options 1–4; support slot 2 allows only castle option 1 and raid option 2. Slot 2 options 3–4 and empty slots are rejected before cube/point mutation. It uses 1 cube per castle/raid attempt, 2 per pet-upgrade attempt, and 3 per explore attempt. Each consumed cube grants 500,000 points in the same `member.json` save, and point overflow or save failure rolls the point, cube bag, and cube-option state back together. It allows 1–1,000 tries and preserves the existing option limits, integer protection bands, per-badge `×1.1` total buff, and milestone notices.
+- `/개새끼캐슬복구`는 MASTER 전용 복구 명령이다. 지정 계정 ID와 대표·보조 장착을 대조하고, 캐슬 기본값 22.9일 때만 27.9로 저장 후 재조회한다. 이미 27.9면 저장 없이 확인한다.
 - `/홈뱃지큐브수정 [닉네임] [장착슬롯 1|2] [캐슬%] [레이드%] [펫강화%] [탐험%]` is Master-only and directly sets the four cube-option values of the named user's badge currently equipped in the selected slot. It resolves space-containing nicknames through `findTargetAtStart`, accepts one decimal place, and enforces the existing maxima of 50/50/30/15. The command consumes no cube, grants no points, rejects unknown users and empty or unowned equipped badges, saves only `member.json`, and reload-verifies all four values for the same target. Slot 2 stores pet-upgrade and explore values but the existing effect calculation applies them only after that badge moves to the representative slot.
 - `/홈뽑기확률` is exact/read-only and shows grade and individual badge rates.
 - `/특별뱃지지급` and `/특별뱃지회수` are Admin/Master-only, accept an optional comma after the target plus `S01`, `[S01]`, the exact name, or the `[ID] emoji name` list label, save an audit log and activity alert, and automatically unequip a revoked representative badge.
@@ -9122,7 +9123,7 @@ Status: VERIFIED
 
 Status: VERIFIED
 
-- `main.js`의 `getSupportCouponRequest`에서 `/할인오픈`은 1개, `/할인오픈 숫자`는 양의 정수 수량을 받는다. 메신저봇전용이며 전체톡 일반 권한으로 처리한 결과는 요청한 방에 표시한다. 자유시장 등록·구매는 금지되고 기존 개인거래 종료 정책을 유지한다.
+- `main.js`의 `getSupportCouponRequest`에서 `/할인오픈`은 1개, `/할인오픈 숫자`는 양의 정수 수량을 받는다. 메신저봇전용이다. 전체톡과 1:1톡에서 이용할 수 있으며, 1:1톡은 패스와 무관하게 수신 콜백으로 답장한다. 미전송 결과는 발급 당시 방 이름과 대화 유형이 일치할 때만 이어서 보낸다. 자유시장 등록·구매는 금지되고 기존 개인거래 종료 정책을 유지한다.
 - `readSupportCouponCatalog`는 운영 기기의 `/sdcard/호이랜드/hoi-coupons-20261130-v1.json`을 읽는다. 담당자가 원본을 이 위치에 두면 추가 명령 없이 개봉할 수 있다. 03에서 `HOIBOT_COUPON_SOURCE`를 명시한 경우에만 기존 관리자 설치 경로를 쓸 수 있다. DEV는 `/sdcard/호이랜드_dev/`와 테스트 번호를 사용한다. 07번과 Git은 원본 파일을 백업 대상에서 제외한다.
 - `planSupportCouponDraw`는 일반 80%·희귀 15%·전설 5%를 적용한다. 등급 재고가 소진되면 남은 아이템은 사용하지 않는다. 재고가 20% 이하로 내려가거나 소진되면 관리자방에 알린다.
 - `openSupportCoupons`는 가방 차감과 `member.json`의 `supportCouponBook` 발급 기록을 일괄 저장한 뒤 응답한다. 원장은 배치 인덱스만 보관한다. 전송 실패 시 같은 방에서 다시 입력하면 미전송 결과부터 이어지며 번호나 재화를 추가 발급·차감하지 않는다.
@@ -9179,23 +9180,7 @@ Status: VERIFIED
 - 가이드 목차·7 전체 노출, 1·2·3·4·5·6·8·9·10은 제목 직후 allsee. 교육9는 12챕터 안에서 안내만 추가하며 실제 실행은 완료 조건이 아니다.
 
 
-# /개새끼처벌 · /집행
+# 이전 계정 복구의 중단 처리
 
-Status: VERIFIED
-
-- main.js: /개새끼처벌은 인수 없는 정확 일치 미리보기, /집행은 인수 없는 정확 일치 실행이다. 이전 /처벌 및 일반 확인 입력은 사용하지 않는다.
-- 기존 isMaster와 방 권한을 적용한다. 다른 대상 인수는 받지 않으며 먕먕 여·뭉뭉 남으로 고정한다. 미리보기는 같은 운영자·방·DEV/PROD·그룹 여부에 5분간 유효하고, 두 계정의 귀속 값이 바뀌면 새 미리보기만 표시한다. 다른 회원·전역 값·제3자 시장 거래·공유 전쟁 기록의 변경은 미리보기를 무효화하지 않으며 집행 시 최신 원문으로 병합한다.
-- 기준: Git 866199e7의 2026-11-18 10:06:59 데이터 스냅샷에서 두 계정만 추출해 GLOBAL_CONFIG.accountRecovery.baselineChunks에 내장했다. 운영에 과거 JSON·_back.json·별도 기준 파일이 없어도 실행한다. 고정값의 SHA-256과 대상 고정 ID·가입일을 검증한다. 현재 공유 원본 누락·파싱 실패와 길드 소속·직책 불일치는 실행을 중단한다.
-- getAccountRecoveryStoreSpecs / buildAccountRecoveryPlan: 46개 저장 파일 위치를 확인하고 두 계정 항목의 변경분만 계산한다. 다른 회원 항목·공유 메타데이터·완료 거래·운영 원장 전체는 과거 파일로 덮어쓰지 않는다.
-- 회원·재화·가방·패스·개인 성장/콘텐츠 상태: member.json의 member[대상] 전체. 현재 회원 분리 마커와 다른 회원·전역 값은 유지한다.
-- 펫·미니펫 보관/장착·지원·강화·펜던트 보관/장착: member_pet.json의 대상 전체. 펫스킬·스킬 도감: petSkillData.json의 대상 전체.
-- 가구/집/장착: petSweetHomeData.json, petHomePlacedFurniture.json의 대상 전체. 칭호/도감: member_title.json, pet_title.json, miniPet_title.json, miniPet_collection.json의 member[대상].
-- 개인 진행: trialTower.json.user, punchRankData.json.member, currencyLog.json.user, attendanceLight.json.users, adventureQuestHistory.json.users, miniPetRobberyHistory.json.users의 대상.
-- 펫탐험: petExploreData.json의 userBet·autoFixedDungeon·record·recentResults. 펫홈 댓글/핀: petHomeComments.json의 comments·pinnedComments. 소셜/알림/방문: petHomeActivityData.json의 alerts·recentVisitors·petHomeSocial. 모두 대상 키만 복원한다.
-- 인형: dollIndex.json과 dollRecords_0~15.json의 users[대상]. GM 교육(gmEducation.json), 드라마(howolDrama.json), 주사위 개인 진행(miniGameState.json.dice.users)은 고정 계정 ID 키로 복원한다.
-- 길드: guildData.json에서 기준 길드의 두 회원 행만 복원한다. territoryWar·war24의 개인 선포/공격 사용량·공용 권리·성장/전투 스냅샷 등 공유 전쟁 진행 기록과 길드 전체 레벨·재산·다른 회원은 현재 값으로 유지한다.
-- 계정 전용 파일: 두 ID의 halloweenAccount 및 SHA-256 파일명의 adventureGemAccount/adventureGemReceipt. 기준에 없던 전용 파일은 제거하고 보석 캐시 버전을 갱신한다.
-- 자유시장: 현재 두 계정 판매 등록을 기준 시점 판매 보관분으로 복원한다. 이미 완료된 거래번호는 재사용하지 않고 새 번호로 보관 물품을 복구하며 다른 판매자와 completedLogs는 보존한다.
-- 저장 진입: 명령 흐름·데이터 공통 잠금 → 전체 원문 검증/차이 계산 → accountRecoveryBefore.json 원본 보존 → accountRecoveryPending.json 확정 결과 → recoverAccountRecoveryPublication → accountRecoveryDone.json 마지막 게시. 확정 이후 재시작/저장 실패는 동일 결과를 재게시하며 중복 처벌하지 않는다.
-- loadJsonFile / saveJsonFile / writeVerifiedJsonFile은 미완료 게시 중 일반 접근을 차단한다. Info.js도 응답 진입과 공통 loadJsonFile에서 부분 조회를 차단한다. DEV는 resolveActiveDataPath를 통해 분리한다.
-- 성공: 🔨 개새끼처벌! / 재실행: 🔨 이미 처벌했어!
+- /개새끼처벌과 확인 명령 /집행은 제거됐다.
+- 기존에 생성된 accountRecoveryPending.json 확정 저널은 시작 또는 응답 진입 시 동일한 저장 흐름으로 마무리한다. 미완료 게시 중에는 공통 데이터 접근을 보호한다.
