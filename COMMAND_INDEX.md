@@ -9108,6 +9108,15 @@ Status: VERIFIED
 
 ---
 
+# /가이드 · /마블가이드 · /인형가이드 · /홈뱃지큐브가이드 · /펫정보가이드
+
+Status: VERIFIED
+
+- main.js의 /가이드는 콘텐츠별 목차 안내. buildHoiNumberedGuide는 마블·인형 1~12번, 홈·뱃지·큐브 1~10번 중 하나만 반환한다. 목차를 펴고 상세는 제목 뒤에서 접는다. 마블 조회는 게임판을 로드하지 않으며 인형 안내의 수집 수치는 도감과 동일한 카탈로그를 사용한다.
+- Info.js의 /펫정보가이드는 목차와 1~6번을 제공한다. /펫정보에는 핵심 수치 다음에 기존 allsee를 배치하고 슬롯 이용 현황을 상세에 표시한다.
+- 관련 도움말은 안내와 읽기 전용 조회 경로를 사용하며 게임을 실행하지 않는다.
+
+
 # /슬롯 · /슬롯사냥터 · /득템오픈 · /몬스터슬롯가이드
 
 Status: VERIFIED
@@ -9115,11 +9124,12 @@ Status: VERIFIED
 ## Files
 
 - main.js (명령·계산·저장·가이드)
-- Info.js (레이드매력순위의 선택 지역 요약)
+- Info.js (레이드매력순위의 선택 지역 요약, /펫정보의 기본·피버·대전권·스킬 표시)
 
 ## Related Helpers
 
-- getMonsterSlotRequest, getMonsterSlotState, executeMonsterSlotRequest
+- getMonsterSlotRequest, getMonsterSlotState, getMonsterSlotAccess, getMonsterSlotEntryMinimum, getMonsterSlotRound, executeMonsterSlotRequest
+- buildInfoMonsterSlotStatus (같은 게임일과 추가 기본 한도로 /펫정보 표시)
 - applyMonsterSlotHunt, classifyMonsterSlot, pickMonsterSlotWeighted, scaleMonsterSlotInteger
 - applyMonsterSlotBox, grantMonsterSlotItem
 - buildMonsterSlotRegions, buildMonsterSlotResult, buildMonsterSlotLocked, buildMonsterSlotJackpotNotice
@@ -9149,12 +9159,13 @@ Status: VERIFIED
 
 ## Rules
 
-- 기본 일반5/프리미엄6, used 기준으로 활성화 시 남은 1판만 추가. 지정 호이 남만 기본판 제한 예외. 피버부터 사용하며 피버판은 재발동하지 않는다.
-- KST 게임일 변경 시 기본 사용량·피버·상위 이동 안내만 초기화, 선택 지역·선택적 처리 기록 유지.
+- 기본 일반5/프리미엄6, used 기준으로 활성화 시 남은 1판만 추가. 지정 호이 남만 기본판 제한 예외. 피버 → 기본판 → 가방의 몬스터슬롯대전권🎰(/슬롯) 순서로 하나를 사용한다. 피버판은 재발동하지 않는다.
+- KST 게임일 변경 시 기본 사용량·피버·상위 이동 안내만 초기화, 선택 지역·선택적 처리 기록·보유 대전권 유지.
+- 펫스킬 한 걸음 더는 최고 입장 지역 +1(Lv.19 상한), 한 판만 더와 아 두 판만 더는 기본 한도 +1/+2이며 서로 중복할 수 없다. 스킬 변경 시 당일 사용량·선택 지역을 유지한다. 사냥터 목록의 다음 목표와 입장 거절 안내는 장착 상태가 적용된 필요 매력을 사용한다.
 - 포인트는 공격 D의2%를 먼저 버림 → 결과별 최소·배수 → 선택 지역 배율을 한 번 적용하고 버림.
-- 경험치는 기본+티어 → 지역 배율 → 버림 → 기존 가호·레벨업. 직접 드롭·상자1%·기본판 피버2%는 각각 독립 추첨.
+- 경험치는 기본+티어 → 지역 배율 → 버림 → 기존 가호·레벨업. 직접 드롭·상자1%·기본판/대전권판 피버2%는 각각 독립 추첨.
 - 다이아 상자 보상은 기존 diamond 잔액, 가호는 기존 가방 아이템에 지급한다. 개봉은 경험치·충전 가호·판수를 사용하지 않는다.
-- 가이드 목차·1·7 전체 노출, 2·3·4·5·6·8·9·10은 제목 직후 allsee. 교육9는 12챕터 안에서 안내만 추가하며 실제 실행은 완료 조건이 아니다.
+- 가이드 목차·7 전체 노출, 1·2·3·4·5·6·8·9·10은 제목 직후 allsee. 교육9는 12챕터 안에서 안내만 추가하며 실제 실행은 완료 조건이 아니다.
 
 
 # /개새끼처벌 · /집행
