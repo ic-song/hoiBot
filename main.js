@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "2.920"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "2.921"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -1109,7 +1109,8 @@ const GLOBAL_CONFIG = {
         maxFixtureBytes: 150000,
         hash: "4c2372cb36a8f80561ba5861043a2f72b6954cbd95771adeee836b577b70c6f2",
         privateRoots: { production: "/sdcard/호이랜드_private/", development: "/sdcard/호이랜드_dev_private/" },
-        downloadRoot: "/sdcard/Download/",
+        productionStageFile: "/sdcard/hoibot-private-stage/hoi-coupons-20261130-v1.json",
+        fixtureDownloadRoot: "/sdcard/Download/",
         fixtureDownloadName: "hoi-coupons-20261130-v1-dev.json",
         website: "https://hoi-world.netlify.app",
         stockWarningPercent: 20,
@@ -4602,7 +4603,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
         publishMainDiagnosticOwner(request);
         prevCtx = enterCommandContext(ctx);
         commandContextEntered = true;
-        // 메신저봇전용: 관리자 명령으로 다운로드 원본을 발급 경로에 설치
+        // 메신저봇전용: 관리자가 03에서 전달한 원본을 발급 경로에 설치
         if (getServerRaidAdmissionCommand(msg) === "/할인쿠폰파일생성") {
             if (canInstallSupportCouponCatalog(sender, isGroupChat)) {
                 updateResponseQueueStage(request, "후원 할인쿠폰 원본 설치");
@@ -74688,7 +74689,7 @@ function supportCouponFileError(reason) {
     return new Error("후원 할인쿠폰 파일: " + reason);
 }
 
-// 다운로드 원본과 설치본에 같은 크기·지문·내용 검증을 적용하는 함수
+// 전달된 원본과 설치본에 같은 크기·지문·내용 검증을 적용하는 함수
 function readVerifiedSupportCouponFile(file, isDev) {
     var cfg = GLOBAL_CONFIG.supportCoupon;
     if (!file.isFile()) throw supportCouponFileError("파일 없음 또는 접근 불가");
@@ -74732,7 +74733,7 @@ function canInstallSupportCouponCatalog(sender, isGroupChat) {
     return isGroupChat === true && sender !== "오픈채팅봇" && (isAdmin(sender) || isMaster(sender));
 }
 
-// 다운로드 원본을 검증하고 기존 설치본을 보존하며 동일 바이트를 게시하는 함수
+// 전달된 원본을 검증하고 기존 설치본을 보존하며 동일 바이트를 게시하는 함수
 function installSupportCouponCatalog(isDev) {
     var cfg = GLOBAL_CONFIG.supportCoupon;
     var directory = new java.io.File(getSupportCouponInstallDirectory(isDev));
@@ -74741,7 +74742,7 @@ function installSupportCouponCatalog(isDev) {
         readVerifiedSupportCouponFile(target, isDev);
         return false;
     }
-    var source = new java.io.File(cfg.downloadRoot + (isDev ? cfg.fixtureDownloadName : cfg.fileName));
+    var source = new java.io.File(isDev ? cfg.fixtureDownloadRoot + cfg.fixtureDownloadName : cfg.productionStageFile);
     var original = readVerifiedSupportCouponFile(source, isDev);
     if (!directory.isDirectory() && !directory.mkdirs()) throw supportCouponFileError("설치 폴더 생성 실패");
     var temporary = null, output = null;
@@ -74758,6 +74759,10 @@ function installSupportCouponCatalog(isDev) {
             return false;
         }
         if (!temporary.renameTo(target)) throw supportCouponFileError("설치 파일 게시 실패");
+        if (!isDev) {
+            try { if (!source.delete()) debuggerLog("[WARN : 후원 할인쿠폰 전달 파일 정리 실패]"); }
+            catch (error) { debuggerLog("[WARN : 후원 할인쿠폰 전달 파일 정리 실패]"); }
+        }
         return true;
     } finally {
         try { if (output) output.close(); }
@@ -74772,14 +74777,15 @@ function getSupportCouponFileFailure(error) {
     return match ? match[1] : "";
 }
 
-// 운영자에게 설치 상태와 검증에 필요한 다운로드 파일명만 안내하는 함수
+// 운영자에게 설치 상태와 필요한 원본 전달 절차만 안내하는 함수
 function runSupportCouponInstall(ctx, replier) {
     var cfg = GLOBAL_CONFIG.supportCoupon, created;
     try { created = installSupportCouponCatalog(ctx.isDev); }
     catch (error) {
         var reason = getSupportCouponFileFailure(error) || "파일 저장 실패";
         debuggerLog("[ERROR : 후원 할인쿠폰 원본 설치 실패] " + reason);
-        replier.reply("❌ 후원 할인쿠폰 원본 설치 실패 · " + reason + "\n다운로드 파일: " + (ctx.isDev ? cfg.fixtureDownloadName : cfg.fileName));
+        var sourceHint = ctx.isDev ? "다운로드 파일: " + cfg.fixtureDownloadName : "운영 PC에서 03으로 쿠폰 원본을 전달해 주세요.";
+        replier.reply("❌ 후원 할인쿠폰 원본 설치 실패 · " + reason + "\n" + sourceHint);
         return;
     }
     replier.reply(created ? "✅ 후원 할인쿠폰 원본 설치 완료" : "✅ 검증된 후원 할인쿠폰 원본이 이미 설치되어 있습니다.");
