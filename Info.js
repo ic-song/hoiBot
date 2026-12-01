@@ -23,6 +23,7 @@ const GLOBAL_CONFIG = {
     guildWar: { lordTaxRate: 20 },
     adventurePublication: { pendingName: "adventureGrowthPending.json" },
     accountRecovery: { pendingName: "accountRecoveryPending.json" },
+    monsterSlotStorage: { fileName: "monsterSlot.json", pendingName: "monsterSlotPending.json" },
     guildCombatItems: {
         maxSafe: 9007199254740991,
         items: [
@@ -1697,7 +1698,12 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
 			var weeklyQuestRemain = Math.max(0, weeklyQuestMax - weeklyQuestCnt);
 
 			// 메신저봇전용: /펫정보의 몬스터 슬롯 잔량 표시 (공통 펫정보는 별도)
-			var slot = buildInfoMonsterSlotStatus(data.member[sender], getEquippedPetSkillNames(petSkillData, sender), sender, hasPremiumPass, Date.now());
+			var infoSlotState;
+			if (data.monsterSlotStorage !== undefined) {
+				var infoSlotStore = loadJsonFile(DATA_ROOT_PATH + GLOBAL_CONFIG.monsterSlotStorage.fileName);
+				infoSlotState = getInfoMonsterSlotStorageState(data, sender, infoSlotStore);
+			}
+			var slot = buildInfoMonsterSlotStatus(data.member[sender], getEquippedPetSkillNames(petSkillData, sender), sender, hasPremiumPass, Date.now(), infoSlotState);
 			var nick = checkRank(data, petData, guildData, sender);
 			var resultMsg = typeof equippedPetTitle === "string" && equippedPetTitle.trim() ? "🏷️ 「" + equippedPetTitle + "」\n" : "";
 			var displayPetName = (petInfo.petname + " " + (petInfo.petimg || "")).trim(); // 이름이 공백인 기존 펫은 외형만 표시
@@ -1746,7 +1752,12 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
             petData = loadJsonFile(memberPetPath);
             petSkillData = loadJsonFile(petSkillDataPath);
             var charmRankingHome = loadJsonFile(homeDataFile);
-            replier.reply(buildInfoCharmRanking(petData, data, charmRankingHome, guildData, petSkillData, sender, true));
+            var rankingSlotState;
+            if (data.monsterSlotStorage !== undefined && data.member[sender]) {
+                var rankingSlotStore = loadJsonFile(DATA_ROOT_PATH + GLOBAL_CONFIG.monsterSlotStorage.fileName);
+                rankingSlotState = getInfoMonsterSlotStorageState(data, sender, rankingSlotStore);
+            }
+            replier.reply(buildInfoCharmRanking(petData, data, charmRankingHome, guildData, petSkillData, sender, true, rankingSlotState));
             return;
         }
 		if (msg == "/시련의탑순위") {
@@ -2274,6 +2285,7 @@ function getMissingDevDataFiles() {
 		if (!sourceFile || !sourceFile.isFile()) continue;
 		var fileName = String(sourceFile.getName());
 		if (COMMON_DATA_FILE_MAP[fileName] || /\.tmp$/.test(fileName)) continue;
+		if (/^monsterSlot(?:Pending)?\.json(?:\.rollback)?$/.test(fileName)) continue; // DEV의 슬롯 분리 여부는 Main에서 독립 검증
 		var devFile = new java.io.File(DEV_DATA_ROOT_PATH + fileName);
 		if (!devFile.exists()) missing.push(fileName);
 	}
@@ -2301,6 +2313,12 @@ function readInfoPendingJson(path) {
 
 // 계정 복구 중 정보봇의 공통 조회도 부분 저장본을 읽지 않도록 차단하는 함수
 function assertAccountRecoveryReady() {
+    var slotPath = resolveActiveDataPath(DATA_ROOT_PATH + GLOBAL_CONFIG.monsterSlotStorage.pendingName);
+    if (!new java.io.File(slotPath).exists() && new java.io.File(slotPath + ".rollback").exists()) throw new Error("몬스터 슬롯 게시 복구 대기");
+    if (new java.io.File(slotPath).exists()) {
+        var slotPending = readInfoPendingJson(slotPath);
+        if (!slotPending || slotPending.version !== 1 || slotPending.pending !== null) throw new Error("몬스터 슬롯 게시 복구 대기");
+    }
     var path = resolveActiveDataPath(DATA_ROOT_PATH + GLOBAL_CONFIG.accountRecovery.pendingName);
     if (!new java.io.File(path).exists() && new java.io.File(path + ".rollback").exists()) throw new Error("계정 복구 게시 대기");
     if (new java.io.File(path).exists()) {
@@ -5079,9 +5097,18 @@ function isInfoMonsterSlotInteger(value) {
     return typeof value === "number" && isFinite(value) && value >= 0 && Math.floor(value) === value && value <= 9007199254740991;
 }
 
+// 이미 읽은 슬롯 저장소에서 닉네임이 바뀌어도 같은 계정의 상태를 조회하는 함수
+function getInfoMonsterSlotStorageState(data, sender, store) {
+    var member = data.member[sender], id = member && member.serverRaidAccount && member.serverRaidAccount.id;
+    if (!data.monsterSlotStorage || data.monsterSlotStorage.version !== 1 || !store || store.version !== 1 ||
+        !store.users || typeof store.users !== "object" || Array.isArray(store.users) || typeof id !== "string" || !id ||
+        Object.prototype.hasOwnProperty.call(member, "monsterSlot")) throw new Error("몬스터 슬롯 분리 원본 확인 필요");
+    return store.users["$" + id];
+}
+
 // 기존 KST 게임일과 장착 상태를 읽어 상단·상세에 같은 슬롯 잔량을 표시하는 함수
-function buildInfoMonsterSlotStatus(member, equipped, sender, premium, now) {
-    var saved = member.monsterSlot, day = Math.floor((now + 9 * 60 * 60 * 1000) / 86400000);
+function buildInfoMonsterSlotStatus(member, equipped, sender, premium, now, storedSlotState) {
+    var saved = storedSlotState === undefined ? member.monsterSlot : storedSlotState, day = Math.floor((now + 9 * 60 * 60 * 1000) / 86400000);
     var used = 0, fever = 0;
     if (saved !== undefined) {
         if (!saved || saved.version !== 1 || !isInfoMonsterSlotInteger(saved.day) || saved.day > day ||
@@ -5103,7 +5130,7 @@ function buildInfoMonsterSlotStatus(member, equipped, sender, premium, now) {
 }
 
 // 실제 조회자의 위치·다음 목표·상위 세 명·전체 목록을 한 화면으로 구성하는 함수
-function buildInfoCharmRanking(petData, data, homeData, guildData, petSkillData, sender, raidMode) {
+function buildInfoCharmRanking(petData, data, homeData, guildData, petSkillData, sender, raidMode, storedSlotState) {
     var rows = [], calculate = raidMode ? calculateRaidExp : calculateCastleExp;
     for (var user in petData) {
         if (!Object.prototype.hasOwnProperty.call(petData, user) || !data.member[user]) continue;
@@ -5125,7 +5152,7 @@ function buildInfoCharmRanking(petData, data, homeData, guildData, petSkillData,
     if (raidMode && data.member[sender] && pet) {
         var raid = position >= 0 ? rows[position].score : calculateRaidExp(sender, data, petData, homeData, petSkillData, false, guildData);
         // 메신저봇전용: 레이드매력 순위의 몬스터 슬롯 사냥터 요약
-        var slotRanking = buildInfoMonsterSlotRanking(data.member[sender], pet, raid, calculateEffectivePetUpgradeLevel(sender, data, petData), getEquippedPetSkillNames(petSkillData, sender));
+        var slotRanking = buildInfoMonsterSlotRanking(data.member[sender], pet, raid, calculateEffectivePetUpgradeLevel(sender, data, petData), getEquippedPetSkillNames(petSkillData, sender), storedSlotState);
         if (slotRanking) text += "\n" + slotRanking;
     }
     text += "━━━━━━━━━━━━\n";
@@ -5142,8 +5169,8 @@ function buildInfoCharmRankingRow(row, rank, data, petData, guildData, raidMode)
 }
 
 // 회원의 선택 사냥터와 다음 입장 목표·유효 치명타·티어 경험치를 읽기만 하는 함수
-function buildInfoMonsterSlotRanking(member, pet, raid, effectiveUpgrade, equipped) {
-    var cfg = GLOBAL_CONFIG.monsterSlot, saved = member.monsterSlot, no = saved === undefined ? 1 : saved && saved.region;
+function buildInfoMonsterSlotRanking(member, pet, raid, effectiveUpgrade, equipped, storedSlotState) {
+    var cfg = GLOBAL_CONFIG.monsterSlot, saved = storedSlotState === undefined ? member.monsterSlot : storedSlotState, no = saved === undefined ? 1 : saved && saved.region;
     if (saved !== undefined && (!saved || saved.version !== 1 || typeof no !== "number" || Math.floor(no) !== no || no < 1 || no > cfg.regions.length)) return "";
     var region = cfg.regions[no - 1], highest = 1; // 선택 지역과 최고 입장 가능 지역은 서로 구분
     for (var i = 1; i < cfg.regions.length; i++) if (raid >= cfg.regions[i].minimum) highest = i + 1;
