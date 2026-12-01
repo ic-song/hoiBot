@@ -9156,7 +9156,8 @@ Status: VERIFIED
 ## Data Usage
 
 - GLOBAL_CONFIG.monsterSlot: 사냥터 19·몬스터 95·추첨·보상·가이드 원고
-- data.member[sender].monsterSlot: version, day, region, used, fever, notices, receipts, 선택적 deliveryKey·pendingReply·pendingBoxReply
+- 이관 전 data.member[sender].monsterSlot, 이관 후 monsterSlot.json의 users["$" + serverRaidAccount.id]: version, day, region, used, fever, notices, receipts, 선택적 deliveryKey·pendingReply·pendingBoxReply
+- data.monsterSlotStorage.version = 1: 명시적 이관 완료 표식. 분리 파일이 없거나 잘못되면 기존 회원 필드나 빈 상태로 복구하지 않는다.
 - monsterSlotDeliveryAcks.json: 유지된 각 지급 회차의 개인 응답 전송 상태와 재요청 콜백 기록
 - data.member[sender].point / exp / lv / adventureStats / boostercnt / diamond / bag
 - 펫·집·길드·스킬은 입장 매력·공격 계산용 조회만 수행
@@ -9164,7 +9165,8 @@ Status: VERIFIED
 ## Save Flow
 
 - response의 명령 진입점에서 기존 환경 경로로 자료를 로드하고 회원 한 명의 사본에서 계산한다.
-- 유효한 이동·사냥·상자 개봉의 회원 변경은 saveJsonFile(data, filePath)으로 한 번 게시한다. 사냥·상자 개봉은 개인 응답 원문도 지급과 함께 확정하며 계산·저장 실패 시 원래 회원 객체로 복구한다.
+- 이관 전 유효한 이동·사냥·상자 개봉은 기존 회원 저장을 유지한다. 이관 후 runMonsterSlotStoragePublishEntry에서 monsterSlotPending.json에 두 파일의 이전 원문을 먼저 보존하고 슬롯 파일·회원 보상을 게시한 뒤 저널을 비운다. 중단 시 최초 로드/다음 명령 전에 두 원문을 복구한다. 결과 전송 실패는 확정된 보상을 되돌리지 않는다.
+- 일반 명령은 슬롯 파일을 읽지 않는다. Main의 슬롯·관련 스킬 장착 안내, Info의 /펫정보·/레이드매력순위만 필요할 때 읽는다. Info도 활성 저널 동안 부분 조회를 차단한다.
 - 개인 응답의 전송 진행은 monsterSlotDeliveryAcks.json에만 저장한다. 자정이 넘어도 미전송 응답은 동일 명령으로 재전송하며, 응답 재전송은 펫 정보·출석 자료를 요구하지 않고 판수·상자·보상을 변경하지 않는다.
 - /슬롯 새판·/득템오픈 새상자 입력은 기존 이용 조건을 충족해 지급에 성공한 경우에만 해당 유형의 이전 응답을 교체한다.
 - 잭팟 알림은 지급을 확정한 회차에 방별로 전송한다. 실패한 방을 진단 로그에 남기고 나머지 방에 계속 전송한다. 선택적 이벤트 ID의 최근 처리 기록은 중복 실행을 막으며 ID 없는 7인수 레거시 콜백도 사용 가능하다.
@@ -9186,3 +9188,27 @@ Status: VERIFIED
 
 - /개새끼처벌과 확인 명령 /집행은 제거됐다.
 - 기존에 생성된 accountRecoveryPending.json 확정 저널은 시작 또는 응답 진입 시 동일한 저장 흐름으로 마무리한다. 미완료 게시 중에는 공통 데이터 접근을 보호한다.
+
+
+# /데이터분리 · /분리 · /취소
+
+Status: VERIFIED
+
+## Files
+
+- main.js (운영 이관 명령·보상 게시·중단 복구)
+- Info.js (슬롯 상태 조회·미완료 게시 차단)
+
+## Related Helpers
+
+- getMonsterSlotSplitAction, isMonsterSlotStorageSplit, getMonsterSlotStorageKey
+- migrateMonsterSlotStorage, requireMonsterSlotStorage, requireMonsterSlotStoragePending
+- runMonsterSlotStoragePublishEntry, recoverMonsterSlotStoragePublication, restoreMonsterSlotStorageFile, assertMonsterSlotStorageReady
+- getInfoMonsterSlotStorageState
+
+## Data Usage / Save Flow
+
+- 기존 운영 정리 방의 Admin/Master만 실행. 미리보기·취소·확인 만료는 파일을 생성하지 않는다. 같은 환경·사용자·방·그룹 여부의 60초 확인 세션만 `/분리`를 실행한다.
+- 확인 시점 최신 회원을 다시 읽고 모든 슬롯 상태·계정 ID 중복을 검증한다. `monsterSlot.json`을 생성하고 회원의 슬롯 필드를 제거하며 완료 표식을 저장한다. 재실행은 재이관하지 않는다.
+- `monsterSlotPending.json`은 이관·이후 슬롯 보상 게시의 이전 회원/슬롯 원문을 보관한다. 검증 저장과 기존 명령 트랜잭션을 사용하고 두 파일 성공 뒤 비운다. 중단·실패 시 두 원문을 복원한다. 기존 회원 분리 상세나 퀘스트 기록까지 함께 바뀐 요청은 게시 전에 거부한다.
+- 파일 경로는 기존 `resolveActiveDataPath`를 사용한다. DEV/운영의 이관 여부와 확인 대기는 독립이다. 최초 이관 전에는 기존 회원 내 슬롯 처리 경로를 유지한다.
