@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "2.923"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "2.924"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -5519,7 +5519,11 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
             replier.reply("🏰 기존 길드영지전은 휴식 중입니다.\n⚔️ 신규 24시간 길드전쟁 베타테스트 진행 중\n🏰 현황: /길드전쟁\n📖 가이드: /길드전쟁가이드"); return;
         }
         if (runGuildCombatEntry(ctx, sender, room, msg, replier, data, request)) return;
-        if (runGuildWarEntry(ctx, sender, room, msg, replier, Date.now(), data, request.callbackEvent)) return;
+        var guildWarCommandStart = Date.now(); // 길드전 진입부터 저장·전송까지의 실행 시간
+        if (runGuildWarEntry(ctx, sender, room, msg, replier, guildWarCommandStart, data, request.callbackEvent, territoryEntryGuildData, territoryEntryTransaction)) {
+            addResponseTiming("명령 실행", guildWarCommandStart);
+            return;
+        }
         if (msg === "/가이드") { replier.reply(HOI_GUIDE_COPY.portal); return; }
         if (/^\/홈뱃지큐브가이드(?:\s|$)/.test(msg)) {
             var homeGuideNick = data.member[sender] ? checkRank(data, null, territoryEntryGuildData, sender, true) : sender;
@@ -5556,7 +5560,8 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                 if (monsterSlotEventId && (monsterSlotState.receipts.indexOf(monsterSlotEventId) !== -1 ||
                     monsterSlotPrevious && monsterSlotPrevious.progress.events.indexOf(monsterSlotEventId) !== -1)) return;
             }
-            var monsterSlotPets = loadJsonFile(memberPetPath), monsterSlotGuilds = loadJsonFile(guildPath);
+            var monsterSlotCommandStart = Date.now(); // 슬롯 자료 조회부터 결과 전송까지의 실행 시간
+            var monsterSlotPets = loadJsonFile(memberPetPath), monsterSlotGuilds = getResponseGuildData(territoryEntryGuildData, territoryEntryTransaction);
             if (!hasAttendedToday(data, sender) && !isAttendanceFreeCommand(msg, sender)) { replier.reply(buildAttendanceRequiredMessage(data, monsterSlotPets, monsterSlotGuilds, sender, true, true)); return; }
             if (monsterSlotRequest.kind !== "guide" && monsterSlotRequest.kind !== "invalid" && (!monsterSlotPets[sender] || !monsterSlotPets[sender].petname)) { createRequesterReplier(replier, checkRank(data, monsterSlotPets, monsterSlotGuilds, sender, true), sender).reply("모험 시작과 펫 생성을 완료한 뒤 참여해주세요."); return; }
             var monsterSlotHomes = monsterSlotKind === "guide" || monsterSlotKind === "invalid" || monsterSlotKind === "open" ? null : loadJsonFile(homeDataFile);
@@ -5581,6 +5586,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                 publishMonsterSlotDelivery(replier, monsterSlotDelivery, monsterSlotDeliveryStore, monsterSlotDeliveryFile, monsterSlotEventId);
             } else if (!monsterSlotResult.silent) replyMonsterSlotSafely(replier, monsterSlotResult.text, "결과");
             if (monsterSlotResult.notice) sendMonsterSlotJackpotNotice(monsterSlotResult.notice, getNoticeTargetRooms(ctx));
+            addResponseTiming("명령 실행", monsterSlotCommandStart);
             return;
         }
         if (runHowolDramaEntry(ctx, sender, room, isGroupChat, msg, replier, miniGameRequestAt, serverRaidEvent)) return;
@@ -6311,10 +6317,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
         var petSkillData = loadJsonFile(petSkillDataPath);
         addResponseTiming("petSkillData.json 로드", commonStepStart);
         commonStepStart = Date.now();
-        var commonGuildTransaction = getDataSaveTransaction();
-        var commonGuildSaveEntry = commonGuildTransaction && commonGuildTransaction.entries[resolveActiveDataPath(guildPath)];
-        var reuseEntryGuildData = commonGuildTransaction && territoryEntryTransaction === commonGuildTransaction && !commonGuildTransaction.failed && !commonGuildTransaction.rollingBack && !(commonGuildSaveEntry && commonGuildSaveEntry.saved);
-        var guildData = reuseEntryGuildData ? territoryEntryGuildData : loadJsonFile(guildPath); // 복구 경계·길드 저장이 없을 때만 같은 요청의 검증 원본 재사용
+        var guildData = getResponseGuildData(territoryEntryGuildData, territoryEntryTransaction);
         territoryEntryGuildData = null;
         if (msg === "/펫스킬정보" || /^\/펫스킬정보\s+/.test(msg)) request.petSkillInfoReplier = replier; // 스킬 상세 조회에서만 입력자 헤더 생략
         if (isFreeMarketV2Command(msg) || /^\/포인트(?:기준설정|다이아통계|통계(?:다이아)?)(?:\s|$)/.test(msg) || /^\/다이아(?:상점(?:추가|삭제|관리|판매기록|구매)?|구매|명령어|기준설정|시세설정|조합(?:법|선택)?)(?:\s|$)/.test(msg) || msg === "/펫스킬정보" || /^\/펫스킬정보\s+/.test(msg)) {
@@ -32031,6 +32034,16 @@ function isAutoDailyQuestRunComplete(data, petData, sender) {
 // 복합 데이터 변경 명령은 단독 처리하고 일반 응답끼리는 병렬 처리를 허용하는 잠금 반환 함수
 function getResponseDataFlowLock(msg) {
     return (isAutoDailyEntryCommandMessage(msg) || isExclusiveDataMutationCommandMessage(msg)) ? commandDataFlowLock.writeLock() : commandDataFlowLock.readLock();
+}
+
+// 복구 경계나 길드 저장을 거치지 않은 같은 요청의 길드 자료를 재사용하는 함수
+function getResponseGuildData(entryData, entryTransaction) {
+    var transaction = getDataSaveTransaction();
+    if (entryData && transaction && entryTransaction === transaction && !transaction.failed && !transaction.rollingBack) {
+        var guildSave = transaction.entries[resolveActiveDataPath(guildPath)];
+        if (!guildSave || !guildSave.saved) return entryData;
+    }
+    return loadJsonFile(guildPath);
 }
 
 // DEV 명령어 접두사를 제거하고 일반 명령어 형태로 변환하는 함수
@@ -72022,32 +72035,42 @@ function publishGuildWar(data, guildData, memberChanged) {
 function flushGuildWarNotices(guildData, ctx) {
     var state = guildData.war24;
     if (!state.notices.length) return;
-    var pending = [];
-    for (var i = 0; i < state.notices.length; i++) {
+    var path = resolveActiveDataPath(guildPath);
+    var removedSinceSave = false; // 전송 없이 정리한 항목을 다음 저장에 함께 반영
+    for (var i = 0; i < state.notices.length;) {
         var notice = state.notices[i];
-        if (!refreshGuildWarPreparationNotice(state, notice, Date.now())) { notice.attempts = 2; continue; }
-        if (notice.gid && !isGuildWarRoomValid(state, guildData, notice.gid)) { notice.attempts = 2; continue; }
-        if (notice.gid) notice.room = state.guilds[notice.gid].room; // 재등록 후에는 현재 등록 이름으로만 발송
-        if (isRetiredHoiRoom(notice.room)) { notice.attempts = 2; continue; }
-        if (notice.inFlight) { notice.attempts = 2; debuggerLog("[길드전쟁 알림 전송 결과 미확인] " + (notice.eventId || notice.room)); }
-        if (notice.attempts < 2) {
-            notice.attempts++; notice.inFlight = true;
-            // 전송 전 횟수를 보관해 재시작 때문에 무제한 재전송하지 않는다.
-            writeMemberSplitSlot(resolveActiveDataPath(guildPath), guildData);
-            endDataSaveTransaction(); beginDataSaveTransaction();
-            try {
-                var sent = Api.replyRoom(ctx.isDev ? testRoom : notice.room, ctx.header(notice.text));
-                notice.inFlight = false;
-                if (sent !== false) notice.attempts = 2;
-                writeMemberSplitSlot(resolveActiveDataPath(guildPath), guildData); endDataSaveTransaction(); beginDataSaveTransaction();
-            }
-            catch (sendError) { notice.attempts = 2; debuggerLog("[길드전쟁 알림 전송 실패] " + sendError); }
+        if (!refreshGuildWarPreparationNotice(state, notice, Date.now()) || (notice.gid && !isGuildWarRoomValid(state, guildData, notice.gid))) {
+            state.notices.splice(i, 1);
+            removedSinceSave = true;
+            continue;
         }
-        if (notice.attempts < 2) pending.push(notice);
+        if (notice.gid) notice.room = state.guilds[notice.gid].room; // 재등록 후 현재 등록 이름만 사용
+        var retiredRoom = isRetiredHoiRoom(notice.room);
+        if (!retiredRoom && notice.inFlight) debuggerLog("[길드전쟁 알림 전송 결과 미확인] " + (notice.eventId || notice.room));
+        var hasAttempt = notice.attempts < 2;
+        if (retiredRoom || notice.inFlight || !hasAttempt) {
+            state.notices.splice(i, 1);
+            removedSinceSave = true;
+            continue;
+        }
+        notice.attempts++;
+        notice.inFlight = true;
+        writeMemberSplitSlot(path, guildData); // 전송 전에 시도 횟수를 확정
+        endDataSaveTransaction(); beginDataSaveTransaction();
+        var retry = false;
+        try { retry = Api.replyRoom(ctx.isDev ? testRoom : notice.room, ctx.header(notice.text)) === false; }
+        catch (sendError) { debuggerLog("[길드전쟁 알림 전송 실패] " + sendError); }
+        notice.inFlight = false;
+        if (retry && notice.attempts < 2) i++;
+        else state.notices.splice(i, 1);
+        writeMemberSplitSlot(path, guildData); // 완료 항목을 제거한 상태로 한 번에 확정
+        endDataSaveTransaction(); beginDataSaveTransaction();
+        removedSinceSave = false;
     }
-    state.notices = pending;
-    writeMemberSplitSlot(resolveActiveDataPath(guildPath), guildData);
-    endDataSaveTransaction(); beginDataSaveTransaction();
+    if (removedSinceSave) {
+        writeMemberSplitSlot(path, guildData);
+        endDataSaveTransaction(); beginDataSaveTransaction();
+    }
 }
 
 // 1분 적립과 원래 3분 예정 시각 중 가까운 작업을 다시 예약하는 함수
@@ -72152,13 +72175,13 @@ function prepareGuildWarMapMigration(guildData, now) {
 
 
 // 공개·내부 조회와 등록방 전쟁 실행을 처리하는 진입점
-function runGuildWarEntry(ctx, sender, room, msg, replier, now, data, callbackEvent) {
+function runGuildWarEntry(ctx, sender, room, msg, replier, now, data, callbackEvent, entryGuildData, entryTransaction) {
     var request = getGuildWarRequest(msg);
     if (!request) return false;
     if (request.kind === "guideInvalid") { replier.reply(GLOBAL_CONFIG.guildWar.guideInvalid); return true; }
     if (request.kind === "mapInvalid") { replier.reply("지도 조회: /길드전쟁"); return true; }
     if (request.kind === "reconInvalid") { replier.reply("사용법: /정찰 길드전쟁번호 (0~9) · 예: /정찰 2"); return true; }
-    var guildData = loadJsonFile(guildPath);
+    var guildData = getResponseGuildData(entryGuildData, entryTransaction);
     var directReply = replier;
     var directNickname = data && data.member && data.member[sender] ? checkRank(data, null, guildData, sender, request.kind === "guide") : sender;
     replier = { reply: function (text) { return directReply.reply((request.kind === "main" || request.kind === "map" || request.kind === "formation" ? "" : buildGuildWarDirectHeader(directNickname)) + text); } };
