@@ -1567,7 +1567,6 @@ Status: VERIFIED
 - `/홈뱃지오픈2 [숫자]` requires a full numeric argument from 1–100, consumes `data.member[sender].bag["홈뱃지뽑기🛡️[2](/홈뱃지오픈2)"]`, runs under the response data write lock, uniformly draws one of 20 `MBTI01`–`MBTI20` badges per item, stores unique IDs in `petHomeActivityFile`, and applies the existing duplicate-point, permanent-delete, single-reply, and two-file rollback behavior.
 - `/홈뱃지오픈3 [숫자]` opens 1 badge when the count is omitted or accepts a full numeric argument from 1–100, consumes `data.member[sender].bag["홈뱃지뽑기🛡️[3](/홈뱃지오픈3)"]`, runs under the response data write lock, uniformly draws one of 50 `LOVE01`–`LOVE50` relationship-type badges per item, stores unique IDs in `petHomeActivityFile`, and applies the existing duplicate-point, permanent-delete, single-reply, and two-file rollback behavior.
 - `/홈뱃지큐브 [장착슬롯] [옵션] [횟수]` is available without a pass and targets the badge currently in slot 1 or 2. Slot 1 allows options 1–4; support slot 2 allows only castle option 1 and raid option 2. Slot 2 options 3–4 and empty slots are rejected before cube/point mutation. It uses 1 cube per castle/raid attempt, 2 per pet-upgrade attempt, and 3 per explore attempt. Each consumed cube grants 500,000 points in the same `member.json` save, and point overflow or save failure rolls the point, cube bag, and cube-option state back together. It allows 1–1,000 tries and preserves the existing option limits, integer protection bands, per-badge `×1.1` total buff, and milestone notices.
-- `/개새끼캐슬복구`는 MASTER 전용 복구 명령이다. 지정 계정 ID와 대표·보조 장착을 대조하고, 캐슬 기본값 22.9일 때만 27.9로 저장 후 재조회한다. 이미 27.9면 저장 없이 확인한다.
 - `/홈뱃지큐브수정 [닉네임] [장착슬롯 1|2] [캐슬%] [레이드%] [펫강화%] [탐험%]` is Master-only and directly sets the four cube-option values of the named user's badge currently equipped in the selected slot. It resolves space-containing nicknames through `findTargetAtStart`, accepts one decimal place, and enforces the existing maxima of 50/50/30/15. The command consumes no cube, grants no points, rejects unknown users and empty or unowned equipped badges, saves only `member.json`, and reload-verifies all four values for the same target. Slot 2 stores pet-upgrade and explore values but the existing effect calculation applies them only after that badge moves to the representative slot.
 - `/홈뽑기확률` is exact/read-only and shows grade and individual badge rates.
 - `/특별뱃지지급` and `/특별뱃지회수` are Admin/Master-only, accept an optional comma after the target plus `S01`, `[S01]`, the exact name, or the `[ID] emoji name` list label, save an audit log and activity alert, and automatically unequip a revoked representative badge.
@@ -9188,10 +9187,9 @@ Status: VERIFIED
 - 가이드 목차·7 전체 노출, 1·2·3·4·5·6·8·9·10은 제목 직후 allsee. 교육9는 12챕터 안에서 안내만 추가하며 실제 실행은 완료 조건이 아니다.
 
 
-# 이전 계정 복구의 중단 처리
+# 이전 계정 복구 명령
 
-- /개새끼처벌과 확인 명령 /집행은 제거됐다.
-- 기존에 생성된 accountRecoveryPending.json 확정 저널은 시작 또는 응답 진입 시 동일한 저장 흐름으로 마무리한다. 미완료 게시 중에는 공통 데이터 접근을 보호한다.
+- /개새끼처벌, /집행, /개새끼캐슬복구와 이전 계정 복구 게시 코드는 제거됐다. 사고 당시의 복구 파일은 보존한다.
 
 
 # /데이터분리 · /분리 · /취소

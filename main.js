@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "2.928"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "2.929"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -1098,7 +1098,6 @@ var howolDramaPublishingThread = new java.lang.ThreadLocal();
 var petHomeUpgradeSessions = {}; // 환경·회원별 집 확장 확인 대기
 var adventureStatSessions = {}; // 환경·방·회원별 스탯 투자 확인 대기
 var adventurePublishingThread = new java.lang.ThreadLocal(); // 확정된 집 확장 자료 게시 중 일반 접근 차단
-var accountRecoveryPublishingThread = new java.lang.ThreadLocal(); // 계정 복구 확정 게시 중에만 저장 차단 해제
 var monsterSlotPublishingThread = new java.lang.ThreadLocal(); // 슬롯 이관·보상 게시와 복구 중에만 조회 차단 해제
 
 // 운영 설정값을 한 곳에서 관리하는 전역 설정
@@ -1121,16 +1120,6 @@ const GLOBAL_CONFIG = {
             { id: "rare", name: "희귀", initial: 150, weight: 15, minimum: 50000, discount: 5000 },
             { id: "legendary", name: "전설", initial: 50, weight: 5, minimum: 100000, discount: 10000 }
         ]
-    },
-    homeBadgeCastleRecovery: {
-        user: "뭉뭉 남",
-        accountHash: "f3df9a5d5c8089676157f56fa9a40be6264acceda106793c4b725b40eb4d2f44",
-        representative: "MBTI19", secondary: "A02",
-        expected: 22.9, restored: 27.9
-    },
-    accountRecovery: { // 이미 확정된 단회 계정 복구 저널 검증 설정
-        targets: ["먕먕 여", "뭉뭉 남"], sourceCommit: "866199e7",
-        pendingName: "accountRecoveryPending.json", doneName: "accountRecoveryDone.json"
     },
     monsterSlot: {"basicLimit":5,"premiumLimit":6,"testUser":"호이 남","feverRate":0.02,"feverCount":5,"boxRate":0.01,"receiptLimit":32,"maxSafe":9007199254740991,"weights":[35,30,20,10,5],"pointStep":3,"pointScale":10,"experienceStart":100,"experienceStep":5,"experienceScale":100,"attackPercent":2,"pointMinimum":[1000000,5000000,10000000],"pointMultiplier":[0,1,3,15],"jackpotPoint":2000000000,"experience":[10,50,150,300],"directRates":[0,0,0.01,0.03,0.1],"directCounts":[0,0,1,3,5],"premiumHeader":"👑호이패스 프리미엄👑\n","items":{"box":"득템상자💎(/득템오픈)","miniStone":"미니펫 강화석💫","petStone":"펫 강화석⭐"},"boxProducts":[{"name":"미니펫 강화석💫","label":"미니펫 강화석💫","count":100,"weight":50},{"name":"펫 강화석⭐","label":"펫 강화석⭐","count":300,"weight":25},{"name":"호월신의 가호✨(/호여 숫자)","label":"호월신의 가호✨","count":1000,"weight":20},{"name":"미니펫 강화석💫","label":"미니펫 강화석💫","count":1000,"weight":4},{"name":"다이아💎","label":"다이아💎","count":300,"weight":1}],"regions":[{"name":"🌲 고블린 숲","minimum":0,"monsters":[{"emoji":"👺","name":"고블린 정찰병"},{"emoji":"🍄","name":"독버섯"},{"emoji":"🐗","name":"숲멧돼지"},{"emoji":"🐺","name":"숲늑대"},{"emoji":"👹","name":"고블린왕"}]},{"name":"⛏️ 폐광 동굴","minimum":3000000,"monsters":[{"emoji":"🦇","name":"동굴박쥐"},{"emoji":"🐀","name":"광산쥐"},{"emoji":"🕷️","name":"독거미"},{"emoji":"🪨","name":"바위골렘"},{"emoji":"🧌","name":"광산트롤"}]},{"name":"🌿 늪지 유적","minimum":5000000,"monsters":[{"emoji":"🐸","name":"독개구리"},{"emoji":"🐍","name":"늪뱀"},{"emoji":"🦎","name":"늪도마뱀"},{"emoji":"🐊","name":"늪악어"},{"emoji":"🐲","name":"늪지히드라"}]},{"name":"🏜️ 사막 왕릉","minimum":10000000,"monsters":[{"emoji":"🦂","name":"모래전갈"},{"emoji":"🪲","name":"왕릉풍뎅이"},{"emoji":"🐍","name":"사막코브라"},{"emoji":"🧟","name":"모래미라"},{"emoji":"🗿","name":"사막수호신"}]},{"name":"❄️ 얼어붙은 협곡","minimum":20000000,"monsters":[{"emoji":"🐧","name":"얼음펭귄"},{"emoji":"🦊","name":"설원여우"},{"emoji":"🐺","name":"서리늑대"},{"emoji":"🐻‍❄️","name":"북극곰"},{"emoji":"🦣","name":"빙하매머드"}]},{"name":"🌋 화산 요새","minimum":35000000,"monsters":[{"emoji":"🦎","name":"불도마뱀"},{"emoji":"🐍","name":"용암뱀"},{"emoji":"🔥","name":"화염정령"},{"emoji":"👹","name":"용암오니"},{"emoji":"🐉","name":"화산드래곤"}]},{"name":"🏚️ 망령의 성","minimum":50000000,"monsters":[{"emoji":"💀","name":"해골병사"},{"emoji":"👻","name":"유령"},{"emoji":"🧟","name":"망자기사"},{"emoji":"🧛","name":"뱀파이어"},{"emoji":"☠️","name":"리치왕"}]},{"name":"🌊 심해 신전","minimum":75000000,"monsters":[{"emoji":"🪼","name":"독해파리"},{"emoji":"🦀","name":"심해게"},{"emoji":"🐡","name":"독가시복"},{"emoji":"🦈","name":"심해상어"},{"emoji":"🐙","name":"크라켄"}]},{"name":"☁️ 천공 성채","minimum":100000000,"monsters":[{"emoji":"🦅","name":"절벽독수리"},{"emoji":"🦇","name":"폭풍박쥐"},{"emoji":"🦁","name":"날개사자"},{"emoji":"🦄","name":"천공수호수"},{"emoji":"🐲","name":"폭풍룡"}]},{"name":"🔥 마계 전초기지","minimum":150000000,"monsters":[{"emoji":"👺","name":"마계졸병"},{"emoji":"🐺","name":"지옥늑대"},{"emoji":"🐍","name":"마계독사"},{"emoji":"👹","name":"마계장군"},{"emoji":"😈","name":"마계군주"}]},{"name":"🌀 혼돈의 왕좌","minimum":300000000,"monsters":[{"emoji":"👻","name":"공허망령"},{"emoji":"🕷️","name":"혼돈거미"},{"emoji":"🪨","name":"공허골렘"},{"emoji":"🐉","name":"혼돈룡"},{"emoji":"👾","name":"픽셀마왕"}]},{"name":"⚙️ 태엽 도시","minimum":400000000,"monsters":[{"emoji":"⚙️","name":"태엽병정"},{"emoji":"🤖","name":"철갑로봇"},{"emoji":"🦂","name":"강철전갈"},{"emoji":"🦾","name":"기계기사"},{"emoji":"👑","name":"기계황제"}]},{"name":"🪞 거울 미궁","minimum":500000000,"monsters":[{"emoji":"🦋","name":"수정나비"},{"emoji":"🐈","name":"거울고양이"},{"emoji":"🦚","name":"환영공작"},{"emoji":"🪞","name":"거울분신"},{"emoji":"🎭","name":"천의얼굴"}]},{"name":"🎭 악몽 극장","minimum":1000000000,"monsters":[{"emoji":"🧸","name":"저주인형"},{"emoji":"🕯️","name":"촛불정령"},{"emoji":"🃏","name":"광대인형"},{"emoji":"🎩","name":"악몽마술사"},{"emoji":"🤡","name":"악몽단장"}]},{"name":"🌻 황금 정원","minimum":1500000000,"monsters":[{"emoji":"🌻","name":"황금해바라기"},{"emoji":"🐝","name":"황금벌"},{"emoji":"🦌","name":"황금사슴"},{"emoji":"🌳","name":"황금나무정령"},{"emoji":"🦁","name":"황금사자왕"}]},{"name":"🌙 달의 궁전","minimum":2000000000,"monsters":[{"emoji":"🐇","name":"달토끼"},{"emoji":"🦉","name":"은빛부엉이"},{"emoji":"🦊","name":"달그림자여우"},{"emoji":"🪷","name":"월화정령"},{"emoji":"🌑","name":"월식여왕"}]},{"name":"🌠 별똥별 평원","minimum":3000000000,"monsters":[{"emoji":"🐛","name":"별빛애벌레"},{"emoji":"🦎","name":"운석도마뱀"},{"emoji":"🪨","name":"별조각거인"},{"emoji":"☄️","name":"유성불사조"},{"emoji":"🪐","name":"행성포식자"}]},{"name":"⏳ 시간의 균열","minimum":4000000000,"monsters":[{"emoji":"⌛","name":"모래시계정령"},{"emoji":"🕰️","name":"시계망령"},{"emoji":"🐢","name":"시간거북"},{"emoji":"⚔️","name":"역행기사"},{"emoji":"🐍","name":"영원의뱀"}]},{"name":"⚖️ 신들의 심판장","minimum":5000000000,"monsters":[{"emoji":"🕊️","name":"성광새"},{"emoji":"🪽","name":"심판천사"},{"emoji":"🛡️","name":"신성수호자"},{"emoji":"⚡","name":"천둥거인"},{"emoji":"👑","name":"심판의신"}]}],"guides":["🎰 몬스터 슬롯 가이드\n{nickname}\n━━━━━━━━━━━━\n1. 🎮 명령어·이용 횟수\n2. 🗺️ 사냥터·직접 이동\n3. 🎯 당첨 기준·확률\n4. 🅟 포인트 보상\n5. 📊 경험치·티어 보너스\n6. ✨ 가호 적용·소비\n7. ⚔️ 공격 상세보기\n8. 🎁 드랍템·미니펫 강화석💫\n9. 🔥 피버·추가판\n10. 🎉 잭팟·전체알림\n━━━━━━━━━━━━\n📖 조회: /몬스터슬롯가이드 [번호]\n예시: /몬스터슬롯가이드 6","🎮 명령어·이용 횟수\n{nickname}\n━━━━━━━━━━━━\n사냥: /슬롯\n사냥터 목록: /슬롯사냥터\n직접 이동: /슬롯사냥터 [번호]\n득템상자💎 개봉: /득템오픈\n드랍템·개봉 확률: /몬스터슬롯가이드 8\n가이드 목차: /몬스터슬롯가이드\n\n일반 유저: 하루 기본 5판\n👑호이패스 프리미엄👑: 하루 기본 6판\n🎟️ 별도 대전권 없이 이용해요.\n\n실제로 사냥한 판만 횟수를 사용해요.\n기본판은 다음 일일 초기화 때 다시 이용해요.\n사냥터 조회·이동·가이드는 횟수를 사용하지 않아요.\n🔥 피버로 받은 추가판도 /슬롯으로 이용해요.\n━━━━━━━━━━━━\n📚 목차: /몬스터슬롯가이드","{nickname}\n【🗺️ 사냥터·직접 이동】//ALLSEE\n━━━━━━━━━━━━\n처음에는 🌲 고블린 숲 Lv.1에서 시작해요.\n총 19개 사냥터가 준비되어 있어요.\n\n👾 입장 조건은 내 레이드매력!\n조건을 달성한 사냥터를 직접 선택해요.\n입장 가능한 하위 사냥터도 선택할 수 있어요.\n\n/슬롯사냥터 → 현재 위치·목표·전체 목록\n/슬롯사냥터 10 → Lv.10으로 이동\n\n/슬롯은 선택한 사냥터에서 진행해요.\n더 높은 곳에 갈 수 있으면 이동 방법을 안내해요.\n상위 사냥터로 자동 이동하지 않아요.\n\n매력이 내려가 현재 지역 조건에 미달하면\n사냥 횟수 차감 없이 다른 지역 선택을 안내해요.\n이동에는 기본판·피버·가호가 들지 않아요.\n\n🔺 포인트: ×0.3~×5.7\n🔺 경험치: ×1.00~×1.90\n전체 조건과 몬스터: /슬롯사냥터\n━━━━━━━━━━━━\n📚 목차: /몬스터슬롯가이드","{nickname}\n【🎯 당첨 기준·확률】//ALLSEE\n━━━━━━━━━━━━\n가운데 ▶️ ◀️ 사이 가로 3칸만 판정해요.\n위아래 줄·세로·대각선은 판정하지 않아요.\n\n모두 다름 → 꽝 · 36.3%\n같은 몬스터 정확히 2개 → 일반 성공 · 55.8%\n2개가 떨어져 있어도 인정해요.\n\n⚔️ 일반 보스 토벌 · 7.8875%\n1~4번 중 같은 몬스터 3개 일치!\n예: 🦁 🦁 🦁 · BOSS WIN\n당첨 몬스터 이모지를 그대로 보여줘요.\n\n🎰 잭팟 · 0.0125%\n5번 잭팟 몬스터 3개 일치!\n🎰 🎰 🎰 · JACKPOT\n실제 몬스터 이름은 결과·공격 상세에 남아요.\n5번이 1~2개면 몬스터 이모지를 유지해요.\n정확히 2개는 일반 성공이에요.\n\n보스 토벌과 잭팟은 서로 다른 결과예요.\n추가 전투나 승패 추첨 없이 보상을 받아요.\n━━━━━━━━━━━━\n각 칸은 독립 추첨하며 목록 순서대로\n35%·30%·20%·10%·5% 확률로 나와요.\n\n같은 몬스터 3개 일치 확률\n1번 4.2875% · 2번 2.7%\n3번 0.8% · 4번 0.1%\n5번 잭팟 0.0125%\n\n사냥터·프리미엄·피버판에서도 조합 확률은 같아요.\n잭팟은 평균 8,000판당 1회이며 횟수 보장은 없어요.\n🔥 피버는 별도 기본판당 2%: /몬스터슬롯가이드 9\n━━━━━━━━━━━━\n📚 목차: /몬스터슬롯가이드","{nickname}\n【🅟 포인트 보상】//ALLSEE\n━━━━━━━━━━━━\n서버레이드대전 로직으로 계산한\n공격 데미지의 2%가 기준 포인트예요.\n기준 포인트의 소수점은 버려요.\n\n일반 성공: 기준 ×1\n보스 성공: 기준 ×3\n잭팟: 20억 + 기준 ×15\n\n꽝: 100만\n일반 최소: 500만\n보스 최소: 1,000만\n\n위 금액에 선택 사냥터의 포인트 배율을\n한 번 적용하고 소수점을 버려 지급해요.\n최소 보상도 사냥터 배율 적용 전 금액이에요.\n\n🔺 Lv.1 ×0.3 → 레벨당 +0.3\n🔺 Lv.19 ×5.7\n×0.3은 기준 금액의 30% 지급이에요.\n\n⚔️ 실제 계산: 슬롯 결과의 공격 상세보기\n━━━━━━━━━━━━\n📚 목차: /몬스터슬롯가이드","{nickname}\n【📊 경험치·티어 보너스】//ALLSEE\n━━━━━━━━━━━━\n기본 경험치\n꽝 10 · 일반 50\n보스 150 · 잭팟 300\n\n기본 경험치 + 내 티어의 고정 경험치\n→ 선택 사냥터의 경험치 배율 적용\n→ 소수점 버림 → 가호 적용\n\n티어 보너스는 모든 결과에 한 번 더해져요.\n피버판에도 같은 방식으로 적용돼요.\n포인트 보너스나 퍼센트 가산이 아니에요.\n\n🔺 Lv.1 ×1.00 → 레벨당 +0.05\n🔺 Lv.19 ×1.90\n\n예시) 😈마왕 +106 · 일반 성공 · Lv.9\n(50 + 106) ×1.40 → 218exp\n가호 적용 전 경험치예요.\n\n✨ 가호 안내: /몬스터슬롯가이드 6\n━━━━━━━━━━━━\n📚 목차: /몬스터슬롯가이드","{nickname}\n【✨ 가호 적용·소비】//ALLSEE\n━━━━━━━━━━━━\n충전된 가호가 있으면 경험치 획득 시 자동 적용돼요.\n가방 아이템은 /호여 숫자로 충전할 수 있어요.\n가호는 사냥터 배율까지 계산한 경험치에 적용돼요.\n충분하면 해당 경험치의 3배를 받아요.\n추가 경험치만큼 가호를 사용해요.\n\n예시) 적용 전 경험치 218\n가호 추가 +436 → 최종 654exp\n가호 소비: 436개\n\n보유 가호가 100개라면\n추가 +100 → 최종 318exp\n가호 소비: 100개\n\n✨ 가호 적용 완료 · 경험치 ×3\n✨ 가호 일부 적용\n▫️ 가호 미적용\n\n슬롯 첫 화면에서 실제 적용 상태를 확인해요.\n표시된 획득 경험치는 가호까지 포함한 최종값!\n사용량과 계산은 공격 상세보기에서 확인해요.\n━━━━━━━━━━━━\n📚 목차: /몬스터슬롯가이드","⚔️ 공격 상세보기\n{nickname}\n━━━━━━━━━━━━\n공격은 서버레이드대전과 같은 방식이에요.\n그 공격 결과로 슬롯 포인트를 계산해요.\n\n📖 공격 상세보기에서 확인할 수 있어요.\n• 적용된 공격 데미지\n• 이번 판 강화·치명타 정보\n• 포인트와 경험치 계산\n• 가호 적용량과 남은 가호\n• 모험가 레벨·경험치\n\n🅟 보상 안내: /몬스터슬롯가이드 4\n━━━━━━━━━━━━\n📚 목차: /몬스터슬롯가이드","{nickname}\n【🎁 드랍템·미니펫 강화석💫】//ALLSEE\n━━━━━━━━━━━━\n미니펫 강화석💫\n사냥터 몬스터 목록의 3·4·5번 기준이에요.\n\n같은 몬스터 정확히 2개 일치 후\n3번: 1% 확률로 1개\n4번: 3% 확률로 1개\n5번: 10% 확률로 1개\n\n같은 몬스터 3개 일치 후\n1·2번: 미니펫 강화석💫 없음\n3번: 1개 확정\n4번: 3개 확정\n5번 잭팟 몬스터: 5개 확정\n\n일반 보스 토벌은 당첨 몬스터에 따라 달라요.\n🎰 🎰 🎰 잭팟은 미니펫 강화석💫 5개 확정!\n━━━━━━━━━━━━\n득템상자💎\n실제 사냥 1판마다 별도로 1% 추첨해요.\n기본판·피버판 모두 같고 꽝에서도 나와요.\n보스·잭팟에서도 1%이며 미니펫 강화석💫과 함께 나와요.\n당첨되면 득템상자💎 1개를 가방에 받아요.\n\n📦 /득템오픈 → 상자 1개 개봉\n아래 상품 중 한 종류를 해당 수량만큼 받아요.\n\n미니펫 강화석💫 100개 · 50%\n펫 강화석⭐ 300개 · 25%\n호월신의 가호✨ 1,000개 · 20%\n미니펫 강화석💫 1,000개 · 4%\n다이아💎 300개 · 1%\n\n위 확률은 상자 1개를 열었을 때 기준이에요.\n다섯 상품의 확률 합계는 100%예요.\n100개·1,000개 미니펫 강화석💫은 별개 상품이에요.\n호월신의 가호✨는 가방에 지급돼요.\n사용하려면 /호여 숫자로 충전하세요.\n━━━━━━━━━━━━\n사냥터 배율로 드롭 확률·수량이 늘지 않아요.\n상자 상품 수량에도 사냥터 배율을 곱하지 않아요.\n개봉은 사냥 판수·충전 가호를 사용하지 않아요.\n획득한 아이템만 결과의 🎁 드랍템에 표시해요.\n\n🐾 현재 몬스터 목록: /슬롯사냥터\n📚 목차: /몬스터슬롯가이드","{nickname}\n【🔥 피버·추가판】//ALLSEE\n━━━━━━━━━━━━\n🎯 실제 기본판 1판마다 독립 2%!\n당첨되면 추가 5판을 받아요.\n\n꽝·일반 성공·보스 토벌·잭팟 모두 동일해요.\n슬롯 당첨 결과와 별도로 추첨하므로\n보스·잭팟과 피버가 함께 나올 수도 있어요.\n\n일반·프리미엄 모두 1판당 2%예요.\n사냥터·매력·치명타로 발동률이 오르지 않아요.\n마지막 기본판에서도 동일하게 발동해요.\n실패가 쌓여도 확률이 오르거나 확정되지는 않아요.\n\n기본판을 하루에 모두 사용하면\n일반 5판: 피버 1회 이상 약 9.6079%\n프리미엄 6판: 피버 1회 이상 약 11.4158%\n계산식: 1 − 0.98의 기본판 수 제곱\n━━━━━━━━━━━━\n🔥 피버판에서는 재발동하지 않아요 · 0%\n피버판의 마지막 판도 재발동하지 않아요.\n피버판 자체의 보스·잭팟 확률은 기본판과 같아요.\n\n기본판이 0판이어도 피버가 남으면 사냥 가능!\n피버판이 있으면 피버부터 사용해요.\n피버판을 사용할 때 기본판은 줄지 않아요.\n남은 다른 기본판에서는 다시 발동할 수 있어요.\n\n추가판도 /슬롯으로 사냥해요.\n사냥터를 옮겨도 남은 피버는 유지돼요.\n미사용 피버는 다음 일일 초기화 때 사라져요.\n조회·이동·가이드에서는 피버를 추첨하지 않아요.\n━━━━━━━━━━━━\n📚 목차: /몬스터슬롯가이드","{nickname}\n【🎉 잭팟·전체알림】//ALLSEE\n━━━━━━━━━━━━\n선택한 사냥터의 5번 잭팟 몬스터 3개가\n가운데 가로 줄에 나오면 🎰 🎰 🎰 JACKPOT!\n\n🐲 예시: ☁️ 천공 성채의 폭풍룡\n1~2개 등장 → 🐲 이모지 유지\n3개 일치 → 🎰 🎰 🎰으로 변경\n🍀 JACKPOT! 🐲 폭풍룡 등장!\n몬스터 이름은 결과와 공격 상세에 남아요.\n🎯 잭팟 확률: 0.0125% · 평균 8,000판당 1회\n1~4번 3개 일치인 보스 토벌 7.8875%와 달라요.\n잭팟에 보스 토벌 보상을 중복 지급하지 않아요.\n\n🅟 잭팟 포인트\n(20억 + 기준 포인트 ×15)\n× 선택 사냥터의 포인트 배율\n\n📊 기본 경험치 300\n티어·사냥터 경험치 배율·가호를 적용해요.\n미니펫 강화석💫 5개 확정!\n\n보상 지급 후 당첨자·사냥터·상금이\n전체알림으로 안내돼요.\n일반 보스 토벌에는 전체알림이 없어요.\n\n포인트 계산: /몬스터슬롯가이드 4\n경험치 계산: /몬스터슬롯가이드 5\n━━━━━━━━━━━━\n📚 목차: /몬스터슬롯가이드"]}, // 몬스터 슬롯 사냥터·보상·승인 가이드 원고
 
@@ -1165,7 +1154,7 @@ const GLOBAL_CONFIG = {
         plainInputExceptions: ["호월 봇 이용약관", "다음에 한다", "출발한다", "자유시장 판매가이드", "변환하기", "안하기", "스탯 찍기", "안 찍기", "확인", "취소", "초기화", "수정", "완료", "전체", "포인트", "아이템", "POINT", "ITEM", "DONE", "CANCEL", "해방열쇠조합", "가정", "가정정", "가정정정정정", "노동", "어버"],
         permissions: {
             adminMaster: ["/봇살리기", "/펫홈활동살리기", "/데이터상태", "/펫홈댓글파일생성", "/펫홈활동파일생성", "/요청횟수", "/요청설정", "/요청예외명령추가", "/요청예외명령삭제", "/요청예외방추가", "/요청예외방삭제", "/필터리스트", "/필터데이터정리", "/필터추가", "/필터제거", "/맞짱시간체크", "/다이아상점추가", "/다이아상점삭제", "/다이아추가", "/다이아차감", "/펫스킬일괄지급", "/선물삭제", "/반지보상통계", "/건설수정", "/가구추가", "/데이터정리", "/펫홈방문초기화", "/좋아홈초기화", "/기록삭제", "/빌런", "/봉인금고보상설정", "/해방열쇠지급", "/해방열쇠회수", "/소식작성", "/소식관리", "/소식등록", "/소식취소", "/소식픽해제", "/소식삭제", "/소식수정", "/소식픽"],
-            master: ["/다이아전체초기화","/주간횟수수정","/일퀘횟수수정","/주간횟수초기화","/휴면계정","/휴면계정리스트","/계정정지리스트","/휴면해제","/계정잠수명단","/광고","/편지삭제","/수정","/상점추가","/후원메모","/부스터","/부스터수정","/타이틀추가","/타이틀지급","/펫타이틀파일생성","/펫타이틀추가","/타이틀제거","/펫타이틀제거","/가방속성","/가방추가","/속성증가","/속성감소","/관리자추가","/관리자삭제","/펜던트추가","/펜던트삭제","/펜던트장착초기화","/펜던트강화수정","/펜던트내구도수정","/펫강화속성","/반지속성","/홈뱃지큐브수정","/개새끼캐슬복구","/길드상점추가","/길드상점삭제", "/경매초기화", "/계정잠수삭제", "/계삭진행", "/영주수익순위초기화", "/인형전체초기화"],
+            master: ["/다이아전체초기화","/주간횟수수정","/일퀘횟수수정","/주간횟수초기화","/휴면계정","/휴면계정리스트","/계정정지리스트","/휴면해제","/계정잠수명단","/광고","/편지삭제","/수정","/상점추가","/후원메모","/부스터","/부스터수정","/타이틀추가","/타이틀지급","/펫타이틀파일생성","/펫타이틀추가","/타이틀제거","/펫타이틀제거","/가방속성","/가방추가","/속성증가","/속성감소","/관리자추가","/관리자삭제","/펜던트추가","/펜던트삭제","/펜던트장착초기화","/펜던트강화수정","/펜던트내구도수정","/펫강화속성","/반지속성","/홈뱃지큐브수정","/길드상점추가","/길드상점삭제", "/경매초기화", "/계정잠수삭제", "/계삭진행", "/영주수익순위초기화", "/인형전체초기화"],
             masterComma: ["/새해","/용돈돈","/용돈돈2","/용돈","/용돈2","/한가위","/한글","/국군","/슬롯초보","/슬롯초보2","/슬롯초보3","/슬롯초보4","/할로윈","/할로윈2","/시즌","/니가","/복","/메리","/과로","/레이드","/계엄령","/유닛뽑기","/크리스마스","/2주년","/광복","/한국"],
             admin: ["/서버이동", "/마스터명단", "/마스터추가", "/마스터제거", "/가입인증"],
             masterIdentity: ["/관리자순위초기화", "/인증초기화", "/길드전쟁공격초기화", "/세율5적용"],
@@ -3808,7 +3797,6 @@ blockedNicknameTerms: [
 };
 
 recoverMonsterSlotStoragePublication(); // 슬롯 상태와 보상을 최초 파일 조회 전에 함께 복구
-recoverAccountRecoveryPublication(); // 중단된 계정 복구를 최초 파일 조회보다 먼저 마무리
 
 // 저장 설정·잠금·스레드별 상태가 준비된 뒤 요청 모니터링 설정을 읽고 보완·저장한다.
 requestMonitorConfig = loadJsonFile(requestMonitorConfigPath) || {};
@@ -4655,7 +4643,6 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
         recoverAdventurePublication(); recoverHowolDramaPending();
         recoverPackageGrantPending(); // 회원·이벤트 파일을 읽기 전에 접수된 지급과 실적을 함께 확정
         recoverDailyRankingPending();
-        recoverAccountRecoveryPublication();
         runHalloweenEntry("state", { ctx: ctx });
         var premiumMentReplier = replier; // 등록한 원문에 공통 게임 아이템 표기 치환을 적용하지 않는다.
         replier = createContextReplier(replier, ctx);
@@ -4895,7 +4882,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
             return;
         }
         if (request.operatorReadDiagnostic) request.operatorReadDiagnostic.stage = "명령 필터 검사";
-        if (msg !== "/개새끼캐슬복구" && !ctx.manualResetConfirmed && isMessageFilterCommandInput(msg) && containsMessageFilterWord(msg, getCachedMessageFilterWords(ctx.isDev))) {
+        if (!ctx.manualResetConfirmed && isMessageFilterCommandInput(msg) && containsMessageFilterWord(msg, getCachedMessageFilterWords(ctx.isDev))) {
             if (/^\/밸런스(?:\s|$)/.test(msg)) replier.reply("이유에 사용할 수 없는 문구가 있어요. 바꿔서 다시 입력해 주세요.");
             return;
         }
@@ -5051,43 +5038,6 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
             var plainChatInitialMarker = getMemberSplitMarker(data);
             if (plainChatInitialMarker && plainChatInitialMarker.phase === "COMPLETE") data = attachMemberSplitStores(data, plainChatInitialMarker, readPublishedMemberSplitStore(plainChatInitialMarker, "logs"), null);
             plainChatMemberMode = false;
-        }
-        // 메신저봇전용: MASTER가 지정 계정 대표 홈뱃지의 캐슬 기본값만 복구
-        if (msg === "/개새끼캐슬복구") {
-            if (!isMaster(sender)) { replier.reply("⛔ 사용 권한이 없습니다."); return; }
-            var badgeRecovery = GLOBAL_CONFIG.homeBadgeCastleRecovery;
-            var badgeRecoveryActivity = requirePetHomeActivityData(loadJsonFile(petHomeActivityFile));
-            var badgeRecoveryRecord = getHomeBadgeCastleRecoveryRecord(data, badgeRecoveryActivity, badgeRecovery);
-            var badgeRecoveryBefore = badgeRecoveryRecord && badgeRecoveryRecord.castle;
-            if (badgeRecoveryBefore !== badgeRecovery.expected && badgeRecoveryBefore !== badgeRecovery.restored) {
-                replier.reply("❌ 홈뱃지 큐브 옵션 저장 검증에 실패했습니다. 회원 데이터를 확인해 주세요.");
-                return;
-            }
-            var badgeRecoveryBeforeEffect = buildHomeBadgeCubeEffectSummary(data, badgeRecovery.user);
-            var badgeRecoveryVerified = data;
-            if (badgeRecoveryBefore === badgeRecovery.expected) {
-                badgeRecoveryRecord.castle = badgeRecovery.restored;
-                try {
-                    saveJsonFile(data, filePath);
-                    badgeRecoveryVerified = loadJsonFile(filePath);
-                    var reloadedBadge = getHomeBadgeCastleRecoveryRecord(badgeRecoveryVerified, badgeRecoveryActivity, badgeRecovery);
-                    if (!reloadedBadge || reloadedBadge.castle !== badgeRecovery.restored) throw new Error("홈뱃지 캐슬 옵션 재조회 불일치");
-                } catch (badgeRecoveryError) {
-                    badgeRecoveryRecord.castle = badgeRecoveryBefore;
-                    rollbackDataSaveTransaction();
-                    throw badgeRecoveryError;
-                }
-            }
-            var restoredBadge = getPetHomeBadgeById(badgeRecovery.representative);
-            replier.reply([
-                "✅ 홈뱃지 큐브 옵션 수정 완료",
-                "[" + badgeRecovery.user + "] 님",
-                "[장착 슬롯 1] " + restoredBadge.emoji + " " + restoredBadge.name,
-                "⚔️ 캐슬: " + formatHomeBadgeCubeCardPercent(badgeRecoveryBefore) + " → " + formatHomeBadgeCubeCardPercent(badgeRecovery.restored),
-                "💟 최종 적용 효과",
-                badgeRecoveryBeforeEffect + " → " + buildHomeBadgeCubeEffectSummary(badgeRecoveryVerified, badgeRecovery.user)
-            ].join("\n"));
-            return;
         }
         var adventureStatEntryRequest = parseAdventureStatRequest(msg);
         var adventureStatMemberSnapshot = adventureStatEntryRequest && adventureStatEntryRequest.action === "invest" ? { data: data, transaction: getDataSaveTransaction(), path: resolveActiveDataPath(filePath) } : null; // 같은 투자 요청의 잠금 안에서 읽은 검증 원본
@@ -31060,119 +31010,6 @@ replier.reply(
 /// 함수들                                                                                    ///
 ///////////////////////////////////////////////////////////////////////////////////////////////
 
-// 두 계정의 이름·고정 ID와 계정 귀속 저장 위치를 검증하는 함수
-function getAccountRecoveryStoreSpecs(identities) {
-    var config = GLOBAL_CONFIG.accountRecovery;
-    if (!Array.isArray(identities) || identities.length !== config.targets.length) throw new Error("계정 복구 대상 형식 오류");
-    for (var i = 0; i < identities.length; i++) {
-        if (!identities[i] || identities[i].name !== config.targets[i] || !/^[a-f0-9-]{36}$/.test(identities[i].id) || typeof identities[i].join !== "string" || typeof identities[i].guildId !== "string") throw new Error("계정 복구 대상 불일치");
-    }
-    var specs = [
-        { name: "member.json", maps: [["member"]] },
-        { name: "member_pet.json", maps: [[]] }, { name: "petSkillData.json", maps: [[]] },
-        { name: "petSweetHomeData.json", maps: [[]] }, { name: "petHomePlacedFurniture.json", maps: [[]] },
-        { name: "member_title.json", maps: [["member"]] }, { name: "pet_title.json", maps: [["member"]] },
-        { name: "miniPet_title.json", maps: [["member"]] }, { name: "miniPet_collection.json", maps: [["member"]] },
-        { name: "trialTower.json", maps: [["user"]] }, { name: "punchRankData.json", maps: [["member"]] },
-        { name: "currencyLog.json", maps: [["user"]] }, { name: "attendanceLight.json", maps: [["users"]] },
-        { name: "adventureQuestHistory.json", maps: [["users"]] }, { name: "miniPetRobberyHistory.json", maps: [["users"]] },
-        { name: "petExploreData.json", maps: [["userBet"], ["autoFixedDungeon"], ["record"], ["recentResults"]] },
-        { name: "petHomeComments.json", maps: [["comments"], ["pinnedComments"]] },
-        { name: "petHomeActivityData.json", maps: [["alerts"], ["recentVisitors"], ["petHomeSocial"]] },
-        { name: "dollIndex.json", maps: [["users"]] },
-        { name: "gmEducation.json", maps: [["users"]], key: "dollarId" },
-        { name: "howolDrama.json", maps: [["users"]], key: "id" },
-        { name: "miniGameState.json", maps: [["dice", "users"]], key: "dollarId" },
-        { name: "freeMarket.json", market: true }
-    ];
-    var guildMaps = [], seenGuilds = {};
-    for (var g = 0; g < identities.length; g++) if (identities[g].guildId && !seenGuilds[identities[g].guildId]) {
-        seenGuilds[identities[g].guildId] = true; guildMaps.push(["guilds", identities[g].guildId, "members"]);
-    }
-    specs.push({ name: "guildData.json", maps: guildMaps });
-    for (var shard = 0; shard < GLOBAL_CONFIG.doll.shardCount; shard++) specs.push({ name: "dollRecords_" + shard + ".json", maps: [["users"]] });
-    for (var a = 0; a < identities.length; a++) {
-        specs.push({ name: "halloweenAccount_" + identities[a].id + ".json", whole: true });
-        specs.push({ name: getAdventureGemFileName(identities[a].id, false), whole: true });
-        specs.push({ name: getAdventureGemFileName(identities[a].id, true), whole: true });
-    }
-    return specs;
-}
-
-// 복구 기준 원문과 확인 시점의 파일 목록을 SHA-256으로 고정하는 함수
-function getAccountRecoveryTextHash(text) {
-    return getJsonDigestHex(java.security.MessageDigest.getInstance("SHA-256").digest(new java.lang.String(String(text)).getBytes("UTF-8")));
-}
-
-// 이전 계정 복구의 확정 저널에 들어 있는 완료 기록을 검증하는 함수
-function validateAccountRecoveryDone(done) {
-    if (!done || done.version !== 1 || done.sourceCommit !== GLOBAL_CONFIG.accountRecovery.sourceCommit || JSON.stringify(done.targets) !== JSON.stringify(GLOBAL_CONFIG.accountRecovery.targets) || typeof done.at !== "string" || typeof done.by !== "string") throw new Error("계정 복구 완료 기록 형식 오류");
-}
-
-// 확정 저널은 지정된 계정 저장소와 마지막 완료 기록만 허용하는 함수
-function validateAccountRecoveryPublication(journal) {
-    if (!journal || journal.version !== 1 || !Object.prototype.hasOwnProperty.call(journal, "pending") || journal.pending !== null && !Array.isArray(journal.pending)) throw new Error("계정 복구 게시 형식 오류");
-    if (journal.pending === null) return;
-    var specs = getAccountRecoveryStoreSpecs(journal.identities), allowed = {}, seen = {}, config = GLOBAL_CONFIG.accountRecovery;
-    for (var s = 0; s < specs.length; s++) allowed[specs[s].name] = specs[s];
-    allowed[config.doneName] = {};
-    for (var i = 0; i < journal.pending.length; i++) {
-        var row = journal.pending[i];
-        if (!row || !Object.prototype.hasOwnProperty.call(allowed, row.name) || seen[row.name] || typeof row.text !== "string" && !(row.text === null && allowed[row.name].whole)) throw new Error("계정 복구 게시 대상 오류");
-        seen[row.name] = true;
-        if (typeof row.text === "string") {
-            var parsed = parseJsonContent(row.text, row.name);
-            if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("계정 복구 게시 원문 오류");
-            if (row.name === config.doneName) validateAccountRecoveryDone(parsed);
-        }
-    }
-    if (!journal.pending.length || journal.pending[journal.pending.length - 1].name !== config.doneName) throw new Error("계정 복구 완료 게시 순서 오류");
-}
-
-// 확정된 계정 복구를 재시작 후에도 같은 원문으로 끝내는 저장 진입 함수
-function recoverAccountRecoveryPublication() {
-    dataTransactionLock.lock();
-    var previous = accountRecoveryPublishingThread.get(), transaction = false;
-    try {
-        var config = GLOBAL_CONFIG.accountRecovery, path = resolveActiveDataPath(DATA_ROOT_PATH + config.pendingName);
-        var file = new java.io.File(path), rollback = new java.io.File(path + ".rollback");
-        if (!file.exists() && rollback.exists()) {
-            validateAccountRecoveryPublication(parseJsonContent(FileStream.read(path + ".rollback", "utf-8"), path));
-            if (!rollback.renameTo(file)) throw new Error("계정 복구 저널 복원 실패");
-        }
-        if (!file.exists()) return false;
-        var journal = parseJsonContent(FileStream.read(path, "utf-8"), path);
-        validateAccountRecoveryPublication(journal);
-        if (journal.pending === null) return false;
-        if (getDataSaveTransaction()) { endDataSaveTransaction(); beginDataSaveTransaction(); transaction = true; }
-        accountRecoveryPublishingThread.set(java.lang.Boolean.TRUE);
-        for (var i = 0; i < journal.pending.length; i++) {
-            var row = journal.pending[i], target = resolveActiveDataPath(DATA_ROOT_PATH + row.name), targetFile = new java.io.File(target);
-            if (row.text === null) { if (targetFile.exists() && !targetFile.delete()) throw new Error("계정 전용 파일 복구 실패: " + row.name); }
-            else if (!targetFile.exists() || String(FileStream.read(target, "utf-8")) !== row.text) writeVerifiedJsonFile(target, row.text, false);
-            if (/^adventureGemAccount_/.test(row.name)) java.lang.System.setProperty(GLOBAL_CONFIG.adventureGem.revisionPrefix + target, String(java.util.UUID.randomUUID()));
-        }
-        writeVerifiedJsonFile(path, { version: 1, pending: null }, true);
-        memberSplitBackupCache = {};
-        return true;
-    } finally {
-        try { if (transaction) { endDataSaveTransaction(); beginDataSaveTransaction(); } }
-        finally { accountRecoveryPublishingThread.set(previous); dataTransactionLock.unlock(); }
-    }
-}
-
-// 복구가 중단된 동안 일반 명령의 부분 조회·저장을 차단하는 함수
-function assertAccountRecoveryReady() {
-    assertMonsterSlotStorageReady();
-    if (accountRecoveryPublishingThread.get()) return;
-    var path = resolveActiveDataPath(DATA_ROOT_PATH + GLOBAL_CONFIG.accountRecovery.pendingName);
-    if (!new java.io.File(path).exists() && new java.io.File(path + ".rollback").exists()) throw new Error("계정 복구 게시 대기");
-    if (new java.io.File(path).exists()) {
-        var journal = readPendingJsonStatus(path);
-        if (!journal || journal.version !== 1 || journal.pending !== null) throw new Error("계정 복구 게시 대기");
-    }
-}
-
 // 요청 감지 기준 시간을 초 단위로 반환하는 함수
 function getUserRequestWindowSeconds() {
     return USER_REQUEST_WINDOW_MS / 1000;
@@ -31941,7 +31778,7 @@ function isExclusiveDataMutationCommandMessage(msg) {
     if (/^[ \t]*ㅁㄱ[ \t]*$/.test(command)) return true;
     if (isDevCommandMessage(command)) command = stripDevCommandPrefix(command);
     if (command === "/데이터분리" || command === "/분리") return true;
-    if (command === "/개새끼캐슬복구" || command === "/할인쿠폰파일생성") return true;
+    if (command === "/할인쿠폰파일생성") return true;
     if (getSupportCouponRequest(command) !== null) return true;
     if (getAdventureGemRequest(command)) return true;
     if (isFreeMarketRegisterCommand(command) || command === "자유시장거래" || /^\/(?:거래확인|자유시장구매|자유시장취소|거래소강제취소)(?:\s|$)/.test(command)) return true;
@@ -33399,7 +33236,7 @@ function completeMemberSplitMigration(data, stores, completedAt) {
 
 // 회원 분리 참조와 기존 DEV/PROD 경로를 확인해 JSON을 로드하는 함수
 function loadJsonFile(path, memberStoreMode) {
-    assertAccountRecoveryReady();
+    assertMonsterSlotStorageReady();
     assertAdventurePublicationReady(path);
     if (resolveActiveDataPath(path) === resolveActiveDataPath(filePath)) assertHowolDramaNoPending();
     var protectedLock = null;
@@ -34025,7 +33862,7 @@ function getProtectedJsonSaveLock(path) {
 
 // JSON을 임시 파일에서 검증한 뒤 기존 파일과 교체하는 함수
 function writeVerifiedJsonFile(path, jsonText, skipManagedBackup, verifiedMemberBackup) {
-    assertAccountRecoveryReady();
+    assertMonsterSlotStorageReady();
     if (path === resolveActiveDataPath(filePath)) { diamondLiveOwnedCache = {}; getCurrentContext().diamondLiveMemberText = null; } // 실패·복구 쓰기도 이전 집계 합계를 무효화
     assertAdventurePublicationReady(path);
     if (GLOBAL_CONFIG.guildWar && (path === resolveActiveDataPath(filePath) || path === resolveActiveDataPath(guildPath))) assertGuildWarNoPending();
@@ -34187,7 +34024,7 @@ function writeVerifiedJsonFile(path, jsonText, skipManagedBackup, verifiedMember
 
 // JSON 파일 저장 함수 (공통 마무리 저장만 변경 없는 회원·펫의 쓰기 생략 허용)
 function saveJsonFile(data, path, skipManagedBackup, rollbackSnapshotText, skipUnchanged) {
-    assertAccountRecoveryReady();
+    assertMonsterSlotStorageReady();
     assertAdventurePublicationReady(path);
     if (data === null || (typeof data !== "object" && typeof data !== "function")) {
         debuggerLog("[Error] 데이터 저장 에러발생, 관리자 호출바람." + allsee + JSON.stringify(data));
@@ -56228,18 +56065,6 @@ function getOwnedPetHomeGacha3BadgeCount(activityData, user) {
         if (petHomeStringListContains(social.badges, badges[badgeIndex].id)) ownedCount++;
     }
     return ownedCount;
-}
-
-// 계정 ID와 두 장착 원본을 대조해 복구 대상의 기존 큐브 기록만 반환하는 함수
-function getHomeBadgeCastleRecoveryRecord(data, activity, config) {
-    var member = data.member && data.member[config.user], account = member && member.serverRaidAccount;
-    if (!account || typeof account.id !== "string" || getAccountRecoveryTextHash(account.id) !== config.accountHash) return null;
-    var store = member.homeBadgeCube, ids = store && store.equippedBadgeIds;
-    if (!Array.isArray(ids) || ids.length !== 2 || ids[0] !== config.representative || ids[1] !== config.secondary || store.equippedBadgeId !== config.representative) return null;
-    var equipped = getPetHomeEquippedBadgeIds(activity, config.user);
-    if (equipped[0] !== config.representative || equipped[1] !== config.secondary) return null;
-    if (!getPetHomeBadgeById(config.representative) || !getPetHomeBadgeById(config.secondary)) return null;
-    return getHomeBadgeCubeRecord(data, config.user, config.representative, false);
 }
 
 // 회원 데이터의 홈뱃지 큐브 저장소를 검증하고 반환하는 함수
