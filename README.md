@@ -170,7 +170,7 @@ feature/<content-name>
 - `tools/10_ADB_진단로그보기.bat`는 최근 main/Info 연결 실행의 두 진단 파일을 보여줍니다. `03` 또는 `04`가 멈춘 창은 그대로 둔 채 별도로 실행하면 됩니다. 이 도구는 ADB 명령, 연결 복구, 업로드나 컴파일을 실행하지 않습니다.
 - `tools/07_데이터_백업.bat`는 최신 운영 커밋의 별도 Git 작업 폴더에서 실행합니다. 실행한 저장소의 브랜치와 수정 파일은 그대로 두며, 원격 반영에 실패해 로컬 스냅샷이 남은 경우 백업 작업 경로를 표시합니다.
 - `07`은 `03`과 같은 연결 도구로 메인봇 고정 파일이 있는 기기를 확인한 뒤 백업합니다. ADB 기기가 둘 이상이어도 메인봇이 한 기기에서만 확인되면 진행하며, 메인봇이 여러 기기에서 확인되면 중단합니다. 필요하면 실행 환경의 `TARGET_LD_INDEX` 또는 `TARGET_ADB_DEVICE`로 대상을 지정할 수 있습니다.
-- `pull_legacy_data.ps1`로 정식 파일을 개별 내려받습니다. 저장 중 생기는 `.tmp`와 `.rollback`은 제외하고, 기존 `_back.json`과 `_back2.json`은 포함합니다.
+- `pull_legacy_data.ps1`로 정식 파일을 개별 내려받습니다. 저장 중 생기는 `.tmp`, `.rollback`, `.hoi-memory-<UUID>`는 제외하고, 기존 `_back.json`과 `_back2.json`은 포함합니다.
 - `tools/12_알림데이터_가져오기.bat`는 운영자가 실행하여 `/sdcard/호이랜드_notice/noticeData.json` 한 파일만 가져옵니다. 손상된 JSON도 원본 바이트 그대로 `문서/public/hoiBot-notice-backups/<실행별 폴더>/noticeData.json`에 저장하며, 기기의 원본은 변경하지 않습니다. 완료 화면의 `Saved` 경로에 있는 파일을 조사용으로 첨부하면 됩니다. 기본 대상은 알림봇 LDPlayer 0번이며, 연결 확인도 main.js 대신 noticeData.json으로 수행합니다. 기존 ADB 연결 도구를 사용하며 필요하면 `-AdbExe`, `-TargetLdIndex`, `-TargetDevice`, `-DestinationRoot` 인자를 지정할 수 있습니다. Codex는 운영 기기에 이 도구를 실행하지 않습니다.
 - `07`만 실행하면 먼저 최신 `origin/feature/prod`로 갱신하고, 갱신된 백업 도구로 데이터를 내려받습니다. `01`을 먼저 실행할 필요는 없습니다. `feature/prod` 또는 `feature/hoi`에서 실행하며, 로컬 변경 파일이나 운영에 미반영된 커밋·갈라진 이력이 있으면 덮어쓰지 않고 중단합니다. 데이터를 별도 스냅샷 브랜치에 먼저 push한 뒤 `feature/prod`에 반영합니다.
 - 정식 파일은 실패 시 최대 3번 재시도하고 주요 JSON 4개를 검증합니다. 파일 누락·검증 실패·내려받는 동안 정식 파일 목록 변경이 있으면 로컬 `data` 교체 전에 중단하며 TEMP 후보를 진단용으로 남깁니다.
