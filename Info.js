@@ -1922,8 +1922,9 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
 			replier.reply(message);
 		}
 	} catch (error) {
+		if (error && error.monsterSlotPublicationPending === true) return; // 정상 게시 중에는 부분 조회·오류 알림 없이 종료
+		let errorObj = { system: "info", error: error, msg: msg, room: room, sender: sender };
 		if (msg.startsWith("/")) {
-			let errorObj = { system: "info", error: error, msg: msg, room: room, sender: sender };
 			Api.replyRoom(testRoom, "[ ERROR : Info error ]" + allsee + JSON.stringify(errorObj));
 		}
 		FileStream.write(errorLogPath, JSON.stringify(errorObj), "utf-8"); // 명시적으로 UTF-8 인코딩 사용
@@ -2311,13 +2312,20 @@ function readInfoPendingJson(path) {
     return JSON.parse(FileStream.read(activePath, "utf-8"));
 }
 
-// 계정 복구 중 정보봇의 공통 조회도 부분 저장본을 읽지 않도록 차단하는 함수
+// 계정 복구·슬롯 게시 중 정보봇의 공통 조회도 부분 저장본을 읽지 않도록 차단하는 함수
 function assertAccountRecoveryReady() {
     var slotPath = resolveActiveDataPath(DATA_ROOT_PATH + GLOBAL_CONFIG.monsterSlotStorage.pendingName);
-    if (!new java.io.File(slotPath).exists() && new java.io.File(slotPath + ".rollback").exists()) throw new Error("몬스터 슬롯 게시 복구 대기");
-    if (new java.io.File(slotPath).exists()) {
-        var slotPending = readInfoPendingJson(slotPath);
-        if (!slotPending || slotPending.version !== 1 || slotPending.pending !== null) throw new Error("몬스터 슬롯 게시 복구 대기");
+    var slotRollback = !new java.io.File(slotPath).exists() && new java.io.File(slotPath + ".rollback").exists();
+    if (new java.io.File(slotPath).exists() || slotRollback) {
+        var slotPending = readInfoPendingJson(slotRollback ? slotPath + ".rollback" : slotPath);
+        if (!slotPending || slotPending.version !== 1 || !Object.prototype.hasOwnProperty.call(slotPending, "pending") ||
+            slotPending.pending !== null && (!slotPending.pending || typeof slotPending.pending !== "object" || Array.isArray(slotPending.pending) ||
+                typeof slotPending.pending.memberText !== "string" || slotPending.pending.slotText !== null && typeof slotPending.pending.slotText !== "string")) throw new Error("몬스터 슬롯 게시 기록 형식 오류");
+        if (slotRollback || slotPending.pending !== null) {
+            var slotBusy = new Error("몬스터 슬롯 게시 복구 대기");
+            slotBusy.monsterSlotPublicationPending = true;
+            throw slotBusy;
+        }
     }
     var path = resolveActiveDataPath(DATA_ROOT_PATH + GLOBAL_CONFIG.accountRecovery.pendingName);
     if (!new java.io.File(path).exists() && new java.io.File(path + ".rollback").exists()) throw new Error("계정 복구 게시 대기");

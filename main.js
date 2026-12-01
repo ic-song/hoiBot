@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "2.927"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "2.928"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -4192,9 +4192,9 @@ function isPlainChatInput(message) {
     return ACCOUNT_SUSPENSION_BLOCKED_PLAIN_MESSAGES.indexOf(message) === -1 && GLOBAL_CONFIG.commandQueue.plainInputExceptions.indexOf(message) === -1;
 }
 
-// 세션·이벤트·초기화가 필요한 요청은 기존 경로로 남기는 일반 채팅 검사 함수
-function canUsePlainChatFastPath(data, petData, petSkillData, sender, room, message, ctx) {
-    if (!isPlainChatInput(message) || sender === "오픈채팅봇" || !data.member[sender] || !petData[sender]) return false;
+// 회원 본문만으로 작성 세션·이벤트·보정이 없는 일반 채팅인지 확인하는 함수
+function canUsePlainChatMemberFastPath(data, sender, room, message, ctx) {
+    if (!isPlainChatInput(message) || sender === "오픈채팅봇" || !data.member[sender]) return false;
     var onboarding = getAdventureOnboardingMemberState(data, sender);
     if (onboarding && onboarding.stage !== "COMPLETE" || sender.length > 4 && !onboarding) return false;
     if (userState[sender] || worldNewsDraftState[getWorldNewsDraftKey(sender, room)]) return false;
@@ -4202,13 +4202,18 @@ function canUsePlainChatFastPath(data, petData, petSkillData, sender, room, mess
     var miniPetEdit = miniPetEditAccount && miniPetEditSessions[ctx.key() + ":" + miniPetEditAccount.id];
     if (miniPetEdit && miniPetEdit.room === room) return false;
     if (!data.petSkillSystem || data.petSkillSystem.version !== PET_SKILL_SYSTEM_VERSION) return false;
-    var stored = petSkillData[sender], skills = stored && stored.petSkills; // 공통 스킬 보정이 필요하지 않은 회원만 선택
-    if (!stored || Array.isArray(stored) || !skills || Array.isArray(skills) || !Array.isArray(skills.equipped) ||
-        !Array.isArray(skills.lockedPremium) || skills.lockedPremium.length || !skills.bag || typeof skills.bag !== "object") return false;
     if (getExpiredHoiPassPremiumUsers(data, sender).length) return false;
     if (!data.petMusou || data.petMusou.active !== false || !data.matzangField || data.matzangField.active !== false) return false;
     if (!ctx.isDev && !petMusouScheduleTimers[ctx.key()]) return false;
     return true;
+}
+
+// 회원·펫·스킬 보정이 필요하지 않은 입력만 일반 채팅 전용 경로로 연결하는 함수
+function canUsePlainChatFastPath(data, petData, petSkillData, sender, room, message, ctx) {
+    if (!petData[sender] || !canUsePlainChatMemberFastPath(data, sender, room, message, ctx)) return false;
+    var stored = petSkillData[sender], skills = stored && stored.petSkills; // 공통 스킬 보정이 필요하지 않은 회원만 선택
+    return !!(stored && !Array.isArray(stored) && skills && !Array.isArray(skills) && Array.isArray(skills.equipped) &&
+        Array.isArray(skills.lockedPremium) && skills.lockedPremium.length === 0 && skills.bag && typeof skills.bag === "object");
 }
 
 // 기존 채팅 경험치의 승급·가호 소진·한도 응답을 같은 문구와 순서로 전송하는 함수
@@ -5040,7 +5045,13 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
         if (request.operatorReadDiagnostic) request.operatorReadDiagnostic.stage = "회원 데이터 로드";
         var initialMemberLoadStartMs = Date.now();
         updateResponseQueueStage(request, "회원 자료 로드");
-        var data = loadJsonFile(filePath, memberStorageCleanupAllowed ? "migration" : isServerRaidCommand(msg) ? "raid" : undefined);
+        var plainChatMemberMode = isGroupChat === true && isPlainChatInput(msg) && !getAutoDailyBatchContext();
+        var data = loadJsonFile(filePath, memberStorageCleanupAllowed ? "migration" : isServerRaidCommand(msg) ? "raid" : plainChatMemberMode ? "chat" : undefined);
+        if (plainChatMemberMode && !canUsePlainChatMemberFastPath(data, sender, room, msg, ctx)) {
+            var plainChatInitialMarker = getMemberSplitMarker(data);
+            if (plainChatInitialMarker && plainChatInitialMarker.phase === "COMPLETE") data = attachMemberSplitStores(data, plainChatInitialMarker, readPublishedMemberSplitStore(plainChatInitialMarker, "logs"), null);
+            plainChatMemberMode = false;
+        }
         // 메신저봇전용: MASTER가 지정 계정 대표 홈뱃지의 캐슬 기본값만 복구
         if (msg === "/개새끼캐슬복구") {
             if (!isMaster(sender)) { replier.reply("⛔ 사용 권한이 없습니다."); return; }
@@ -5868,6 +5879,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
         }
         if (msg == "/글자수통계" && (sender == "호이 남" || isOrderLogRoomBot(sender))) {
             var out = "📊 글자수 통계\n\n[핵심 데이터]\n";
+            var memberStatsSplitMarker = null; // 현재 회원이 참조하는 레이드·운영 로그 차수
 
             // 멤버
             var activePath1 = resolveActiveDataPath(filePath);
@@ -5877,6 +5889,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
             } else {
                 var c1 = FileStream.read(activePath1, "utf-8");
                 var parsedMemberForStats = parseJsonContent(c1, activePath1);
+                memberStatsSplitMarker = getMemberSplitMarker(parsedMemberForStats);
                 var memberStatsUserCount = parsedMemberForStats.member ? Object.keys(parsedMemberForStats.member).length : 0;
                 out += "- 멤버: " + numberWithCommas(c1.length) + "자 / " + numberWithCommas(memberStatsUserCount) + "명\n";
                 out += "  ↳ 동기화: /길드데이터동기화, /전체동기화\n";
@@ -6137,6 +6150,29 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                 freeMarketContentForStats = null; parsedFreeMarketForStats = null;
             }
 
+            // 새 슬롯 저장소와 회원이 실제 참조하는 분리 파일만 집계한다.
+            var extraStatsFiles = [
+                { path: DATA_ROOT_PATH + GLOBAL_CONFIG.monsterSlotStorage.fileName, kind: "slot" },
+                { path: DATA_ROOT_PATH + GLOBAL_CONFIG.monsterSlotStorage.pendingName, kind: "pending" },
+                { path: monsterSlotDeliveryPath, kind: "delivery" }
+            ];
+            if (memberStatsSplitMarker && memberStatsSplitMarker.phase === "COMPLETE") {
+                extraStatsFiles.push({ path: getMemberSplitStorePath("raid", memberStatsSplitMarker.raidRevision), kind: "raid" });
+                extraStatsFiles.push({ path: getMemberSplitStorePath("logs", memberStatsSplitMarker.logsRevision), kind: "logs" });
+            }
+            for (var extraStatsIndex = 0; extraStatsIndex < extraStatsFiles.length; extraStatsIndex++) {
+                var extraStatsSpec = extraStatsFiles[extraStatsIndex], extraStatsPath = resolveActiveDataPath(extraStatsSpec.path);
+                var extraStatsFile = new java.io.File(extraStatsPath), extraStatsName = String(extraStatsFile.getName());
+                if (!extraStatsFile.exists()) { out += "- " + extraStatsName + ": ❌ 파일 없음\n"; continue; }
+                var extraStatsText = FileStream.read(extraStatsPath, "utf-8"), extraStatsData = parseJsonContent(extraStatsText, extraStatsPath);
+                var extraStatsCount = null; // 계정 수를 가진 슬롯 본문만 인원으로 표시
+                if (extraStatsSpec.kind === "slot") extraStatsCount = Object.keys(requireMonsterSlotStorage(extraStatsData).users).length;
+                else if (extraStatsSpec.kind === "delivery") requireMonsterSlotDeliveryStore(extraStatsData);
+                else if (extraStatsSpec.kind === "pending") requireMonsterSlotStoragePending(extraStatsData);
+                else requireMemberSplitStore(extraStatsData, extraStatsSpec.kind);
+                out += "- " + extraStatsName + ": " + numberWithCommas(extraStatsText.length) + "자" + (extraStatsCount === null ? "" : " / " + numberWithCommas(extraStatsCount) + "명") + "\n";
+                extraStatsText = null; extraStatsData = null;
+            }
             replier.reply(out.trim());
             return;
         }
@@ -6412,11 +6448,21 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
             premiumMentReplier.reply(ctx.header(mentResult.message));
             return;
         }
-        if (canUsePlainChatFastPath(data, petData, petSkillData, sender, room, msg, ctx)) {
+        var plainChatFastPath = canUsePlainChatFastPath(data, petData, petSkillData, sender, room, msg, ctx);
+        if (plainChatMemberMode && !plainChatFastPath) {
+            var plainChatFallbackMarker = getMemberSplitMarker(data);
+            if (plainChatFallbackMarker && plainChatFallbackMarker.phase === "COMPLETE" && !data.__memberSplitContext) data = attachMemberSplitStores(data, plainChatFallbackMarker, readPublishedMemberSplitStore(plainChatFallbackMarker, "logs"), null);
+        }
+        if (plainChatFastPath) {
             var premiumMentReplies = getGroupPremiumMentReplies(data, room, sender, request.msg, request.callbackEvent, ctx, isGroupChat);
             updateResponseQueueStage(request, "일반 채팅 집계");
             var plainChatStartedAt = Date.now();
-            var plainAutoAttackChanged = disableInvalidGuildTerritoryAutoAttacks(data).length > 0;
+            var plainChatInvalidAutoAttacks = plainChatMemberMode ? getInvalidGuildTerritoryAutoAttackUsers(data) : null;
+            if (plainChatInvalidAutoAttacks && plainChatInvalidAutoAttacks.length > 0 && !data.__memberSplitContext) {
+                var plainChatLogMarker = getMemberSplitMarker(data);
+                if (plainChatLogMarker && plainChatLogMarker.phase === "COMPLETE") data = attachMemberSplitStores(data, plainChatLogMarker, readPublishedMemberSplitStore(plainChatLogMarker, "logs"), null);
+            }
+            var plainAutoAttackChanged = disableInvalidGuildTerritoryAutoAttacks(data, plainChatInvalidAutoAttacks).length > 0;
             castleSiegeFlag = guildData.castleSiegeFlag || false;
             var plainChatExp = null;
             if (msg.length > 3) {
@@ -33383,7 +33429,8 @@ function loadJsonFile(path, memberStoreMode) {
                     var adventureSplitConfig = memberStoreMode === "bootstrap" ? null : GLOBAL_CONFIG.adventureQuest.history;
                     if (adventureSplitConfig && loadedData.migrations && loadedData.migrations[adventureSplitConfig.markerKey] !== undefined && loadedData.migrations[adventureSplitConfig.markerKey] !== true) throw new Error("퀘스트 기록 분리 표시 오류");
                     if (splitMarker && splitMarker.phase === "COPYING" && memberStoreMode !== "migration" && memberStoreMode !== "bootstrap") throw new Error("회원 파일 분리가 중단되어 있습니다. 관리자·MASTER가 /데이터정리를 다시 실행해 주세요.");
-                    if (splitMarker && splitMarker.phase === "COMPLETE" && memberStoreMode !== "bootstrap") {
+                    if (splitMarker && splitMarker.phase === "COMPLETE" && memberStoreMode === "chat") buildMemberSplitSavePlan(loadedData); // 본문 참조는 검증하고 운영 로그 읽기만 늦춘다.
+                    if (splitMarker && splitMarker.phase === "COMPLETE" && memberStoreMode !== "bootstrap" && memberStoreMode !== "chat") {
                         var splitLogs = readPublishedMemberSplitStore(splitMarker, "logs");
                         var splitRaid = memberStoreMode === "raid" ? readPublishedMemberSplitStore(splitMarker, "raid") : null;
                         var residualRecovery = null;
@@ -43928,15 +43975,25 @@ function appendGuildTerritoryAutomationDataLog(data, log) {
     }
 }
 
-// 만료·삭제된 영지기습패스로 켜 둔 자동 공격을 OFF 처리하는 함수
-function disableInvalidGuildTerritoryAutoAttacks(data) {
-    var changedUsers = [];
-    if (!data || !data.member) return changedUsers;
+// 같은 채팅 요청에서 만료 여부를 한 번만 판정할 자동 공격 대상을 반환하는 함수
+function getInvalidGuildTerritoryAutoAttackUsers(data) {
+    var users = [];
+    if (!data || !data.member) return users;
     for (var user in data.member) {
         if (!data.member.hasOwnProperty(user) || !data.member[user]) continue;
         var member = data.member[user];
         if (member.guildTerritoryAutoAttackEnabled !== true) continue;
         if (hasGuildTerritoryAutoAttackEntitlement(data, user)) continue;
+        users.push(user);
+    }
+    return users;
+}
+
+// 만료·삭제된 영지기습패스로 켜 둔 자동 공격을 OFF 처리하는 함수
+function disableInvalidGuildTerritoryAutoAttacks(data, invalidUsers) {
+    var changedUsers = invalidUsers || getInvalidGuildTerritoryAutoAttackUsers(data);
+    for (var i = 0; i < changedUsers.length; i++) {
+        var user = changedUsers[i], member = data.member[user];
         member.guildTerritoryAutoAttackEnabled = false;
         appendGuildTerritoryAutomationDataLog(data, {
             type: "AUTO_ATTACK_OFF",
@@ -43944,7 +44001,6 @@ function disableInvalidGuildTerritoryAutoAttacks(data) {
             reason: "영지기습패스 만료·삭제",
             processedAt: formatDateTime(new Date())
         });
-        changedUsers.push(user);
     }
     return changedUsers;
 }
