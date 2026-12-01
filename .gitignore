@@ -1,5 +1,6 @@
 .idea/
 backups/
+hoi-coupons-*.json
 tools/logs/*
 !tools/logs/.gitkeep
 개발환경_아카이브/

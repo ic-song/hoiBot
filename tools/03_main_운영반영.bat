@@ -81,12 +81,14 @@ for /f "usebackq tokens=1,* delims==" %%a in ("%DEPLOY_LOG%") do set "%%a=%%b"
 echo [OK] 직접 ADB device: !TARGET_ADB_DEVICE!
 echo.
 
-echo [3/5] 후원 할인쿠폰 원본 전달 확인
+if not defined HOIBOT_COUPON_SOURCE goto UPLOAD_MAIN
+echo [3/5] 지정한 후원 할인쿠폰 원본 전달
 if not "!USE_DIRECT_ADB!"=="1" goto FAIL_COUPON_STAGE
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0stage_support_coupon_catalog.ps1" -AdbExe "%ADB_EXE%" -Device "!TARGET_ADB_DEVICE!" -MainSource "%SOURCE_FILE%"
 if errorlevel 1 goto FAIL_COUPON_STAGE
 echo.
 
+:UPLOAD_MAIN
 echo [4/5] main.js 업로드
 echo ------------------------------------------------------------
 if "%USE_DIRECT_ADB%"=="1" (
@@ -116,8 +118,17 @@ if "%USE_DIRECT_ADB%"=="1" (
 set "REMOTE_VERSION_EXIT_CODE=!ERRORLEVEL!"
 type "%DEPLOY_LOG%"
 if not "!REMOTE_VERSION_EXIT_CODE!"=="0" goto FAIL_REMOTE_VERIFY
-powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0verify_uploaded_main_version.ps1" -SourceFile "%SOURCE_FILE%" -RemoteVersionOutput "%DEPLOY_LOG%"
+set "DEPLOY_HASH_LOG=!DEPLOY_LOG!.sha256"
+if "%USE_DIRECT_ADB%"=="1" (
+	"%ADB_EXE%" -s %TARGET_ADB_DEVICE% shell "sha256sum '%TARGET_FILE%'" > "!DEPLOY_HASH_LOG!" 2>&1
+) else (
+	"%LD_CONSOLE_EXE%" adb --index %TARGET_LD_INDEX% --command "shell sha256sum %TARGET_FILE%" > "!DEPLOY_HASH_LOG!" 2>&1
+)
 if errorlevel 1 goto FAIL_REMOTE_VERIFY
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0verify_uploaded_main_version.ps1" -SourceFile "%SOURCE_FILE%" -RemoteVersionOutput "%DEPLOY_LOG%" -RemoteHashOutput "!DEPLOY_HASH_LOG!"
+set "MAIN_VERIFY_EXIT_CODE=!ERRORLEVEL!"
+del /q "!DEPLOY_HASH_LOG!" > nul 2>&1
+if not "!MAIN_VERIFY_EXIT_CODE!"=="0" goto FAIL_REMOTE_VERIFY
 echo [OK] main.js uploaded
 echo.
 
@@ -163,7 +174,6 @@ echo ============================================================
 echo  SUCCESS - main.js 운영 반영 완료
 echo ============================================================
 echo  main.js와 수정내용이 운영 봇에 반영되었습니다.
-echo  쿠폰 설치가 필요하면 관리자방에서 /할인쿠폰파일생성 을 입력하세요.
 echo ============================================================
 pause
 exit /b 0
@@ -333,7 +343,7 @@ exit /b 1
 :FAIL_COUPON_STAGE
 echo.
 echo  FAIL - 후원 할인쿠폰 원본 전달 실패. main.js 업로드 전 중단했습니다.
-echo  운영 PC 다운로드 폴더에 노션 원본을 받거나 HOIBOT_COUPON_SOURCE에 원본 경로를 지정하세요.
+echo  HOIBOT_COUPON_SOURCE에 지정한 원본 경로와 파일을 확인하세요.
 pause
 exit /b 1
 
