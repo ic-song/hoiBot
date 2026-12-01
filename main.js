@@ -30932,10 +30932,10 @@ replier.reply(
                 // 마지막@
                 updateResponseQueueStage(request, "회원·펫 저장");
                 commonStepStart = Date.now();
-                saveJsonFile(petData, memberPetPath);
+                saveJsonFile(petData, memberPetPath, false, null, true);
                 addResponseTiming("펫 저장", commonStepStart);
                 commonStepStart = Date.now();
-                saveJsonFile(data, filePath);
+                saveJsonFile(data, filePath, false, null, true);
                 addResponseTiming("회원·분리 데이터 저장", commonStepStart);
             } else {
                 // 기존 채팅 집계 대상이 아닌 가입자도 단체방에서 멘트를 호출할 수 있다.
@@ -34138,8 +34138,8 @@ function writeVerifiedJsonFile(path, jsonText, skipManagedBackup, verifiedMember
     }
 }
 
-// JSON 파일 저장 함수
-function saveJsonFile(data, path, skipManagedBackup, rollbackSnapshotText) {
+// JSON 파일 저장 함수 (공통 마무리 저장만 변경 없는 회원·펫의 쓰기 생략 허용)
+function saveJsonFile(data, path, skipManagedBackup, rollbackSnapshotText, skipUnchanged) {
     assertAccountRecoveryReady();
     assertAdventurePublicationReady(path);
     if (data === null || (typeof data !== "object" && typeof data !== "function")) {
@@ -34215,6 +34215,24 @@ function saveJsonFile(data, path, skipManagedBackup, rollbackSnapshotText) {
                 if (new java.io.File(warPending).exists()) { var warPendingStatus = readPendingJsonStatus(warPending); if (!warPendingStatus || warPendingStatus.pending !== null) throw new Error("길드전쟁 게시 복구 대기"); }
             }
             ensureParentFolder(path);
+            var comparedFileText = null; // 변경 비교에 읽은 원문을 회원 분리 검증에서도 재사용
+            if (skipUnchanged === true && rollbackSnapshotText == null &&
+                (path === resolveActiveDataPath(filePath) || path === resolveActiveDataPath(memberPetPath)) &&
+                (!splitPlan || splitPlan.writes.length === 0)) {
+                var unchangedAdventure = path === resolveActiveDataPath(filePath) ? data.__adventureRecordContext : null;
+                var unchangedFile = new java.io.File(path), unchangedBackup = getManagedJsonBackupPath(path);
+                var unchangedSecondary = getManagedJsonSecondaryBackupPath(path);
+                // 복구·백업 보완이나 분리 기록 게시가 필요하면 기존 저장을 끝까지 수행한다.
+                if ((!unchangedAdventure || !unchangedAdventure.deletion && JSON.stringify(unchangedAdventure.store) === unchangedAdventure.text) &&
+                    unchangedFile.exists() && !new java.io.File(path + ".rollback").exists() && !new java.io.File(path + ".tmp").exists() &&
+                    (!unchangedBackup || new java.io.File(unchangedBackup).exists()) &&
+                    (!unchangedSecondary || new java.io.File(unchangedSecondary).exists())) {
+                    var commonSaveText = JSON.stringify(jsonText);
+                    comparedFileText = String(FileStream.read(path, "utf-8"));
+                    if (commonSaveText === comparedFileText) return;
+                    jsonText = commonSaveText; // 변경된 파일도 직렬화를 다시 수행하지 않음
+                }
+            }
             if ((typeof rollbackSnapshotText === "string" || isJsonRollbackSnapshot(rollbackSnapshotText)) && !getDataSaveTransaction()) {
                 throw new Error("Transactional JSON snapshot requires command transaction: " + path);
             }
@@ -34223,7 +34241,7 @@ function saveJsonFile(data, path, skipManagedBackup, rollbackSnapshotText) {
                 if (splitPlan) {
                     if (isJsonRollbackSnapshot(rollbackSnapshotText)) rollbackSnapshotText = FileStream.read(rollbackSnapshotText.snapshotPath, "utf-8");
                     if (!getDataSaveTransaction()) { beginDataSaveTransaction(); splitOwnTransaction = true; }
-                    var currentMemberSplitText = FileStream.read(path, "utf-8");
+                    var currentMemberSplitText = comparedFileText === null ? FileStream.read(path, "utf-8") : comparedFileText;
                     var currentMemberSplitData = parseJsonContent(currentMemberSplitText, path);
                     var currentMemberSplitMarker = getMemberSplitMarker(currentMemberSplitData);
                     var inputMemberSplitMarker = getMemberSplitMarker(data);
