@@ -9117,12 +9117,12 @@ Status: VERIFIED
 - 관련 도움말은 안내와 읽기 전용 조회 경로를 사용하며 게임을 실행하지 않는다.
 
 
-# /할인오픈
+# /할인오픈 · /할인쿠폰파일생성
 
 Status: VERIFIED
 
 - `main.js`의 `getSupportCouponRequest`에서 `/할인오픈`은 1개, `/할인오픈 숫자`는 양의 정수 수량을 받는다. 메신저봇전용이며 전체톡 일반 권한으로 처리한 결과는 요청한 방에 표시한다. 자유시장 등록·구매는 금지되고 기존 개인거래 종료 정책을 유지한다.
-- `readSupportCouponCatalog`는 승인된 홈페이지 등록 배치 `hoi-coupons-20261130-v1.json`의 지문·등급별 수량 및 할인 조건을 검증한다. 운영자는 노션 관리자 첨부 원본을 `/sdcard/호이랜드_private/`에 배치한다. 원본 파일은 Git과 일반 운영 백업 밖에 둔다. DEV는 별도 경로에 테스트 번호만 허용한다.
+- 운영자는 노션 관리자 첨부 원본 `hoi-coupons-20261130-v1.json`을 운영 Android `/sdcard/Download/`에 받는다. 관리방의 Admin·Master가 인자 없이 `/할인쿠폰파일생성`을 실행하면 지문·등급별 수량·할인 조건 검증 후 `/sdcard/호이랜드_private/`에 설치한다. 기존 파일은 재검증만 하며 덮어쓰지 않는다. `readSupportCouponCatalog`는 이 설치본을 읽는다. DEV는 `dev/할인쿠폰파일생성`, 다운로드 파일 `hoi-coupons-20261130-v1-dev.json`과 별도 설치 경로를 사용한다.
 - `planSupportCouponDraw`는 일반 80%·희귀 15%·전설 5%를 적용한다. 등급 재고가 소진되면 남은 아이템은 사용하지 않는다. 재고가 20% 이하로 내려가거나 소진되면 관리자방에 알린다.
 - `openSupportCoupons`는 가방 차감과 `member.json`의 `supportCouponBook` 발급 기록을 일괄 저장한 뒤 응답한다. 원장은 배치 인덱스만 보관한다. 전송 실패 시 같은 방에서 다시 입력하면 미전송 결과부터 이어지며 번호나 재화를 추가 발급·차감하지 않는다.
 

@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "2.919"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "2.920"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -1109,6 +1109,8 @@ const GLOBAL_CONFIG = {
         maxFixtureBytes: 150000,
         hash: "4c2372cb36a8f80561ba5861043a2f72b6954cbd95771adeee836b577b70c6f2",
         privateRoots: { production: "/sdcard/호이랜드_private/", development: "/sdcard/호이랜드_dev_private/" },
+        downloadRoot: "/sdcard/Download/",
+        fixtureDownloadName: "hoi-coupons-20261130-v1-dev.json",
         website: "https://hoi-world.netlify.app",
         stockWarningPercent: 20,
         couponsPerReply: 8,
@@ -4370,6 +4372,7 @@ function isResponseAdmissionDenied(room, msg, sender, isGroupChat, event) {
     var ctx = createCommandContext(isDev, room), previous = enterCommandContext(ctx);
     try {
         if (isRetiredCarrotCommand(command)) return true;
+        if (command === "/할인쿠폰파일생성" && !canInstallSupportCouponCatalog(sender, isGroupChat)) return true;
         if (/^\/자유시장전환(?:\s|$)/.test(command) && !isMaster(sender)) return true;
         if (isServerRaidCommand(command)) {
             if (!isServerRaidCommandRoom(room, isGroupChat, ctx, command)) return true;
@@ -4599,6 +4602,14 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
         publishMainDiagnosticOwner(request);
         prevCtx = enterCommandContext(ctx);
         commandContextEntered = true;
+        // 메신저봇전용: 관리자 명령으로 다운로드 원본을 발급 경로에 설치
+        if (getServerRaidAdmissionCommand(msg) === "/할인쿠폰파일생성") {
+            if (canInstallSupportCouponCatalog(sender, isGroupChat)) {
+                updateResponseQueueStage(request, "후원 할인쿠폰 원본 설치");
+                runSupportCouponInstall(ctx, createContextReplier(replier, ctx));
+            }
+            return;
+        }
         if (!adventureGemNoticeBootstrapped[ctx.rootPath]) {
             adventureGemNoticeBootstrapped[ctx.rootPath] = true;
             scheduleAdventureGemNotices(createCommandContext(ctx.isDev, ctx.permissionRoom), GLOBAL_CONFIG.adventureGem.noticeDelayMs);
@@ -31958,6 +31969,7 @@ function isExclusiveDataMutationCommandMessage(msg) {
     if (command.trim() === "ㅎㅈ") return true;
     if (/^[ \t]*ㅁㄱ[ \t]*$/.test(command)) return true;
     if (isDevCommandMessage(command)) command = stripDevCommandPrefix(command);
+    if (command === "/할인쿠폰파일생성") return true;
     if (getSupportCouponRequest(command) !== null) return true;
     if (getAdventureGemRequest(command)) return true;
     if (isFreeMarketRegisterCommand(command) || command === "자유시장거래" || /^\/(?:거래확인|자유시장구매|자유시장취소|거래소강제취소)(?:\s|$)/.test(command)) return true;
@@ -74671,24 +74683,106 @@ function validateSupportCouponCatalog(catalog, isDev) {
     return coupons;
 }
 
-// 관리자 전용 경로에서 원본 바이트와 지문을 확인한 뒤 코드 목록을 반환하는 함수
-function readSupportCouponCatalog(isDev) {
+// 쿠폰 파일 실패 종류를 원본 내용 없이 기록할 수 있게 만드는 함수
+function supportCouponFileError(reason) {
+    return new Error("후원 할인쿠폰 파일: " + reason);
+}
+
+// 다운로드 원본과 설치본에 같은 크기·지문·내용 검증을 적용하는 함수
+function readVerifiedSupportCouponFile(file, isDev) {
     var cfg = GLOBAL_CONFIG.supportCoupon;
-    var path = (isDev ? cfg.privateRoots.development : cfg.privateRoots.production) + cfg.fileName;
-    var file = new java.io.File(path);
+    if (!file.isFile()) throw supportCouponFileError("파일 없음 또는 접근 불가");
     var length = Number(file.length());
-    if (!file.isFile() || (isDev ? length <= 0 || length > cfg.maxFixtureBytes : length !== cfg.fileBytes)) throw new Error("후원 할인쿠폰 원본 누락·크기 오류");
+    if (isDev ? length <= 0 || length > cfg.maxFixtureBytes : length !== cfg.fileBytes) throw supportCouponFileError("파일 크기 불일치");
     var bytes = java.lang.reflect.Array.newInstance(java.lang.Byte.TYPE, length);
-    var input = new java.io.DataInputStream(new java.io.FileInputStream(file));
+    var input = null;
     try {
+        input = new java.io.DataInputStream(new java.io.FileInputStream(file));
         input.readFully(bytes);
-        if (input.read() !== -1) throw new Error("후원 할인쿠폰 원본 크기 오류");
-    } finally { input.close(); }
+        if (input.read() !== -1) throw supportCouponFileError("파일 크기 불일치");
+    } catch (error) {
+        throw supportCouponFileError("파일 읽기 실패");
+    } finally { if (input) input.close(); }
     if (!isDev) {
         var digest = java.security.MessageDigest.getInstance("SHA-256");
-        if (getJsonDigestHex(digest.digest(bytes)) !== cfg.hash) throw new Error("후원 할인쿠폰 원본 지문 오류");
+        if (getJsonDigestHex(digest.digest(bytes)) !== cfg.hash) throw supportCouponFileError("SHA-256 불일치");
     }
-    return validateSupportCouponCatalog(JSON.parse(String(new java.lang.String(bytes, "UTF-8"))), isDev);
+    try {
+        var coupons = validateSupportCouponCatalog(JSON.parse(String(new java.lang.String(bytes, "UTF-8"))), isDev);
+        return { bytes: bytes, coupons: coupons };
+    } catch (error) {
+        throw supportCouponFileError("파일 형식 또는 쿠폰 구성 불일치");
+    }
+}
+
+// 쿠폰 파일 사용 시 기존 DEV/PROD 설치 경로를 선택하는 함수
+function getSupportCouponInstallDirectory(isDev) {
+    var roots = GLOBAL_CONFIG.supportCoupon.privateRoots;
+    return isDev ? roots.development : roots.production;
+}
+
+// 검증된 설치본의 번호 목록을 반환하는 함수
+function readSupportCouponCatalog(isDev) {
+    var file = new java.io.File(getSupportCouponInstallDirectory(isDev) + GLOBAL_CONFIG.supportCoupon.fileName);
+    return readVerifiedSupportCouponFile(file, isDev).coupons;
+}
+
+// 기존 관리방의 사람 관리자만 원본 파일 설치를 실행할 수 있게 하는 함수
+function canInstallSupportCouponCatalog(sender, isGroupChat) {
+    return isGroupChat === true && sender !== "오픈채팅봇" && (isAdmin(sender) || isMaster(sender));
+}
+
+// 다운로드 원본을 검증하고 기존 설치본을 보존하며 동일 바이트를 게시하는 함수
+function installSupportCouponCatalog(isDev) {
+    var cfg = GLOBAL_CONFIG.supportCoupon;
+    var directory = new java.io.File(getSupportCouponInstallDirectory(isDev));
+    var target = new java.io.File(directory, cfg.fileName);
+    if (target.exists()) {
+        readVerifiedSupportCouponFile(target, isDev);
+        return false;
+    }
+    var source = new java.io.File(cfg.downloadRoot + (isDev ? cfg.fixtureDownloadName : cfg.fileName));
+    var original = readVerifiedSupportCouponFile(source, isDev);
+    if (!directory.isDirectory() && !directory.mkdirs()) throw supportCouponFileError("설치 폴더 생성 실패");
+    var temporary = null, output = null;
+    try {
+        temporary = java.io.File.createTempFile("hoi-coupon-", ".tmp", directory);
+        output = new java.io.FileOutputStream(temporary);
+        output.write(original.bytes);
+        output.getFD().sync();
+        output.close();
+        output = null;
+        readVerifiedSupportCouponFile(temporary, isDev);
+        if (target.exists()) {
+            readVerifiedSupportCouponFile(target, isDev);
+            return false;
+        }
+        if (!temporary.renameTo(target)) throw supportCouponFileError("설치 파일 게시 실패");
+        return true;
+    } finally {
+        try { if (output) output.close(); }
+        finally { if (temporary && temporary.exists()) temporary.delete(); }
+    }
+}
+
+// 파일 내용과 런타임 예외를 숨기고 확인된 진단 문구만 반환하는 함수
+function getSupportCouponFileFailure(error) {
+    var message = error && error.message;
+    var match = typeof message === "string" && /^후원 할인쿠폰 파일: (파일 없음 또는 접근 불가|파일 크기 불일치|파일 읽기 실패|SHA-256 불일치|파일 형식 또는 쿠폰 구성 불일치|설치 폴더 생성 실패|설치 파일 게시 실패)$/.exec(message);
+    return match ? match[1] : "";
+}
+
+// 운영자에게 설치 상태와 검증에 필요한 다운로드 파일명만 안내하는 함수
+function runSupportCouponInstall(ctx, replier) {
+    var cfg = GLOBAL_CONFIG.supportCoupon, created;
+    try { created = installSupportCouponCatalog(ctx.isDev); }
+    catch (error) {
+        var reason = getSupportCouponFileFailure(error) || "파일 저장 실패";
+        debuggerLog("[ERROR : 후원 할인쿠폰 원본 설치 실패] " + reason);
+        replier.reply("❌ 후원 할인쿠폰 원본 설치 실패 · " + reason + "\n다운로드 파일: " + (ctx.isDev ? cfg.fixtureDownloadName : cfg.fileName));
+        return;
+    }
+    replier.reply(created ? "✅ 후원 할인쿠폰 원본 설치 완료" : "✅ 검증된 후원 할인쿠폰 원본이 이미 설치되어 있습니다.");
 }
 
 // 원장에 기록된 발급 번호·이벤트를 검증하고 재사용할 수 없는 번호를 모으는 함수
@@ -74846,7 +74940,8 @@ function runSupportCouponCommand(ctx, data, user, room, isGroupChat, command, ca
         result = openSupportCoupons(data, user, owner, room, command.quantity, catalog, getServerRaidEventId(callback), replier, header, Math.random, ctx);
     } catch (error) {
         rollbackDataSaveTransaction();
-        debuggerLog("[ERROR : 후원 할인쿠폰 원본 조회 또는 발급 저장 실패]");
+        var fileFailure = getSupportCouponFileFailure(error);
+        debuggerLog(fileFailure ? "[ERROR : 후원 할인쿠폰 원본 조회 실패] " + fileFailure : "[ERROR : 후원 할인쿠폰 발급 처리 실패]");
         replier.reply(header + "잠시 후 다시 시도하거나 관리자에게 문의해 주세요.");
         return;
     }
