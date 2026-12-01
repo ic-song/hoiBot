@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "2.925"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "2.926"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -1060,6 +1060,7 @@ var responseQueue = []; // 데이터 대신 원래 입력과 접수 정보만 �
 var responseQueueRunning = false;
 var responseQueueWorker = null; // 살아 있는 작업자를 중복 시작하지 않기 위한 실제 스레드
 var responseQueueActiveState = new java.util.concurrent.atomic.AtomicReference(); // 관리자 조회용 현재 작업의 작은 불변 원문
+var responseQueueExpiredCount = new java.util.concurrent.atomic.AtomicLong(); // 현재 실행 중 대기 만료로 건너뛴 요청 수
 var responseQueueLastCompletedState = new java.util.concurrent.atomic.AtomicReference(); // 직전 MQ 작업의 시간 진단만 메모리에 보관
 var mainDiagnosticNoticeSending = new java.util.concurrent.atomic.AtomicBoolean(false);
 var mainDiagnosticNotices = {}; // 반복 알림만 제한하며 오류·지연 원문은 별도 로그에 보존
@@ -4078,6 +4079,10 @@ const MASTER_MINIPET_COMBINATION_REWARDS = [
 ];
 // 펫탐험
 var petExploreTickThreadLocal = new java.lang.ThreadLocal(); // 자동 예약 회차를 접수 요청에만 전달
+var petExploreIntervals = {
+    PROD: { handle: null, schedule: new java.util.concurrent.atomic.AtomicReference() },
+    DEV: { handle: null, schedule: new java.util.concurrent.atomic.AtomicReference() }
+};
 
 //인터벌
 const setint = 60; //인터벌 주기 1시간
@@ -4314,7 +4319,9 @@ function recordResponseQueueCompletion(request) {
     if (!request || !request.queueRoot) return;
     try {
         responseQueueLastCompletedState.set(JSON.stringify({ elapsed: Date.now() - request.receivedAt, queueMs: request.queueStartedAt - request.receivedAt,
-            command: request.queueCommand, stage: request.queueStage, rows: request.responseTimingRows || [] }));
+            command: request.queueCommand, stage: request.queueStage, rows: request.responseTimingRows || [],
+            flowLockHeldMs: request.flowLockHeldMs, dataLockHeldMs: request.dataLockHeldMs,
+            verifiedWriteMs: request.verifiedWriteMs, replyMs: request.replyMs, noticeMs: request.noticeMs }));
     } catch (diagnosticError) {} // 진단 실패는 처리 결과와 MQ 진행에 영향을 주지 않음
 }
 
@@ -4335,11 +4342,17 @@ function buildResponseQueueStatusMessage(includeDetails) {
     if (active) lines.push("진행 작업: " + active.command, "처리 단계: " + active.stage, "작업 경과: " + (Math.max(0, now - active.startedAt) / 1000).toFixed(1) + "초");
     else lines.push("진행 작업: 없음");
     lines.push("관리자·MASTER 직접 처리: " + responseQueueDirectOperators.get() + "건", "대기 만료 기준: " + (GLOBAL_CONFIG.commandQueue.maxWaitMs / 1000) + "초");
+    lines.push("대기 만료 누적: " + responseQueueExpiredCount.get() + "건");
     if (lastError) lines.push("작업자 시작 오류: " + lastError.substring(0, GLOBAL_CONFIG.commandQueue.statusErrorChars));
     if (includeDetails && active) lines.push("단계 경과: " + (Math.max(0, now - active.stageStartedAt) / 1000).toFixed(1) + "초");
     var completedText = responseQueueLastCompletedState.get(), completed = completedText === null ? null : JSON.parse(String(completedText));
     if (includeDetails && completed) {
         lines.push("최근 작업: " + completed.command, "최근 처리: " + completed.elapsed + "ms", "최근 큐 대기: " + completed.queueMs + "ms");
+        if (completed.flowLockHeldMs !== undefined) lines.push("명령 흐름 잠금 점유: " + completed.flowLockHeldMs + "ms");
+        if (completed.dataLockHeldMs !== undefined) lines.push("데이터 잠금 점유: " + completed.dataLockHeldMs + "ms");
+        if (completed.verifiedWriteMs !== undefined) lines.push("검증 파일 쓰기: " + completed.verifiedWriteMs + "ms");
+        if (completed.replyMs !== undefined) lines.push("응답 전송: " + completed.replyMs + "ms");
+        if (completed.noticeMs !== undefined) lines.push("공지 전송: " + completed.noticeMs + "ms");
         for (var timingIndex = 0; timingIndex < completed.rows.length; timingIndex++) lines.push(completed.rows[timingIndex].label + ": " + completed.rows[timingIndex].ms + "ms");
     }
     return lines.join("\n");
@@ -4487,7 +4500,8 @@ function drainResponseQueue() {
             request.queueStartedAt = Date.now();
             updateResponseQueueStage(request, "실행 전 확인");
             if (!request.petExploreTick && Date.now() - request.receivedAt > GLOBAL_CONFIG.commandQueue.maxWaitMs) {
-                updateResponseQueueStage(request, "대기 만료 안내");
+                responseQueueExpiredCount.incrementAndGet();
+                updateResponseQueueStage(request, "대기 만료");
                 // 임시 안내 중지: notifyResponseQueue(request, "⚠️ 대기가 길어 실행하지 않았어요. 명령어를 다시 입력해 주세요.");
                 continue;
             }
@@ -4569,6 +4583,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
         request.flowLockAtEntry = String(commandDataFlowLock.writeLock());
     } catch (diagnosticError) {} // 진단 조회 실패에도 실제 잠금·명령 처리는 계속함
     responseDataLock.lock();
+    var responseFlowLockAcquiredAt = Date.now(); // 데이터 잠금 대기를 포함한 흐름 잠금 보유 시작
     //데이터 검사
     try {
         updateResponseQueueStage(request, "데이터 잠금 대기");
@@ -4576,8 +4591,8 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
         try { request.dataLockAtEntry = String(dataTransactionLock); } catch (diagnosticError) {}
         dataTransactionLock.lock(); // 자동 작업이 보유한 잠금도 기다린 뒤 최신 데이터를 읽는다.
         responseTransactionAcquired = true;
-        try { request.previousLockOwner = java.lang.System.getProperty(LEGACY_SHARED_LOCK_PREFIX + "owner"); } catch (diagnosticError) {}
         var responseLockReadyMs = Date.now(); // 실제 공통 잠금 대기 종료 시각
+        try { request.previousLockOwner = java.lang.System.getProperty(LEGACY_SHARED_LOCK_PREFIX + "owner"); } catch (diagnosticError) {}
         beginDataSaveTransaction();
         dataSaveTransactionEntered = true;
         ctx = createCommandContext(isDevCommandMessage(msg), room);
@@ -9564,7 +9579,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     }
                     advanceDailyRankingPayoutCycle(data, Date.now());
                     resetAttendance(petData, data, replier);
-                    stopAllIntervals(data);
+                    stopAllIntervals(data, ctx.isDev);
                     delete data.previnterval;
                     var resetAutoAttendanceResult = runHoiPassPremiumAutoAttendance(data, petData, petSkillData, guildData, sender);
                     saveJsonFile(petData, memberPetPath);
@@ -9601,7 +9616,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                 }
                 if (msg === "/주기리셋" && (isMaster(sender) || (room === room90 && (isAdmin(sender) || sender === "오픈채팅봇")))) {
                     try {
-                        stopAllIntervals(data);
+                        stopAllIntervals(data, ctx.isDev);
                         replier.reply("주기리셋완");
                         data.previnterval = 0;
                     } catch (error) {
@@ -10097,7 +10112,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                 }
 
                 if (msg == "/자동탐험시작" && (isMaster(sender) || (room === room90 && (isAdmin(sender) || sender === "오픈채팅봇")))) {
-                    stopAllIntervals(data);
+                    stopAllIntervals(data, ctx.isDev);
                     startInterval(data, room, replier, setint, ctx.isDev);
                     saveJsonFile(data, filePath);
                     replier.reply("✅ 자동탐험을 시작합니다.\n첫 자동 정산은 60분 후 실행됩니다.\n즉시 정산: /펫탐험정산");
@@ -10148,7 +10163,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     finishFreeMarketMutation(request);
                     var manualPetExploreSettlementMessage = "";
                     if (isManualPetExploreSettlement) {
-                        stopAllIntervals(data);
+                        stopAllIntervals(data, ctx.isDev);
                         startInterval(data, room, replier, setint, ctx.isDev); // 수동 정산 완료 시각부터 60분 주기로 재시작
                         saveJsonFile(data, filePath);
                         manualPetExploreSettlementMessage = buildManualPetExploreSettlementMessage(setint);
@@ -30915,11 +30930,14 @@ replier.reply(
                 try {
                     if (responseTransactionAcquired) {
                         releaseMainDiagnosticOwner(request);
+                        request.dataLockHeldMs = Math.max(0, Date.now() - responseLockReadyMs);
                         dataTransactionLock.unlock();
                     }
                 } finally {
-                    try { responseDataLock.unlock(); }
-                    finally { finishMainDiagnostic(request, ctx, responseFlowLockStartMs); }
+                    try {
+                        request.flowLockHeldMs = Math.max(0, Date.now() - responseFlowLockAcquiredAt);
+                        responseDataLock.unlock();
+                    } finally { finishMainDiagnostic(request, ctx, responseFlowLockStartMs); }
                 }
             }
         }
@@ -31948,7 +31966,10 @@ function createContextReplier(replier, ctx) {
     return {
         reply: function (message) {
             message = normalizeGuildAttackTicketName(normalizeGuildCombatName(message));
-            return replier.reply(ctx.header(formatHalloweenMessage(formatNicknameRankMessage(message), ctx)));
+            var output = ctx.header(formatHalloweenMessage(formatNicknameRankMessage(message), ctx));
+            var startedAt = ctx.diagnosticRequest ? Date.now() : null;
+            try { return replier.reply(output); }
+            finally { recordMainRequestDuration(ctx.diagnosticRequest, "replyMs", startedAt); }
         }
     };
 }
@@ -33781,6 +33802,11 @@ function queueMainDiagnosticNotice(message) {
     } catch (diagnosticError) {} // 알림 실패가 정상 복구를 실패로 바꾸지 않음
 }
 
+// 대기 시간과 분리해 동일 요청의 저장·전송 시간을 누적하는 함수
+function recordMainRequestDuration(request, field, startedAt) {
+    if (request && startedAt !== null) request[field] = (request[field] || 0) + Math.max(0, Date.now() - startedAt);
+}
+
 // 잠금을 해제한 요청 중 오류·복구·지연만 기록하는 함수
 function finishMainDiagnostic(request, ctx, flowStartedAt) {
     try {
@@ -33793,6 +33819,8 @@ function finishMainDiagnostic(request, ctx, flowStartedAt) {
         var command = getServerRaidAdmissionCommand(request.msg);
         emitMainDiagnostic(ctx, { kind: kind, id: request.diagnosticId, command: command.charAt(0) === "/" ? command.split(/[\s,]/)[0].substring(0, GLOBAL_CONFIG.commandQueue.statusCommandChars) : isPlainChatInput(command) ? "일반 채팅" : "단축 명령",
             elapsedMs: now - request.receivedAt, queueMs: queueMs, workMs: workMs, stage: request.queueStage,
+            flowLockHeldMs: request.flowLockHeldMs, dataLockHeldMs: request.dataLockHeldMs,
+            verifiedWriteMs: request.verifiedWriteMs, replyMs: request.replyMs, noticeMs: request.noticeMs,
             error: request.diagnosticError ? String(request.diagnosticError).substring(0, config.maxErrorChars) : null, stack: request.diagnosticStack || null,
             timings: request.responseTimingRows || [], featureTimings: request.diagnosticFeatureRows || [], writes: request.diagnosticWrites || [], notices: request.diagnosticNotices || [], debug: request.diagnosticDebug || [],
             observedOwner: request.observedLockOwner, flowLockAtEntry: request.flowLockAtEntry, dataLockAtEntry: request.dataLockAtEntry,
@@ -33893,6 +33921,9 @@ function writeVerifiedJsonFile(path, jsonText, skipManagedBackup, verifiedMember
     var writer = null;
     var writeStage = "prepare", writeFailure = null, renameRetry = null;
 
+    var writeRequest = commandContextThreadLocal.get();
+    writeRequest = writeRequest && writeRequest.diagnosticRequest;
+    var writeStartedAt = writeRequest ? Date.now() : null;
     lock.lock();
     try {
         // 현재 객체형 호출도 기존 내장 JSON 직렬화·원문 검증 경로로 처리한다.
@@ -34030,6 +34061,7 @@ function writeVerifiedJsonFile(path, jsonText, skipManagedBackup, verifiedMember
         }
         finally {
             lock.unlock();
+            recordMainRequestDuration(writeRequest, "verifiedWriteMs", writeStartedAt);
             if (renameRetry) recordJsonWriteDiagnostic(renameRetry);
             if (writeFailure) recordJsonWriteDiagnostic(writeFailure);
         }
@@ -41181,9 +41213,6 @@ function isAllDigits(arr) {
 function interval(time, func) {
     return setInterval(func, time);
 }
-function stopInterval(inte) {
-    clearInterval(inte);
-}
 //n초마다 실행
 function intervalWithSeconds(seconds, func) {
     return interval(1000 * seconds, func);
@@ -41211,27 +41240,34 @@ function isPetExploreTickPending(data, store, tick) {
 }
 function startInterval(data, room, replier, intervalMinutes, isDev) {
     var scheduleId = String(java.util.UUID.randomUUID()), sequence = 0; // 시작·수동 정산마다 이전 예약과 구분
-    data.previnterval = Date.now(); data.exploreScheduleId = scheduleId;
-    var newInterval = intervalWithMinutes(intervalMinutes, function () {
+    var runtime = petExploreIntervals[isDev ? "DEV" : "PROD"];
+    runtime.handle = intervalWithMinutes(intervalMinutes, function () {
+        if (String(runtime.schedule.get()) !== scheduleId) return;
         var previous = petExploreTickThreadLocal.get();
         petExploreTickThreadLocal.set({ scheduleId: scheduleId, sequence: ++sequence, triggeredAt: Date.now() });
         try { response(room, isDev ? "dev/펫탐험자동정산" : "/펫탐험자동정산", "오픈채팅봇", true, replier, null, null); }
         finally { petExploreTickThreadLocal.set(previous); }
     });
-    if (!data.intervalIDs) data.intervalIDs = [];
-    data.intervalIDs.push(newInterval);
+    runtime.schedule.set(scheduleId);
+    data.previnterval = Date.now(); data.exploreScheduleId = scheduleId;
 }
 // 수동 펫탐험 정산 완료와 다음 자동 정산 시간을 안내하는 함수
 function buildManualPetExploreSettlementMessage(intervalMinutes) {
     return "✅ 펫탐험 정산을 완료했습니다.\n⏱️ 다음 자동 정산까지: " + intervalMinutes + "분";
 }
-function stopAllIntervals(data) {
-    delete data.exploreScheduleId; // 이미 접수된 이전 예약도 실행되지 않도록 무효화
-    if (Array.isArray(data.intervalIDs) && data.intervalIDs.length > 0) {
-        for (let i = 0; i < data.intervalIDs.length; i++) {
-            stopInterval(data.intervalIDs[i]);
-        }
-        data.intervalIDs = [];
+// 이 실행에서 등록한 환경별 타이머만 해제하고 이전 예약의 발행을 중단하는 함수
+function stopAllIntervals(data, isDev) {
+    var runtime = petExploreIntervals[isDev ? "DEV" : "PROD"], handle = runtime.handle;
+    runtime.schedule.set(null);
+    runtime.handle = null;
+    delete data.exploreScheduleId; // 이미 접수된 예약은 저장된 예약 ID 검사에서도 제외
+    delete data.intervalIDs; // 이전 실행에서 저장한 스케줄러 번호는 재사용할 수 없음
+    if (handle === null || handle === undefined) return;
+    try { clearInterval(handle); }
+    catch (error) {
+        var javaError = error && error.javaException;
+        if (!(javaError instanceof java.lang.IndexOutOfBoundsException)) throw error;
+        // 스케줄러에서 이미 사라졌으며 콜백도 위에서 무효화했다.
     }
 }
 function getNextIntervalTime(data, intervalMinutes) {
@@ -42854,8 +42890,11 @@ function noticeMsg(msg, targetRooms) {
     var ctx = getCurrentContext();
     var rooms = targetRooms || getNoticeTargetRooms(ctx);
     var successful = true;
-    for (var i = 0; i < rooms.length; i++) if (!isRetiredHoiRoom(rooms[i]) && Api.replyRoom(rooms[i], ctx.isDev ? ctx.header(msg) : msg) === false) successful = false;
-    return successful;
+    var startedAt = ctx.diagnosticRequest ? Date.now() : null;
+    try {
+        for (var i = 0; i < rooms.length; i++) if (!isRetiredHoiRoom(rooms[i]) && Api.replyRoom(rooms[i], ctx.isDev ? ctx.header(msg) : msg) === false) successful = false;
+        return successful;
+    } finally { recordMainRequestDuration(ctx.diagnosticRequest, "noticeMs", startedAt); }
 }
 
 // 대승급 공지를 원래 대화방과 중복되지 않게 전체 방에 전송하는 함수
