@@ -94,7 +94,7 @@ if errorlevel 1 goto FAIL_REMOTE_DATA
 echo [OK] %REMOTE_DATA_DIR%
 echo.
 
-echo [4/7] /호이랜드 정식 파일을 TEMP로 내려받기 ^(.tmp/.rollback 제외^)
+echo [4/7] /호이랜드 정식 파일을 TEMP로 내려받기 ^(.tmp/.rollback/.hoi-memory-UUID 제외^)
 echo ------------------------------------------------------------
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0pull_legacy_data.ps1" -AdbExe "%ADB_EXE%" -Device "!TARGET_ADB_DEVICE!" -RemoteDir "%REMOTE_DATA_DIR%" -Destination "%PULLED_DATA_DIR%"
 if errorlevel 1 goto FAIL_PULL
