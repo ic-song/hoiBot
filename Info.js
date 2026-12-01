@@ -22,7 +22,6 @@ const GLOBAL_CONFIG = {
 
     guildWar: { lordTaxRate: 20 },
     adventurePublication: { pendingName: "adventureGrowthPending.json" },
-    accountRecovery: { pendingName: "accountRecoveryPending.json" },
     monsterSlotStorage: { fileName: "monsterSlot.json", pendingName: "monsterSlotPending.json" },
     guildCombatItems: {
         maxSafe: 9007199254740991,
@@ -765,14 +764,6 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
 				return;
 			}
 			applyItemInfoContext(loadJsonFile(itemInfoPath));
-		}
-		// 두 계정의 복구가 완료되기 전에는 부분 결과를 표시하지 않음
-		var accountRecoveryPendingPath = ctx.rootPath + GLOBAL_CONFIG.accountRecovery.pendingName;
-		if (!new java.io.File(accountRecoveryPendingPath).exists() && new java.io.File(accountRecoveryPendingPath + ".rollback").exists()) return;
-		if (new java.io.File(accountRecoveryPendingPath).exists()) {
-			var accountRecoveryPending = readInfoPendingJson(accountRecoveryPendingPath);
-			if (!accountRecoveryPending || accountRecoveryPending.version !== 1 || !Object.prototype.hasOwnProperty.call(accountRecoveryPending, "pending")) throw new Error("계정 복구 게시 형식 오류");
-			if (accountRecoveryPending.pending !== null) return;
 		}
 		// 회원 가방과 드라마 기록의 원문 게시가 완료되기 전에는 부분 결과를 표시하지 않음
 		var dramaPendingPath = ctx.rootPath + GLOBAL_CONFIG.howolDrama.pendingName;
@@ -2312,8 +2303,8 @@ function readInfoPendingJson(path) {
     return JSON.parse(FileStream.read(activePath, "utf-8"));
 }
 
-// 계정 복구·슬롯 게시 중 정보봇의 공통 조회도 부분 저장본을 읽지 않도록 차단하는 함수
-function assertAccountRecoveryReady() {
+// 슬롯 게시 중 정보봇의 공통 조회가 부분 저장본을 읽지 않도록 차단하는 함수
+function assertMonsterSlotStorageReady() {
     var slotPath = resolveActiveDataPath(DATA_ROOT_PATH + GLOBAL_CONFIG.monsterSlotStorage.pendingName);
     var slotRollback = !new java.io.File(slotPath).exists() && new java.io.File(slotPath + ".rollback").exists();
     if (new java.io.File(slotPath).exists() || slotRollback) {
@@ -2327,16 +2318,10 @@ function assertAccountRecoveryReady() {
             throw slotBusy;
         }
     }
-    var path = resolveActiveDataPath(DATA_ROOT_PATH + GLOBAL_CONFIG.accountRecovery.pendingName);
-    if (!new java.io.File(path).exists() && new java.io.File(path + ".rollback").exists()) throw new Error("계정 복구 게시 대기");
-    if (new java.io.File(path).exists()) {
-        var pending = readInfoPendingJson(path);
-        if (!pending || pending.version !== 1 || pending.pending !== null) throw new Error("계정 복구 게시 대기");
-    }
 }
 
 function loadJsonFile(path) {
-    assertAccountRecoveryReady();
+    assertMonsterSlotStorageReady();
 	try {
 		path = resolveActiveDataPath(path);
 		let file = new java.io.File(path);
