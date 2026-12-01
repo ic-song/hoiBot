@@ -81,6 +81,12 @@ for /f "usebackq tokens=1,* delims==" %%a in ("%DEPLOY_LOG%") do set "%%a=%%b"
 echo [OK] 직접 ADB device: !TARGET_ADB_DEVICE!
 echo.
 
+echo [3/5] 후원 할인쿠폰 원본 전달 확인
+if not "!USE_DIRECT_ADB!"=="1" goto FAIL_COUPON_STAGE
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0stage_support_coupon_catalog.ps1" -AdbExe "%ADB_EXE%" -Device "!TARGET_ADB_DEVICE!" -MainSource "%SOURCE_FILE%"
+if errorlevel 1 goto FAIL_COUPON_STAGE
+echo.
+
 echo [4/5] main.js 업로드
 echo ------------------------------------------------------------
 if "%USE_DIRECT_ADB%"=="1" (
@@ -157,6 +163,7 @@ echo ============================================================
 echo  SUCCESS - main.js 운영 반영 완료
 echo ============================================================
 echo  main.js와 수정내용이 운영 봇에 반영되었습니다.
+echo  쿠폰 설치가 필요하면 관리자방에서 /할인쿠폰파일생성 을 입력하세요.
 echo ============================================================
 pause
 exit /b 0
@@ -320,6 +327,13 @@ echo ============================================================
 echo  LDPlayer와 MessengerBot이 켜져 있는지 확인하세요.
 echo  계속 실패하면 LDPlayer를 재시작한 뒤 다시 실행하세요.
 echo ============================================================
+pause
+exit /b 1
+
+:FAIL_COUPON_STAGE
+echo.
+echo  FAIL - 후원 할인쿠폰 원본 전달 실패. main.js 업로드 전 중단했습니다.
+echo  운영 PC 다운로드 폴더에 노션 원본을 받거나 HOIBOT_COUPON_SOURCE에 원본 경로를 지정하세요.
 pause
 exit /b 1
 
