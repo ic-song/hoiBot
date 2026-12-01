@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "2.922"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "2.923"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -75214,10 +75214,11 @@ function formatMonsterSlotThreshold(value) {
 // 확정된 사냥 결과와 같은 공격·보상·가호 계산을 상세에 표시하는 함수
 function buildMonsterSlotResult(data, user, nickname, result, pet, effectiveUpgrade) {
     var cfg = GLOBAL_CONFIG.monsterSlot, state = result.state, region = cfg.regions[state.region - 1], rates = getMonsterSlotRates(state.region);
-    var member = data.member[user], petName = pet.petname;
+    var member = data.member[user];
+    var petDisplay = (pet.newimg || pet.petimg || "") + String(pet.petname || "").trim(); // 현재 외형이 없으면 기본 외형과 이름을 사용
     var text = result.premium ? cfg.premiumHeader : "";
     if (result.grade === 3) text += "🎰🎉 JACKPOT! 잭팟 당첨! 🎉🎰\n";
-    text += "🎰 몬스터 슬롯\n━━━━━━━━━━━━\n🧭 [" + nickname + "] 님 🌟 Lv." + member.lv + "\n🐾 동행 펫: " + petName + "\n";
+    text += "🎰 몬스터 슬롯\n━━━━━━━━━━━━\n🧭 [" + nickname + "] 님 🌟 Lv." + member.lv + "\n🐾 동행 펫: " + petDisplay + "\n";
     var highest = result.access.highest, noticeKey = state.region + ":" + highest;
     if (highest > state.region && state.notices.indexOf(noticeKey) === -1) {
         text += "━━━━━━━━━━━━\n🧭 " + cfg.regions[highest - 1].name + " Lv." + highest + " 입장 가능!\n👉 /슬롯사냥터 " + highest + "\n";
@@ -75233,11 +75234,7 @@ function buildMonsterSlotResult(data, user, nickname, result, pet, effectiveUpgr
     text += "\n▪️➖️  ➖️  ➖️▪️   ●\n▫️" + display(result.top) + "▫️   ┃\n▶️" + center + "◀️ ━━┛\n▫️" + display(result.bottom) + "▫️\n▪️➖️  ➖️  ➖️▪️\n\n";
     var monster = result.symbol >= 0 ? region.monsters[result.symbol] : null;
     if (result.grade === 0) text += "💨 아쉽게도 꽝!\n";
-    else if (result.grade === 1) {
-        var last = String(petName).trim().slice(-1).charCodeAt(0); // 한글 이름의 마지막 음절에서 받침을 확인
-        var particle = last >= 0xAC00 && last <= 0xD7A3 && (last - 0xAC00) % 28 !== 0 ? "과" : "와";
-        text += "🟢 WIN! " + monster.emoji + " " + monster.name + " [2개] 일치!\n⚔️ " + petName + particle + " 함께 사냥에 성공했어요!\n\n";
-    }
+    else if (result.grade === 1) text += "🟢 WIN! " + monster.emoji + " " + monster.name + " [2개] 일치!\n⚔️ " + petDisplay + " 함께 사냥에 성공했어요!\n\n";
     else if (result.grade === 2) text += "⚔️ ━━ BOSS WIN ━━ ⚔️\n" + monster.emoji + " " + monster.name + " · 보스 토벌 성공!\n";
     else text += "🍀 JACKPOT! " + monster.emoji + " " + monster.name + " 등장!\n";
     var exp = result.experience, booster = exp.boosterResult;

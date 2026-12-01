@@ -9142,6 +9142,7 @@ Status: VERIFIED
 - applyMonsterSlotHunt, classifyMonsterSlot, pickMonsterSlotWeighted, scaleMonsterSlotInteger
 - applyMonsterSlotBox, grantMonsterSlotItem
 - buildMonsterSlotRegions, buildMonsterSlotResult, buildMonsterSlotLocked, buildMonsterSlotJackpotNotice
+- buildMonsterSlotResult는 현재 펫 외형과 이름을 동행 펫 줄 및 일반 WIN 성공 문구에 동일하게 표시한다.
 - buildAdventureLevelUpMessage (사냥 결과 뒤 공통 레벨업 안내)
 - blockMatzangFieldCommand, getMonsterSlotDelivery, publishMonsterSlotDelivery, rememberMonsterSlotEvent
 - sendMonsterSlotJackpotNotice (방별 전송과 실패 기록)
