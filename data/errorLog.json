@@ -1,1 +1,1 @@
-{"system":"main","error":"Error: 길드전쟁 선포 계정·공격권 기록 오류","version":"ver_2.900","msg":"/펫탐험자동정산","room":"호이월드 GM 관리자방","sender":"오픈채팅봇"}
+{"system":"main","error":"JavaException: java.lang.IndexOutOfBoundsException: Index: 436, Size: 25","version":"ver_2.925","msg":"/리셋","room":"호이월드 GM 관리자방","sender":"오픈채팅봇"}
