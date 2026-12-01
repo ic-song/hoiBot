@@ -9122,7 +9122,7 @@ Status: VERIFIED
 Status: VERIFIED
 
 - `main.js`의 `getSupportCouponRequest`에서 `/할인오픈`은 1개, `/할인오픈 숫자`는 양의 정수 수량을 받는다. 메신저봇전용이며 전체톡 일반 권한으로 처리한 결과는 요청한 방에 표시한다. 자유시장 등록·구매는 금지되고 기존 개인거래 종료 정책을 유지한다.
-- 운영 PC에 저장한 노션 관리자 첨부 원본 `hoi-coupons-20261130-v1.json`은 03이 지문을 검증해 메인봇 기기의 별도 전달 경로에 올린다. 관리방의 Admin·Master가 인자 없이 `/할인쿠폰파일생성`을 실행하면 쿠폰 구성을 검증한 뒤 `/sdcard/호이랜드_private/`에 설치하고 전달 사본을 정리한다. 기존 설치본은 재검증만 하며 덮어쓰지 않는다. `readSupportCouponCatalog`는 이 설치본을 읽는다. DEV는 `dev/할인쿠폰파일생성`, 다운로드 파일 `hoi-coupons-20261130-v1-dev.json`과 별도 설치 경로를 사용한다.
+- `readSupportCouponCatalog`는 운영 기기의 `/sdcard/호이랜드/hoi-coupons-20261130-v1.json`을 읽는다. 담당자가 원본을 이 위치에 두면 추가 명령 없이 개봉할 수 있다. 03에서 `HOIBOT_COUPON_SOURCE`를 명시한 경우에만 기존 관리자 설치 경로를 쓸 수 있다. DEV는 `/sdcard/호이랜드_dev/`와 테스트 번호를 사용한다. 07번과 Git은 원본 파일을 백업 대상에서 제외한다.
 - `planSupportCouponDraw`는 일반 80%·희귀 15%·전설 5%를 적용한다. 등급 재고가 소진되면 남은 아이템은 사용하지 않는다. 재고가 20% 이하로 내려가거나 소진되면 관리자방에 알린다.
 - `openSupportCoupons`는 가방 차감과 `member.json`의 `supportCouponBook` 발급 기록을 일괄 저장한 뒤 응답한다. 원장은 배치 인덱스만 보관한다. 전송 실패 시 같은 방에서 다시 입력하면 미전송 결과부터 이어지며 번호나 재화를 추가 발급·차감하지 않는다.
 

@@ -94,7 +94,7 @@ if errorlevel 1 goto FAIL_REMOTE_DATA
 echo [OK] %REMOTE_DATA_DIR%
 echo.
 
-echo [4/7] /호이랜드 정식 파일을 TEMP로 내려받기 ^(.tmp/.rollback/.hoi-memory-UUID 제외^)
+echo [4/7] /호이랜드 정식 파일을 TEMP로 내려받기 ^(임시 파일, 쿠폰 원본, 개발자노트 제외^)
 echo ------------------------------------------------------------
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0pull_legacy_data.ps1" -AdbExe "%ADB_EXE%" -Device "!TARGET_ADB_DEVICE!" -RemoteDir "%REMOTE_DATA_DIR%" -Destination "%PULLED_DATA_DIR%"
 if errorlevel 1 goto FAIL_PULL
@@ -113,6 +113,8 @@ if errorlevel 1 goto FAIL_SOURCE_SWITCH
 robocopy "%PULLED_DATA_DIR%" "%INCOMING_DIR%" /E /COPY:DAT /R:1 /W:1 > "%PULL_ROOT%\incoming_copy.log" 2>&1
 set "ROBOCOPY_CODE=!ERRORLEVEL!"
 if !ROBOCOPY_CODE! GEQ 8 goto FAIL_COPY
+copy /b /y "%LOCAL_DATA_DIR%\hoiBotChangeLog.json" "%INCOMING_DIR%\hoiBotChangeLog.json" > nul
+if errorlevel 1 goto FAIL_COPY
 
 move "%LOCAL_DATA_DIR%" "%ROLLBACK_DIR%" > nul 2>&1
 if errorlevel 1 goto FAIL_ROLLBACK
@@ -136,6 +138,8 @@ if not "!DATA_STATUS_CODE!"=="0" goto FAIL_NON_DATA_CHANGE
 
 git add -A -- data
 if errorlevel 1 goto FAIL_GIT_ADD
+git diff --cached --quiet -- data/hoiBotChangeLog.json
+if errorlevel 1 goto FAIL_COMMIT_SCOPE
 git diff --cached --quiet -- data
 if not errorlevel 1 goto NO_DATA_CHANGES
 

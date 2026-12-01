@@ -28,6 +28,9 @@ function Get-HoiBackupManifest {
             throw 'Unexpected path in ADB file listing.'
         }
         $relative = $remote.Substring($RemoteRoot.Length + 1)
+        # Redeemable coupon codes stay on the operator's device, outside Git backups.
+        if ($relative -match '(^|/)hoi-coupons-[^/]+\.json$') { continue }
+        if ($relative -ieq 'hoiBotChangeLog.json') { continue } # The release branch owns the developer notes.
         # Main removes these transaction snapshots when a request finishes.
         if ($relative -match '\.(tmp|rollback)$' -or $relative -cmatch '(^|/)\.hoi-memory-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$') { continue }
         if ($relative -match '[\\<>:"|?*\x00-\x1f]' -or @($relative.Split('/') | Where-Object { $_ -eq '' -or $_ -eq '.' -or $_ -eq '..' -or $_ -match '[. ]$' }).Count) {
@@ -103,7 +106,7 @@ function Copy-HoiBackupData {
     if (@(Compare-Object -ReferenceObject $files -DifferenceObject $after -CaseSensitive).Count) {
         throw 'Stable file list changed during backup. Retry with a new destination.'
     }
-    Write-Host "[OK] $index files pulled; .tmp, .rollback and .hoi-memory transaction snapshots excluded."
+    Write-Host "[OK] $index files pulled; temporary files, coupon code catalogues and developer notes excluded."
     Show-HoiMainDiagnostics -Root $root
     return $index
 }

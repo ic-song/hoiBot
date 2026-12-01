@@ -32,7 +32,7 @@ function Get-HoiCouponSettings([string]$Path) {
     $file = [regex]::Match($section.Groups[1].Value, 'fileName: "(hoi-coupons-[A-Za-z0-9-]+\.json)"').Groups[1].Value
     $bytes = [regex]::Match($section.Groups[1].Value, 'fileBytes: ([0-9]+)').Groups[1].Value
     $hash = [regex]::Match($section.Groups[1].Value, 'hash: "([a-f0-9]{64})"').Groups[1].Value
-    $root = [regex]::Match($section.Groups[1].Value, 'privateRoots: \{ production: "(/sdcard/[\p{L}\p{N}_-]+/)"').Groups[1].Value
+    $root = [regex]::Match($text, '(?m)^const DATA_ROOT_PATH = "(/sdcard/[\p{L}\p{N}_-]+/)";').Groups[1].Value
     $stage = [regex]::Match($section.Groups[1].Value, 'productionStageFile: "(/sdcard/hoibot-private-stage/hoi-coupons-[A-Za-z0-9-]+\.json)"').Groups[1].Value
     if (!$file -or !$bytes -or !$hash -or !$root -or !$stage -or !$stage.EndsWith('/' + $file, [StringComparison]::Ordinal)) {
         throw 'Main coupon deployment settings are missing or invalid.'

@@ -1,6 +1,7 @@
 param(
     [Parameter(Mandatory = $true)][string]$SourceFile,
-    [Parameter(Mandatory = $true)][string]$RemoteVersionOutput
+    [Parameter(Mandatory = $true)][string]$RemoteVersionOutput,
+    [string]$RemoteHashOutput
 )
 
 $ErrorActionPreference = 'Stop'
@@ -23,6 +24,13 @@ try {
     $taskUploadedVersion = $taskRemoteDeclarations[0].Groups[1].Value
     if ($taskExpectedVersion -cne $taskUploadedVersion) {
         throw ('Version mismatch: local={0}, uploaded={1}' -f $taskExpectedVersion, $taskUploadedVersion)
+    }
+    if ($RemoteHashOutput) {
+        $taskHashLine = [System.IO.File]::ReadAllText((Resolve-Path -LiteralPath $RemoteHashOutput).Path, $taskUtf8).Trim()
+        $taskHashMatch = [regex]::Match($taskHashLine, '^([a-fA-F0-9]{64})[ \t]+[^\r\n]+$')
+        $taskExpectedHash = (Get-FileHash -LiteralPath $SourceFile -Algorithm SHA256).Hash
+        if (!$taskHashMatch.Success -or $taskHashMatch.Groups[1].Value -ine $taskExpectedHash) { throw 'Uploaded main.js SHA-256 mismatch.' }
+        Write-Output '[OK] Uploaded main.js SHA-256 matches the local source.'
     }
     Write-Output ('[OK] Uploaded version matches local source: ver_{0}' -f $taskUploadedVersion)
     exit 0

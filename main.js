@@ -1108,7 +1108,6 @@ const GLOBAL_CONFIG = {
         fileBytes: 124715,
         maxFixtureBytes: 150000,
         hash: "4c2372cb36a8f80561ba5861043a2f72b6954cbd95771adeee836b577b70c6f2",
-        privateRoots: { production: "/sdcard/호이랜드_private/", development: "/sdcard/호이랜드_dev_private/" },
         productionStageFile: "/sdcard/hoibot-private-stage/hoi-coupons-20261130-v1.json",
         fixtureDownloadRoot: "/sdcard/Download/",
         fixtureDownloadName: "hoi-coupons-20261130-v1-dev.json",
@@ -74716,10 +74715,9 @@ function readVerifiedSupportCouponFile(file, isDev) {
     }
 }
 
-// 쿠폰 파일 사용 시 기존 DEV/PROD 설치 경로를 선택하는 함수
+// 쿠폰 파일에 기존 DEV/PROD 게임 데이터 경로를 사용하는 함수
 function getSupportCouponInstallDirectory(isDev) {
-    var roots = GLOBAL_CONFIG.supportCoupon.privateRoots;
-    return isDev ? roots.development : roots.production;
+    return isDev ? DEV_DATA_ROOT_PATH : DATA_ROOT_PATH;
 }
 
 // 검증된 설치본의 번호 목록을 반환하는 함수
