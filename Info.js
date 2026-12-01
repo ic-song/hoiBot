@@ -1616,6 +1616,8 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
 				replier.reply("펫을 먼저 생성해주세요.");
 				return;
 			}
+			petTitleData = loadJsonFile(petTitlePath);
+			var equippedPetTitle = getTitle(null, petTitleData.member[sender]);
 			ctx.halloweenScreen = true;
 
 			// 이미지/기본값 보정
@@ -1625,9 +1627,6 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
 
 			// 홈 매력
 			var homeTotalExp = getHomeTotalExp(homeData, sender) || 0;
-
-			// 미니펫(없으면 0)
-
 
 			// 치명타
 			var effectivePetUpgrade = calculateEffectivePetUpgradeLevel(sender, data, petData);
@@ -1700,15 +1699,18 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
 			// 메신저봇전용: /펫정보의 몬스터 슬롯 잔량 표시 (공통 펫정보는 별도)
 			var slot = buildInfoMonsterSlotStatus(data.member[sender], getEquippedPetSkillNames(petSkillData, sender), sender, hasPremiumPass, Date.now());
 			var nick = checkRank(data, petData, guildData, sender);
-			var resultMsg = "🐶 [" + nick + "]의 펫정보" + (memberRank ? " · 👑" + memberRank + "등" : "") + "\n";
-			resultMsg += "📝 이름: " + petInfo.petname + " " + petInfo.petimg + " | ♻️ 속성: " + petInfo.pettype + "\n😶 성격: " + petInfo.pettitle + "\n";
-			resultMsg += "🐾 친밀도: Lv." + getUserIntimacyInfo(data, sender).level + " · 🍼" + (intimacyRank > 0 ? intimacyRank + "등" : "순위없음") + "\n\n";
+			var resultMsg = typeof equippedPetTitle === "string" && equippedPetTitle.trim() ? "🏷️ 「" + equippedPetTitle + "」\n" : "";
+			var displayPetName = (petInfo.petname + " " + (petInfo.petimg || "")).trim(); // 이름이 공백인 기존 펫은 외형만 표시
+			resultMsg += "🐶 [" + nick + "] 님의\n━━━ ✦ 펫정보 ✦ ━━━\n";
+			resultMsg += "📝 이름: " + displayPetName + " · ♻️ " + petInfo.pettype + "\n😶 성격: " + petInfo.pettitle + "\n";
+			resultMsg += "🐾 친밀도: Lv." + numberWithCommas(getUserIntimacyInfo(data, sender).level) + "\n";
+			resultMsg += "👑 종합 " + (memberRank > 0 ? memberRank + "등" : "순위없음") + " · 🍼 친밀도 " + (intimacyRank > 0 ? intimacyRank + "등" : "순위없음") + "\n\n";
 			resultMsg += "━━━ ✦ 종합 스탯 ✦ ━━━\n👑 종합매력: " + formatKoreanShort(totalExpNum) + "💞\n└ ⚔️캐슬 " + castleShort + " · 👾레이드 " + raidShort + "\n";
 			resultMsg += "⭐ 펫강화: " + effectivePetUpgrade + "강 · 💥" + Number(critChance).toFixed(2) + "% · " + critMul + "배\n📙 펫스킬: " + skillStore.equipped.length + "/" + skillSlot + " 장착\n\n";
-			resultMsg += "━ ✦ 일일·주간 · 장비 상세보기 ✦ ━\n[😈" + getC(towerUsed >= towerMax) + "][🏆" + getC(castleUsed >= castleMax) + "][🐹" + getC(miniUsed >= miniMax) + "][⛰️" + getC(exploreCount >= GLOBAL_CONFIG.daily.petExploreMax) + "]\n" + passDailyIconMsg;
+			resultMsg += "━━━ ✦ 일일·주간 현황 ✦ ━━━\n[😈" + getC(towerUsed >= towerMax) + "][🏆" + getC(castleUsed >= castleMax) + "][🐹" + getC(miniUsed >= miniMax) + "][⛰️" + getC(exploreCount >= GLOBAL_CONFIG.daily.petExploreMax) + "]\n" + passDailyIconMsg;
 			if (slot.summary) resultMsg += slot.summary + "\n";
-			resultMsg += "📋 일퀘 보상: " + (dailyQuestRewardDone ? "지급 완료" : "미지급") + "\n🦋 주간: " + weeklyQuestCnt + "/" + weeklyQuestMax + " · " + (weeklyQuestRemain ? "보상까지 일퀘 " + weeklyQuestRemain + "회" : getWeeklyQuestRemainText(weeklyQuestCnt, weeklyQuestMax)) + allsee;
-			resultMsg += "\n━━━ ✦ 장비 정보 ✦ ━━━\n💎 펜던트: " + (petInfo.pendant ? formatPendantDisplayForInfo(petInfo.pendant) : "현재 펜던트가 없습니다.") + "\n";
+			resultMsg += "📋 일퀘 보상: " + (dailyQuestRewardDone ? "지급 완료" : "미지급") + "\n🦋 주간: " + weeklyQuestCnt + "/" + weeklyQuestMax + " · " + (weeklyQuestRemain ? "보상까지 일퀘 " + weeklyQuestRemain + "회" : getWeeklyQuestRemainText(weeklyQuestCnt, weeklyQuestMax));
+			resultMsg += "\n📖 장비·활동 상세보기" + allsee + "\n\n━━━ ✦ 장비 정보 ✦ ━━━\n💎 펜던트: " + (petInfo.pendant ? formatPendantDisplayForInfo(petInfo.pendant) : "현재 펜던트가 없습니다.") + "\n";
 			var miniPet = petInfo.miniPet;
 			resultMsg += "🐹 미니: " + (miniPet ? formatPetInfo(miniPet) + (miniPet.upgrade ? "(" + getMiniPetUpgradeDisplay(miniPet) + "💫)" : "") : "펫 나만 없어..") + "\n";
 			if (homeData[sender]) resultMsg += "🏡 펫홈: " + homeData[sender].houseName + "(+" + numberWithCommas(homeTotalExp) + "💞)[+" + homeData[sender].floor + "평]\n";
@@ -1718,11 +1720,11 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
 			resultMsg += "\n🐹 미대전 [" + Math.min(miniUsed, miniMax) + "/" + miniMax + "] · " + numberWithCommas(miniWin) + "승(" + miniRate + "%)";
 			resultMsg += "\n⛰️ 펫탐험 [" + Math.min(exploreCount || 0, GLOBAL_CONFIG.daily.petExploreMax) + "/" + GLOBAL_CONFIG.daily.petExploreMax + "] · " + numberWithCommas(win) + "승(" + (rankInfo ? rankInfo.rank + "등" : "순위없음") + ")";
 			resultMsg += "\n\n━━━ ✦ 호이패스 전용 일퀘 ✦ ━━━\n";
-			resultMsg += "💗 마음 주기 " + (hasPassDailyQuest ? "[" + passHeartGiveUsed + "/" + GLOBAL_CONFIG.daily.passHeartGiveMax + "] · /마음 닉네임" : "[호이패스 회원전용]") + "\n";
-			resultMsg += "🧸 인형뽑기 " + (hasPassDailyQuest ? "[" + passDollDrawUsed + "/" + GLOBAL_CONFIG.daily.passDollDrawMax + "] · /인형뽑기" : "[호이패스 회원전용]") + "\n";
-			resultMsg += "🔔 홈알림 열기 " + (hasPassDailyQuest ? "[" + homeAlertOpenUsed + "/" + GLOBAL_CONFIG.daily.passHomeAlertOpenMax + "] · /홈알림" : "[호이패스 회원전용]") + "\n";
-			if (slot.detail) resultMsg += "━━━ ✦ 몬스터슬롯 ✦ ━━━\n" + slot.detail + "\n";
-			replier.reply(resultMsg + "📚 펫정보 가이드: /펫정보가이드");
+			resultMsg += "💗 마음 주기 " + (hasPassDailyQuest ? getC(passHeartGiveUsed >= GLOBAL_CONFIG.daily.passHeartGiveMax) + " · /마음 닉네임" : "[호이패스 회원전용]") + "\n";
+			resultMsg += "🧸 인형뽑기 " + (hasPassDailyQuest ? getC(passDollDrawUsed >= GLOBAL_CONFIG.daily.passDollDrawMax) + " · /인형뽑기" : "[호이패스 회원전용]") + "\n";
+			resultMsg += "🔔 홈알림 열기 " + (hasPassDailyQuest ? getC(homeAlertOpenUsed >= GLOBAL_CONFIG.daily.passHomeAlertOpenMax) + " · /홈알림" : "[호이패스 회원전용]") + "\n";
+			if (slot.detail) resultMsg += "\n━━━ ✦ 몬스터슬롯 ✦ ━━━\n" + slot.detail + "\n";
+			replier.reply(resultMsg + "\n📚 펫정보 가이드: /펫정보가이드");
 			return;
 		}
 
@@ -5096,11 +5098,8 @@ function buildInfoMonsterSlotStatus(member, equipped, sender, premium, now) {
     var feverSummary = "🔥피버 " + fever + "판 남음";
     var summary = remaining ? "기본 " + remaining + (fever ? "판 · " + feverSummary : "판 남음") : fever ? feverSummary : tickets ? ticketText + "로 사냥 가능" : "오늘 횟수 소진";
     if (sender === "호이 남") summary = fever ? "🧪 무제한 · " + feverSummary : "🧪 테스트 계정 · 사냥 무제한";
-    return {
-        summary: "🎰 슬롯: " + summary + (sender !== "호이 남" && !remaining && !fever && tickets ? "" : " · " + ticketText),
-        detail: "🎰 기본 " + (sender === "호이 남" ? "무제한" : "[" + used + "/" + limit + "] 사용") +
-            (fever ? " · 🔥" + fever + "판 남음" : "") + " · " + ticketText + " · /슬롯"
-    };
+    if (sender === "호이 남" || remaining || fever || !tickets) summary += " · " + ticketText;
+    return { summary: "🎰 슬롯: " + summary, detail: "🎰 " + summary + "\n└ 사냥하기: /슬롯" };
 }
 
 // 실제 조회자의 위치·다음 목표·상위 세 명·전체 목록을 한 화면으로 구성하는 함수
