@@ -6836,6 +6836,7 @@ Status: VERIFIED
 
 - Exact/full-pattern command guard: `/다이아상자오픈` or `/다이아상자오픈 숫자`
 - One box grants `다이아💎 1개`; numeric use opens up to the held box count.
+- `/다이아상자오픈 중 [수량]` uses the existing package path by item name. `packageInfo.json` determines its reward (currently 300 standard boxes each). The package flow publishes bag consumption, reward items and `packageLog.json` together.
 
 ---
 
