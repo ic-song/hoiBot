@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "2.930"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "2.931"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -966,6 +966,7 @@ const hoiBotChangeLogPath = "/sdcard/호이랜드/hoiBotChangeLog.json"; // 호�
 const freeMarketPath = "/sdcard/호이랜드/freeMarket.json"; // 자유시장 데이터
 const monsterSlotDeliveryPath = DATA_ROOT_PATH + "monsterSlotDeliveryAcks.json"; // 슬롯·득템상자 응답 전송 기록
 const MONSTER_SLOT_TICKET = "몬스터슬롯대전권🎰(/슬롯)";
+const MEDIUM_DIAMOND_BOX_ITEM = "다이아상자💎(중)";
 const MONSTER_SLOT_SKILLS = { step: "한 걸음 더", one: "한 판만 더", two: "아 두 판만 더" };
 const HOI_GUIDE_COPY = {
     portal: "💛 후원사이트\nhttps://hoi-world.netlify.app\n━━━━━━━━━━━━\n📚 호이월드 통합 가이드\n📢 가이드는 지속적으로 업데이트 중이에요.\n━━━━━━━━━━━━\n🐾 펫·성장\n🐶 펫정보: /펫정보가이드\n📙 펫스킬: /펫스킬가이드\n🐹 미니펫: /미니펫가이드\n\n💎 장비·펫홈\n📿 펜던트: /펜던트가이드\n🏡 가구·펫홈: /가구가이드\n💟 홈뱃지·큐브: /홈뱃지큐브가이드\n🪽 보석: /보석가이드\n\n🎮 사냥·놀이\n🎰 몬스터슬롯: /몬스터슬롯가이드\n🧸 인형뽑기: /인형가이드\n🎲 길드마블: /마블가이드\n\n🏰 길드·거래\n⚔️ 길드전쟁: /길드전쟁가이드\n🏪 자유시장 판매: /자유시장판매가이드\n━━━━━━━━━━━━\n궁금한 항목의 명령어를 입력해주세요.\n번호형 가이드는 목차에서 원하는 번호를 골라요.\n예: /미니펫가이드 5",
@@ -3541,7 +3542,7 @@ blockedNicknameTerms: [
             ["모험가 경험치 성장물약🧪(소)(/성장오픈소 숫자)", 5],
             ["펜던트뽑기💎(/펜던트오픈)", 50],
             ["미니펫 강화석💫", 300],
-            ["다이아상자💎(중)", 1],
+            [MEDIUM_DIAMOND_BOX_ITEM, 1],
             ["홈뱃지 큐브💟", 400]
         ],
         dollItems: [ // 신규 /호여!! 최초 보상에만 합산하며 과거 지급자는 소급하지 않음
@@ -31810,7 +31811,7 @@ function isExclusiveDataMutationCommandMessage(msg) {
     if (isFreeMarketRegisterCommand(command) || command === "자유시장거래" || /^\/(?:거래확인|자유시장구매|자유시장취소|거래소강제취소)(?:\s|$)/.test(command) || /^\/자유시장가격수정\s+선택[a-f0-9]{8}-[1-9]\d*\s+\d+$/.test(command)) return true;
     if (/^\/길드공헌(?:추가)?(?:\s|$)/.test(command) || command === "/전체오픈" || command === "/정리" || command === "ㅇㅇㅇ") return true;
     if (getDiceTournamentRequest(command) || getHowolMysteryRequest(command) || isDevCommandMessage(msg) && command === "/ㅊㄹ" || getGuildWarRequest(command) || getHalloweenRequest(command) || getHowolDramaRequest(command)) return true;
-    if (/^\/패키지(?:사용|지급)(?:\s|$)/.test(command)) return true;
+    if (/^\/패키지(?:사용|지급)(?:\s|$)/.test(command) || getMediumDiamondBoxOpenRequest(command) !== null) return true;
     if (command === "/리셋") return true; // 전체 경기 환급·미니게임 초기화를 다른 복합 저장과 직렬화
     if (/^\/(?:길드서버이동|미니펫이름|미니펫외형)(?:\s|$)/.test(command)) return true;
     if (isDevCommandMessage(msg) && command === "/ㅎㅈ") return true;
@@ -50011,8 +50012,19 @@ function grantPackageToUser(data, sender, msg, packageInfoData, packageLogData) 
     };
 }
 
-// 패키지 사용 명령어 파싱 함수
+// 다이아상자(중) 개봉 입력을 패키지 사용 요청으로 바꾸는 함수
+function getMediumDiamondBoxOpenRequest(msg) {
+    var match = /^\/다이아상자오픈[ \t]+중(?:[ \t]+(\d+|[1-9]\d{0,2}(?:,\d{3})+))?$/.exec(msg);
+    if (!match || match[0] !== msg) return null;
+    var count = match[1] === undefined ? 1 : parsePackagePositiveCount(match[1]);
+    if (!isPointShopSafeCount(count)) return null;
+    return { bagItemName: MEDIUM_DIAMOND_BOX_ITEM, count: count };
+}
+
+// 패키지 사용 명령어 또는 다이아상자(중) 개봉 명령을 파싱하는 함수
 function parsePackageUseCommand(msg) {
+    var mediumBox = getMediumDiamondBoxOpenRequest(msg);
+    if (mediumBox) return mediumBox;
     var match = /^\/패키지사용[ \t]+(\d+)(?:[ \t]+(\d+|[1-9]\d{0,2}(?:,\d{3})+))?$/.exec(String(msg || "").trim());
     if (!match) return null;
     var bagNumber = Number(match[1]); // 패키지가방 표시 번호
@@ -50097,15 +50109,28 @@ function validatePackageRewardStock(data, user, packageInfo, useCount) {
     }
 }
 
+// 패키지가방 번호 또는 고정 아이템 이름으로 실제 보유 패키지를 찾는 함수
+function findPackageUseSelection(list, parsed) {
+    if (parsed.bagItemName) {
+        for (var i = 0; i < list.length; i++) {
+            if (getPackageBagItemName(list[i].packageInfo) === parsed.bagItemName) return list[i];
+        }
+        return null;
+    }
+    return parsed.bagNumber >= 1 && parsed.bagNumber <= list.length ? list[parsed.bagNumber - 1] : null;
+}
+
 // 유저 패키지 사용 처리 함수
 function usePackageFromBag(data, petData, guildData, sender, msg, packageInfoData, packageLogData, halloween, actual) {
     var parsed = parsePackageUseCommand(msg); // 사용 명령어 파싱 결과
     if (!parsed) return { ok: false, message: "❌ 사용법: /패키지사용 가방번호 갯수" };
     var packageBagList = getUserPackageBagList(data, sender, packageInfoData); // 유저 패키지가방 목록
-    if (packageBagList.length < 1) return { ok: false, message: "❌ 보유한 패키지가 없습니다." };
-    if (parsed.bagNumber < 1 || parsed.bagNumber > packageBagList.length) return { ok: false, message: "❌ 패키지가방 번호가 올바르지 않습니다." };
-
-    var selected = packageBagList[parsed.bagNumber - 1]; // 사용 대상 패키지가방 행
+    var selected = findPackageUseSelection(packageBagList, parsed);
+    if (!selected) {
+        if (parsed.bagItemName) return { ok: false, message: "❌ 보유 수량이 부족합니다. (보유: 0개)" };
+        if (packageBagList.length < 1) return { ok: false, message: "❌ 보유한 패키지가 없습니다." };
+        return { ok: false, message: "❌ 패키지가방 번호가 올바르지 않습니다." };
+    }
     var packageInfo = selected.packageInfo; // 사용 대상 패키지 정보
     var packageBagItemName = getPackageBagItemName(packageInfo); // member bag에서 차감할 패키지명
     var beforeCount = selected.count; // 사용 전 보유 수량
@@ -74382,7 +74407,7 @@ function formatPackageUseReceipt(receipt, user) {
 
 // 패키지 차감·각 실제 가방·기존 로그를 동일 원문으로 확정 게시하는 진입 함수
 function runPackageActualUseEntry(data, pets, skills, guilds, user, message, packages, logs, request, replier) {
-    var member = data.member[user], owner = getAdventureGemAccountId(data, user), parsed = parsePackageUseCommand(message), list = getUserPackageBagList(data, user, packages), selected = parsed && list[parsed.bagNumber - 1];
+    var member = data.member[user], owner = getAdventureGemAccountId(data, user), parsed = parsePackageUseCommand(message), list = getUserPackageBagList(data, user, packages), selected = parsed && findPackageUseSelection(list, parsed);
     var nativeId = getServerRaidEventId(request.callbackEvent);
     if (!request.packageUseRequestId) request.packageUseRequestId = nativeId || "request:" + String(java.util.UUID.randomUUID());
     assertPackageLogData(logs);
