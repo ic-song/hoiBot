@@ -1077,6 +1077,7 @@ var responseQueue = []; // 데이터 대신 원래 입력과 접수 정보만 �
 var responseQueueRunning = false;
 var responseQueueWorker = null; // 살아 있는 작업자를 중복 시작하지 않기 위한 실제 스레드
 var responseQueueActiveState = new java.util.concurrent.atomic.AtomicReference(); // 관리자 조회용 현재 작업의 작은 불변 원문
+var responseQueueFullCount = new java.util.concurrent.atomic.AtomicLong(); // 큐가 가득 차 실행하지 않은 요청 수
 var responseQueueExpiredCount = new java.util.concurrent.atomic.AtomicLong(); // 현재 실행 중 대기 만료로 건너뛴 요청 수
 var responseQueueLastCompletedState = new java.util.concurrent.atomic.AtomicReference(); // 직전 MQ 작업의 시간 진단만 메모리에 보관
 var mainDiagnosticNoticeSending = new java.util.concurrent.atomic.AtomicBoolean(false);
@@ -3206,6 +3207,7 @@ blockedNicknameTerms: [
         promotionGrade: "창조"
     },
     petExplore: { // 펫탐험 설정
+        startNoticeWaitMs: 5000, // 기존 출발 5초 전 공지와 동일한 대기 시간
         rework: { mineCount: 2, commonCount: 1, regionKeys: ["1", "2", "4", "5", "8", "9"], icons: ["⭐️", "🐾", "🗿", "🐓", "💎", "📙"], historyLimit: 5, commonItem: "1억포인트상자🪙(/포인트상자오픈)" },
         boostItemNames: ["탐험확률UP🗻(50%)", "탐험확률UP🗻(40%)", "탐험확률UP🗻(30%)", "탐험확률UP🗻(20%)", "탐험확률UP🗻(10%)"], // 확률UP 아이템 후보(높은 것부터)
         experienceRewards: {
@@ -4293,8 +4295,10 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
         if (!isExcludedRequestMonitoring(room, getServerRaidAdmissionCommand(msg), false) && isRapidUserRequest(sender)) {
             rateRejected = true;
             floodInfo = getUserRequestInfo(sender);
-        } else if (!directRequest && responseQueue.length >= GLOBAL_CONFIG.commandQueue.capacity) rejected = true;
-        else if (!directRequest) {
+        } else if (!directRequest && responseQueue.length >= GLOBAL_CONFIG.commandQueue.capacity) {
+            responseQueueFullCount.incrementAndGet();
+            rejected = true;
+        } else if (!directRequest) {
             request.queueAhead = responseQueue.length;
             request.queuedBehind = responseQueueActiveState.get(); // 접수 당시 실행 중이던 명령과 단계만 보존
             responseQueue.push(request);
@@ -10257,7 +10261,11 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         message += "\n\n뿌우📯 뿌우📯 뿌우📯 뿌우📯 뿌우우~📯";
                         // message += "\n[[❌명령어를 절대 입력하지 말아주세요❌]]";
                         noticeMsg(message);
-                        java.lang.Thread.sleep(10000);
+                        updateResponseQueueStage(request, "펫탐험 출발 대기");
+                        var petExploreWaitStartedAt = Date.now(); // 출발 예고 대기와 정산 작업을 구분
+                        java.lang.Thread.sleep(GLOBAL_CONFIG.petExplore.startNoticeWaitMs);
+                        addResponseTiming("펫탐험 출발 대기", petExploreWaitStartedAt);
+                        updateResponseQueueStage(request, "펫탐험 정산");
                     }
 
                     // 출발 시 실제 참가자의 일일 탐험 횟수를 반영한다.
@@ -33832,6 +33840,7 @@ function finishMainDiagnostic(request, ctx, flowStartedAt) {
             error: request.diagnosticError ? String(request.diagnosticError).substring(0, config.maxErrorChars) : null, stack: request.diagnosticStack || null,
             timings: request.responseTimingRows || [], featureTimings: request.diagnosticFeatureRows || [], writes: request.diagnosticWrites || [], notices: request.diagnosticNotices || [], debug: request.diagnosticDebug || [],
             queueAhead: request.queueAhead, queuedBehind: request.queuedBehind == null ? null : String(request.queuedBehind),
+            queueFullCount: responseQueueFullCount.get(), queueExpiredCount: responseQueueExpiredCount.get(),
             observedOwner: request.observedLockOwner, flowLockAtEntry: request.flowLockAtEntry, dataLockAtEntry: request.dataLockAtEntry,
             flowLock: String(commandDataFlowLock), dataLock: String(dataTransactionLock) });
     } catch (diagnosticError) {} // 상세 진단 오류는 게임 결과와 롤백에 영향을 주지 않음
@@ -33932,8 +33941,10 @@ function writeVerifiedJsonFile(path, jsonText, skipManagedBackup, verifiedMember
 
     var writeRequest = commandContextThreadLocal.get();
     writeRequest = writeRequest && writeRequest.diagnosticRequest;
-    var writeStartedAt = writeRequest ? Date.now() : null;
+    var outerWrite = writeRequest && !writeRequest.verifiedWriteInProgress; // 중첩된 백업 시간은 바깥 저장에 이미 포함
+    var writeStartedAt = outerWrite ? Date.now() : null;
     lock.lock();
+    if (outerWrite) writeRequest.verifiedWriteInProgress = true;
     try {
         // 현재 객체형 호출도 기존 내장 JSON 직렬화·원문 검증 경로로 처리한다.
         if (jsonText === null || typeof jsonText === "object" || typeof jsonText === "number" || typeof jsonText === "boolean") {
@@ -34089,7 +34100,10 @@ function writeVerifiedJsonFile(path, jsonText, skipManagedBackup, verifiedMember
         }
         finally {
             lock.unlock();
-            recordMainRequestDuration(writeRequest, "verifiedWriteMs", writeStartedAt);
+            if (outerWrite) {
+                writeRequest.verifiedWriteInProgress = false;
+                recordMainRequestDuration(writeRequest, "verifiedWriteMs", writeStartedAt);
+            }
             if (renameRetry) recordJsonWriteDiagnostic(renameRetry);
             if (writeFailure) recordJsonWriteDiagnostic(writeFailure);
         }
