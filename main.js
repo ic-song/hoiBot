@@ -4295,6 +4295,8 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
             floodInfo = getUserRequestInfo(sender);
         } else if (!directRequest && responseQueue.length >= GLOBAL_CONFIG.commandQueue.capacity) rejected = true;
         else if (!directRequest) {
+            request.queueAhead = responseQueue.length;
+            request.queuedBehind = responseQueueActiveState.get(); // 접수 당시 실행 중이던 명령과 단계만 보존
             responseQueue.push(request);
             admitted = true;
         }
@@ -33216,10 +33218,12 @@ function writeMemberSplitSlot(path, text) {
     if (transaction && transaction.failed) throw new Error("Data save transaction already failed");
     if (transaction && !entry) {
         var existed = new java.io.File(path).exists();
-        entry = { path: path, snapshotText: null, snapshotPath: existed ? createTransactionFileSnapshot(path) : null, created: !existed, saved: false };
+        var retainOriginal = existed && /^(member_back2?|(serverRaidData|memberOperationLogs)(_next|_back2?)?)\.json$/.test(String(new java.io.File(path).getName())); // 큰 회원 백업·분리 파일만 원본 이동으로 사본 비용 절감
+        entry = { path: path, snapshotText: null, snapshotPath: existed && !retainOriginal ? createTransactionFileSnapshot(path) : null, snapshotOnPublish: retainOriginal, created: !existed, saved: false };
         transaction.entries[path] = entry;
         transaction.order.push(path);
     }
+    // 교체 직전 원본은 rollback 이름으로 보존하고 게시 후 명령 사본으로 이동한다.
     writeVerifiedJsonFile(path, text, true);
     if (entry) entry.saved = true;
 }
@@ -33827,6 +33831,7 @@ function finishMainDiagnostic(request, ctx, flowStartedAt) {
             verifiedWriteMs: request.verifiedWriteMs, replyMs: request.replyMs, noticeMs: request.noticeMs,
             error: request.diagnosticError ? String(request.diagnosticError).substring(0, config.maxErrorChars) : null, stack: request.diagnosticStack || null,
             timings: request.responseTimingRows || [], featureTimings: request.diagnosticFeatureRows || [], writes: request.diagnosticWrites || [], notices: request.diagnosticNotices || [], debug: request.diagnosticDebug || [],
+            queueAhead: request.queueAhead, queuedBehind: request.queuedBehind == null ? null : String(request.queuedBehind),
             observedOwner: request.observedLockOwner, flowLockAtEntry: request.flowLockAtEntry, dataLockAtEntry: request.dataLockAtEntry,
             flowLock: String(commandDataFlowLock), dataLock: String(dataTransactionLock) });
     } catch (diagnosticError) {} // 상세 진단 오류는 게임 결과와 롤백에 영향을 주지 않음
@@ -34021,10 +34026,20 @@ function writeVerifiedJsonFile(path, jsonText, skipManagedBackup, verifiedMember
                 if (secondaryManagedBackupPath) writeVerifiedJsonFile(secondaryManagedBackupPath, jsonText, true);
             }
         }
+        var snapshotTransaction = getDataSaveTransaction();
+        var snapshotEntry = snapshotTransaction && !snapshotTransaction.rollingBack && snapshotTransaction.entries[path];
+        var snapshotOnPublish = snapshotEntry && snapshotEntry.snapshotOnPublish && !snapshotEntry.saved;
+        if (snapshotOnPublish && !targetFile.exists()) throw new Error("Transaction snapshot original missing: " + path);
         writeStage = "original-to-rollback";
         if (targetFile.exists() && !targetFile.renameTo(rollbackFile)) {
-            throw new Error("Current JSON file backup failed: " + path);
+            try { renameRetry = getJsonWriteDiagnostic(path, writeStage, "renameTo returned false"); } catch (diagnosticError) {}
+            // 원본과 검증 임시 파일이 남고 목적지가 비어 있을 때만 같은 이름 교체를 한 번 재시도한다.
+            var canRetryBackup = targetFile.exists() && !rollbackFile.exists() && tempFile.exists() && String(FileStream.read(tempFile.getPath(), "utf-8")) === jsonText;
+            if (canRetryBackup) parseManagedJsonContent(FileStream.read(path, "utf-8"), path);
+            if (!canRetryBackup || !targetFile.renameTo(rollbackFile)) throw new Error("Current JSON file backup failed: " + path);
+            if (renameRetry) renameRetry.retried = true;
         }
+        if (snapshotOnPublish) snapshotEntry.snapshotPath = rollbackFile.getPath();
         writeStage = "temp-to-original";
         if (!tempFile.renameTo(targetFile)) {
             try { renameRetry = getJsonWriteDiagnostic(path, writeStage, "renameTo returned false"); } catch (diagnosticError) {}
@@ -34033,10 +34048,19 @@ function writeVerifiedJsonFile(path, jsonText, skipManagedBackup, verifiedMember
             if (!canRetryRename || !tempFile.renameTo(targetFile)) throw new Error("Verified JSON file replace failed: " + path);
             if (renameRetry) renameRetry.retried = true;
         }
-        if (typeof serverRaidNoticeMemberRevisions !== "undefined" && path === resolveActiveDataPath(filePath)) serverRaidNoticeMemberRevisions[path] = (serverRaidNoticeMemberRevisions[path] || 0) + 1;
-        if (/^adventureGemAccount_[a-f0-9]{64}\.json$/.test(String(targetFile.getName()))) java.lang.System.setProperty(GLOBAL_CONFIG.adventureGem.revisionPrefix + path, String(java.util.UUID.randomUUID()));
         var publishedTransaction = getDataSaveTransaction();
         if (publishedTransaction && !publishedTransaction.rollingBack && publishedTransaction.entries[path]) publishedTransaction.entries[path].saved = true; // 교체 직후 등록해 후속 정리 실패도 원본 복구 대상에 포함
+        if (snapshotOnPublish) {
+            // 사본 복사·재읽기·fsync 대신 같은 폴더의 기존 원본을 이동해 명령 실패 시 복구한다.
+            writeStage = "retain-transaction-original";
+            var snapshotPath = resolveActiveDataPath(DATA_ROOT_PATH + GLOBAL_CONFIG.storage.transactionPrefix + String(java.util.UUID.randomUUID()));
+            var snapshotFile = new java.io.File(snapshotPath);
+            if (snapshotFile.exists() || !rollbackFile.renameTo(snapshotFile)) throw new Error("Transaction original retention failed: " + path);
+            snapshotEntry.snapshotPath = snapshotPath;
+            snapshotTransaction.temporaryFiles.push(snapshotPath);
+        }
+        if (typeof serverRaidNoticeMemberRevisions !== "undefined" && path === resolveActiveDataPath(filePath)) serverRaidNoticeMemberRevisions[path] = (serverRaidNoticeMemberRevisions[path] || 0) + 1;
+        if (/^adventureGemAccount_[a-f0-9]{64}\.json$/.test(String(targetFile.getName()))) java.lang.System.setProperty(GLOBAL_CONFIG.adventureGem.revisionPrefix + path, String(java.util.UUID.randomUUID()));
         if (raidAdmissionState !== null) serverRaidAdmissionStates.put(String(path), raidAdmissionState);
         if (rollbackFile.exists() && !rollbackFile.delete()) {
             try { debuggerLog("[WARN : JSON rollback cleanup] " + rollbackFile.getPath()); } catch (cleanupLogError) {} // 완료된 저장은 로그 전송 실패로 취소하지 않음
