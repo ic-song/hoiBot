@@ -6470,7 +6470,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
             addResponseTiming("일반 채팅 집계", plainChatStartedAt);
             updateResponseQueueStage(request, "일반 채팅 저장");
             var plainChatSaveStartedAt = Date.now();
-            if (msg.length > 3 || plainAutoAttackChanged) saveJsonFile(data, filePath);
+            if (msg.length > 3 || plainAutoAttackChanged) saveJsonFile(data, filePath, false, null, false, ctx.plainChatMemberRead);
             addResponseTiming("일반 채팅 저장", plainChatSaveStartedAt);
             updateResponseQueueStage(request, "일반 채팅 결과 전송");
             var plainChatReplyStartedAt = Date.now();
@@ -33306,6 +33306,9 @@ function loadJsonFile(path, memberStoreMode) {
     var transactionLockAcquired = false;
     try {
         path = resolveActiveDataPath(path);
+        var memberPathRead = path === resolveActiveDataPath(filePath);
+        var memberReadContext = memberPathRead ? getCurrentContext() : null;
+        if (memberReadContext) memberReadContext.plainChatMemberRead = null;
         var autoDailyBatch = getAutoDailyBatchContext();
         if (autoDailyBatch && autoDailyBatch.managedPaths[path] && Object.prototype.hasOwnProperty.call(autoDailyBatch.files, path)) {
             if (path === resolveActiveDataPath(filePath)) getCurrentContext().diamondLiveMemberText = null; // 미게시 배치의 최신 회원 객체는 원문 캐시를 재사용하지 않음
@@ -33329,7 +33332,12 @@ function loadJsonFile(path, memberStoreMode) {
                     var adventureSplitConfig = memberStoreMode === "bootstrap" ? null : GLOBAL_CONFIG.adventureQuest.history;
                     if (adventureSplitConfig && loadedData.migrations && loadedData.migrations[adventureSplitConfig.markerKey] !== undefined && loadedData.migrations[adventureSplitConfig.markerKey] !== true) throw new Error("퀘스트 기록 분리 표시 오류");
                     if (splitMarker && splitMarker.phase === "COPYING" && memberStoreMode !== "migration" && memberStoreMode !== "bootstrap") throw new Error("회원 파일 분리가 중단되어 있습니다. 관리자·MASTER가 /데이터정리를 다시 실행해 주세요.");
-                    if (splitMarker && splitMarker.phase === "COMPLETE" && memberStoreMode === "chat") buildMemberSplitSavePlan(loadedData); // 본문 참조는 검증하고 운영 로그 읽기만 늦춘다.
+                    if (splitMarker && splitMarker.phase === "COMPLETE" && memberStoreMode === "chat") {
+                        buildMemberSplitSavePlan(loadedData); // 본문 참조는 검증하고 운영 로그 읽기만 늦춘다.
+                        var snapshotMigrations = {};
+                        snapshotMigrations[MEMBER_STORAGE_SPLIT_CONFIG.key] = copyJsonObjectShallow(splitMarker);
+                        memberReadContext.plainChatMemberRead = { path: path, text: String(fileContent), source: { migrations: snapshotMigrations } };
+                    }
                     if (splitMarker && splitMarker.phase === "COMPLETE" && memberStoreMode !== "bootstrap" && memberStoreMode !== "chat") {
                         var splitLogs = readPublishedMemberSplitStore(splitMarker, "logs");
                         var splitRaid = memberStoreMode === "raid" ? readPublishedMemberSplitStore(splitMarker, "raid") : null;
@@ -33928,7 +33936,12 @@ function getProtectedJsonSaveLock(path) {
 // JSON을 임시 파일에서 검증한 뒤 기존 파일과 교체하는 함수
 function writeVerifiedJsonFile(path, jsonText, skipManagedBackup, verifiedMemberBackup, verifiedMemberCopy) {
     assertMonsterSlotStorageReady();
-    if (path === resolveActiveDataPath(filePath)) { diamondLiveOwnedCache = {}; getCurrentContext().diamondLiveMemberText = null; } // 실패·복구 쓰기도 이전 집계 합계를 무효화
+    if (path === resolveActiveDataPath(filePath)) {
+        diamondLiveOwnedCache = {};
+        var memberWriteContext = getCurrentContext();
+        memberWriteContext.diamondLiveMemberText = null;
+        memberWriteContext.plainChatMemberRead = null; // 실패·복구를 포함한 쓰기 이후에는 이전 원문을 재사용하지 않음
+    }
     assertAdventurePublicationReady(path);
     if (GLOBAL_CONFIG.guildWar && (path === resolveActiveDataPath(filePath) || path === resolveActiveDataPath(guildPath))) assertGuildWarNoPending();
     if (path === resolveActiveDataPath(filePath)) assertHowolDramaNoPending();
@@ -34113,8 +34126,14 @@ function writeVerifiedJsonFile(path, jsonText, skipManagedBackup, verifiedMember
     }
 }
 
+// 읽을 때 확인한 채팅 회원 표식은 현재 저장 원문과 경로가 같을 때만 재사용한다.
+function getMemberSplitSaveSource(path, text, chatRead) {
+    if (chatRead && chatRead.path === path && chatRead.text === String(text)) return chatRead.source;
+    return parseJsonContent(text, path);
+}
+
 // JSON 파일 저장 함수 (공통 마무리 저장만 변경 없는 회원·펫의 쓰기 생략 허용)
-function saveJsonFile(data, path, skipManagedBackup, rollbackSnapshotText, skipUnchanged) {
+function saveJsonFile(data, path, skipManagedBackup, rollbackSnapshotText, skipUnchanged, plainChatMemberRead) {
     assertMonsterSlotStorageReady();
     assertAdventurePublicationReady(path);
     if (data === null || (typeof data !== "object" && typeof data !== "function")) {
@@ -34217,7 +34236,8 @@ function saveJsonFile(data, path, skipManagedBackup, rollbackSnapshotText, skipU
                     if (isJsonRollbackSnapshot(rollbackSnapshotText)) rollbackSnapshotText = FileStream.read(rollbackSnapshotText.snapshotPath, "utf-8");
                     if (!getDataSaveTransaction()) { beginDataSaveTransaction(); splitOwnTransaction = true; }
                     var currentMemberSplitText = comparedFileText === null ? FileStream.read(path, "utf-8") : comparedFileText;
-                    var currentMemberSplitData = parseJsonContent(currentMemberSplitText, path);
+                    var canReuseChatRead = !data.__adventureRecordContext && !splitPlan.context && splitPlan.writes.length === 0;
+                    var currentMemberSplitData = getMemberSplitSaveSource(path, currentMemberSplitText, canReuseChatRead ? plainChatMemberRead : null);
                     var currentMemberSplitMarker = getMemberSplitMarker(currentMemberSplitData);
                     var inputMemberSplitMarker = getMemberSplitMarker(data);
                     if (!currentMemberSplitMarker || currentMemberSplitMarker.id !== inputMemberSplitMarker.id ||
