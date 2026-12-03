@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "2.931"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "2.933"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -969,7 +969,23 @@ const MONSTER_SLOT_TICKET = "몬스터슬롯대전권🎰(/슬롯)";
 const MEDIUM_DIAMOND_BOX_ITEM = "다이아상자💎(중)";
 const MONSTER_SLOT_SKILLS = { step: "한 걸음 더", one: "한 판만 더", two: "아 두 판만 더" };
 const HOI_GUIDE_COPY = {
-    portal: "💛 후원사이트\nhttps://hoi-world.netlify.app\n━━━━━━━━━━━━\n📚 호이월드 통합 가이드\n📢 가이드는 지속적으로 업데이트 중이에요.\n━━━━━━━━━━━━\n🐾 펫·성장\n🐶 펫정보: /펫정보가이드\n📙 펫스킬: /펫스킬가이드\n🐹 미니펫: /미니펫가이드\n\n💎 장비·펫홈\n📿 펜던트: /펜던트가이드\n🏡 가구·펫홈: /가구가이드\n💟 홈뱃지·큐브: /홈뱃지큐브가이드\n🪽 보석: /보석가이드\n\n🎮 사냥·놀이\n🎰 몬스터슬롯: /몬스터슬롯가이드\n🧸 인형뽑기: /인형가이드\n🎲 길드마블: /마블가이드\n\n🏰 길드·거래\n⚔️ 길드전쟁: /길드전쟁가이드\n🏪 자유시장 판매: /자유시장판매가이드\n━━━━━━━━━━━━\n궁금한 항목의 명령어를 입력해주세요.\n번호형 가이드는 목차에서 원하는 번호를 골라요.\n예: /미니펫가이드 5",
+    portal: "💛 후원사이트\nhttps://hoi-world.netlify.app\n━━━━━━━━━━━━\n📚 호이월드 통합 가이드\n📢 가이드는 지속적으로 업데이트 중이에요.\n━━━━━━━━━━━━\n📅 일정·순위\n🗓️ 콘텐츠 일정: /스케줄\n🏆 순위 안내: /순위가이드\n\n🐾 펫·성장\n🐶 펫정보: /펫정보가이드\n📙 펫스킬: /펫스킬가이드\n🐹 미니펫: /미니펫가이드\n\n💎 장비·펫홈\n📿 펜던트: /펜던트가이드\n🏡 가구·펫홈: /가구가이드\n💟 홈뱃지·큐브: /홈뱃지큐브가이드\n🪽 보석: /보석가이드\n\n🎮 사냥·놀이\n🎰 몬스터슬롯: /몬스터슬롯가이드\n🧸 인형뽑기: /인형가이드\n🎲 길드마블: /마블가이드\n\n🏰 길드·거래\n⚔️ 길드전쟁: /길드전쟁가이드\n🏪 자유시장 판매: /자유시장판매가이드\n━━━━━━━━━━━━\n궁금한 항목의 명령어를 입력해주세요.\n번호형 가이드는 목차에서 원하는 번호를 골라요.\n예: /미니펫가이드 5",
+    rankUsage: "❗ 조회할 번호를 확인해주세요.\n사용법: /순위가이드 [1~12]\n예: /순위가이드 4\n📚 목차: /순위가이드",
+    rankMenu: "🏆 호이월드 순위 가이드\n━━━━━━━━━━━━\n1. 👑 종합순위·종합매력\n2. 🌐 서버순위·서버 내 순위\n3. 🌱 레벨·펫 친밀도\n4. 🐹 미니펫 매력·대전·컬렉션\n5. 🏰 길드순위\n6. 🎖️ 티어순위\n7. 👾 레이드 기록·기여도\n8. 🧸 인형순위\n9. 💞 팔로워·마음·뱃지\n10. ⚔️ 무쌍순위\n11. 🎁 순위 보상·지급 일정\n12. 👁️ 닉네임 순위 표시·숨김\n━━━━━━━━━━━━\n📖 조회: /순위가이드 [번호]\n예: /순위가이드 4\n📅 일정: /스케줄\n📚 전체 가이드: /가이드",
+    rank: [
+        "🏆 순위 가이드 · 1/12\n👑 종합순위·종합매력[ALLSEE]\n━━━━━━━━━━━━\n👑 조회: /종합순위 또는 ㅈㅈㅈ\n월드 종합순위와 서버 종합순위를\n차례대로 확인할 수 있어요.\n\n종합매력 계산\n캐슬매력 + 레이드매력 + 펫강화 단계 × 1,000\n\n예: 펫강화 222강의 기여분은 222,000이에요.\n캐슬·레이드에 이미 반영된 장비와 보너스를\n종합매력에 한 번 더 더하지 않아요.\n━━━━━━━━━━━━\n월드 개인 순위는 종합매력이 높은 순이에요.\n화면의 요약값은 억 단위 등으로 줄여 보일 수 있어요.\n정확한 비교는 순위 화면의 실제 수치를 확인해주세요.\n\n🎯 한 단계 위까지\n바로 윗순위를 추월하는 데 필요한 매력을 확인해요.\n1위는 2위보다 앞선 매력 차이를 확인해요.\n\n🎁 월드 1~150등에게 차등 보상이 있어요.\n상세 보상: /종합순위보상\n지급 안내: /순위가이드 11\n━━━━━━━━━━━━\n📚 목차: /순위가이드 · 전체: /가이드",
+        "🏆 순위 가이드 · 2/12\n🌐 서버순위·서버 내 순위[ALLSEE]\n━━━━━━━━━━━━\n🌐 서버 합산 순위: /서버순위\n👑 월드·내 서버 함께 보기: /종합순위\n\n🏰 서버 순위\n소속 유저 전원의 종합매력을 더한 순위예요.\n\n👤 서버 내 개인 순위\n내 소속 서버의 유저끼리 종합매력을 비교해요.\n\n🌍 월드 개인 순위\n전체 유저와 비교한 내 순위예요.\n세 순위는 집계 대상이 달라 서로 다를 수 있어요.\n━━━━━━━━━━━━\n서버 소속은 현재 명령어를 입력한 채팅방이 아니라\n계정에 등록된 소속 서버를 기준으로 해요.\n\n서버 내 개인 명단은 상위 10명까지 보여요.\n10등 밖이어도 상단에서 내 실제 순위를 확인해요.\n서버 합산에는 TOP 10 밖의 유저도 포함돼요.\n\n서버 순위와 서버 내 개인 순위에\n별도 보상을 새로 지급하는 기능은 아니에요.\n월드 종합순위 보상과 구분해주세요.\n━━━━━━━━━━━━\n📚 목차: /순위가이드 · 전체: /가이드",
+        "🏆 순위 가이드 · 3/12\n🌱 레벨·펫 친밀도[ALLSEE]\n━━━━━━━━━━━━\n🌱 모험가 레벨: /레벨순위\n🐾 펫 친밀도: /펫친밀도순위\n\n🌱 레벨순위\n모험가 레벨이 높은 순으로 비교해요.\n같은 레벨이면 현재 EXP가 높은 유저가 앞서요.\n레벨과 EXP가 모두 같으면 공동 순위예요.\n예: 1위·1위·3위\n\n공개 명단은 상위 50명까지 보여요.\n목록 밖이어도 상단에서 내 순위를 확인할 수 있어요.\n━━━━━━━━━━━━\n🐾 펫 친밀도순위\n펫 친밀도를 기준으로 확인하는 순위예요.\n모험가 레벨·종합매력과는 다른 성장 정보예요.\n\n/펫정보에서 이름 줄의 순위는 종합매력 순위,\n친밀도 줄의 순위는 펫 친밀도 순위예요.\n\n📖 펫정보 읽기: /펫정보가이드 1\n👑 종합매력 안내: /순위가이드 1\n━━━━━━━━━━━━\n📚 목차: /순위가이드 · 전체: /가이드",
+        "🏆 순위 가이드 · 4/12\n🐹 미니펫 매력·대전·컬렉션[ALLSEE]\n━━━━━━━━━━━━\n🐹 미니펫은 무엇을 비교하느냐에 따라\n순위 명령어가 달라요.\n\n👑 대표 매력: /미니펫순위\n대표로 장착한 미니펫의 매력을 비교해요.\n\n💞 종합매력 반영값: /미니펫종합순위\n대표 100%와 보조 50%의 반영값을 사용해요.\n캐슬과 레이드에 각각 반영되는 값을 합산해요.\n가방 상위 5마리를 더하는 방식이 아니에요.\n\n⚔️ 다승: /미니펫대전순위\n미니펫대전 승리 기록을 비교해요.\n\n📊 승률: /미니펫승률순위\n미니펫대전 승률을 비교해요.\n승리 횟수가 많다고 승률 순위도 같은 것은 아니에요.\n\n💫 컬렉션: /미니펫컬렉션순위\n컬렉션 단계가 높은 순으로 비교해요.\n단계가 같으면 해당 단계의 등록 개수가 많은 순이에요.\n━━━━━━━━━━━━\n내 대표·보조와 대전 기록: /미니펫정보\n컬렉션 진행: /미니펫컬렉션\n전체 이용 안내: /미니펫가이드\n일일 연금 안내: /미니펫가이드 11\n\n각 순위 화면의 이름과 집계 기준을 구분해주세요.\n순위 조회 자체로 연금이나 보상이 지급되지는 않아요.\n━━━━━━━━━━━━\n📚 목차: /순위가이드 · 전체: /가이드",
+        "🏆 순위 가이드 · 5/12\n🏰 길드순위[ALLSEE]\n━━━━━━━━━━━━\n🏰 조회: /길드순위\n전체 길드의 순위와 현재 현황을 확인해요.\n\n내 길드의 정보는 /길드정보에서 확인할 수 있어요.\n서버순위는 서버끼리, 길드순위는 길드끼리 비교해요.\n소속 서버의 순위와 내 길드의 순위는 별개예요.\n━━━━━━━━━━━━\n🎁 길드순위 보상\n1~20위 길드의 소속 유저 개인에게 지급돼요.\n보상 아이템은 펫스윗홈인테리어샵🖼️이며\n길드 순위에 따라 수량이 달라요.\n\n보상은 길드원 각자의 가방에 들어가요.\n길드창고·길드자금에 지급되는 보상과 구분해주세요.\n지급 결과와 내 가방을 함께 확인해주세요.\n\n📅 지급 일정: /스케줄\n🎁 순위 보상 안내: /순위가이드 11\n⚔️ 길드전쟁 이용: /길드전쟁가이드\n━━━━━━━━━━━━\n📚 목차: /순위가이드 · 전체: /가이드",
+        "🏆 순위 가이드 · 6/12\n🎖️ 티어순위[ALLSEE]\n━━━━━━━━━━━━\n🎖️ 조회: /티어순위\n현재 티어 기준의 순위를 확인해요.\n\n티어순위는 모험가 레벨순위나 종합매력순위와\n서로 다른 순위예요.\n━━━━━━━━━━━━\n🎁 티어순위 보상\n(/티어순위) 를 기준으로 1등-10등 보상됩니다.\n대상자가 10명보다 적으면 실제 순위까지만 지급돼요.\n\n순위별 수량은 실제 지급 안내에서 확인해주세요.\n\n📙 펫스킬북 조합\n펫스킬북 조각 10개로 펫스킬북 1개를 만들어요.\n조합 명령: /펫스킬북조합\n완성한 스킬북 사용: /펫스킬오픈\n\n순위·가이드 조회만으로 조각이 소모되지는 않아요.\n📅 지급 일정: /스케줄\n🎁 지급 안내: /순위가이드 11\n━━━━━━━━━━━━\n📚 목차: /순위가이드 · 전체: /가이드",
+        "🏆 순위 가이드 · 7/12\n👾 레이드 기록·기여도[ALLSEE]\n━━━━━━━━━━━━\n👾 내 기록: /레이드순위\n🏰 소속 서버 기록: /서버레이드순위\n\n📊 누적 기록\n개인 데미지·기여도·개인 순위는\n소속 서버의 누적 기록 기준이에요.\n\n기여도 = 내 누적 데미지 ÷ 서버 누적 데미지 × 100\n내 순위도 같은 집계 대상의 누적 데미지로 비교해요.\n━━━━━━━━━━━━\n📋 최근 참가 기록\n참가 일시·참가 서버·해당 회차 서버 순위와 보상은\n가장 최근에 참가한 회차 기준이에요.\n\n누적 순위와 최근 한 회차의 결과는 구분해주세요.\n누적 데미지에 보상 비율을 곱해서\n최근 회차 보상을 다시 계산하지 않아요.\n\n🏰 /서버레이드순위\n현재 소속 서버의 누적 현황과\n그 서버 참가자들의 누적 기여도 순위를 확인해요.\n서버 종합매력 합산을 보는 /서버순위와는 달라요.\n\n참가 기록이 없으면 기록 없음으로 표시돼요.\n진행 중인 회차의 결과·보상은 아직 확정되지 않았어요.\n📅 개최 안내: /스케줄\n👾 현재 진행: /서버대전\n━━━━━━━━━━━━\n📚 목차: /순위가이드 · 전체: /가이드",
+        "🏆 순위 가이드 · 8/12\n🧸 인형순위[ALLSEE]\n━━━━━━━━━━━━\n🧸 조회: /인형순위\n계정마다 대표 인형 1종을 골라 비교해요.\n\n비교 순서\n1. 인형 등급이 높은 순\n2. 같으면 개인 최고 크기가 큰 순\n3. 같으면 해당 인형 획득 횟수가 많은 순\n\n수집한 인형의 종류 수나 종합매력 순위가 아니에요.\n스페셜도 소속 등급으로 비교하며,\n스페셜이라는 이유로 순위가 더 오르지는 않아요.\n━━━━━━━━━━━━\n공개 명단: 전체 10등까지\n내 순위: 1~100등은 정확한 등수 표시\n100등 밖: ‘100등 밖’ 표시\n인형을 얻은 적이 없으면 ‘미참여’ 표시\n\n공동 등수·기간 초기화·별도 순위 보상은 없어요.\n📖 인형 이용 안내: /인형가이드\n🏆 대표 인형 상세 안내: /인형가이드 11\n━━━━━━━━━━━━\n📚 목차: /순위가이드 · 전체: /가이드",
+        "🏆 순위 가이드 · 9/12\n💞 팔로워·마음·뱃지[ALLSEE]\n━━━━━━━━━━━━\n🐾 /팔로워순위\n현재 나를 팔로우하는 유효 유저 수를 비교해요.\n같은 유저는 한 명으로 세며, 팔로우를 취소했거나\n탈퇴·삭제된 유저는 제외돼요.\n\n💞 /마음순위\n다른 유저에게 받은 마음표현 4종을 합산해요.\n귀여워🐾 + 멋져요✨ + 응원해⭐ + 사랑해💖\n좋아홈·방문자·팔로워 수나\n내가 다른 유저에게 보낸 마음은 포함하지 않아요.\n\n🏅 /뱃지순위\n펫하우스에서 획득한 서로 다른 뱃지 수를 비교해요.\n같은 뱃지는 한 번만 세고, 미획득 뱃지는 제외해요.\n대표 설정 여부와 관계없이 보유 뱃지를 집계해요.\n━━━━━━━━━━━━\n세 순위 모두 점수가 1 이상인 유저를 대상으로\n최대 100명까지 표시해요.\n점수가 같으면 원본 이름순으로 순서를 정해요.\n공동 순위 대신 순서대로 등수가 매겨져요.\n\n조회 시점의 기록을 확인하는 순위이며,\n별도의 일일 순위 보상은 없어요.\n━━━━━━━━━━━━\n📚 목차: /순위가이드 · 전체: /가이드",
+        "🏆 순위 가이드 · 10/12\n⚔️ 무쌍순위[ALLSEE]\n━━━━━━━━━━━━\n⚔️ 조회: /무쌍순위\n펫무쌍 대회의 누적 우승 횟수를 확인해요.\n\n우승이 확정되면 누적 우승 횟수가 1회 늘어요.\n누적 횟수가 많은 순으로 상위 10명을 보여줘요.\n같은 횟수라면 최근에 우승한 유저가 앞서요.\n━━━━━━━━━━━━\n🚩 현재 무쌍 칭호\n현재 칭호 보유자와 남은 시간을 함께 확인해요.\n[무쌍⚔️] 칭호는 우승 후 24시간 적용돼요.\n\n칭호가 끝나도 누적 우승 기록은 사라지지 않아요.\n닉네임을 바꿔도 계정의 기록은 유지돼요.\n누적 순위 1위와 현재 칭호 보유자는 다를 수 있어요.\n\n과거 기록이 없다면 우승 횟수를 임의로 복원하지 않아요.\n📅 대회 일정·참여 안내: /스케줄\n━━━━━━━━━━━━\n📚 목차: /순위가이드 · 전체: /가이드",
+        "🏆 순위 가이드 · 11/12\n🎁 순위 보상·지급 일정[ALLSEE]\n━━━━━━━━━━━━\n순위를 조회하는 것과 보상을 받는 것은 별개예요.\n모든 순위에 일일 보상이 있는 것은 아니에요.\n\n👑 종합순위\n월드 1~150등에게 차등 지급해요.\n상세 보상: /종합순위보상\n\n🐹 미니펫 연금\n1~200등 대상의 일일 보상이에요.\n보상은 펫 강화석⭐이며 순위에 따라 수량이 달라요.\n미니펫 강화석💫과 구분해주세요.\n자세한 안내: /미니펫가이드 11\n\n🏰 길드순위\n1~20위 길드의 소속 유저 개인에게\n펫스윗홈인테리어샵🖼️을 차등 지급해요.\n\n🎖️ 티어순위\n1~10등에게 순위별 보상이 지급돼요.\n보상 구성: /순위가이드 6\n━━━━━━━━━━━━\n📅 예정 시각·운영 안내: /스케줄\n✅ 금일 지급 현황: /패스목록\n\n예정 시각과 실제 지급 완료 시각은 다를 수 있어요.\n운영자가 통합 지급할 수 있으며,\n같은 날 이미 지급된 동일 보상은 중복 지급하지 않아요.\n순위·스케줄·가이드 조회만으로 보상이 지급되지는 않아요.\n\n기존 시간제 길드영지전의 영지포인트 순위보상은\n해당 콘텐츠 휴식 기간에 지급이 중단돼요.\n현재 길드전쟁의 전투 보상과 구분해주세요.\n━━━━━━━━━━━━\n📚 목차: /순위가이드 · 전체: /가이드",
+        "🏆 순위 가이드 · 12/12\n👁️ 닉네임 순위 표시·숨김[ALLSEE]\n━━━━━━━━━━━━\n👁️ 설정 명령: /순위감추기\n입력할 때마다 표시 ↔ 숨김으로 바뀌어요.\n\n월드 종합순위 1~100등은\n닉네임 앞에 [N등]을 표시할 수 있어요.\n100등 밖이어도 표시 설정을 미리 바꿀 수 있어요.\n다시 100등 안에 들면 저장된 설정을 따라요.\n━━━━━━━━━━━━\n숨기는 것은 닉네임 앞의 [N등] 표시예요.\n실제 순위·종합매력·랭킹 명단은 그대로 유지돼요.\n[무쌍⚔️] 칭호도 숨겨지지 않아요.\n닉네임 변경이나 재접속 후에도 설정은 유지돼요.\n\n표시 예\n[무쌍⚔️][10등][아이디]\n\n순위 표시를 숨긴 예\n[무쌍⚔️][아이디]\n\n닉네임 표시 대상 1~100등과\n종합순위 보상 대상 1~150등은 서로 달라요.\n가이드를 읽는 것만으로 표시 설정이 바뀌지는 않아요.\n━━━━━━━━━━━━\n📚 목차: /순위가이드 · 전체: /가이드"
+    ],
     marble: [
         "🎲 마블 가이드\n━━━━━━━━━━━━\n1. 👥 참가·모집\n2. 🎟️ 이용 횟수·이용권\n3. 💰 참가비·상금\n4. 🪙 골드·시작 보정\n5. 🎲 차례·행동·단축키\n6. 🗺️ 진행 화면·게임판\n7. 🏠 구매·건설·통행료\n8. 🤝 상대 땅 인수\n9. ✨ 특별한 칸\n10. 💥 파산·종료·순위\n11. ⚠️ 취소·중단·일일 초기화\n12. 👑 길드 운영·명령어\n━━━━━━━━━━━━\n📖 조회: /마블가이드 [번호]\n예시: /마블가이드 8\n📚 전체 가이드: /가이드",
         "🎲 마블 가이드\n【1. 👥 참가·모집】[ALLSEE]\n━━━━━━━━━━━━\n같은 길드원 4명이 땅을 사고\n통행료를 받으며 경쟁하는 게임이에요.\n\n👑 모집 시작\n• 길드마스터·부길드마스터가 모집할 수 있어요.\n👉 /마블시작\n\n✅ 참가 준비\n• 같은 길드원 4명이 준비하고 참가 조건을 충족하면 자동으로 시작돼요.\n👉 /마블준비\n\n• 모집을 연 사람도 참가하려면 직접 준비해야 해요.\n• 길드마스터·부길드마스터가 반드시 참가할 필요는 없어요.\n• 경기는 모집을 시작한 방에서 진행해요.\n• 같은 길드의 모집·경기는 한 번에 하나만 진행해요.\n• 보이스룸을 이용하며 함께 즐겨도 괜찮아요.\n\n🧭 참가비·상금·진행 상태 확인\n👉 /길드마블\n━━━━━━━━━━━━\n📚 목차: /마블가이드 · 전체: /가이드",
@@ -1061,6 +1077,7 @@ var responseQueue = []; // 데이터 대신 원래 입력과 접수 정보만 �
 var responseQueueRunning = false;
 var responseQueueWorker = null; // 살아 있는 작업자를 중복 시작하지 않기 위한 실제 스레드
 var responseQueueActiveState = new java.util.concurrent.atomic.AtomicReference(); // 관리자 조회용 현재 작업의 작은 불변 원문
+var responseQueueFullCount = new java.util.concurrent.atomic.AtomicLong(); // 큐가 가득 차 실행하지 않은 요청 수
 var responseQueueExpiredCount = new java.util.concurrent.atomic.AtomicLong(); // 현재 실행 중 대기 만료로 건너뛴 요청 수
 var responseQueueLastCompletedState = new java.util.concurrent.atomic.AtomicReference(); // 직전 MQ 작업의 시간 진단만 메모리에 보관
 var mainDiagnosticNoticeSending = new java.util.concurrent.atomic.AtomicBoolean(false);
@@ -3190,6 +3207,7 @@ blockedNicknameTerms: [
         promotionGrade: "창조"
     },
     petExplore: { // 펫탐험 설정
+        startNoticeWaitMs: 5000, // 기존 출발 5초 전 공지와 동일한 대기 시간
         rework: { mineCount: 2, commonCount: 1, regionKeys: ["1", "2", "4", "5", "8", "9"], icons: ["⭐️", "🐾", "🗿", "🐓", "💎", "📙"], historyLimit: 5, commonItem: "1억포인트상자🪙(/포인트상자오픈)" },
         boostItemNames: ["탐험확률UP🗻(50%)", "탐험확률UP🗻(40%)", "탐험확률UP🗻(30%)", "탐험확률UP🗻(20%)", "탐험확률UP🗻(10%)"], // 확률UP 아이템 후보(높은 것부터)
         experienceRewards: {
@@ -4277,8 +4295,12 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
         if (!isExcludedRequestMonitoring(room, getServerRaidAdmissionCommand(msg), false) && isRapidUserRequest(sender)) {
             rateRejected = true;
             floodInfo = getUserRequestInfo(sender);
-        } else if (!directRequest && responseQueue.length >= GLOBAL_CONFIG.commandQueue.capacity) rejected = true;
-        else if (!directRequest) {
+        } else if (!directRequest && responseQueue.length >= GLOBAL_CONFIG.commandQueue.capacity) {
+            responseQueueFullCount.incrementAndGet();
+            rejected = true;
+        } else if (!directRequest) {
+            request.queueAhead = responseQueue.length;
+            request.queuedBehind = responseQueueActiveState.get(); // 접수 당시 실행 중이던 명령과 단계만 보존
             responseQueue.push(request);
             admitted = true;
         }
@@ -5537,6 +5559,13 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
             return;
         }
         if (msg === "/가이드") { replier.reply(HOI_GUIDE_COPY.portal); return; }
+        if (/^\/순위가이드(?:\s|$)/.test(msg)) {
+            var rankGuidePage = /^\/순위가이드[^\S\r\n]+([1-9]|1[0-2])$/.exec(msg); // 목차에 있는 번호 하나만 허용
+            var rankGuideText = msg === "/순위가이드" ? HOI_GUIDE_COPY.rankMenu : rankGuidePage ?
+                HOI_GUIDE_COPY.rank[Number(rankGuidePage[1]) - 1].replace("[ALLSEE]", allsee) : HOI_GUIDE_COPY.rankUsage;
+            replier.reply(rankGuideText);
+            return;
+        }
         if (/^\/홈뱃지큐브가이드(?:\s|$)/.test(msg)) {
             var homeGuideNick = data.member[sender] ? checkRank(data, null, territoryEntryGuildData, sender, true) : sender;
             var homeGuideHead = (isHoiPassPremiumActive(data, sender) ? GLOBAL_CONFIG.monsterSlot.premiumHeader : "") + "[" + homeGuideNick + "] 님\n";
@@ -10232,7 +10261,11 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         message += "\n\n뿌우📯 뿌우📯 뿌우📯 뿌우📯 뿌우우~📯";
                         // message += "\n[[❌명령어를 절대 입력하지 말아주세요❌]]";
                         noticeMsg(message);
-                        java.lang.Thread.sleep(10000);
+                        updateResponseQueueStage(request, "펫탐험 출발 대기");
+                        var petExploreWaitStartedAt = Date.now(); // 출발 예고 대기와 정산 작업을 구분
+                        java.lang.Thread.sleep(GLOBAL_CONFIG.petExplore.startNoticeWaitMs);
+                        addResponseTiming("펫탐험 출발 대기", petExploreWaitStartedAt);
+                        updateResponseQueueStage(request, "펫탐험 정산");
                     }
 
                     // 출발 시 실제 참가자의 일일 탐험 횟수를 반영한다.
@@ -33193,10 +33226,12 @@ function writeMemberSplitSlot(path, text) {
     if (transaction && transaction.failed) throw new Error("Data save transaction already failed");
     if (transaction && !entry) {
         var existed = new java.io.File(path).exists();
-        entry = { path: path, snapshotText: null, snapshotPath: existed ? createTransactionFileSnapshot(path) : null, created: !existed, saved: false };
+        var retainOriginal = existed && /^(member_back2?|(serverRaidData|memberOperationLogs)(_next|_back2?)?)\.json$/.test(String(new java.io.File(path).getName())); // 큰 회원 백업·분리 파일만 원본 이동으로 사본 비용 절감
+        entry = { path: path, snapshotText: null, snapshotPath: existed && !retainOriginal ? createTransactionFileSnapshot(path) : null, snapshotOnPublish: retainOriginal, created: !existed, saved: false };
         transaction.entries[path] = entry;
         transaction.order.push(path);
     }
+    // 교체 직전 원본은 rollback 이름으로 보존하고 게시 후 명령 사본으로 이동한다.
     writeVerifiedJsonFile(path, text, true);
     if (entry) entry.saved = true;
 }
@@ -33804,6 +33839,8 @@ function finishMainDiagnostic(request, ctx, flowStartedAt) {
             verifiedWriteMs: request.verifiedWriteMs, replyMs: request.replyMs, noticeMs: request.noticeMs,
             error: request.diagnosticError ? String(request.diagnosticError).substring(0, config.maxErrorChars) : null, stack: request.diagnosticStack || null,
             timings: request.responseTimingRows || [], featureTimings: request.diagnosticFeatureRows || [], writes: request.diagnosticWrites || [], notices: request.diagnosticNotices || [], debug: request.diagnosticDebug || [],
+            queueAhead: request.queueAhead, queuedBehind: request.queuedBehind == null ? null : String(request.queuedBehind),
+            queueFullCount: responseQueueFullCount.get(), queueExpiredCount: responseQueueExpiredCount.get(),
             observedOwner: request.observedLockOwner, flowLockAtEntry: request.flowLockAtEntry, dataLockAtEntry: request.dataLockAtEntry,
             flowLock: String(commandDataFlowLock), dataLock: String(dataTransactionLock) });
     } catch (diagnosticError) {} // 상세 진단 오류는 게임 결과와 롤백에 영향을 주지 않음
@@ -33904,8 +33941,10 @@ function writeVerifiedJsonFile(path, jsonText, skipManagedBackup, verifiedMember
 
     var writeRequest = commandContextThreadLocal.get();
     writeRequest = writeRequest && writeRequest.diagnosticRequest;
-    var writeStartedAt = writeRequest ? Date.now() : null;
+    var outerWrite = writeRequest && !writeRequest.verifiedWriteInProgress; // 중첩된 백업 시간은 바깥 저장에 이미 포함
+    var writeStartedAt = outerWrite ? Date.now() : null;
     lock.lock();
+    if (outerWrite) writeRequest.verifiedWriteInProgress = true;
     try {
         // 현재 객체형 호출도 기존 내장 JSON 직렬화·원문 검증 경로로 처리한다.
         if (jsonText === null || typeof jsonText === "object" || typeof jsonText === "number" || typeof jsonText === "boolean") {
@@ -33998,10 +34037,20 @@ function writeVerifiedJsonFile(path, jsonText, skipManagedBackup, verifiedMember
                 if (secondaryManagedBackupPath) writeVerifiedJsonFile(secondaryManagedBackupPath, jsonText, true);
             }
         }
+        var snapshotTransaction = getDataSaveTransaction();
+        var snapshotEntry = snapshotTransaction && !snapshotTransaction.rollingBack && snapshotTransaction.entries[path];
+        var snapshotOnPublish = snapshotEntry && snapshotEntry.snapshotOnPublish && !snapshotEntry.saved;
+        if (snapshotOnPublish && !targetFile.exists()) throw new Error("Transaction snapshot original missing: " + path);
         writeStage = "original-to-rollback";
         if (targetFile.exists() && !targetFile.renameTo(rollbackFile)) {
-            throw new Error("Current JSON file backup failed: " + path);
+            try { renameRetry = getJsonWriteDiagnostic(path, writeStage, "renameTo returned false"); } catch (diagnosticError) {}
+            // 원본과 검증 임시 파일이 남고 목적지가 비어 있을 때만 같은 이름 교체를 한 번 재시도한다.
+            var canRetryBackup = targetFile.exists() && !rollbackFile.exists() && tempFile.exists() && String(FileStream.read(tempFile.getPath(), "utf-8")) === jsonText;
+            if (canRetryBackup) parseManagedJsonContent(FileStream.read(path, "utf-8"), path);
+            if (!canRetryBackup || !targetFile.renameTo(rollbackFile)) throw new Error("Current JSON file backup failed: " + path);
+            if (renameRetry) renameRetry.retried = true;
         }
+        if (snapshotOnPublish) snapshotEntry.snapshotPath = rollbackFile.getPath();
         writeStage = "temp-to-original";
         if (!tempFile.renameTo(targetFile)) {
             try { renameRetry = getJsonWriteDiagnostic(path, writeStage, "renameTo returned false"); } catch (diagnosticError) {}
@@ -34010,10 +34059,19 @@ function writeVerifiedJsonFile(path, jsonText, skipManagedBackup, verifiedMember
             if (!canRetryRename || !tempFile.renameTo(targetFile)) throw new Error("Verified JSON file replace failed: " + path);
             if (renameRetry) renameRetry.retried = true;
         }
-        if (typeof serverRaidNoticeMemberRevisions !== "undefined" && path === resolveActiveDataPath(filePath)) serverRaidNoticeMemberRevisions[path] = (serverRaidNoticeMemberRevisions[path] || 0) + 1;
-        if (/^adventureGemAccount_[a-f0-9]{64}\.json$/.test(String(targetFile.getName()))) java.lang.System.setProperty(GLOBAL_CONFIG.adventureGem.revisionPrefix + path, String(java.util.UUID.randomUUID()));
         var publishedTransaction = getDataSaveTransaction();
         if (publishedTransaction && !publishedTransaction.rollingBack && publishedTransaction.entries[path]) publishedTransaction.entries[path].saved = true; // 교체 직후 등록해 후속 정리 실패도 원본 복구 대상에 포함
+        if (snapshotOnPublish) {
+            // 사본 복사·재읽기·fsync 대신 같은 폴더의 기존 원본을 이동해 명령 실패 시 복구한다.
+            writeStage = "retain-transaction-original";
+            var snapshotPath = resolveActiveDataPath(DATA_ROOT_PATH + GLOBAL_CONFIG.storage.transactionPrefix + String(java.util.UUID.randomUUID()));
+            var snapshotFile = new java.io.File(snapshotPath);
+            if (snapshotFile.exists() || !rollbackFile.renameTo(snapshotFile)) throw new Error("Transaction original retention failed: " + path);
+            snapshotEntry.snapshotPath = snapshotPath;
+            snapshotTransaction.temporaryFiles.push(snapshotPath);
+        }
+        if (typeof serverRaidNoticeMemberRevisions !== "undefined" && path === resolveActiveDataPath(filePath)) serverRaidNoticeMemberRevisions[path] = (serverRaidNoticeMemberRevisions[path] || 0) + 1;
+        if (/^adventureGemAccount_[a-f0-9]{64}\.json$/.test(String(targetFile.getName()))) java.lang.System.setProperty(GLOBAL_CONFIG.adventureGem.revisionPrefix + path, String(java.util.UUID.randomUUID()));
         if (raidAdmissionState !== null) serverRaidAdmissionStates.put(String(path), raidAdmissionState);
         if (rollbackFile.exists() && !rollbackFile.delete()) {
             try { debuggerLog("[WARN : JSON rollback cleanup] " + rollbackFile.getPath()); } catch (cleanupLogError) {} // 완료된 저장은 로그 전송 실패로 취소하지 않음
@@ -34042,7 +34100,10 @@ function writeVerifiedJsonFile(path, jsonText, skipManagedBackup, verifiedMember
         }
         finally {
             lock.unlock();
-            recordMainRequestDuration(writeRequest, "verifiedWriteMs", writeStartedAt);
+            if (outerWrite) {
+                writeRequest.verifiedWriteInProgress = false;
+                recordMainRequestDuration(writeRequest, "verifiedWriteMs", writeStartedAt);
+            }
             if (renameRetry) recordJsonWriteDiagnostic(renameRetry);
             if (writeFailure) recordJsonWriteDiagnostic(writeFailure);
         }
