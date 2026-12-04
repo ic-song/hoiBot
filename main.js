@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "2.944"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "2.946"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -18061,11 +18061,15 @@ replier.reply(
 
                                 var questRewardResult = claimQuestReward(data, petData, guildData, petSkillData, sender);
                                 if (questRewardResult.message) {
-                                    resultMsg += "\n━━━━━━━━━━━━━━━\n";
-                                    resultMsg += "\n\n" + (resultMsg.indexOf(allsee) === -1 ? questRewardResult.detailMessage : questRewardResult.detailMessage.replace(allsee, ""));
+                                    if (questRewardResult.summary) {
+                                        resultMsg = questRewardResult.summary + "\n\n" + buildQuestRewardFold(questRewardResult.detailMessage) +
+                                            "\n\n━━━━━━━━━━━━━━━\n" + resultMsg.split(allsee).join("");
+                                    } else {
+                                        resultMsg += "\n━━━━━━━━━━━━━━━\n\n\n" + questRewardResult.detailMessage;
+                                    }
                                     saveJsonFile(data, filePath);
                                 }
-                                replier.reply(cleanupQuestHeader + "\n" + (questRewardResult.summary ? questRewardResult.summary + "\n\n" : "") + resultMsg.trim());
+                                replier.reply(cleanupQuestHeader + "\n" + resultMsg.trim());
                                 if (questRewardResult.boosterDepletionMessage) replier.reply(questRewardResult.boosterDepletionMessage);
                                 if (questRewardResult.dailyClaimed && hasPetSkill(petSkillData, sender, "일일루틴")) {
                                     // 일일루틴B등급: 추가 포인트 지급 (1억 포인트)
@@ -47984,7 +47988,10 @@ function runSantaGiftCommand(command, data, petData, guildData, sender, replier)
     var state = getSantaGiftStatus(data), item = GLOBAL_CONFIG.santaGift.itemName;
     var header = buildQuestRankHeader(data, petData, guildData, sender) + "\n";
     if (command === "/산타시작") {
-        if (state === "closing") return;
+        if (state === "closing") {
+            replier.reply(header + "🎁 산타 상자 회수가 아직 끝나지 않았어요.\n/산타종료를 다시 입력해 주세요.");
+            return;
+        }
         if (state !== "active") {
             data.santaGiftStatus = "active";
             saveJsonFile(data, filePath);
@@ -48058,6 +48065,11 @@ function buildClaimedQuestRewardDetail(title, experience, items) {
         lines.push("· " + getQuestRewardItemLabel(item) + " ×" + numberWithCommas(items[i][1]) + (link < 0 ? "" : " " + item.substring(link)));
     }
     return lines.join("\n");
+}
+
+// 수동·정리·자동 일퀘의 상세 제목 직후에 동일한 전체보기 표식을 붙이는 함수
+function buildQuestRewardFold(detail) {
+    return "【📦 보상·경험치 상세 보기】" + allsee + "\n" + detail.split(allsee).join("");
 }
 
 // 일일·주간·패스의 미수령 보상을 기존 완료 조건에 따라 한 번 지급하는 함수
@@ -48171,7 +48183,7 @@ function claimQuestReward(data, petData, guildData, petSkillData, sender) {
     if (questSummaries.length && questExperience.every(function (result) { return result.boosterResult.extraExperience === 0; })) {
         questSummaries.push("✨ 가호 미적용 · 적용 시 경험치 3배");
     }
-    var detailMessage = questDetails.length ? "【📦 보상·경험치 상세 보기】" + allsee + "\n━━━━━━━━━━━━\n" + questDetails.join("\n\n") : "";
+    var detailMessage = questDetails.length ? "━━━━━━━━━━━━\n" + questDetails.join("\n\n") : "";
     if (messages.length) detailMessage += (detailMessage ? "\n\n" : "") + messages.join("\n\n");
     var summary = questSummaries.join("\n");
     return {
@@ -48185,7 +48197,7 @@ function claimQuestReward(data, petData, guildData, petSkillData, sender) {
         boosterDepletionMessage: boosterDepletionMessage,
         summary: summary,
         detailMessage: detailMessage,
-        message: summary ? summary + "\n\n" + detailMessage : detailMessage
+        message: summary ? summary + "\n\n" + buildQuestRewardFold(detailMessage) : detailMessage
     };
 }
 
@@ -48598,8 +48610,11 @@ function buildAutoDailyQuestMessage(sender, before, after, rewardResult, capture
     var hasAutoDailyLevelUpPoint = rewardResult && rewardResult.autoDailyLevelUpPointReward > 0;
     if (hasAutoDailyLevelUpPoint) lines.push("🌟 레벨업 포인트: 🅟" + numberWithCommas(rewardResult.autoDailyLevelUpPointReward) + " (" + numberWithCommas(rewardResult.autoDailyLevelUpCount) + "회)");
     lines.push("🤑 총 포인트 변동: 🅟" + numberWithCommas(pointDelta));
-    if (rewardResult && rewardResult.summary) lines.push(rewardResult.summary);
-    lines.push((hasAutoDailyLevelUpPoint ? "└ 레벨업 포인트 포함" : "") + allsee);
+    var hasQuestRewardFold = !!(rewardResult && rewardResult.summary);
+    if (hasQuestRewardFold) {
+        if (hasAutoDailyLevelUpPoint) lines.push("└ 레벨업 포인트 포함");
+        lines.push(rewardResult.summary, "", buildQuestRewardFold(rewardResult.detailMessage));
+    } else lines.push((hasAutoDailyLevelUpPoint ? "└ 레벨업 포인트 포함" : "") + allsee);
     lines.push("━━━━━━━━━━━━");
     lines.push("😈 시련의탑");
     lines.push("- " + numberWithCommas(before.towerFloor) + "층 → " + numberWithCommas(after.towerFloor) + "층 도전");
@@ -48619,7 +48634,7 @@ function buildAutoDailyQuestMessage(sender, before, after, rewardResult, capture
     lines.push(formatAutoDailyPetSkillActivationLines(capturedMessages));
     lines.push("━━━━━━━━━━━━");
     if (rewardResult && rewardResult.message) {
-        lines.push((rewardResult.detailMessage || rewardResult.message).replace(allsee, ""));
+        if (!hasQuestRewardFold) lines.push((rewardResult.detailMessage || rewardResult.message).split(allsee).join(""));
     } else if (!status.isComplete) {
         lines.push("⏳ 일일퀘스트 미완료");
         lines.push("- 시련탑😈[" + status.towerUsed + "/" + status.towerGoal + "]");
