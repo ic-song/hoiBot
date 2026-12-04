@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "2.937"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "2.944"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -832,10 +832,10 @@ const room5 = "호이월드 커뮤니티[티어 킹 이상 입장가능]";
 const room6 = "💜3040대친목 반말방🐻 24시 보이스룸💜";
 const room7 = "2030 반말방 | 우리는 청춘이라는 별 아래서✨";
 const room8 = "공성전";
-const room11 = "🎇3040, 도파민 디스코팡팡🎇";
+const room11 = "🖤3040대 친목 반말방🔥보이스룸 도파민🔥";
 const room12 = "🎀30대,주파수가 맞는 사이🌙,보룸 수다 벙 반말";
 const room14 = "🐶30대 반말방💞친목🐩봇,보룸,수다,벙🎤";
-const room15 = "🚨 30대 반말방｜도파민 폭주구역 💣🔥";
+const room15 = "🚨 30대 반말방｜30대 도파민 폭주구역 💣🔥";
 const room16 = "🍋 2030｜초면인데 반말 좀 할게 | 수다ㆍ보이스룸";
 const room90 = "호이월드 GM 관리자방";
 const room91 = "통합스텝";
@@ -1295,6 +1295,18 @@ const GLOBAL_CONFIG = {
         {"id":99,"title":"🪙 가벼워진 동전 상자","difficulty":"보통","pages":["[채크랭크] 님의 호월 추리소설 🔎\n🪙 가벼워진 동전 상자 (보통) · 1/2\n━━━━━━━━━━━━\n[채크랭크] 님이 같은 무게의 동전 상자 세 개를 포장했는데, 확인해 보니 한 개만 원래 상자 대신 가벼운 소품 상자로 바뀌어 있었다.\n\n🐱 호월이: “난 빨간 상자만 들었어.”\n🐾 호동이: “난 파란 상자만 들었어.”\n💕 봄봄이: “전 노란 상자만 옮겼어요.”\n\n👉 다음 페이지: /추리소설 또는 ㅊㄹ","[채크랭크] 님의 호월 추리소설 🔎\n🪙 가벼워진 동전 상자 (보통) · 2/2\n━━━━━━━━━━━━\n🔍 발견된 단서\n① 정상 동전 상자는 모두 2.0kg이고, 바꿔 놓은 빈 소품 상자는 0.8kg이다.\n② 저울 기록에는 빨간 상자 2.0kg, 파란 상자 0.8kg, 노란 상자 2.0kg으로 남았고, 포장 영상에는 각자가 자신이 말한 색의 상자 하나만 단독으로 다루는 모습이 남았다.\n\n🕵️ 범인은 누구일까?\n1. 🐱 호월이\n2. 🐾 호동이\n3. 💕 봄봄이\n\n👉 범인 선택: /추리선택 번호\n🎁 정답 보상: 1억 포인트\n📅 내일 /추리소설 또는 ㅊㄹ 입력 시\n정답 확인 및 보상 수령!"],"answer":2,"explanation":"실측 결과 파란 상자만 정상 무게 2.0kg보다 가벼운 0.8kg이었다. 색깔별 상자에 혼자 접근한 사람을 영상과 대조하면 파란 상자를 맡은 호동이만 바꿔치기할 수 있었다.","ending":"호동이는 실수로 빈 소품 상자를 파란 상자와 바꿔 놓았다고 인정했다."},
         {"id":100,"title":"🍀 마지막 행운의 카드","difficulty":"보통","pages":["[채크랭크] 님의 호월 추리소설 🔎\n🍀 마지막 행운의 카드 (보통) · 1/2\n━━━━━━━━━━━━\n[채크랭크] 님의 행사 카드가 책상 서랍에서 없어졌다.\n\n🐱 호월이: “난 초록 카드를 만졌어.”\n🐾 호동이: “난 빨간 카드만 만졌어.”\n💕 봄봄이: “저는 가방을 옮겼어요.”\n\n👉 다음 페이지: /추리소설 또는 ㅊㄹ","[채크랭크] 님의 호월 추리소설 🔎\n🍀 마지막 행운의 카드 (보통) · 2/2\n━━━━━━━━━━━━\n🔍 발견된 단서\n① 사라진 빨간 카드 앞면에는 아직 마르지 않은 붉은 잉크가, 뒷면에는 그 카드에만 바른 특수 검은 잉크가 있었다.\n② 호동이 손가락에는 빨간 카드 앞면의 붉은 잉크와 뒷면 특수 검은 잉크가 함께 묻어 있었고 다른 작업 도구에는 특수 잉크가 없었다.\n\n🕵️ 범인은 누구일까?\n1. 🐱 호월이\n2. 🐾 호동이\n3. 💕 봄봄이\n\n👉 범인 선택: /추리선택 번호\n🎁 정답 보상: 1억 포인트\n📅 내일 /추리소설 또는 ㅊㄹ 입력 시\n정답 확인 및 보상 수령!"],"answer":2,"explanation":"호동이 손에는 사라진 빨간 카드 앞뒷면에서만 동시에 묻을 수 있는 두 가지 잉크가 함께 있다. 카드를 직접 뒤집어 만졌다는 강한 물증이다.","ending":"호동이는 기념 카드로 보관하려다 잊었다고 고백했다."}
     ] },
+    santaGift: {
+        itemName: "산타의 선물상자🎁(/산타오픈)",
+        rewards: [
+            { weight: 30, items: [["펫 강화석⭐", 100]] },
+            { weight: 20, items: [["티어 승급티켓🎟", 10]] },
+            { weight: 20, items: [["길드공헌훈장🌟(/길드공헌 숫자)", 1]] },
+            { weight: 15, items: [["호월신의 가호✨(/호여 숫자)", 100]] },
+            { weight: 8, items: [["1억포인트상자🪙(/포인트상자오픈)", 1]] },
+            { weight: 5, items: [["호이의 봉인금고🔒(/봉인금고오픈 숫자)", 1], ["해방의 열쇠🗝️(/봉인금고오픈 숫자)", 1]] },
+            { weight: 2, items: [["인형뽑기확률UP🧸(50%)", 10]] }
+        ]
+    },
     storage: { copyBufferBytes: 8192, jsonChunkChars: 4096, nativeLeafMaxKeys: 32, transactionPrefix: ".hoi-memory-", transactionStaleMs: 86400000, pendingHeaderThresholdBytes: 262144, pendingHeaderChars: 512 },
     diceTournament: {
         id: "2026-11-22", publicRoom: "호월고객센터 (게임질문 및 오류신고)", eventLabel: "2026년 11월 22일(일) 저녁 9시 · 한국시간",
@@ -4437,6 +4449,7 @@ function isResponseAdmissionDenied(room, msg, sender, isGroupChat, event) {
         if (command === "/자동출첵" && !(isMaster(sender) || sender === "오픈채팅봇")) return true;
         if (command === "/주기리셋" || command === "/자동탐험시작") return !(isMaster(sender) || (room === room90 && (isAdmin(sender) || sender === "오픈채팅봇")));
         if (command === "/개발자노트" || command === "/패스목록") return !(isAdmin(sender) || isMaster(sender));
+        if (command === "/산타시작" || command === "/산타종료") return !isAdmin(sender);
         var name = command.split(/[\s,]/)[0], permissions = GLOBAL_CONFIG.commandQueue.permissions;
         if (permissions.adminMaster.indexOf(name) !== -1 && !(isAdmin(sender) || isMaster(sender))) return true;
         if (permissions.master.indexOf(name) !== -1 && !isMaster(sender)) return true;
@@ -6406,6 +6419,10 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
         if (msg === "/펫스킬정보" || /^\/펫스킬정보\s+/.test(msg)) request.petSkillInfoReplier = replier; // 스킬 상세 조회에서만 입력자 헤더 생략
         if (isFreeMarketV2Command(msg) || /^\/포인트(?:기준설정|다이아통계|통계(?:다이아)?)(?:\s|$)/.test(msg) || /^\/다이아(?:상점(?:추가|삭제|관리|판매기록|구매)?|구매|명령어|기준설정|시세설정|조합(?:법|선택)?)(?:\s|$)/.test(msg) || msg === "/펫스킬정보" || /^\/펫스킬정보\s+/.test(msg)) {
             replier = createRequesterReplier(replier, checkRank(data, petData, guildData, sender), sender);
+        }
+        if (msg === "/산타시작" || msg === "/산타종료" || msg === "/산타오픈") {
+            runSantaGiftCommand(msg, data, petData, guildData, sender, replier);
+            return;
         }
         if (msg === "/스케줄") {
             replier.reply(buildDailyScheduleMessage(data, petData, guildData, sender));
@@ -17963,7 +17980,8 @@ replier.reply(
                             }
                         } else if (msg === "/정리" || msg === "ㅇㅇㅇ") {
                             if (!castleSiegeFlag && data.member && data.member[sender]) {
-                                let resultMsg = getHoiPassPremiumHeader(data, sender) + "[" + checkRank(data, petData, guildData, sender) + " ]님 가방정리 완료🧳\n💡TIP : ㅇㅇㅇ 로도 명령어가 작동됩니다.";
+                                var cleanupQuestHeader = buildQuestRankHeader(data, petData, guildData, sender);
+                                let resultMsg = getHoiPassPremiumHeader(data, sender) + "가방정리 완료🧳\n💡TIP : ㅇㅇㅇ 로도 명령어가 작동됩니다.";
                                 var cleanupNotice = getOperationNotice(data, "cleanup"); // 정리/ㅇㅇㅇ 운영 알림 문구
                                 if (cleanupNotice) resultMsg += "\n━━━━━━━━━━━━\n(알림) " + cleanupNotice + allsee;
                                 resultMsg += "\n━━━━━━━━━━━━━━━\n";
@@ -18044,10 +18062,10 @@ replier.reply(
                                 var questRewardResult = claimQuestReward(data, petData, guildData, petSkillData, sender);
                                 if (questRewardResult.message) {
                                     resultMsg += "\n━━━━━━━━━━━━━━━\n";
-                                    resultMsg += "\n\n" + questRewardResult.message;
+                                    resultMsg += "\n\n" + (resultMsg.indexOf(allsee) === -1 ? questRewardResult.detailMessage : questRewardResult.detailMessage.replace(allsee, ""));
                                     saveJsonFile(data, filePath);
                                 }
-                                replier.reply(resultMsg.trim());
+                                replier.reply(cleanupQuestHeader + "\n" + (questRewardResult.summary ? questRewardResult.summary + "\n\n" : "") + resultMsg.trim());
                                 if (questRewardResult.boosterDepletionMessage) replier.reply(questRewardResult.boosterDepletionMessage);
                                 if (questRewardResult.dailyClaimed && hasPetSkill(petSkillData, sender, "일일루틴")) {
                                     // 일일루틴B등급: 추가 포인트 지급 (1억 포인트)
@@ -18071,7 +18089,7 @@ replier.reply(
                     if (castleSiegeFlag) return;
                     if (!data.member || !data.member[sender]) return;
                     if ((data.member[sender].dailyQuestCnt || 0) >= 1) {
-                        replier.reply("✅ [" + checkRank(data, petData, guildData, sender) + "]님\n오늘 이미 일일퀘스트 완료 보상을 받았습니다.");
+                        replier.reply(buildQuestRankHeader(data, petData, guildData, sender) + "\n오늘 이미 일일퀘스트 완료 보상을 받았습니다.");
                         return;
                     }
                     if (isAutoDailyQuestRunComplete(data, petData, sender)) {
@@ -18476,7 +18494,7 @@ replier.reply(
                         var rewardResult = claimQuestReward(data, petData, guildData, petSkillData, sender);
                         if (rewardResult.claimed) {
                             saveJsonFile(data, filePath);
-                            replier.reply(rewardResult.message);
+                            replier.reply(buildQuestRankHeader(data, petData, guildData, sender) + "\n" + rewardResult.message);
                             if (rewardResult.boosterDepletionMessage) replier.reply(rewardResult.boosterDepletionMessage);
                             if (rewardResult.dailyClaimed && hasPetSkill(petSkillData, sender, "일일루틴")) {
                                 // 일일루틴B등급: 추가 포인트 지급 (3억 포인트)
@@ -18486,7 +18504,7 @@ replier.reply(
                             }
                         } else if (status.isComplete && status.dailyRewardDone && !status.weeklyComplete && (!status.hasBasePassDailyQuest || status.passDailyRewardDone) && (!status.hasPremiumDailyQuest || status.premiumDailyRewardDone)) {
                             replier.reply(
-                                "이미 오늘 일일퀘스트 보상을 받았습니다.\n주간퀘스트🦋[" +
+                                buildQuestRankHeader(data, petData, guildData, sender) + "\n이미 오늘 일일퀘스트 보상을 받았습니다.\n주간퀘스트🦋[" +
                                 status.weeklyUsed +
                                 "/" +
                                 status.weeklyMax +
@@ -42217,13 +42235,10 @@ function buildDailyChatExperienceStatusMessage(data, user) {
 // 채팅 경험치 일일 한도에 처음 도달했을 때 안내하는 함수
 function buildDailyChatExperienceLimitMessage(data, petData, guildData, user) {
     var limit = numberWithCommas(GLOBAL_CONFIG.attendance.chatExpDailyLimit);
-    return getHoiPassPremiumHeader(data, user) + "[" + checkRank(data, petData, guildData, user) + "]님,\n" +
-        "오늘의 채팅 경험치를 모두 획득했습니다! 💬\n━━━━━━━━━━━━\n" +
+    return (isHoiPassPremiumActive(data, user) ? "[👑호프] " : "") + "[" + checkRank(data, petData, guildData, user) + "] 님\n" +
+        "오늘의 채팅 경험치 획득 완료! 💬\n━━━━━━━━━━━━\n" +
         "📊 채팅 경험치: " + limit + " / " + limit + " EXP\n\n" +
-        "오늘은 채팅으로 경험치를 더 얻을 수 없으며,\n" +
-        "채팅으로 호월신의 가호✨도 소모되지 않습니다.\n\n" +
-        "🕛 매일 오전 0시에 한도가 초기화됩니다.\n" +
-        "🎮 다른 활동에서는 계속 경험치를 얻을 수 있습니다.";
+        "✨ 채팅 시 가호 소모 없음\n🕛 0시 초기화 · 🎮 다른 활동 EXP 가능";
 }
 
 // 기본 EXP에 선택적으로 고정 티어 EXP를 더한 뒤 가호와 레벨업을 처리하는 함수
@@ -47917,11 +47932,139 @@ function awardDailyBattlePoints(data, sender) {
     member.point += amount;
     return amount;
 }
+// 산타 상자의 현재 운영 상태를 검증하는 함수
+function getSantaGiftStatus(data) {
+    var state = data.santaGiftStatus;
+    if (state === undefined) return "closed";
+    if (state !== "active" && state !== "closing" && state !== "closed") throw new Error("Invalid Santa event status");
+    return state;
+}
+
+// 산타 상자 및 보상 아이템의 기존 수량을 안전하게 확인하는 함수
+function getSantaGiftBagCount(bag, item) {
+    if (!bag || !Object.prototype.hasOwnProperty.call(bag, item)) return 0;
+    var count = bag[item];
+    if (!isPointShopSafeCount(count)) throw new Error("Invalid Santa item count");
+    return count;
+}
+
+// 기존 일퀘 보상을 지급하는 호출에만 산타 상자를 추가하는 함수
+function addSantaGiftDailyReward(data, user, items) {
+    if (getSantaGiftStatus(data) !== "active") return;
+    var item = GLOBAL_CONFIG.santaGift.itemName;
+    var count = getSantaGiftBagCount(data.member[user].bag, item);
+    if (!isPointShopSafeCount(count + 1)) throw new Error("Invalid Santa item count");
+    items.push([item, 1]);
+}
+
+// 산타 상자 한 개의 당첨 묶음을 반환하는 함수
+function pickSantaGiftReward(random) {
+    var roll = random() * 100, rows = GLOBAL_CONFIG.santaGift.rewards;
+    for (var i = 0; i < rows.length; i++) {
+        roll -= rows[i].weight;
+        if (roll < 0) return rows[i].items;
+    }
+    throw new Error("Invalid Santa reward weights");
+}
+
+// 사용 명령을 제외한 아이템 표시 이름을 반환하는 함수
+function getQuestRewardItemLabel(item) {
+    var link = item.indexOf("(/");
+    return link < 0 ? item : item.substring(0, link);
+}
+
+// 일퀘·산타 응답의 첫 줄에 실제 대상자 이름을 만드는 함수
+function buildQuestRankHeader(data, petData, guildData, user) {
+    return "[" + checkRank(data, petData, guildData, user, true) + "] 님";
+}
+
+// 산타 시작·개봉·종료를 기존 명령 저장 잠금 안에서 처리하는 함수
+function runSantaGiftCommand(command, data, petData, guildData, sender, replier) {
+    if (command !== "/산타오픈" && !isAdmin(sender)) return;
+    var state = getSantaGiftStatus(data), item = GLOBAL_CONFIG.santaGift.itemName;
+    var header = buildQuestRankHeader(data, petData, guildData, sender) + "\n";
+    if (command === "/산타시작") {
+        if (state === "closing") return;
+        if (state !== "active") {
+            data.santaGiftStatus = "active";
+            saveJsonFile(data, filePath);
+            endDataSaveTransaction(); beginDataSaveTransaction();
+        }
+        replier.reply(header + "🎅 산타 이벤트를 시작했어요!\n\n일퀘 보상에 산타의 선물상자🎁 1개가 추가돼요.\n길드 가입자는 /산타오픈으로 바로 개봉할 수 있어요.");
+        return;
+    }
+    if (command === "/산타종료") {
+        if (state !== "closing") {
+            data.santaGiftStatus = "closing";
+            saveJsonFile(data, filePath);
+            endDataSaveTransaction(); beginDataSaveTransaction(); // 회수에 실패해도 지급·개봉 중단은 보존
+        }
+        var targets = [], total = 0; // 수량 검증이 끝난 회원만 한 번에 회수
+        for (var user in data.member) if (Object.prototype.hasOwnProperty.call(data.member, user)) {
+            var targetBag = data.member[user].bag;
+            if (targetBag && Object.prototype.hasOwnProperty.call(targetBag, item)) {
+                var count = getSantaGiftBagCount(targetBag, item);
+                total += count;
+                if (!isPointShopSafeCount(total)) throw new Error("Invalid total Santa item count");
+                targets.push({ bag: targetBag, count: count });
+            }
+        }
+        var users = 0;
+        for (var i = 0; i < targets.length; i++) {
+            delete targets[i].bag[item];
+            if (targets[i].count > 0) users++;
+        }
+        data.santaGiftStatus = "closed";
+        saveJsonFile(data, filePath);
+        endDataSaveTransaction(); beginDataSaveTransaction();
+        replier.reply(header + "🎄 산타 이벤트를 종료했어요.\n\n상자 지급과 개봉이 중단되었어요.\n🎁 미개봉 산타 상자 회수 완료\n└ " +
+            numberWithCommas(users) + "명 · " + numberWithCommas(total) + "개");
+        return;
+    }
+    if (state !== "active") { replier.reply(header + "🎄 현재 산타 이벤트가 진행 중이 아니에요."); return; }
+    var guild = getMyGuildInfo(data, guildData, sender, true);
+    if (!guild || !guild.guild || guild.error) { replier.reply(header + "🔒 길드에 가입한 후 개봉해 주세요."); return; }
+    var bag = data.member[sender].bag, held = getSantaGiftBagCount(bag, item);
+    if (held === 0) { replier.reply(header + "🎁 산타의 선물상자가 없어요."); return; }
+    var reward = pickSantaGiftReward(Math.random), lines = [], originalBag = JSON.stringify(bag);
+    for (var r = 0; r < reward.length; r++) {
+        if (!isPointShopSafeCount(getSantaGiftBagCount(bag, reward[r][0]) + reward[r][1])) throw new Error("Invalid Santa reward count");
+        lines.push("└ " + getQuestRewardItemLabel(reward[r][0]) + " ×" + numberWithCommas(reward[r][1]));
+    }
+    removeItem(data, sender, item, 1);
+    for (var j = 0; j < reward.length; j++) addItem(data, sender, reward[j][0], reward[j][1]);
+    try { saveJsonFile(data, filePath); }
+    catch (error) {
+        var memberPath = resolveActiveDataPath(filePath);
+        var persisted = parseJsonContent(FileStream.read(memberPath, "utf-8"), memberPath);
+        if (!persisted.member[sender] || JSON.stringify(persisted.member[sender].bag) !== originalBag) throw error;
+        replier.reply(header + "⚠️ 선물 지급을 완료하지 못했어요. 상자는 소모되지 않았어요.");
+        return;
+    }
+    endDataSaveTransaction(); beginDataSaveTransaction();
+    replier.reply(header + "🎅 메리 크리스마스!\n\n🎁 산타의 선물상자를 열었어요!\n" + lines.join("\n") +
+        "\n\n📦 남은 산타의 선물상자: " + numberWithCommas(held - 1) + "개");
+}
+
+// 지급에 사용한 항목과 경험치 결과에서 상세 한 구역을 만드는 함수
+function buildClaimedQuestRewardDetail(title, experience, items) {
+    var booster = experience.boosterResult, extra = booster.extraExperience;
+    var breakdown = "기본 " + formatAdventureExperience(experience.base) + " + 티어 " + formatAdventureExperience(experience.bonus);
+    if (extra > 0) breakdown += " + 가호 " + formatAdventureExperience(extra);
+    var lines = [title, "📊 +" + formatAdventureExperience(experience.total) + " EXP (" + breakdown + ")"];
+    if (extra > 0) lines.push("✨ 호월신의 가호: " + numberWithCommas(booster.usedBooster) + "개 사용");
+    for (var i = 0; i < items.length; i++) {
+        var item = items[i][0], link = item.indexOf("(/");
+        lines.push("· " + getQuestRewardItemLabel(item) + " ×" + numberWithCommas(items[i][1]) + (link < 0 ? "" : " " + item.substring(link)));
+    }
+    return lines.join("\n");
+}
+
 // 일일·주간·패스의 미수령 보상을 기존 완료 조건에 따라 한 번 지급하는 함수
 function claimQuestReward(data, petData, guildData, petSkillData, sender) {
     var status = getDailyQuestStatus(data, petData, guildData, sender);
     var member = data.member[sender];
-    var messages = [];
+    var messages = [], questSummaries = [], questDetails = [], questExperience = [];
     var claimed = false; // 보상 지급 여부 플래그
     var dailyClaimed = false; // 기존 4종 일퀘 보상 지급 여부
     var passDailyClaimed = false; // 호이·초보패스 전용 일퀘 보상 지급 여부
@@ -47943,12 +48086,12 @@ function claimQuestReward(data, petData, guildData, petSkillData, sender) {
         experienceRewardTotal += dailyExperienceResult.total;
         experienceRewardBoosterTotal += dailyBoosterResult.extraExperience;
         experienceRewardTierTotal += dailyExperienceResult.bonus;
-        addItem(data, sender, "다이아상자💎(/다이아상자오픈)", 1);
-        addItem(data, sender, "1억포인트상자🪙(/포인트상자오픈)", 1);
-        addItem(data, sender, "펫 강화석⭐", 30);
-        addItem(data, sender, GLOBAL_CONFIG.sealedVault.vaultItemName, GLOBAL_CONFIG.sealedVault.dailyQuestVaultReward);
-        addItem(data, sender, GLOBAL_CONFIG.doll.ticketName, GLOBAL_CONFIG.daily.dailyQuestDollTicketReward);
-        addItem(data, sender, "펫던전 입장권🌋", GLOBAL_CONFIG.daily.dailyQuestDungeonTicketReward);
+        var dailyItems = [["다이아상자💎(/다이아상자오픈)", 1], ["1억포인트상자🪙(/포인트상자오픈)", 1], ["펫 강화석⭐", 30],
+            [GLOBAL_CONFIG.sealedVault.vaultItemName, GLOBAL_CONFIG.sealedVault.dailyQuestVaultReward],
+            [GLOBAL_CONFIG.doll.ticketName, GLOBAL_CONFIG.daily.dailyQuestDollTicketReward],
+            ["펫던전 입장권🌋", GLOBAL_CONFIG.daily.dailyQuestDungeonTicketReward]];
+        addSantaGiftDailyReward(data, sender, dailyItems);
+        for (var di = 0; di < dailyItems.length; di++) addItem(data, sender, dailyItems[di][0], dailyItems[di][1]);
         member.dailyQuestCnt = (member.dailyQuestCnt || 0) + 1;
         member.weeklyQuestCnt = Math.min((parseInt(member.weeklyQuestCnt, 10) || 0) + 1, status.weeklyMax);
         status.weeklyUsed = member.weeklyQuestCnt;
@@ -47956,12 +48099,12 @@ function claimQuestReward(data, petData, guildData, petSkillData, sender) {
         claimed = true;
         dailyClaimed = true;
 
-        var dailyRewardMessage = "✅ 일일퀘스트 보상 지급 완료!\n" + buildQuestExperienceRewardMessage(dailyExperienceResult) + "\n보상 : 다이아상자💎(/다이아상자오픈) 1개\n1억포인트상자🪙(/포인트상자오픈) 1개\n펫 강화석⭐ 30개\n" + GLOBAL_CONFIG.sealedVault.vaultItemName + " " + GLOBAL_CONFIG.sealedVault.dailyQuestVaultReward + "개\n" + GLOBAL_CONFIG.doll.ticketName + " " + GLOBAL_CONFIG.daily.dailyQuestDollTicketReward + "개";
+        questSummaries.push("✅ 일일퀘스트 완료 · +" + formatAdventureExperience(dailyExperienceResult.total) + " EXP");
+        questDetails.push(buildClaimedQuestRewardDetail("✅ 일일퀘스트 보상", dailyExperienceResult, dailyItems));
+        questExperience.push(dailyExperienceResult);
         var dailyBoosterDepletionMessage = buildAdventureBoosterDepletionMessage(data, petData, guildData, sender, dailyBoosterResult);
-        dailyRewardMessage += "\n펫던전 입장권🌋 " + GLOBAL_CONFIG.daily.dailyQuestDungeonTicketReward + "개";
         if (dailyBoosterDepletionMessage) boosterDepletionMessage = dailyBoosterDepletionMessage;
-        if (dailyExperienceResult.levelUps.length > 0 && !getAutoDailyBatchContext()) dailyRewardMessage += "\n\n" + buildAdventureLevelUpMessage(data, petData, guildData, sender, dailyExperienceResult.levelUps);
-        messages.push(dailyRewardMessage);
+        if (dailyExperienceResult.levelUps.length > 0 && !getAutoDailyBatchContext()) messages.push(buildAdventureLevelUpMessage(data, petData, guildData, sender, dailyExperienceResult.levelUps));
     }
 
     if (status.passDailyComplete && !status.passDailyRewardDone) {
@@ -47997,19 +48140,18 @@ function claimQuestReward(data, petData, guildData, petSkillData, sender) {
         experienceRewardTotal += weeklyExperienceResult.total;
         experienceRewardBoosterTotal += weeklyBoosterResult.extraExperience;
         experienceRewardTierTotal += weeklyExperienceResult.bonus;
-        addItem(data, sender, GLOBAL_CONFIG.petSkill.bookItemName, 1);
-        addItem(data, sender, "다이아상자💎(/다이아상자오픈)", 2);
-        addItem(data, sender, "땅문서📜", 1);
-        addItem(data, sender, "미니펫뽑기🐹(/미니펫오픈)", 100);
-        addItem(data, sender, "펫스윗홈인테리어샵🖼️(/샵오픈)", 100);
+        var weeklyItems = [[GLOBAL_CONFIG.petSkill.bookItemName, 1], ["다이아상자💎(/다이아상자오픈)", 2], ["땅문서📜", 1],
+            ["미니펫뽑기🐹(/미니펫오픈)", 100], ["펫스윗홈인테리어샵🖼️(/샵오픈)", 100]];
+        for (var wi = 0; wi < weeklyItems.length; wi++) addItem(data, sender, weeklyItems[wi][0], weeklyItems[wi][1]);
         member.weeklyQuestCnt = 0;
         claimed = true;
 
-        var weeklyRewardMessage = "🦋 주간퀘스트 보상 지급 완료!\n" + buildQuestExperienceRewardMessage(weeklyExperienceResult) + "\n보상 : " + GLOBAL_CONFIG.petSkill.bookItemName + " 1개\n다이아상자💎(/다이아상자오픈) 2개\n땅문서📜 1개\n미니펫뽑기🐹(/미니펫오픈) 100개\n펫스윗홈인테리어샵🖼️(/샵오픈) 100개";
+        questSummaries.push("🦋 주간퀘스트 완료 · +" + formatAdventureExperience(weeklyExperienceResult.total) + " EXP");
+        questDetails.push(buildClaimedQuestRewardDetail("🦋 주간퀘스트 보상", weeklyExperienceResult, weeklyItems));
+        questExperience.push(weeklyExperienceResult);
         var weeklyBoosterDepletionMessage = buildAdventureBoosterDepletionMessage(data, petData, guildData, sender, weeklyBoosterResult);
         if (weeklyBoosterDepletionMessage) boosterDepletionMessage = weeklyBoosterDepletionMessage;
-        if (weeklyExperienceResult.levelUps.length > 0 && !getAutoDailyBatchContext()) weeklyRewardMessage += "\n\n" + buildAdventureLevelUpMessage(data, petData, guildData, sender, weeklyExperienceResult.levelUps);
-        messages.push(weeklyRewardMessage);
+        if (weeklyExperienceResult.levelUps.length > 0 && !getAutoDailyBatchContext()) messages.push(buildAdventureLevelUpMessage(data, petData, guildData, sender, weeklyExperienceResult.levelUps));
 
         if (hasPetSkill(petSkillData, sender, "주간루틴")) {
             var weeklyRoutineBonusPoint = 1000000000;
@@ -48026,6 +48168,12 @@ function claimQuestReward(data, petData, guildData, petSkillData, sender) {
         );
     }
 
+    if (questSummaries.length && questExperience.every(function (result) { return result.boosterResult.extraExperience === 0; })) {
+        questSummaries.push("✨ 가호 미적용 · 적용 시 경험치 3배");
+    }
+    var detailMessage = questDetails.length ? "【📦 보상·경험치 상세 보기】" + allsee + "\n━━━━━━━━━━━━\n" + questDetails.join("\n\n") : "";
+    if (messages.length) detailMessage += (detailMessage ? "\n\n" : "") + messages.join("\n\n");
+    var summary = questSummaries.join("\n");
     return {
         claimed: claimed,
         dailyClaimed: dailyClaimed,
@@ -48035,7 +48183,9 @@ function claimQuestReward(data, petData, guildData, petSkillData, sender) {
         experienceRewardBoosterTotal: experienceRewardBoosterTotal,
         experienceRewardTierTotal: experienceRewardTierTotal,
         boosterDepletionMessage: boosterDepletionMessage,
-        message: messages.join("\n\n")
+        summary: summary,
+        detailMessage: detailMessage,
+        message: summary ? summary + "\n\n" + detailMessage : detailMessage
     };
 }
 
@@ -48448,6 +48598,7 @@ function buildAutoDailyQuestMessage(sender, before, after, rewardResult, capture
     var hasAutoDailyLevelUpPoint = rewardResult && rewardResult.autoDailyLevelUpPointReward > 0;
     if (hasAutoDailyLevelUpPoint) lines.push("🌟 레벨업 포인트: 🅟" + numberWithCommas(rewardResult.autoDailyLevelUpPointReward) + " (" + numberWithCommas(rewardResult.autoDailyLevelUpCount) + "회)");
     lines.push("🤑 총 포인트 변동: 🅟" + numberWithCommas(pointDelta));
+    if (rewardResult && rewardResult.summary) lines.push(rewardResult.summary);
     lines.push((hasAutoDailyLevelUpPoint ? "└ 레벨업 포인트 포함" : "") + allsee);
     lines.push("━━━━━━━━━━━━");
     lines.push("😈 시련의탑");
@@ -48468,7 +48619,7 @@ function buildAutoDailyQuestMessage(sender, before, after, rewardResult, capture
     lines.push(formatAutoDailyPetSkillActivationLines(capturedMessages));
     lines.push("━━━━━━━━━━━━");
     if (rewardResult && rewardResult.message) {
-        lines.push(rewardResult.message);
+        lines.push((rewardResult.detailMessage || rewardResult.message).replace(allsee, ""));
     } else if (!status.isComplete) {
         lines.push("⏳ 일일퀘스트 미완료");
         lines.push("- 시련탑😈[" + status.towerUsed + "/" + status.towerGoal + "]");
@@ -48527,7 +48678,7 @@ function runAutoDailyQuest(room, sender, isGroupChat, imageDB, packageName, repl
             if (rewardResult.dailyClaimed && hasPetSkill(rewardPetSkillData, sender, "일일루틴")) {
                 var bonusPoint = 100000000;
                 addPoint(rewardData, sender, bonusPoint);
-                rewardResult.message += "\n\n🎉 일일루틴📙 1억 포인트를 지급받습니다.";
+                rewardResult.detailMessage += "\n\n🎉 일일루틴📙 1억 포인트를 지급받습니다.";
             }
             saveJsonFile(rewardData, filePath);
         }
@@ -53102,7 +53253,8 @@ function getFreeMarketItemPolicyName(name) {
 // 확정된 금지 품목과 재화 전용 묶음만 시장 거래에서 제외하는 함수
 function isFreeMarketTradableItem(name, packages, items) {
     if (isFreeMarketBlockedCurrency(name)) return false;
-    if (getFreeMarketItemPolicyName(name) === getFreeMarketItemPolicyName(GLOBAL_CONFIG.supportCoupon.itemName)) return false;
+    if (getFreeMarketItemPolicyName(name) === getFreeMarketItemPolicyName(GLOBAL_CONFIG.supportCoupon.itemName) ||
+        getFreeMarketItemPolicyName(name) === getFreeMarketItemPolicyName(GLOBAL_CONFIG.santaGift.itemName)) return false;
     var tickets = GLOBAL_CONFIG.passDuration.tickets;
     for (var t = 0; t < tickets.length; t++) if (getFreeMarketItemPolicyName(name) === getFreeMarketItemPolicyName(tickets[t].itemName)) return false;
     if (getFreeMarketItemPolicyName(name) === getFreeMarketItemPolicyName(GLOBAL_CONFIG.passDuration.legacyPremiumItem)) return false;
@@ -65493,6 +65645,7 @@ function normalizeItemName(itemName) {
 
 // 판매 금지 아이템인지 확인
 function isNeverSellItemWithList(itemListData, itemName) {
+    if (itemName === GLOBAL_CONFIG.santaGift.itemName) return true;
     var raw = String(itemName || "");
     var base = normalizeItemName(raw);
 
@@ -71103,7 +71256,7 @@ function refreshGuildWarPreparationNotice(state, notice, now) {
 }
 
 // 확정 결과·무혈입성·취소를 수신 길드 관점으로 표시하는 함수
-function buildGuildWarResult(war, recipientId) {
+function buildGuildWarResult(war, recipientId, finalNotice) {
     if (war.ambush) return buildGuildWarAmbushResult(war, recipientId);
     var defense = recipientId === war.defenseId, own = defense ? war.defenseName : war.attackName, other = defense ? war.attackName : war.defenseName;
     var text = "⚔️ " + own + " 길드전쟁\n━━━━━━━━━━━━\n" + guildWarRegion(war.no) + "\n" + (defense ? "⚒️" : "🎯") + " 우리: " + own + "\n상대: " + other + "\n\n";
@@ -71126,6 +71279,9 @@ function buildGuildWarResult(war, recipientId) {
     if (war.bloodless) return text;
     var pairs = [], details = [];
     for (var i = 0; i < war.matches.length; i++) { pairs.push(buildGuildWarPair(war.matches[i], defense, ["🥇", "🥈", "🥉"][i])); details.push(buildGuildWarMatchDetail(war.matches[i])); }
+    if (finalNotice && war.no !== 0 && war.matches.length === 3) {
+        return text + "\n📚 전투 상세정보" + allsee + "\n━━━━━━━━━━━━\n" + pairs.join("\n\n") + "\n\n" + details.join("\n\n");
+    }
     return text + "━━━━━━━━━━━━\n" + pairs.join("\n\n") + "\n\n📚 전투 상세정보" + allsee + "\n" + details.join("\n\n");
 }
 
@@ -71639,7 +71795,7 @@ function recordGuildWar(state, guildData, war, silent, attackNoticeSuffix) {
     // 양쪽 결과를 먼저 완성해 표시 오류가 완료 기록 일부만 남기지 않게 한다.
     for (var r = 0; r < ids.length; r++) {
         if (!ids[r]) continue;
-        results[r] = buildGuildWarResult(war, ids[r]) + (r === 0 && attackNoticeSuffix ? attackNoticeSuffix : "");
+        results[r] = buildGuildWarResult(war, ids[r], true) + (r === 0 && attackNoticeSuffix ? attackNoticeSuffix : "");
         if (stagedResult) captainResults[r] = buildGuildWarRoundResult(war, ids[r], war.finished);
     }
     if (!state.recordStore) state.recordStore = {};
