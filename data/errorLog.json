@@ -1,1 +1,1 @@
-{"system":"main","error":"Error: Current JSON file backup failed: /sdcard/호이랜드/member_back.json","version":"ver_2.929","msg":"비카츄 주의","room":"🍋 2030｜초면인데 반말 좀 할게 | 수다ㆍ보이스룸","sender":"내꼬 남"}
+{"system":"info","error":{"message":"Cannot read property \"HoiCastle\" from undefined","fileName":"info","lineNumber":3129},"msg":"/상점","room":"우당탕탕","sender":"미니 여"}
