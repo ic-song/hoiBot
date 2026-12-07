@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "2.947"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "2.948"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -1141,7 +1141,7 @@ const GLOBAL_CONFIG = {
     },
     monsterSlot: {"basicLimit":5,"premiumLimit":6,"testUser":"호이 남","feverRate":0.02,"feverCount":5,"boxRate":0.01,"receiptLimit":32,"maxSafe":9007199254740991,"weights":[35,30,20,10,5],"pointStep":3,"pointScale":10,"experienceStart":100,"experienceStep":5,"experienceScale":100,"attackPercent":2,"pointMinimum":[1000000,5000000,10000000],"pointMultiplier":[0,1,3,15],"jackpotPoint":2000000000,"experience":[10,50,150,300],"directRates":[0,0,0.01,0.03,0.1],"directCounts":[0,0,1,3,5],"premiumHeader":"👑호이패스 프리미엄👑\n","items":{"box":"득템상자💎(/득템오픈)","miniStone":"미니펫 강화석💫","petStone":"펫 강화석⭐"},"boxProducts":[{"name":"미니펫 강화석💫","label":"미니펫 강화석💫","count":100,"weight":50},{"name":"펫 강화석⭐","label":"펫 강화석⭐","count":300,"weight":25},{"name":"호월신의 가호✨(/호여 숫자)","label":"호월신의 가호✨","count":1000,"weight":20},{"name":"미니펫 강화석💫","label":"미니펫 강화석💫","count":1000,"weight":4},{"name":"다이아💎","label":"다이아💎","count":300,"weight":1}],"regions":[{"name":"🌲 고블린 숲","minimum":0,"monsters":[{"emoji":"👺","name":"고블린 정찰병"},{"emoji":"🍄","name":"독버섯"},{"emoji":"🐗","name":"숲멧돼지"},{"emoji":"🐺","name":"숲늑대"},{"emoji":"👹","name":"고블린왕"}]},{"name":"⛏️ 폐광 동굴","minimum":3000000,"monsters":[{"emoji":"🦇","name":"동굴박쥐"},{"emoji":"🐀","name":"광산쥐"},{"emoji":"🕷️","name":"독거미"},{"emoji":"🪨","name":"바위골렘"},{"emoji":"🧌","name":"광산트롤"}]},{"name":"🌿 늪지 유적","minimum":5000000,"monsters":[{"emoji":"🐸","name":"독개구리"},{"emoji":"🐍","name":"늪뱀"},{"emoji":"🦎","name":"늪도마뱀"},{"emoji":"🐊","name":"늪악어"},{"emoji":"🐲","name":"늪지히드라"}]},{"name":"🏜️ 사막 왕릉","minimum":10000000,"monsters":[{"emoji":"🦂","name":"모래전갈"},{"emoji":"🪲","name":"왕릉풍뎅이"},{"emoji":"🐍","name":"사막코브라"},{"emoji":"🧟","name":"모래미라"},{"emoji":"🗿","name":"사막수호신"}]},{"name":"❄️ 얼어붙은 협곡","minimum":20000000,"monsters":[{"emoji":"🐧","name":"얼음펭귄"},{"emoji":"🦊","name":"설원여우"},{"emoji":"🐺","name":"서리늑대"},{"emoji":"🐻‍❄️","name":"북극곰"},{"emoji":"🦣","name":"빙하매머드"}]},{"name":"🌋 화산 요새","minimum":35000000,"monsters":[{"emoji":"🦎","name":"불도마뱀"},{"emoji":"🐍","name":"용암뱀"},{"emoji":"🔥","name":"화염정령"},{"emoji":"👹","name":"용암오니"},{"emoji":"🐉","name":"화산드래곤"}]},{"name":"🏚️ 망령의 성","minimum":50000000,"monsters":[{"emoji":"💀","name":"해골병사"},{"emoji":"👻","name":"유령"},{"emoji":"🧟","name":"망자기사"},{"emoji":"🧛","name":"뱀파이어"},{"emoji":"☠️","name":"리치왕"}]},{"name":"🌊 심해 신전","minimum":75000000,"monsters":[{"emoji":"🪼","name":"독해파리"},{"emoji":"🦀","name":"심해게"},{"emoji":"🐡","name":"독가시복"},{"emoji":"🦈","name":"심해상어"},{"emoji":"🐙","name":"크라켄"}]},{"name":"☁️ 천공 성채","minimum":100000000,"monsters":[{"emoji":"🦅","name":"절벽독수리"},{"emoji":"🦇","name":"폭풍박쥐"},{"emoji":"🦁","name":"날개사자"},{"emoji":"🦄","name":"천공수호수"},{"emoji":"🐲","name":"폭풍룡"}]},{"name":"🔥 마계 전초기지","minimum":150000000,"monsters":[{"emoji":"👺","name":"마계졸병"},{"emoji":"🐺","name":"지옥늑대"},{"emoji":"🐍","name":"마계독사"},{"emoji":"👹","name":"마계장군"},{"emoji":"😈","name":"마계군주"}]},{"name":"🌀 혼돈의 왕좌","minimum":300000000,"monsters":[{"emoji":"👻","name":"공허망령"},{"emoji":"🕷️","name":"혼돈거미"},{"emoji":"🪨","name":"공허골렘"},{"emoji":"🐉","name":"혼돈룡"},{"emoji":"👾","name":"픽셀마왕"}]},{"name":"⚙️ 태엽 도시","minimum":400000000,"monsters":[{"emoji":"⚙️","name":"태엽병정"},{"emoji":"🤖","name":"철갑로봇"},{"emoji":"🦂","name":"강철전갈"},{"emoji":"🦾","name":"기계기사"},{"emoji":"👑","name":"기계황제"}]},{"name":"🪞 거울 미궁","minimum":500000000,"monsters":[{"emoji":"🦋","name":"수정나비"},{"emoji":"🐈","name":"거울고양이"},{"emoji":"🦚","name":"환영공작"},{"emoji":"🪞","name":"거울분신"},{"emoji":"🎭","name":"천의얼굴"}]},{"name":"🎭 악몽 극장","minimum":1000000000,"monsters":[{"emoji":"🧸","name":"저주인형"},{"emoji":"🕯️","name":"촛불정령"},{"emoji":"🃏","name":"광대인형"},{"emoji":"🎩","name":"악몽마술사"},{"emoji":"🤡","name":"악몽단장"}]},{"name":"🌻 황금 정원","minimum":1500000000,"monsters":[{"emoji":"🌻","name":"황금해바라기"},{"emoji":"🐝","name":"황금벌"},{"emoji":"🦌","name":"황금사슴"},{"emoji":"🌳","name":"황금나무정령"},{"emoji":"🦁","name":"황금사자왕"}]},{"name":"🌙 달의 궁전","minimum":2000000000,"monsters":[{"emoji":"🐇","name":"달토끼"},{"emoji":"🦉","name":"은빛부엉이"},{"emoji":"🦊","name":"달그림자여우"},{"emoji":"🪷","name":"월화정령"},{"emoji":"🌑","name":"월식여왕"}]},{"name":"🌠 별똥별 평원","minimum":3000000000,"monsters":[{"emoji":"🐛","name":"별빛애벌레"},{"emoji":"🦎","name":"운석도마뱀"},{"emoji":"🪨","name":"별조각거인"},{"emoji":"☄️","name":"유성불사조"},{"emoji":"🪐","name":"행성포식자"}]},{"name":"⏳ 시간의 균열","minimum":4000000000,"monsters":[{"emoji":"⌛","name":"모래시계정령"},{"emoji":"🕰️","name":"시계망령"},{"emoji":"🐢","name":"시간거북"},{"emoji":"⚔️","name":"역행기사"},{"emoji":"🐍","name":"영원의뱀"}]},{"name":"⚖️ 신들의 심판장","minimum":5000000000,"monsters":[{"emoji":"🕊️","name":"성광새"},{"emoji":"🪽","name":"심판천사"},{"emoji":"🛡️","name":"신성수호자"},{"emoji":"⚡","name":"천둥거인"},{"emoji":"👑","name":"심판의신"}]}],"guides":["🎰 몬스터 슬롯 가이드\n{nickname}\n━━━━━━━━━━━━\n1. 🎮 명령어·이용 횟수\n2. 🗺️ 사냥터·직접 이동\n3. 🎯 당첨 기준·확률\n4. 🅟 포인트 보상\n5. 📊 경험치·티어 보너스\n6. ✨ 가호 적용·소비\n7. ⚔️ 공격 상세보기\n8. 🎁 드랍템·미니펫 강화석💫\n9. 🔥 피버·추가판\n10. 🎉 잭팟·전체알림\n━━━━━━━━━━━━\n📖 조회: /몬스터슬롯가이드 [번호]\n예시: /몬스터슬롯가이드 6","🎮 명령어·이용 횟수\n{nickname}\n━━━━━━━━━━━━\n사냥: /슬롯\n사냥터 목록: /슬롯사냥터\n직접 이동: /슬롯사냥터 [번호]\n득템상자💎 개봉: /득템오픈\n드랍템·개봉 확률: /몬스터슬롯가이드 8\n가이드 목차: /몬스터슬롯가이드\n\n일반 유저: 하루 기본 5판\n👑호이패스 프리미엄👑: 하루 기본 6판\n🎟️ 별도 대전권 없이 이용해요.\n\n실제로 사냥한 판만 횟수를 사용해요.\n기본판은 다음 일일 초기화 때 다시 이용해요.\n사냥터 조회·이동·가이드는 횟수를 사용하지 않아요.\n🔥 피버로 받은 추가판도 /슬롯으로 이용해요.\n━━━━━━━━━━━━\n📚 목차: /몬스터슬롯가이드","{nickname}\n【🗺️ 사냥터·직접 이동】//ALLSEE\n━━━━━━━━━━━━\n처음에는 🌲 고블린 숲 Lv.1에서 시작해요.\n총 19개 사냥터가 준비되어 있어요.\n\n👾 입장 조건은 내 레이드매력!\n조건을 달성한 사냥터를 직접 선택해요.\n입장 가능한 하위 사냥터도 선택할 수 있어요.\n\n/슬롯사냥터 → 현재 위치·목표·전체 목록\n/슬롯사냥터 10 → Lv.10으로 이동\n\n/슬롯은 선택한 사냥터에서 진행해요.\n더 높은 곳에 갈 수 있으면 이동 방법을 안내해요.\n상위 사냥터로 자동 이동하지 않아요.\n\n매력이 내려가 현재 지역 조건에 미달하면\n사냥 횟수 차감 없이 다른 지역 선택을 안내해요.\n이동에는 기본판·피버·가호가 들지 않아요.\n\n🔺 포인트: ×0.3~×5.7\n🔺 경험치: ×1.00~×1.90\n전체 조건과 몬스터: /슬롯사냥터\n━━━━━━━━━━━━\n📚 목차: /몬스터슬롯가이드","{nickname}\n【🎯 당첨 기준·확률】//ALLSEE\n━━━━━━━━━━━━\n가운데 ▶️ ◀️ 사이 가로 3칸만 판정해요.\n위아래 줄·세로·대각선은 판정하지 않아요.\n\n모두 다름 → 꽝 · 36.3%\n같은 몬스터 정확히 2개 → 일반 성공 · 55.8%\n2개가 떨어져 있어도 인정해요.\n\n⚔️ 일반 보스 토벌 · 7.8875%\n1~4번 중 같은 몬스터 3개 일치!\n예: 🦁 🦁 🦁 · BOSS WIN\n당첨 몬스터 이모지를 그대로 보여줘요.\n\n🎰 잭팟 · 0.0125%\n5번 잭팟 몬스터 3개 일치!\n🎰 🎰 🎰 · JACKPOT\n실제 몬스터 이름은 결과·공격 상세에 남아요.\n5번이 1~2개면 몬스터 이모지를 유지해요.\n정확히 2개는 일반 성공이에요.\n\n보스 토벌과 잭팟은 서로 다른 결과예요.\n추가 전투나 승패 추첨 없이 보상을 받아요.\n━━━━━━━━━━━━\n각 칸은 독립 추첨하며 목록 순서대로\n35%·30%·20%·10%·5% 확률로 나와요.\n\n같은 몬스터 3개 일치 확률\n1번 4.2875% · 2번 2.7%\n3번 0.8% · 4번 0.1%\n5번 잭팟 0.0125%\n\n사냥터·프리미엄·피버판에서도 조합 확률은 같아요.\n잭팟은 평균 8,000판당 1회이며 횟수 보장은 없어요.\n🔥 피버는 별도 기본판당 2%: /몬스터슬롯가이드 9\n━━━━━━━━━━━━\n📚 목차: /몬스터슬롯가이드","{nickname}\n【🅟 포인트 보상】//ALLSEE\n━━━━━━━━━━━━\n서버레이드대전 로직으로 계산한\n공격 데미지의 2%가 기준 포인트예요.\n기준 포인트의 소수점은 버려요.\n\n일반 성공: 기준 ×1\n보스 성공: 기준 ×3\n잭팟: 20억 + 기준 ×15\n\n꽝: 100만\n일반 최소: 500만\n보스 최소: 1,000만\n\n위 금액에 선택 사냥터의 포인트 배율을\n한 번 적용하고 소수점을 버려 지급해요.\n최소 보상도 사냥터 배율 적용 전 금액이에요.\n\n🔺 Lv.1 ×0.3 → 레벨당 +0.3\n🔺 Lv.19 ×5.7\n×0.3은 기준 금액의 30% 지급이에요.\n\n⚔️ 실제 계산: 슬롯 결과의 공격 상세보기\n━━━━━━━━━━━━\n📚 목차: /몬스터슬롯가이드","{nickname}\n【📊 경험치·티어 보너스】//ALLSEE\n━━━━━━━━━━━━\n기본 경험치\n꽝 10 · 일반 50\n보스 150 · 잭팟 300\n\n기본 경험치 + 내 티어의 고정 경험치\n→ 선택 사냥터의 경험치 배율 적용\n→ 소수점 버림 → 가호 적용\n\n티어 보너스는 모든 결과에 한 번 더해져요.\n피버판에도 같은 방식으로 적용돼요.\n포인트 보너스나 퍼센트 가산이 아니에요.\n\n🔺 Lv.1 ×1.00 → 레벨당 +0.05\n🔺 Lv.19 ×1.90\n\n예시) 😈마왕 +106 · 일반 성공 · Lv.9\n(50 + 106) ×1.40 → 218exp\n가호 적용 전 경험치예요.\n\n✨ 가호 안내: /몬스터슬롯가이드 6\n━━━━━━━━━━━━\n📚 목차: /몬스터슬롯가이드","{nickname}\n【✨ 가호 적용·소비】//ALLSEE\n━━━━━━━━━━━━\n충전된 가호가 있으면 경험치 획득 시 자동 적용돼요.\n가방 아이템은 /호여 숫자로 충전할 수 있어요.\n가호는 사냥터 배율까지 계산한 경험치에 적용돼요.\n충분하면 해당 경험치의 3배를 받아요.\n추가 경험치만큼 가호를 사용해요.\n\n예시) 적용 전 경험치 218\n가호 추가 +436 → 최종 654exp\n가호 소비: 436개\n\n보유 가호가 100개라면\n추가 +100 → 최종 318exp\n가호 소비: 100개\n\n✨ 가호 적용 완료 · 경험치 ×3\n✨ 가호 일부 적용\n▫️ 가호 미적용\n\n슬롯 첫 화면에서 실제 적용 상태를 확인해요.\n표시된 획득 경험치는 가호까지 포함한 최종값!\n사용량과 계산은 공격 상세보기에서 확인해요.\n━━━━━━━━━━━━\n📚 목차: /몬스터슬롯가이드","⚔️ 공격 상세보기\n{nickname}\n━━━━━━━━━━━━\n공격은 서버레이드대전과 같은 방식이에요.\n그 공격 결과로 슬롯 포인트를 계산해요.\n\n📖 공격 상세보기에서 확인할 수 있어요.\n• 적용된 공격 데미지\n• 이번 판 강화·치명타 정보\n• 포인트와 경험치 계산\n• 가호 적용량과 남은 가호\n• 모험가 레벨·경험치\n\n🅟 보상 안내: /몬스터슬롯가이드 4\n━━━━━━━━━━━━\n📚 목차: /몬스터슬롯가이드","{nickname}\n【🎁 드랍템·미니펫 강화석💫】//ALLSEE\n━━━━━━━━━━━━\n미니펫 강화석💫\n사냥터 몬스터 목록의 3·4·5번 기준이에요.\n\n같은 몬스터 정확히 2개 일치 후\n3번: 1% 확률로 1개\n4번: 3% 확률로 1개\n5번: 10% 확률로 1개\n\n같은 몬스터 3개 일치 후\n1·2번: 미니펫 강화석💫 없음\n3번: 1개 확정\n4번: 3개 확정\n5번 잭팟 몬스터: 5개 확정\n\n일반 보스 토벌은 당첨 몬스터에 따라 달라요.\n🎰 🎰 🎰 잭팟은 미니펫 강화석💫 5개 확정!\n━━━━━━━━━━━━\n득템상자💎\n실제 사냥 1판마다 별도로 1% 추첨해요.\n기본판·피버판 모두 같고 꽝에서도 나와요.\n보스·잭팟에서도 1%이며 미니펫 강화석💫과 함께 나와요.\n당첨되면 득템상자💎 1개를 가방에 받아요.\n\n📦 /득템오픈 → 상자 1개 개봉\n아래 상품 중 한 종류를 해당 수량만큼 받아요.\n\n미니펫 강화석💫 100개 · 50%\n펫 강화석⭐ 300개 · 25%\n호월신의 가호✨ 1,000개 · 20%\n미니펫 강화석💫 1,000개 · 4%\n다이아💎 300개 · 1%\n\n위 확률은 상자 1개를 열었을 때 기준이에요.\n다섯 상품의 확률 합계는 100%예요.\n100개·1,000개 미니펫 강화석💫은 별개 상품이에요.\n호월신의 가호✨는 가방에 지급돼요.\n사용하려면 /호여 숫자로 충전하세요.\n━━━━━━━━━━━━\n사냥터 배율로 드롭 확률·수량이 늘지 않아요.\n상자 상품 수량에도 사냥터 배율을 곱하지 않아요.\n개봉은 사냥 판수·충전 가호를 사용하지 않아요.\n획득한 아이템만 결과의 🎁 드랍템에 표시해요.\n\n🐾 현재 몬스터 목록: /슬롯사냥터\n📚 목차: /몬스터슬롯가이드","{nickname}\n【🔥 피버·추가판】//ALLSEE\n━━━━━━━━━━━━\n🎯 실제 기본판 1판마다 독립 2%!\n당첨되면 추가 5판을 받아요.\n\n꽝·일반 성공·보스 토벌·잭팟 모두 동일해요.\n슬롯 당첨 결과와 별도로 추첨하므로\n보스·잭팟과 피버가 함께 나올 수도 있어요.\n\n일반·프리미엄 모두 1판당 2%예요.\n사냥터·매력·치명타로 발동률이 오르지 않아요.\n마지막 기본판에서도 동일하게 발동해요.\n실패가 쌓여도 확률이 오르거나 확정되지는 않아요.\n\n기본판을 하루에 모두 사용하면\n일반 5판: 피버 1회 이상 약 9.6079%\n프리미엄 6판: 피버 1회 이상 약 11.4158%\n계산식: 1 − 0.98의 기본판 수 제곱\n━━━━━━━━━━━━\n🔥 피버판에서는 재발동하지 않아요 · 0%\n피버판의 마지막 판도 재발동하지 않아요.\n피버판 자체의 보스·잭팟 확률은 기본판과 같아요.\n\n기본판이 0판이어도 피버가 남으면 사냥 가능!\n피버판이 있으면 피버부터 사용해요.\n피버판을 사용할 때 기본판은 줄지 않아요.\n남은 다른 기본판에서는 다시 발동할 수 있어요.\n\n추가판도 /슬롯으로 사냥해요.\n사냥터를 옮겨도 남은 피버는 유지돼요.\n미사용 피버는 다음 일일 초기화 때 사라져요.\n조회·이동·가이드에서는 피버를 추첨하지 않아요.\n━━━━━━━━━━━━\n📚 목차: /몬스터슬롯가이드","{nickname}\n【🎉 잭팟·전체알림】//ALLSEE\n━━━━━━━━━━━━\n선택한 사냥터의 5번 잭팟 몬스터 3개가\n가운데 가로 줄에 나오면 🎰 🎰 🎰 JACKPOT!\n\n🐲 예시: ☁️ 천공 성채의 폭풍룡\n1~2개 등장 → 🐲 이모지 유지\n3개 일치 → 🎰 🎰 🎰으로 변경\n🍀 JACKPOT! 🐲 폭풍룡 등장!\n몬스터 이름은 결과와 공격 상세에 남아요.\n🎯 잭팟 확률: 0.0125% · 평균 8,000판당 1회\n1~4번 3개 일치인 보스 토벌 7.8875%와 달라요.\n잭팟에 보스 토벌 보상을 중복 지급하지 않아요.\n\n🅟 잭팟 포인트\n(20억 + 기준 포인트 ×15)\n× 선택 사냥터의 포인트 배율\n\n📊 기본 경험치 300\n티어·사냥터 경험치 배율·가호를 적용해요.\n미니펫 강화석💫 5개 확정!\n\n보상 지급 후 당첨자·사냥터·상금이\n전체알림으로 안내돼요.\n일반 보스 토벌에는 전체알림이 없어요.\n\n포인트 계산: /몬스터슬롯가이드 4\n경험치 계산: /몬스터슬롯가이드 5\n━━━━━━━━━━━━\n📚 목차: /몬스터슬롯가이드"]}, // 몬스터 슬롯 사냥터·보상·승인 가이드 원고
 
-    auction: { bidFee: 700000 },
+    auction: { bidFee: 700000, noticeRooms: [room1, room2, room3, room5, room6, room7, room11, room12, room16] },
     adventurePublication: { pendingName: "adventureGrowthPending.json" },
     diamondLive: { pointWeight: 150000000, skillPricePercent: 95, diamondWeight: 200000000, roundingUnit: 1000000, confirmationMs: 60000, correctionPercent: 50, operatorName: "호이 남", baselineFile: "diamondLiveBaseline.json", pointBaseline: "15000000000000", minimumPrice: "350000000", pointBoxName: "1억포인트상자🪙(/포인트상자오픈)", pointBoxValue: "100000000" },
     passDuration: { // 기존 두 패스의 기간권·미개봉 패키지 정의
@@ -9815,15 +9815,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     });
                     data.auction = validAuctionItems;
                     var message = "[" + biditemName + "] 이(가) " + intervalMinutes + "분 후 마감으로 경매에 등록되었습니다.";
-                    Api.replyRoom(room1, message);
-                    Api.replyRoom(room2, message);
-                    Api.replyRoom(room3, message);
-                    Api.replyRoom(room5, message);
-                    Api.replyRoom(room6, message);
-                    Api.replyRoom(room7, message);
-                    // Api.replyRoom(room9, message);
-                    Api.replyRoom(room11, message);
-                    Api.replyRoom(room12, message);
+                    broadcastAuctionNotice(message);
                 }
                 const authorizedUsers5 = [
                     "해치 여",
@@ -9896,16 +9888,9 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                             "] 님이 입찰 포인트의 50%인 🅟" +
                             numberWithCommas(refundAmount) +
                             " 환불되었습니다.";
-                        replier.reply(message);
-                        Api.replyRoom(room1, message);
-                        Api.replyRoom(room2, message);
-                        Api.replyRoom(room3, message);
-                        Api.replyRoom(room5, message);
-                        Api.replyRoom(room7, message);
-                        Api.replyRoom(room6, message);
-                        //    Api.replyRoom(room9, message);
-                        Api.replyRoom(room11, message);
-                        Api.replyRoom(room12, message);
+                        broadcastAuctionNotice(message, replier);
+                    } else {
+                        broadcastAuctionNotice("[" + auctionItem.biditemName + "] 경매가 마감되었습니다.", replier);
                     }
                     data.auction = data.auction.filter((item) => item.originalIndex !== biditemNumber);
                 }
@@ -10741,36 +10726,38 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     removeItem(data, sender, GLOBAL_CONFIG.level.boosterItemName, blessingCount);
                     data.member[sender].boostercnt = Math.max(0, parseInt(data.member[sender].boostercnt, 10) || 0) + blessingCount;
                     saveJsonFile(data, filePath);
-replier.reply(
-    "[" + checkRank(data, petData, guildData, sender) + "] 님에게\n" +
-    "호월신의 가호✨ " + numberWithCommas(blessingCount) + "개가 깃들었습니다!\n" +
-    "✨호블레스유✨\n\n" +
-    "📖 호월신의 가호 안내사항 📖" + allsee + "\n\n" +
-    "경험치 획득 시 가호가 자동으로 사용되며,\n" +
-    "경험치를 3배로 획득합니다.\n\n" +
-    "🌟 경험치 획득처 기본 EXP\n" +
-    "【 기본 + 현재 티어 → 가호 적용 】\n\n" +
-    "💬 채팅: 1 EXP\n" +
-    "📅 출석체크: 100 EXP\n" +
-    "🏆 캐슬대전: " + GLOBAL_CONFIG.daily.castleBattleExperience.win + " EXP\n" +
-    "🐹 미니펫대전: " + GLOBAL_CONFIG.daily.miniPetBattleExperience.win + " EXP\n" +
-    "📜 일일퀘스트: 100 EXP\n" +
-    "🦋 주간퀘스트: 500 EXP\n" +
-    "🧸 인형뽑기: 인형별 기본 EXP 적용\n" +
-    "└ 획득한 인형에 따라 기본 경험치가 달라집니다.\n\n" +
-    "⛰️ 펫탐험 경험치\n" +
-    "⛏️ 광산: 3 EXP\n" +
-    "⚔️ 던전: 5 EXP\n" +
-    "🌀 미궁: 7 EXP\n\n" +
-    "👑 호패 프리미엄 보상\n" +
-    "경험치 보상도 가호 적용 시 3배 획득!\n\n" +
-    "※ 현재 티어의 고정 EXP를 기본 EXP에 먼저 더한 뒤\n" +
-    "가호가 충분하면 합계의 3배를 획득합니다.\n" +
-    "인형뽑기 경험치에도 동일하게 적용됩니다.\n\n" +
-    "✨ 가호 소모 안내\n" +
-    "가호는 추가된 경험치만큼 1:1로 사용되며,\n" +
-    "부족하면 남은 수량만큼만 추가 경험치를 획득합니다."
-);                    return;
+                    replier.reply(
+                        "[" + checkRank(data, petData, guildData, sender) + "] 님에게\n" +
+                        "호월신의 가호✨ " + numberWithCommas(blessingCount) + "개가 깃들었습니다!\n\n" +
+                        "🎒 가방에 남은 가호: " + numberWithCommas(data.member[sender].bag[GLOBAL_CONFIG.level.boosterItemName] || 0) + "개\n" +
+                        "✨ 적용된 가호 잔여량: " + numberWithCommas(data.member[sender].boostercnt) + "개\n\n" +
+                        "📖 호월신의 가호 안내사항 📖" + allsee + "\n\n" +
+                        "경험치 획득 시 가호가 자동으로 사용되며,\n" +
+                        "경험치를 3배로 획득합니다.\n\n" +
+                        "🌟 경험치 획득처 기본 EXP\n" +
+                        "【 기본 + 현재 티어 → 가호 적용 】\n\n" +
+                        "💬 채팅: 1 EXP\n" +
+                        "📅 출석체크: 100 EXP\n" +
+                        "🏆 캐슬대전: " + GLOBAL_CONFIG.daily.castleBattleExperience.win + " EXP\n" +
+                        "🐹 미니펫대전: " + GLOBAL_CONFIG.daily.miniPetBattleExperience.win + " EXP\n" +
+                        "📜 일일퀘스트: 100 EXP\n" +
+                        "🦋 주간퀘스트: 500 EXP\n" +
+                        "🧸 인형뽑기: 인형별 기본 EXP 적용\n" +
+                        "└ 획득한 인형에 따라 기본 경험치가 달라집니다.\n\n" +
+                        "⛰️ 펫탐험 경험치\n" +
+                        "⛏️ 광산: 3 EXP\n" +
+                        "⚔️ 던전: 5 EXP\n" +
+                        "🌀 미궁: 7 EXP\n\n" +
+                        "👑 호패 프리미엄 보상\n" +
+                        "경험치 보상도 가호 적용 시 3배 획득!\n\n" +
+                        "※ 현재 티어의 고정 EXP를 기본 EXP에 먼저 더한 뒤\n" +
+                        "가호가 충분하면 합계의 3배를 획득합니다.\n" +
+                        "인형뽑기 경험치에도 동일하게 적용됩니다.\n\n" +
+                        "✨ 가호 소모 안내\n" +
+                        "가호는 추가된 경험치만큼 1:1로 사용되며,\n" +
+                        "부족하면 남은 수량만큼만 추가 경험치를 획득합니다."
+                    );
+                    return;
                 }
                 if (msg.startsWith("/타이틀추가") && isMaster(sender)) {
                     var titleData = loadJsonFile(memberTitlePath);
@@ -21213,15 +21200,7 @@ replier.reply(
                         if (hasBidDiscount) {
                             message += "\n\n입찰의 귀재📙 입찰 할인 적용 (-10%)\n실제 소모 포인트: 🅟" + numberWithCommas(bidCost);
                         }
-                        Api.replyRoom(room1, message);
-                        Api.replyRoom(room2, message);
-                        Api.replyRoom(room3, message);
-                        Api.replyRoom(room5, message);
-                        Api.replyRoom(room6, message);
-                        Api.replyRoom(room7, message);
-                        // Api.replyRoom(room9, message);
-                        Api.replyRoom(room11, message);
-                        Api.replyRoom(room12, message);
+                        broadcastAuctionNotice(message);
                         if (remainingTime <= 60000) {
                             auctionItem.endTime += 60000;
                             var message =
@@ -21231,15 +21210,7 @@ replier.reply(
                                 checkRank(data, petData, guildData, sender) +
                                 "] 님이 이의제기를 하며\n경매마감 시간이 1분 추가됩니다.\n최고 입찰가 : 🅟" +
                                 numberWithCommas(bidAmount);
-                            Api.replyRoom(room1, message);
-                            Api.replyRoom(room2, message);
-                            Api.replyRoom(room3, message);
-                            Api.replyRoom(room5, message);
-                            Api.replyRoom(room6, message);
-                            Api.replyRoom(room7, message);
-                            //   Api.replyRoom(room9, message);
-                            Api.replyRoom(room11, message);
-                            Api.replyRoom(room12, message);
+                            broadcastAuctionNotice(message);
                         }
                     }
                 }
@@ -41728,7 +41699,7 @@ function buildBattleExperienceRewardMessage(experienceResult) {
 function buildAdventureBoosterDepletionMessage(data, petData, guildData, user, boosterResult) {
     var member = data && data.member ? data.member[user] : null;
     if (!member || Number(member.boostercnt) !== 0 || !boosterResult || boosterResult.usedBooster <= 0) return "";
-    return "[" + checkRank(data, petData, guildData, user) + "] 님의\n" + GLOBAL_CONFIG.level.boosterName + " 이(가)\n모두 소진되었습니다.\n안내링크:https://hoiland123.tistory.com/721";
+    return "[" + checkRank(data, petData, guildData, user) + "] 님의\n" + GLOBAL_CONFIG.level.boosterName + " 이(가)\n모두 소진되었습니다.\n\n💡 호월신의 가호가 필요하다면\n🔎 후원사이트에서 모험가패키지를 검색해보세요.";
 }
 
 // 퀘스트 완료 시 기본·티어·가호 경험치를 실제 지급량으로 표시하는 함수
@@ -42516,6 +42487,28 @@ function getRankByTicketCount(ticketCount, highticketCount) {
     }
     return "새싹";
 }
+// 운영 경매방에 공지를 한 번씩 보내고, DEV와 실패한 방을 별도로 처리한다.
+function broadcastAuctionNotice(message, replier) {
+    var ctx = getCurrentContext(), repliedRoom = null;
+    var rooms = ctx.isDev ? getNoticeTargetRooms(ctx) : GLOBAL_CONFIG.auction.noticeRooms;
+    if (replier) {
+        try {
+            if (replier.reply(message) !== false) repliedRoom = ctx.permissionRoom;
+        } catch (replyError) { debuggerLog("[WARN: 경매 알림 응답 실패] " + replyError); }
+    }
+    var startedAt = ctx.diagnosticRequest ? Date.now() : null;
+    var output = ctx.header(message);
+    try {
+        for (var i = 0; i < rooms.length; i++) {
+            var target = rooms[i];
+            if (target === repliedRoom || isRetiredHoiRoom(target)) continue;
+            try {
+                if (Api.replyRoom(target, output) === false) debuggerLog("[WARN: 경매 알림 전송 실패] " + target);
+            } catch (sendError) { debuggerLog("[WARN: 경매 알림 전송 실패] " + target + " " + sendError); }
+        }
+    } finally { recordMainRequestDuration(ctx.diagnosticRequest, "noticeMs", startedAt); }
+}
+
 function sellAuctionItem(petData, data, subData, guildData, index, replier) {
     let auctionItem = data.auction[index];
     if (auctionItem) {
@@ -42545,15 +42538,7 @@ function sellAuctionItem(petData, data, subData, guildData, index, replier) {
                     subData.member[highestBidder].title.list.push(newTitleSet);
                 }
                 var message = "[" + checkRank(data, petData, guildData, highestBidder) + "] 이 [" + auctionedItem + "] 을(를) 낙찰받았습니다.";
-                Api.replyRoom(room1, message);
-                Api.replyRoom(room2, message);
-                Api.replyRoom(room3, message);
-                Api.replyRoom(room5, message);
-                Api.replyRoom(room6, message);
-                Api.replyRoom(room7, message);
-                //     Api.replyRoom(room9, message);
-                Api.replyRoom(room11, message);
-                Api.replyRoom(room12, message);
+                broadcastAuctionNotice(message);
             } else if (auctionedItem.startsWith("[펫타이틀]")) {
                 var petTitleData = loadJsonFile(petTitlePath);
                 let petTitleName = auctionedItem.substring("[펫타이틀]".length);
@@ -42583,15 +42568,7 @@ function sellAuctionItem(petData, data, subData, guildData, index, replier) {
                 }
                 petTitleData.member[highestBidder].title.list.push(newPetTitleSet);
                 var message = "[" + checkRank(data, petData, guildData, highestBidder) + "] 이\n[" + auctionedItem + "] 을(를)\n낙찰받았습니다.";
-                Api.replyRoom(room1, message);
-                Api.replyRoom(room2, message);
-                Api.replyRoom(room3, message);
-                Api.replyRoom(room5, message);
-                Api.replyRoom(room6, message);
-                Api.replyRoom(room7, message);
-                //    Api.replyRoom(room9, message);
-                Api.replyRoom(room11, message);
-                Api.replyRoom(room12, message);
+                broadcastAuctionNotice(message);
                 saveJsonFile(petTitleData, petTitlePath);
                 return;
             } else if (auctionedItem.startsWith("[미니펫]")) {
@@ -42623,15 +42600,7 @@ function sellAuctionItem(petData, data, subData, guildData, index, replier) {
                     raidExp: exp
                 });
                 var message = "[" + checkRank(data, petData, guildData, highestBidder) + "] 님이\n[" + auctionedItem + "] 을(를)\n낙찰받아 미니펫을 획득했습니다.";
-                Api.replyRoom(room1, message);
-                Api.replyRoom(room2, message);
-                Api.replyRoom(room3, message);
-                Api.replyRoom(room5, message);
-                Api.replyRoom(room6, message);
-                Api.replyRoom(room7, message);
-                //   Api.replyRoom(room9, message);
-                Api.replyRoom(room11, message);
-                Api.replyRoom(room12, message);
+                broadcastAuctionNotice(message);
                 saveJsonFile(petData, memberPetPath); // 미니펫 저장
                 return;
             } else if (auctionedItem.startsWith("[펫외형]")) {
@@ -42642,15 +42611,7 @@ function sellAuctionItem(petData, data, subData, guildData, index, replier) {
                 }
                 petData[highestBidder].petimg = petimgWithoutPrefix;
                 var message = "[" + checkRank(data, petData, guildData, highestBidder) + "] 이 [" + auctionedItem + "] 을(를) 낙찰받았습니다.";
-                Api.replyRoom(room1, message);
-                Api.replyRoom(room2, message);
-                Api.replyRoom(room3, message);
-                Api.replyRoom(room5, message);
-                Api.replyRoom(room6, message);
-                Api.replyRoom(room7, message);
-                //  Api.replyRoom(room9, message);
-                Api.replyRoom(room11, message);
-                Api.replyRoom(room12, message);
+                broadcastAuctionNotice(message);
             } else if (auctionedItem.startsWith("[펫성격]")) {
                 let petTitleWithoutPrefix = auctionedItem.substring("[펫성격]".length);
                 if (!petData[highestBidder] || !petData[highestBidder].petname) {
@@ -42659,10 +42620,7 @@ function sellAuctionItem(petData, data, subData, guildData, index, replier) {
                 }
                 petData[highestBidder].pettitle = petTitleWithoutPrefix;
                 var message = "[" + checkRank(data, petData, guildData, highestBidder) + "] 이 [" + auctionedItem + "] 을(를) 낙찰받았습니다.";
-                Api.replyRoom(room1, message);
-                Api.replyRoom(room2, message);
-                Api.replyRoom(room3, message);
-                Api.replyRoom(testRoom, message);
+                broadcastAuctionNotice(message);
             } else if (auctionedItem == "펫 속성리롤🔄") {
                 if (!petData[highestBidder] || !petData[highestBidder].petname) {
                     replier.reply("펫생성 먼저 하세요.");
@@ -42670,10 +42628,7 @@ function sellAuctionItem(petData, data, subData, guildData, index, replier) {
                 }
                 petData[highestBidder].pettype = petTypes1[Math.floor(Math.random() * petTypes1.length)].name;
                 var message = "[" + checkRank(data, petData, guildData, highestBidder) + "] 이 [" + auctionedItem + "] 을(를) 낙찰받았습니다.";
-                Api.replyRoom(room1, message);
-                Api.replyRoom(room2, message);
-                Api.replyRoom(room3, message);
-                Api.replyRoom(testRoom, message);
+                broadcastAuctionNotice(message);
             } else if (auctionedItem == "[펫]성격리롤🔄") {
                 if (!petData[highestBidder] || !petData[highestBidder].petname) {
                     replier.reply("펫생성 먼저 하세요.");
@@ -42681,10 +42636,7 @@ function sellAuctionItem(petData, data, subData, guildData, index, replier) {
                 }
                 petData[highestBidder].pettitle = getRandomCharacter();
                 var message = "[" + checkRank(data, petData, guildData, highestBidder) + "] 이 [" + auctionedItem + "] 을(를) 낙찰받았습니다.";
-                Api.replyRoom(room1, message);
-                Api.replyRoom(room2, message);
-                Api.replyRoom(room3, message);
-                Api.replyRoom(room5, message);
+                broadcastAuctionNotice(message);
             } else if (auctionedItem == "[펫]초급 매력포션💕+1") {
                 if (!petData[highestBidder] || !petData[highestBidder].petname) {
                     replier.reply("펫생성 먼저 하세요.");
@@ -42692,12 +42644,7 @@ function sellAuctionItem(petData, data, subData, guildData, index, replier) {
                 }
                 petData[highestBidder].petexp++;
                 var message = "[" + checkRank(data, petData, guildData, highestBidder) + "] 이\n[" + auctionedItem + "] 을(를) 낙찰받았습니다.";
-                Api.replyRoom(room1, message);
-                Api.replyRoom(room2, message);
-                Api.replyRoom(room3, message);
-                Api.replyRoom(room5, message);
-                Api.replyRoom(room6, message);
-                Api.replyRoom(room7, message);
+                broadcastAuctionNotice(message);
             } else if (auctionedItem == "[펫]중급 매력포션💕+3") {
                 if (!petData[highestBidder] || !petData[highestBidder].petname) {
                     replier.reply("펫생성 먼저 하세요.");
@@ -42705,11 +42652,7 @@ function sellAuctionItem(petData, data, subData, guildData, index, replier) {
                 }
                 petData[highestBidder].petexp += 3;
                 var message = "[" + checkRank(data, petData, guildData, highestBidder) + "] 이\n[" + auctionedItem + "] 을(를) 낙찰받았습니다.";
-                Api.replyRoom(room1, message);
-                Api.replyRoom(room2, message);
-                Api.replyRoom(room3, message);
-                Api.replyRoom(room5, message);
-                Api.replyRoom(room6, message);
+                broadcastAuctionNotice(message);
             } else if (auctionedItem == "[펫]고급 매력포션💕+7") {
                 if (!petData[highestBidder] || !petData[highestBidder].petname) {
                     replier.reply("펫생성 먼저 하세요.");
@@ -42717,12 +42660,7 @@ function sellAuctionItem(petData, data, subData, guildData, index, replier) {
                 }
                 petData[highestBidder].petexp += 7;
                 var message = "[" + checkRank(data, petData, guildData, highestBidder) + "] 이\n[" + auctionedItem + "] 을(를) 낙찰받았습니다.";
-                Api.replyRoom(room1, message);
-                Api.replyRoom(room2, message);
-                Api.replyRoom(room3, message);
-                Api.replyRoom(room5, message);
-                Api.replyRoom(room6, message);
-                Api.replyRoom(room7, message);
+                broadcastAuctionNotice(message);
             } else if (auctionedItem == "[펫]최고급 매력포션💕+15") {
                 if (!petData[highestBidder] || !petData[highestBidder].petname) {
                     replier.reply("펫생성 먼저 하세요.");
@@ -42730,39 +42668,19 @@ function sellAuctionItem(petData, data, subData, guildData, index, replier) {
                 }
                 petData[highestBidder].petexp += 15;
                 var message = "[" + checkRank(data, petData, guildData, highestBidder) + "] 이\n[" + auctionedItem + "] 을(를)\n낙찰받았습니다.";
-                Api.replyRoom(room1, message);
-                Api.replyRoom(room2, message);
-                Api.replyRoom(room3, message);
-                Api.replyRoom(room5, message);
-                Api.replyRoom(room6, message);
-                Api.replyRoom(room7, message);
+                broadcastAuctionNotice(message);
             } else if (auctionedItem == "경험치 2배 부스터(소)" || auctionedItem == GLOBAL_CONFIG.level.boosterName + "(소)") {
                 data.member[highestBidder].boostercnt += 1000;
                 var message = "[" + checkRank(data, petData, guildData, highestBidder) + "] 님이\n[" + GLOBAL_CONFIG.level.boosterName + "(소)] 을(를)\n낙찰받았습니다.\n" + GLOBAL_CONFIG.level.boosterName + " 1,000회 추가.";
-                Api.replyRoom(room1, message);
-                Api.replyRoom(room2, message);
-                Api.replyRoom(room3, message);
-                Api.replyRoom(room5, message);
-                Api.replyRoom(room6, message);
-                Api.replyRoom(room7, message);
+                broadcastAuctionNotice(message);
             } else if (auctionedItem == "경험치 2배 부스터(중)" || auctionedItem == GLOBAL_CONFIG.level.boosterName + "(중)") {
                 data.member[highestBidder].boostercnt += 2500;
                 var message = "[" + checkRank(data, petData, guildData, highestBidder) + "] 님이\n[" + GLOBAL_CONFIG.level.boosterName + "(중)] 을(를)\n낙찰받았습니다.\n" + GLOBAL_CONFIG.level.boosterName + " 2,500회 추가.";
-                Api.replyRoom(room1, message);
-                Api.replyRoom(room2, message);
-                Api.replyRoom(room3, message);
-                Api.replyRoom(room5, message);
-                Api.replyRoom(room6, message);
-                Api.replyRoom(room7, message);
+                broadcastAuctionNotice(message);
             } else if (auctionedItem == "경험치 2배 부스터(대)" || auctionedItem == GLOBAL_CONFIG.level.boosterName + "(대)") {
                 data.member[highestBidder].boostercnt += 5000;
                 var message = "[" + checkRank(data, petData, guildData, highestBidder) + "] 님이\n[" + GLOBAL_CONFIG.level.boosterName + "(대)] 을(를)\n낙찰받았습니다.\n" + GLOBAL_CONFIG.level.boosterName + " 5,000회 추가.";
-                Api.replyRoom(room1, message);
-                Api.replyRoom(room2, message);
-                Api.replyRoom(room3, message);
-                Api.replyRoom(room5, message);
-                Api.replyRoom(room6, message);
-                Api.replyRoom(room7, message);
+                broadcastAuctionNotice(message);
             } else if (auctionedItem == "[펫장비]유니크 확정권") {
                 if (!petData[highestBidder] || !petData[highestBidder].petname) {
                     replier.reply("펫생성 먼저 하세요.");
@@ -42771,12 +42689,7 @@ function sellAuctionItem(petData, data, subData, guildData, index, replier) {
                 petData[highestBidder].petgear.gearRank = "유니크";
                 petData[highestBidder].petgear.gearName = Ugears[Math.floor(Math.random() * Ugears.length)];
                 var message = "[" + checkRank(data, petData, guildData, highestBidder) + "] 이 [" + auctionedItem + "] 을(를) 낙찰받았습니다.";
-                Api.replyRoom(room1, message);
-                Api.replyRoom(room2, message);
-                Api.replyRoom(room3, message);
-                Api.replyRoom(room5, message);
-                Api.replyRoom(room6, message);
-                Api.replyRoom(room7, message);
+                broadcastAuctionNotice(message);
             } else if (auctionedItem == "[펫장비]전설 확정권") {
                 if (!petData[highestBidder] || !petData[highestBidder].petname) {
                     replier.reply("펫생성 먼저 하세요.");
@@ -42785,20 +42698,10 @@ function sellAuctionItem(petData, data, subData, guildData, index, replier) {
                 petData[highestBidder].petgear.gearRank = "전설";
                 petData[highestBidder].petgear.gearName = Lgears[Math.floor(Math.random() * Lgears.length)];
                 var message = "[" + checkRank(data, petData, guildData, highestBidder) + "] 이 [" + auctionedItem + "] 을(를) 낙찰받았습니다.";
-                Api.replyRoom(room1, message);
-                Api.replyRoom(room2, message);
-                Api.replyRoom(room3, message);
-                Api.replyRoom(room5, message);
-                Api.replyRoom(room6, message);
-                Api.replyRoom(room7, message);
+                broadcastAuctionNotice(message);
             } else {
                 var message = "[" + checkRank(data, petData, guildData, highestBidder) + "] 이 [" + auctionedItem + "] 을(를) 낙찰받았습니다.";
-                Api.replyRoom(room1, message);
-                Api.replyRoom(room2, message);
-                Api.replyRoom(room3, message);
-                Api.replyRoom(room5, message);
-                Api.replyRoom(room6, message);
-                Api.replyRoom(room7, message);
+                broadcastAuctionNotice(message);
                 if (!data.member[highestBidder].bag) {
                     data.member[highestBidder].bag = {};
                 }
@@ -42810,16 +42713,7 @@ function sellAuctionItem(petData, data, subData, guildData, index, replier) {
             }
         } else {
             var message = "[" + auctionItem.biditemName + "]의 입찰자가 없어 사라집니다.";
-            replier.reply(message);
-            Api.replyRoom(room1, message);
-            Api.replyRoom(room2, message);
-            Api.replyRoom(room3, message);
-            Api.replyRoom(room5, message);
-            Api.replyRoom(room6, message);
-            Api.replyRoom(room7, message);
-            //  Api.replyRoom(room9, message);
-            Api.replyRoom(room11, message);
-            Api.replyRoom(room12, message);
+            broadcastAuctionNotice(message, replier);
         }
     } else {
         replier.reply("경매 아이템이 유효하지 않습니다.");
@@ -53005,6 +52899,10 @@ function isFreeMarketSearchGradeForCategory(word, category) {
 // 현재 게임 등급과 기획서의 가구 등급 약칭만 검색어에서 분리하는 함수
 function parseFreeMarketSearch(query) {
     var original = String(query || "").trim(), text = normalizeFreeMarketSearchText(original), remaining = text; // 공백 정규화 후 아직 분리하지 않은 검색 조건
+    // 기존 강화석 상품명에 포함된 '펜던트'는 거래 유형으로 분리하지 않는다.
+    if (normalizeFreeMarketFullName(text) === normalizeFreeMarketFullName(GLOBAL_CONFIG.items.pendantEnhanceStoneName)) {
+        return { text: text, category: null, grades: [], name: text, literalName: text, petSkillRelated: false };
+    }
     var inputWords = original.split(/\s+/).map(normalizeFreeMarketSearchText);
     var words = Object.keys(GLOBAL_CONFIG.freeMarket.searchGradeAliases).concat(getFreeMarketMiniPetSearchGrades()), tables = [PENDANT_GRADE_TABLE];
     for (var t = 0; t < tables.length; t++) for (var g = 0; g < tables[t].length; g++) words.push(tables[t][g].grade);
