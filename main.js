@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "2.946"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "2.947"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -1166,7 +1166,7 @@ const GLOBAL_CONFIG = {
             {"name":"길드전쟁공격권🎯","cleanupLegacy":"길드전쟁공격권🎯(/전쟁공격사용 숫자)","attackTicket":true,"reward":500000000,"rewardLabel":"5억"}
         ]
     },
-    petHomeFloor: { perMode: 75000, maxSafe: 9007199254740991 },
+    petHomeFloor: { perMode: 110000, maxSafe: 9007199254740991 },
     commandQueue: {
         capacity: 128, maxWaitMs: 120000, statusCommandChars: 60, statusErrorChars: 200,
         plainInputExceptions: ["호월 봇 이용약관", "다음에 한다", "출발한다", "자유시장 판매가이드", "변환하기", "안하기", "스탯 찍기", "안 찍기", "확인", "취소", "초기화", "수정", "완료", "전체", "포인트", "아이템", "POINT", "ITEM", "DONE", "CANCEL", "해방열쇠조합", "가정", "가정정", "가정정정정정", "노동", "어버"],
@@ -1811,7 +1811,7 @@ const GLOBAL_CONFIG = {
             { title: "펫스킬", emoji: "📙", manualTop: "📚 호월 교육 · 5/12\n📙 펫스킬\n━━━━━━━━━━━━", manualBody: "\n보유한 스킬과 장착 효과를 확인해요!\n🎁 완료 보상: 다이아상자💎(소) 1개\n📖 자세한 가이드: /펫스킬가이드\n📙 개별 스킬 정보: /펫스킬정보 [스킬이름]\n📖 전체 펫스킬 목록: /펫스킬확률\n📖 배울 내용\n• /펫스킬가방의 보유 스킬과 /펫스킬의 장착 스킬을 구분해요.\n• /펫스킬확률에서 전체 스킬 목록을 보고, /펫스킬정보 [스킬이름]으로 효과·확률·장착 조건을 확인해요.\n• 친밀도 기본 칸, 학개론·프리미엄, 확장권과 합산 최대 100칸을 구분해요.\n• 티어 무기는 티어 전용 펫스킬북이에요. 필요한 티어 이상이면 장착할 수 있고, 티어 전용끼리는 한 종류만 장착할 수 있어요.\n• /티어를 입력하면 현재 내 티어에 맞는 장착 가능한 전용 무기 이름과 적용 / 미적용중 상태를 확인할 수 있어요.\n• 표시된 무기의 이름을 /펫스킬정보에 입력하면 효과와 장착 조건을 확인할 수 있어요. 자세한 설명은 /펫스킬가이드 5에서 볼 수 있어요.\n• 컬렉션 일반 등록은 가방번호, 만능열쇠는 컬렉션번호를 사용해요.\n• 컬렉션은 실제 등록 성공한 만큼 큐브를 받고, 등록 재료가 소모돼요.\n• 소멸·판매·분해는 장착·보유 스킬을 소모하므로 대상과 수량을 먼저 확인해요.\n• /펫스킬북조합은 펫스킬북 조각 10개를 소모해 오픈용 펫스킬북 1개를 얻는 명령이에요.\n━━━━━━━━━━━━\n🎰 몬스터슬롯 전용 스킬\n• 한 걸음 더📙: 장착 중 입장 가능한 최고 사냥터보다 한 단계 높은 곳에 갈 수 있어요. 최고 Lv.19를 넘지는 않아요.\n• 한 판만 더📙: 장착 중 하루 기본판 +1\n• 아 두 판만 더📙: 장착 중 하루 기본판 +2\n• 한 판만 더와 아 두 판만 더는 서로 중복 장착할 수 없어요.\n• 한 걸음 더와 추가판 스킬 한 종류는 함께 적용할 수 있어요.\n• 스킬을 바꿔도 당일 사용한 기본판은 초기화되지 않아요.\n\n효과 확인\n/펫스킬정보 한 걸음 더\n/펫스킬정보 한 판만 더\n/펫스킬정보 아 두 판만 더\n📖 중복 제한: /펫스킬가이드 3\n📖 최근 스킬: /펫스킬가이드 9\n━━━━━━━━━━━━\n⌨️ 함께 확인하기\n/펫스킬\n/펫스킬가방\n/펫스킬가이드\n/티어\n/펫스킬가이드 5\n/펫스킬정보 삼성전자\n/펫스킬확률\n/펫스킬중복\n/펫스킬컬렉션\n/펫스킬정보 한 걸음 더\n/펫스킬정보 한 판만 더\n/펫스킬정보 아 두 판만 더\n/펫스킬가이드 3\n/펫스킬가이드 9\n━━━━━━━━━━━━\n✅ GM 확인\n전체 스킬 목록과 개별 스킬 정보를 각각 어떤 명령으로 확인하나요?\n내 티어에 맞는 티어 무기와 적용 여부를 어디에서 확인하나요?\n가방번호·장착번호·컬렉션번호를 구분할 수 있나요?\n스킬의 조건과 소모가 발생하는 명령을 설명할 수 있나요?\n사냥터 확장과 추가판의 차이, 추가판 두 스킬의 중복 제한을 알고 있나요?\n━━━━━━━━━━━━\n스킬이 없어도 목록과 스펙 조회로 교육할 수 있어요.\n장착·소멸·등록·분해·판매·조합·확장권 사용은 교육 완료 조건이 아니에요.\n교육을 위해 현재 장착 스킬을 임의로 해제하거나 변경하지 않아요.\n다음 교육: 6챕터 · 미니펫" },
             { title: "미니펫", emoji: "🐣", manualTop: "📚 호월 교육 · 6/12\n🐣 미니펫\n━━━━━━━━━━━━", manualBody: "\n미니펫의 장착과 성장 방법을 알아봐요!\n🎁 완료 보상: 다이아상자💎(소) 1개\n📖 자세한 가이드: /미니펫가이드\n📖 배울 내용\n• /미니펫가방의 보유 목록과 실제 대표·보조 장착을 구분해요.\n• 대표는 100%, 보조는 50%의 장착 효과를 적용해요.\n• 가방에 보유만 한 미니펫의 매력이 자동으로 적용되는 것은 아니에요.\n• /미니펫정보에서 현재 장착 상태와 효과를 확인해요.\n• 가이드에서 등급별 성장, 강화 비용·확률·최대 단계와 조합 방법을 확인해요.\n• 마스터 미니펫은 최대 1,000강, 엘리트·기타 등급은 최대 300강이에요.\n• 일반 뽑기의 최고 등급과 조합으로 얻는 마스터 등급을 구분해요.\n• 강화 비용·확률: /미니펫가이드 5\n• 마스터 성장·조합: /미니펫가이드 10\n• 컬렉션 등록·판매·정리는 미니펫을 소모할 수 있으니 대상을 먼저 확인해요.\n━━━━━━━━━━━━\n⌨️ 함께 해보기\n/미니펫정보\n/미니펫가방\n/미니펫가이드\n/미니펫가이드 5\n/미니펫가이드 10\n━━━━━━━━━━━━\n✅ GM 확인\n대표·보조·가방 보유 상태의 차이를 설명할 수 있나요?\n강화의 대상·비용·확률을 어디에서 확인하나요?\n마스터는 1,000강, 엘리트·기타 등급은 300강까지라는 차이를 알고 있나요?\n━━━━━━━━━━━━\n강화·조합·컬렉션 등록·판매는 교육 완료 조건이 아니에요.\n실제 보유 미니펫이 없어도 가이드와 예시로 교육해요.\n다음 교육: 7챕터 · 펜던트" },
             {"title":"펜던트","emoji":"📿","manualTop":"📚 호월 교육 · 7/12\n📿 펜던트\n━━━━━━━━━━━━\n펜던트를 확인하고 강화·복원·보석 장착을 알아봐요!\n🎁 완료 보상: 다이아상자💎(소) 1개\n📖 자세한 가이드: /펜던트가이드\n\n전체보기","manualBody":"\n📖 배울 내용\n• 보유 펜던트는 /펜던트가방, 장착 펜던트는 /펜던트정보 0에서 확인해요.\n• 펜던트 정보·강화·복원에서 0번은 장착 펜던트예요.\n• /펜던트정보 [번호]에서 1 이상은 /펜던트가방에 표시된 번호예요.\n• 등급·강화 단계·남은 내구도·승급은 서로 다른 정보예요.\n• 기존 펜던트를 보존하려면 교체 전 귀속해제 안내를 확인해요.\n• 귀속해제 없이 교체하면 기존 펜던트가 소멸해요.\n• 강화는 시도 횟수와 성공 횟수가 다르며, 비용·확률·내구도를 먼저 확인해요.\n• 복원·승급·조합의 조건과 사용법도 가이드에서 이어서 확인해요.\n📖 복원: /펜던트가이드 5\n📖 승급: /펜던트가이드 6\n📖 펜던트 조합: /펜던트가이드 7\n━━━━━━━━━━━━\n📋 아이템 표기 읽는 법\n이름[등급★승급][내구도][보석 장착/열린 슬롯](+강화)\n\n테스트🪬[창조★2][⚒️5/5][💚1/2](+10)\n[창조★2] → 창조 등급 · 승급 2단계\n[⚒️5/5] → 남은 내구도 5회 / 최대 5회\n[💚1/2] → 에메랄드 1개 장착 / 열린 슬롯 2칸\n(+10) → 강화 10단계\n━━━━━━━━━━━━\n💚 펜던트 에메랄드 슬롯\n• 강화 5단계마다 슬롯이 1칸씩 열려요. +5는 1칸, +10은 2칸, +40은 8칸이에요.\n• ★승급으로는 슬롯이 늘어나지 않으며, 별도 슬롯 확장권은 필요하지 않아요.\n• 펜던트에는 에메랄드만 장착할 수 있어요. 모험가 보석 슬롯과는 별도예요.\n• 에메랄드는 모험가에게도 장착할 수 있어요. /보석정보에서 확인해요.\n• 펜던트에 박힌 보석 효과는 해당 펜던트를 장착 중일 때 적용돼요.\n• 기본·강화·승급 종합매력은 캐슬·레이드에 절반씩 반영돼요.\n• 보석 종합매력💚은 두 매력의 합계 표시이며, 실제 효과는 각 수치를 그대로 더해요.\n• 펜던트에 박힌 보석은 교체하지 않는 한 소멸하지 않아요.\n• 보석 교체: 선택한 슬롯의 기존 보석 소멸 → 새 보석 장착\n\n같은 등급의 루비 1개와 사파이어 1개로 에메랄드를 만들 수 있어요.\n📖 에메랄드 조합·비용: /보석가이드 4\n📖 펜던트 보석 장착: /펜던트가이드 10\n📖 모험가 보석 안내: /보석가이드 3\n━━━━━━━━━━━━\n⌨️ 함께 해보기\n/펜던트가방\n/펜던트정보 0\n/펜던트가이드\n/펜던트가이드 1\n/펜던트가이드 2\n/펜던트가이드 3\n/펜던트가이드 10\n/보석가이드 4\n━━━━━━━━━━━━\n✅ GM 확인\n0번과 가방번호의 차이를 알고 있나요?\n기존 펜던트를 보존하는 방법과 강화 전 확인 사항을 설명할 수 있나요?\n아이템 표기의 각 뜻과 보석 슬롯 개방 조건을 설명할 수 있나요?\n모험가 보석과 펜던트 보석은 각각 어디에서 확인하나요?\n━━━━━━━━━━━━\n미장착 상태에서는 가방과 가이드의 예시로 교육해요.\n장착·교체·귀속해제·강화·복원은 교육 완료 조건이 아니에요.\n보석 조합·장착·교체도 교육 완료 조건이 아니에요."},
-            {"title":"펫홈·가구","emoji":"🏡","manualTop":"📚 호월 교육 · 8/12\n🏡 펫홈·가구\n━━━━━━━━━━━━\n내 펫홈과 가구 효과를 한눈에 확인해요!\n🎁 완료 보상: 다이아상자💎(소) 1개\n📖 자세한 가이드: /가구가이드","manualBody":"📖 배울 내용\n• /가구가방의 보유 가구와 /가구정보의 장착 가구를 구분해요.\n• 집 면적·가방 보관 용량·장착 가능 수·가구 효과는 서로 달라요.\n• 펫홈 1평당 캐슬매력 +75,000, 레이드매력 +75,000이 증가해요.\n• 두 매력의 합계는 1평당 +150,000이며, 평수 보너스는 /가구정보에서 확인해요.\n• 100평 이후 장착 가능 수는 5평마다 1개씩 늘어나요.\n• 루미에르 빌리지·별채 성장과 가구 장착칸 증가 규칙을 구분해요.\n• 별채 등록에는 대상 가구가 소모되므로 가이드와 확인 내용을 읽어주세요.\n━━━━━━━━━━━━\n⌨️ 함께 해보기\n/펫홈\n/가구가방\n/가구정보\n/가구가이드\n/가구가이드 3\n/가구가이드 5\n/가구가이드 6\n━━━━━━━━━━━━\n✅ GM 확인\n보유·장착·별채 등록의 차이를 설명할 수 있나요?\n1평당 캐슬·레이드 매력과 확인 위치를 알고 있나요?\n━━━━━━━━━━━━\n가구 구매·집 확장·장착·판매·별채 등록은 필수가 아니에요.\n재화와 가구가 없어도 조회·설명·예시로 교육해요."},
+            {"title":"펫홈·가구","emoji":"🏡","manualTop":"📚 호월 교육 · 8/12\n🏡 펫홈·가구\n━━━━━━━━━━━━\n내 펫홈과 가구 효과를 한눈에 확인해요!\n🎁 완료 보상: 다이아상자💎(소) 1개\n📖 자세한 가이드: /가구가이드","manualBody":"📖 배울 내용\n• /가구가방의 보유 가구와 /가구정보의 장착 가구를 구분해요.\n• 집 면적·가방 보관 용량·장착 가능 수·가구 효과는 서로 달라요.\n• 펫홈 1평당 캐슬매력 +110,000, 레이드매력 +110,000이 증가해요.\n• 두 매력의 합계는 1평당 +220,000이며, 평수 보너스는 /가구정보에서 확인해요.\n• 100평 이후 장착 가능 수는 5평마다 1개씩 늘어나요.\n• 루미에르 빌리지·별채 성장과 가구 장착칸 증가 규칙을 구분해요.\n• 별채 등록에는 대상 가구가 소모되므로 가이드와 확인 내용을 읽어주세요.\n━━━━━━━━━━━━\n⌨️ 함께 해보기\n/펫홈\n/가구가방\n/가구정보\n/가구가이드\n/가구가이드 3\n/가구가이드 5\n/가구가이드 6\n━━━━━━━━━━━━\n✅ GM 확인\n보유·장착·별채 등록의 차이를 설명할 수 있나요?\n1평당 캐슬·레이드 매력과 확인 위치를 알고 있나요?\n━━━━━━━━━━━━\n가구 구매·집 확장·장착·판매·별채 등록은 필수가 아니에요.\n재화와 가구가 없어도 조회·설명·예시로 교육해요."},
             { title: "대전·길드", emoji: "⚔️", manualTop: "📚 호월 교육 · 9/12\n⚔️ 대전·길드\n━━━━━━━━━━━━", manualBody: "\n대전·몬스터슬롯·길드의 이용 흐름을 알아봐요!\n🎁 완료 보상: 다이아상자💎(소) 1개\n📅 콘텐츠 일정: /스케줄\n📖 슬롯 안내: /몬스터슬롯가이드\n📖 길드전쟁 안내: /길드전쟁가이드\n📖 길드마블 안내: /마블가이드\n📖 대전 기본 안내\n• 대전마다 참여 조건과 진행 방식이 달라요.\n• 캐슬대전·미니펫대전·서버대전을 구분해요.\n• 참여 가능한 시간과 횟수는 /스케줄과 현재 진행 화면에서 확인해요.\n• /서버대전에서 진행 현황과 실제 종료 안내를 확인해요.\n• /캐슬대전·/미니펫대전은 실제 대전을 실행하는 명령이므로 교육을 위해 입력할 필요는 없어요.\n━━━━━━━━━━━━\n🎰 몬스터 슬롯·득템상자💎\n• 몬스터슬롯은 일일퀘스트와 별개의 사냥 콘텐츠예요.\n• /슬롯사냥터에서 레이드매력에 맞는 사냥터와 입장 조건을 확인해요.\n• /슬롯사냥터 [번호]로 이동하고 /슬롯으로 실제 사냥해요.\n• 이용 순서는 피버판 → 남은 기본판 → 가방의 몬스터슬롯대전권이에요.\n• 기본판·피버가 모두 없을 때 대전권 1개로 1판을 실행해요.\n• 기본판·대전권판은 피버를 추첨하지만 피버판에서는 재발동하지 않아요.\n• 기본판과 스킬 추가판, 피버, 대전권 잔량을 서로 구분해요.\n• 득템상자💎는 획득 후 /득템오픈으로 개봉해요.\n• 가호·사냥터·획득 조건은 아래 가이드에서 확인해요.\n\n📖 이용 횟수·대전권: /몬스터슬롯가이드 1\n📖 사냥터: /몬스터슬롯가이드 2\n📖 가호: /몬스터슬롯가이드 6\n📖 득템상자: /몬스터슬롯가이드 8\n📖 피버: /몬스터슬롯가이드 9\n━━━━━━━━━━━━\n🏰 길드 기본 안내\n• /길드목록에서 길드를 확인하고 가입 방법을 알아봐요.\n• 가입한 유저는 /길드정보에서 본인의 길드 상태를 확인해요.\n• 가입을 원하고 기존 조건을 충족한 경우 /길드가입 [길드번호]를 안내받아요.\n• 이미 가입한 유저는 교육을 위해 재가입하거나 길드를 바꾸지 않아요.\n━━━━━━━━━━━━\n🏰 길드전쟁·길드 성장\n• /길드전쟁에서 지도와 현황을, /전쟁편성에서 내 역할과 남은 횟수를 확인해요.\n• 길드 가입과 전쟁 역할 편성은 별개예요. 역할과 권한에 따라 할 수 있는 행동이 달라요.\n• 전쟁에 편성되지 않은 보급대원은 조건을 충족하면 /길드보급으로 하루 한 번 지원할 수 있어요.\n• 정상 보급은 개인 2억 포인트·길드 군량미 +5예요. 군량미 100마다 길드 추가 공격권이 1회 적립돼요.\n• 보급 실행은 실제 보상·기록을 바꾸므로 교육 완료를 위해 실행할 필요는 없어요.\n• 길드레벨은 최대 30이며, 길드창고·길드자금 보상과 개인 지급 보상을 구분해요.\n• /길드정보와 /길드큐브확률에서 현재 성장·옵션을 확인해요.\n• 길드공헌 큐브와 홈뱃지 큐브💟는 서로 다른 기능이에요.\n━━━━━━━━━━━━\n🎲 함께 즐기는 콘텐츠\n• 길드마블의 규칙·차례·땅 관리는 /마블가이드에서 확인해요.\n• 주사위 대회는 /ㄹㄷ로 준비하고 자기 차례에 /주사위를 입력해요.\n• 주사위 대회와 별도 호월주사위 콘텐츠의 진행 방식을 혼동하지 않아요.\n• 참가·길드 가입·역할 편성은 교육 완료 조건이 아니에요.\n━━━━━━━━━━━━\n📖 길드전쟁: /길드전쟁가이드\n📖 편성·전쟁톡: /길드전쟁가이드 1\n📖 보급 지원: /길드전쟁가이드 12\n📖 보급쟁탈: /길드전쟁가이드 9\n📖 쟁탈권·보상: /길드전쟁가이드 10\n• [0] 보급쟁탈은 일반 전쟁 거점 [1]~[9]와 별도예요.\n• 쟁탈권과 일반 공격권을 구분하고, 실제 내 권한·잔량을 확인해요.\n━━━━━━━━━━━━\n⌨️ 함께 확인하기\n/길드목록\n/길드정보\n/서버대전\n/스케줄\n/슬롯사냥터\n/몬스터슬롯가이드 1\n/몬스터슬롯가이드 2\n/몬스터슬롯가이드 6\n/몬스터슬롯가이드 8\n/몬스터슬롯가이드 9\n/길드전쟁\n/전쟁편성\n/길드전쟁가이드\n/길드전쟁가이드 1\n/길드전쟁가이드 12\n/길드전쟁가이드 9\n/길드전쟁가이드 10\n/길드큐브확률\n/마블가이드\n━━━━━━━━━━━━\n✅ GM 확인\n대전별 참가 조건과 길드 가입 방법을 어디에서 확인하나요?\n일퀘와 슬롯, 기본판·피버·대전권을 구분할 수 있나요?\n길드 가입·전투 편성·보급대 역할의 차이를 알고 있나요?\n일반 공격권과 쟁탈권, 개인 보상과 길드 보상을 구분할 수 있나요?\n━━━━━━━━━━━━\n길드 전용 조회는 허용된 길드톡과 기존 권한에서 확인해요.\n대전이 열리지 않았거나 미가입 상태여도 설명·가이드·예시로 교육할 수 있어요.\n실제 사냥·대전·보급·보급쟁탈·아이템 개봉·길드 가입·역할 편성·게임 참가는 교육 완료 조건이 아니에요.\n다음 교육: 10챕터 · 거래·이용 수칙" },
             { title: "거래·이용 수칙", emoji: "🏪", manualTop: "📚 호월 교육 · 10/12\n🏪 거래·이용 수칙\n━━━━━━━━━━━━", manualBody: "\n자유시장에서 상품을 확인하고 거래 전 주의사항을 배워요!\n🎁 완료 보상: 다이아상자💎(소) 1개\n📖 판매 안내: /자유시장판매가이드\n📖 배울 내용\n• /자유시장 또는 ㅈㅈ에서 상품을 확인해요.\n• /자유시장검색 [검색어]로 원하는 상품을 찾아요.\n• 아이템·등급·강화·수량과 묶음 전체 판매금액을 확인해요.\n• 일반 가방 아이템은 등록할 수량을 입력하고, 미니펫·가구·스킬북·펜던트는 1개씩 등록해요.\n• 등록 형식은 /자유시장판매가이드에서 확인해요.\n• /내판매상품에서 판매 중·구매 대기 상태와 구매 가능 날짜를 확인해요.\n• /내판매상품에는 판매번호·거래번호·구매번호가 표시되지 않아요.\n• 가격수정·취소는 내 상품을 선택한 뒤 현재 화면의 안내에 따라 진행해요.\n• 가격을 수정하면 구매 대기가 다시 시작되므로 표시된 날짜를 확인해요.\n• 수수료와 실제 수령액은 등록·거래 화면의 현재 안내를 확인해요.\n• /자유시장거래현황 또는 ㅅㅅ에서 판매 완료된 거래금액을 참고해요.\n• 거래현황에는 아이템·수량, 판매된 다이아, 판매 완료 날짜·시간만 표시돼요.\n• 거래현황의 판매금액은 수수료 차감 전 금액이에요.\n• 실제 구매는 현재 상품 화면의 안내를 읽고 결정해요.\n• 거래 대상과 아이템·등급·강화·수량·비용을 확정 전에 다시 확인해요.\n• 가방번호가 바뀌었다면 최신 가방에서 다시 확인해요.\n• 비속어·저격·계정 이용 관련 수칙을 확인하고 궁금한 점은 GM에게 질문해요.\n━━━━━━━━━━━━\n⌨️ 함께 확인하기\n/자유시장\n/자유시장검색 [검색어]\n/내판매상품\n/자유시장판매가이드\n/자유시장거래현황\n━━━━━━━━━━━━\n✅ GM 확인\n상품 수량과 묶음 전체 금액을 구분할 수 있나요?\n판매 중과 구매 대기의 차이, 가격수정 후 대기 안내를 이해했나요?\n확정 전에 상품·금액·수수료를 어디에서 확인하나요?\n내판매상품에서 번호 대신 내 상품을 선택하는 방법을 알고 있나요?\n거래현황의 판매금액은 수수료 차감 전이며 판매 완료 날짜·시간과 함께 표시된다는 점을 이해했나요?\n━━━━━━━━━━━━\n실제 등록·가격수정·취소·구매·송금은 교육 완료 조건이 아니에요.\n다음 교육: 11챕터 · 홈뱃지·큐브💟" },
             { title: "홈뱃지·큐브", emoji: "💟", manualTop: "📚 호월 교육 · 11/12\n💟 홈뱃지·큐브\n━━━━━━━━━━━━", manualBody: "\n홈뱃지의 장착 상태와 옵션, 큐브 사용 방법을 알아봐요!\n🎁 완료 보상: 다이아상자💎(소) 1개\n📖 자세한 가이드: /홈뱃지큐브가이드\n🏅 홈뱃지 확인·장착\n• /홈뱃지에서 보유 목록·대표·보조 장착 상태와 최종 적용 효과를 확인해요.\n• /홈뱃지정보 [번호]에서 뱃지별 상세와 현재 옵션을 확인해요.\n• 큐브 옵션은 뱃지마다 따로 저장되며, 보유만 한 뱃지의 효과는 적용되지 않아요.\n• 대표는 캐슬·레이드·펫강화·펫탐험 효과, 보조는 캐슬·레이드 효과만 적용돼요.\n• 같은 뱃지를 대표와 보조에 동시에 장착할 수 없어요.\n• 자신의 이용 콘텐츠에 맞춰 어떤 옵션이 적용되는지 확인해요.\n━━━━━━━━━━━━\n🔗 장착·해제에 쓰는 번호\n• /홈뱃지장착 [뱃지번호]는 대표 장착, /홈뱃지장착 [대표뱃지번호] [보조뱃지번호]는 두 슬롯 장착이에요.\n• /홈뱃지해제 [현재 장착된 뱃지번호]로 해제 대상을 지정해요.\n• 장착·해제에는 /홈뱃지 목록의 실제 보유 뱃지번호를 사용해요.\n• 교체·해제 전에는 화면에 표시된 변경 내용과 확인 문구를 읽어요.\n• 대표만 해제하고 보조가 남으면 보조 뱃지가 대표로 자동 이동해요.\n• 장착 해제와 뱃지 영구 삭제는 다른 기능이에요.\n📖 장착·교체: /홈뱃지큐브가이드 3\n📖 해제·자동 이동: /홈뱃지큐브가이드 4\n━━━━━━━━━━━━\n💟 큐브 사용에 쓰는 번호\n• 홈뱃지 큐브💟는 장착한 뱃지의 선택한 옵션을 변경하는 아이템이에요.\n• 사용 형식: /홈뱃지큐브 [슬롯번호] [옵션번호] [횟수]\n• 첫 번째 숫자는 보유 뱃지번호가 아니라 장착 슬롯이에요. 1은 대표, 2는 보조예요.\n• 먼저 해당 슬롯에 홈뱃지를 장착해야 해요.\n• 옵션번호는 1 캐슬·2 레이드·3 펫강화·4 펫탐험이며, 보조는 1·2만 사용할 수 있어요.\n• 횟수는 실제 큐브 개수가 아닌 시도 횟수예요. 옵션에 따라 소모량이 달라요.\n• 사용 전 /가방의 큐브 보유량, 선택한 슬롯·옵션, 소모량과 현재 확률·보호 조건을 확인해요.\n• 선택한 옵션만 변경하고 다른 옵션은 유지해요.\n• 큐브를 보유했다고 자동으로 효과가 오르지는 않아요.\n• 옵션별 현재 최대치·소모량은 가이드, 현재 확률은 /큐브확률에서 확인해요.\n📖 사용 방법: /홈뱃지큐브가이드 5\n📖 옵션·소모량: /홈뱃지큐브가이드 6\n📖 확률·보호: /홈뱃지큐브가이드 7\n━━━━━━━━━━━━\n🎁 스타터 큐브\n• 신규 스타터 보상에 홈뱃지 큐브💟 400개가 포함돼요.\n• 받은 수량은 /가방에서 확인해요. 교육 때문에 스타터를 다시 받지는 않아요.\n━━━━━━━━━━━━\n⌨️ 함께 확인하기\n/홈뱃지\n/홈뱃지정보 [번호]\n/가방\n/큐브확률\n/홈뱃지큐브가이드\n/홈뱃지큐브가이드 3\n/홈뱃지큐브가이드 4\n/홈뱃지큐브가이드 5\n/홈뱃지큐브가이드 6\n/홈뱃지큐브가이드 7\n━━━━━━━━━━━━\n✅ GM 확인\n홈뱃지의 현재 옵션과 최종 효과는 어디에서 확인하나요?\n장착·해제에 쓰는 보유 뱃지번호와 큐브에 쓰는 슬롯 1·2를 구분하나요?\n슬롯·옵션·횟수를 어떻게 지정하며, 보조에서 사용 가능한 옵션은 무엇인가요?\n사용 전 큐브 보유량·소모량·확률·보호 조건을 어디에서 확인하나요?\n━━━━━━━━━━━━\n홈뱃지나 큐브가 없어도 GM의 예시 설명으로 교육할 수 있어요.\n실제 뽑기·장착·교체·해제·큐브 사용은 교육 완료 조건이 아니에요.\n다음 교육: 12챕터 · 후원 안내🎁" },
@@ -18515,6 +18515,8 @@ replier.reply(
                                 "]: " +
                                 getWeeklyQuestRemainText(status.weeklyUsed, status.weeklyMax)
                             );
+                        } else if (status.isComplete && status.hasPassDailyQuest && !status.passDailyComplete && !status.premiumDailyComplete) {
+                            replier.reply(buildIncompleteHoiPassDailyMessage(status, checkRank(data, petData, guildData, sender)));
                         } else {
                             var statusMsg = "[" + checkRank(data, petData, guildData, sender) + "] 님\n";
                             statusMsg += "팁: 자동일퀘권📝 소지시 자동일퀘 가능\n";
@@ -28679,7 +28681,7 @@ replier.reply(
                             limitText = "\n(일일제한: " + itemDetails.dailyLimit + "개)";
                         }
 
-                        return index + 1 + ". " + itemName + " : 🅟" + numberWithCommas(itemPrice) + itemTax + limitText;
+                        return index + 1 + ". " + formatGuildShopItemName(itemName) + " : 🅟" + numberWithCommas(itemPrice) + itemTax + limitText;
                     });
 
                     if (itemList.length > 0) {
@@ -28811,7 +28813,7 @@ replier.reply(
                     replier.reply(
                         "✅ 길드상점 구매 완료\n" +
                         "상품 : " +
-                        itemName +
+                        formatGuildShopItemName(itemName) +
                         "\n" +
                         "수량 : " +
                         count +
@@ -41683,7 +41685,10 @@ function applyAdventureExperienceBooster(member, baseExperience) {
     var boostedBaseExperience = GLOBAL_CONFIG.level.boosterExtraMultiplier > 0 ? roundToTwo(extraExperience / GLOBAL_CONFIG.level.boosterExtraMultiplier) : 0;
     if (member) member.boostercnt = availableBooster - usedBooster;
     var autoDailyBatch = getAutoDailyBatchContext();
-    if (autoDailyBatch) autoDailyBatch.boosterExperience = roundToTwo((autoDailyBatch.boosterExperience || 0) + extraExperience);
+    if (autoDailyBatch) {
+        autoDailyBatch.boosterExperience = roundToTwo(autoDailyBatch.boosterExperience + extraExperience);
+        autoDailyBatch.boosterUsed += usedBooster;
+    }
     return {
         baseExperience: base,
         boostedBaseExperience: boostedBaseExperience,
@@ -41881,12 +41886,15 @@ function buildAdventureLevelUpMessage(data, petData, guildData, user, levelUps, 
     var heading = highest.type === "major" ? "🏆 모험가 대승급 달성!" : highest.type === "normal" ? "🎖️ 모험가 승급 달성!" : "✨ 모험가 레벨업!";
     var multiple = levelUps.length > 1;
     if (nickname === undefined) nickname = checkRank(data, petData, guildData, user);
-    var out = "[" + nickname + "] 님\n" + heading + "\n🌟 Lv." + beforeLevel + " → Lv." + finalLevel + (multiple ? " (" + levelUps.length + "레벨 상승)" : "") + "\n" + getAdventureLevelTitle(finalLevel) + "\n━━━━━━━━━━━━\n🎁 이번 " + kind + " 보상\n🅟 포인트 +" + numberWithCommas(levelUps.length * config.bonusPoint) + "\n⚔️ 캐슬 +" + totalCharm.toFixed(2) + "% · 👾 레이드 +" + totalCharm.toFixed(2) + "%\n🆙 스탯 포인트 +" + numberWithCommas(levelUps.length) + "개 획득!\n━━━━━━━━━━━━\n";
-    if (highest.type === "level") { var next = (Math.floor(finalLevel / 10) + 1) * 10; out += "🎯 다음 승급: Lv." + next + " (" + (next - finalLevel) + "레벨 남음)\n"; }
-    else if (!multiple) out += highest.type === "major" ? "👑 새로운 대승급 칭호를 획득했습니다!\n" : "🏅 새로운 승급 칭호가 적용되었습니다!\n";
-    out += "🌳 스탯트리 확인: /스탯";
+    var statGain = numberWithCommas(levelUps.length); // 실제 지급한 스탯 포인트
+    var next = (Math.floor(finalLevel / 10) + 1) * 10; // 레벨업 후 다음 승급 기준
+    var out = "[" + nickname + "] 님\n" + heading + "\n🌟 Lv." + beforeLevel + " → Lv." + finalLevel + (multiple ? " (" + levelUps.length + "레벨 상승)" : "") +
+        "\n" + getAdventureLevelTitle(finalLevel) + " · 🆙 스탯 +" + statGain + "\n\n🎯 다음 승급: Lv." + next + " · " + (next - finalLevel) + "레벨 남음\n━━━━━━━━━━━━\n" +
+        "🎁 레벨업 보상 상세보기" + allsee + "\n🅟 포인트 +" + numberWithCommas(levelUps.length * config.bonusPoint) + "\n⚔️ 캐슬 +" + totalCharm.toFixed(2) +
+        "% · 👾 레이드 +" + totalCharm.toFixed(2) + "%\n🆙 스탯 포인트 +" + statGain + "개 획득!\n━━━━━━━━━━━━";
     if (!multiple && highest.type === "level") return out;
-    out += "\n📋 이번 레벨업 상세" + allsee + "\n";
+    if (!multiple) out += highest.type === "major" ? "\n👑 새로운 대승급 칭호를 획득했습니다!" : "\n🏅 새로운 승급 칭호가 적용되었습니다!";
+    out += "\n";
     if (!multiple) return out + "📈 " + kind + " 보너스 산출 내역\n├ 🌟 기본 성장: 캐슬 +" + config.baseCharmPercent.toFixed(2) + "% · 레이드 +" + config.baseCharmPercent.toFixed(2) + "%\n└ " + (highest.type === "major" ? "🏆 대승급" : "🎖️ 승급") + " 추가: 캐슬 +" + (highest.type === "major" ? config.majorPromotionPercent : config.normalPromotionPercent).toFixed(2) + "% · 레이드 +" + (highest.type === "major" ? config.majorPromotionPercent : config.normalPromotionPercent).toFixed(2) + "%";
     out += "📈 레벨별 보너스 산출 내역";
     for (var n = 0; n < levelUps.length; n++) {
@@ -48067,7 +48075,7 @@ function buildClaimedQuestRewardDetail(title, experience, items) {
     return lines.join("\n");
 }
 
-// 수동·정리·자동 일퀘의 상세 제목 직후에 동일한 전체보기 표식을 붙이는 함수
+// 퀘스트 보상 상세 제목 바로 뒤에 전체보기 표식을 한 번 붙이는 함수
 function buildQuestRewardFold(detail) {
     return "【📦 보상·경험치 상세 보기】" + allsee + "\n" + detail.split(allsee).join("");
 }
@@ -48082,7 +48090,7 @@ function claimQuestReward(data, petData, guildData, petSkillData, sender) {
     var passDailyClaimed = false; // 호이·초보패스 전용 일퀘 보상 지급 여부
     var premiumDailyClaimed = false; // 호이패스 프리미엄 전용 일퀘 보상 지급 여부
     var experienceRewardTotal = 0; // 이번 호출에서 퀘스트 보상으로 지급한 총 경험치
-    var experienceRewardBoosterTotal = 0; // 이번 호출에서 가호로 추가 지급한 퀘스트 경험치
+    var experienceRewardBoosterUsed = 0; // 일일·주간·프리미엄 보상에 사용한 가호\n    var experienceRewardBoosterTotal = 0; // 이번 호출에서 가호로 추가 지급한 퀘스트 경험치
     var experienceRewardTierTotal = 0; // 이번 호출에서 티어로 추가 지급한 퀘스트 경험치
     var boosterDepletionMessage = ""; // 가호가 0개가 된 경우 결과와 분리해 보낼 공통 안내
 
@@ -48097,6 +48105,7 @@ function claimQuestReward(data, petData, guildData, petSkillData, sender) {
         var dailyBoosterResult = dailyExperienceResult.boosterResult;
         experienceRewardTotal += dailyExperienceResult.total;
         experienceRewardBoosterTotal += dailyBoosterResult.extraExperience;
+        experienceRewardBoosterUsed += dailyBoosterResult.usedBooster;
         experienceRewardTierTotal += dailyExperienceResult.bonus;
         var dailyItems = [["다이아상자💎(/다이아상자오픈)", 1], ["1억포인트상자🪙(/포인트상자오픈)", 1], ["펫 강화석⭐", 30],
             [GLOBAL_CONFIG.sealedVault.vaultItemName, GLOBAL_CONFIG.sealedVault.dailyQuestVaultReward],
@@ -48133,6 +48142,7 @@ function claimQuestReward(data, petData, guildData, petSkillData, sender) {
         var premiumBoosterResult = premiumExperienceResult.boosterResult;
         experienceRewardTotal += premiumExperienceResult.total;
         experienceRewardBoosterTotal += premiumBoosterResult.extraExperience;
+        experienceRewardBoosterUsed += premiumBoosterResult.usedBooster;
         experienceRewardTierTotal += premiumExperienceResult.bonus;
         addItem(data, sender, GLOBAL_CONFIG.items.diamondBoxName, GLOBAL_CONFIG.supportPass.premium.questDiamondBoxCount);
         member.premiumDailyQuestCnt = (member.premiumDailyQuestCnt || 0) + 1;
@@ -48151,6 +48161,7 @@ function claimQuestReward(data, petData, guildData, petSkillData, sender) {
         var weeklyBoosterResult = weeklyExperienceResult.boosterResult;
         experienceRewardTotal += weeklyExperienceResult.total;
         experienceRewardBoosterTotal += weeklyBoosterResult.extraExperience;
+        experienceRewardBoosterUsed += weeklyBoosterResult.usedBooster;
         experienceRewardTierTotal += weeklyExperienceResult.bonus;
         var weeklyItems = [[GLOBAL_CONFIG.petSkill.bookItemName, 1], ["다이아상자💎(/다이아상자오픈)", 2], ["땅문서📜", 1],
             ["미니펫뽑기🐹(/미니펫오픈)", 100], ["펫스윗홈인테리어샵🖼️(/샵오픈)", 100]];
@@ -48193,6 +48204,7 @@ function claimQuestReward(data, petData, guildData, petSkillData, sender) {
         premiumDailyClaimed: premiumDailyClaimed,
         experienceRewardTotal: experienceRewardTotal,
         experienceRewardBoosterTotal: experienceRewardBoosterTotal,
+        experienceRewardBoosterUsed: roundToTwo(experienceRewardBoosterUsed),
         experienceRewardTierTotal: experienceRewardTierTotal,
         boosterDepletionMessage: boosterDepletionMessage,
         summary: summary,
@@ -48240,6 +48252,7 @@ function beginAutoDailyBatch(snapshot, petSkillData, replier) {
         levelUpPointReward: 0,
         totalExperience: 0,
         boosterExperience: 0,
+        boosterUsed: 0,
         tierExperience: 0
     };
     var managedPaths = [filePath, memberPetPath, petSkillDataPath, guildPath, trialTowerPath, castleBattlePath, petExplorePath, memberTitlePath];
@@ -48362,7 +48375,9 @@ function formatAutoDailyItemLines(items) {
         return a.localeCompare(b, "ko");
     });
     return keys.map(function (key) {
-        return "- " + key + " x " + numberWithCommas(items[key]);
+        var usage = /\((\/[^()]*)\)$/.exec(key);
+        var name = usage ? key.slice(0, usage.index) : key;
+        return "· " + name + " ×" + numberWithCommas(items[key]) + (usage ? "\n  " + usage[1] : "");
     }).join("\n");
 }
 
@@ -48578,84 +48593,73 @@ function buildAutoDailyQuestMessage(sender, before, after, rewardResult, capture
     var miniAttempts = Math.max(0, status.miniUsed - before.status.miniUsed); // 미니펫대전 진행 횟수 계산
     var miniWin = Math.max(0, after.miniWin - before.miniWin); // 미니펫대전 승리 횟수 계산
     var miniLose = Math.max(0, after.miniLose - before.miniLose); // 미니펫대전 패배 횟수 계산
-    var baseEarnedExp = rewardResult ? rewardResult.autoDailyBaseExperience || 0 : 0; // 자동 대전·퀘스트의 기존 기본 경험치 합계
-    var tierExp = rewardResult ? rewardResult.autoDailyTierExperience || 0 : 0; // 자동일퀘 전체의 고정 티어 경험치 합계
-    var boosterExp = rewardResult ? rewardResult.autoDailyBoosterExperience || 0 : 0; // 자동일퀘 전체에 3배 적용해 추가된 경험치
-    var earnedExp = roundToTwo(baseEarnedExp + tierExp + boosterExp); // 티어·가호 적용 후 실제 총 지급 경험치
-    var pointDelta = after.point - before.point; // 자동일퀘 후 포인트 증감 계산
-    var itemDelta = diffPositiveNumberMap(before.bag, after.bag); // 자동일퀘로 증가한 아이템 계산
-    var progressed = towerAttempts + castleAttempts + miniAttempts > 0; // 자동 진행된 콘텐츠 존재 여부
-    var autoTargetsComplete = status.towerUsed >= status.towerGoal && status.castleUsed >= status.castleGoal && status.miniUsed >= status.miniGoal; // 일반 일퀘 대상 3종 목표 완료 여부
-    var lines = []; // 결과 메시지 조립 배열
+    var reward = rewardResult || {};
+    var earnedExp = roundToTwo((reward.autoDailyBaseExperience || 0) + (reward.autoDailyTierExperience || 0) + (reward.autoDailyBoosterExperience || 0)); // 이번 실행에서 실제 지급한 총 경험치
+    var questExp = roundToTwo(reward.experienceRewardTotal || 0), questTier = roundToTwo(reward.experienceRewardTierTotal || 0), questBooster = roundToTwo(reward.experienceRewardBoosterTotal || 0);
+    var battleExp = roundToTwo(earnedExp - questExp), battleTier = roundToTwo((reward.autoDailyTierExperience || 0) - questTier), battleBooster = roundToTwo((reward.autoDailyBoosterExperience || 0) - questBooster);
+    var questBoosterUsed = reward.experienceRewardBoosterUsed || 0;
+    var battleBoosterUsed = roundToTwo(Math.max(0, (reward.autoDailyBoosterUsed || 0) - questBoosterUsed));
+    var pointDelta = after.point - before.point; // 레벨업 보상을 이미 포함한 순변동
+    var itemDelta = diffPositiveNumberMap(before.bag, after.bag); // 퀘스트 보상을 이미 포함한 가방 증가량
+    var progressed = towerAttempts + castleAttempts + miniAttempts > 0;
+    var autoTargetsComplete = status.towerUsed >= status.towerGoal && status.castleUsed >= status.castleGoal && status.miniUsed >= status.miniGoal;
+    var bonusRuns = GLOBAL_CONFIG.daily.autoDailyBonusRuns;
+    var finishedAutoRuns = status.towerUsed >= status.towerMax + bonusRuns && status.castleUsed >= status.castleMax + bonusRuns && status.miniUsed >= status.miniMax + bonusRuns;
+    var towerBonus = Math.max(0, Math.min(towerAttempts, status.towerUsed - status.towerMax)); // 이번 실행의 일반 상한 초과 횟수
+    var castleBonus = Math.max(0, Math.min(castleAttempts, status.castleUsed - status.castleMax));
+    var miniBonus = Math.max(0, Math.min(miniAttempts, status.miniUsed - status.miniMax));
+    var sharedBonus = towerBonus === castleBonus && castleBonus === miniBonus ? towerBonus : 0;
+    var divider = "──────────────", formatExp = formatAdventureExperience;
+    var lines = ["[" + nickName + "] 님", divider];
 
-    lines.push("[" + nickName + "] 님");
-    lines.push(rewardResult && rewardResult.dailyClaimed ? "자동 일퀘 보상 수령 완료 🐶" : "자동 일퀘 진행 결과 🐶");
-    lines.push("[자동일퀘 보너스 발동!]");
-    lines.push("[😈시탑,🐹미대전,🏆캐대전 5판 추가 보상👌]");
-    if (rewardResult && rewardResult.dailyClaimed) {
-        lines.push("✅ 일일퀘스트 보상 지급 완료!");
-    } else if (status.isComplete && status.dailyRewardDone) {
-        lines.push("✅ 오늘 이미 일일퀘스트 보상을 받았습니다.");
-    } else if (autoTargetsComplete && status.exploreUsed < status.exploreMax) {
-        lines.push("⏳ 펫탐험 완료 대기 중 (일퀘 보상 미수령)");
-    } else {
-        lines.push("⏳ 일일퀘스트 미완료");
+    if (finishedAutoRuns) lines.push("✅ 자동일퀘 완료!");
+    else lines.push("자동 일퀘 진행 결과 🐶");
+    if (sharedBonus) lines.push("🎁 " + sharedBonus + "판 추가 보상 적용");
+    if (!reward.dailyClaimed) {
+        if (status.isComplete && status.dailyRewardDone) lines.push("✅ 오늘 이미 일일퀘스트 보상을 받았습니다.");
+        else if (autoTargetsComplete && status.exploreUsed < status.exploreMax) lines.push("⏳ 펫탐험 완료 대기 중 (일퀘 보상 미수령)");
+        else lines.push("⏳ 일일퀘스트 미완료");
     }
-    lines.push("[😈시탑,🐹미대전,🏆캐대전]");
-    lines.push("📊 기본 경험치: " + formatAdventureExperience(baseEarnedExp) + " exp");
-    lines.push("🎟️ 티어 보너스: +" + formatAdventureExperience(tierExp) + " exp");
-    lines.push(boosterExp > 0 ? "✨ 호월신의 가호 적용! (+" + formatAdventureExperience(boosterExp) + "exp)" : "✨ 호월신의 가호 적용: 없음");
-    lines.push("└ 총 경험치: " + formatAdventureExperience(earnedExp) + " exp");
-    if (rewardResult && rewardResult.autoDailyBoosterUsed > 0) lines.push("└ 가호 사용: " + numberWithCommas(rewardResult.autoDailyBoosterUsed) + "개");
-    var hasAutoDailyLevelUpPoint = rewardResult && rewardResult.autoDailyLevelUpPointReward > 0;
-    if (hasAutoDailyLevelUpPoint) lines.push("🌟 레벨업 포인트: 🅟" + numberWithCommas(rewardResult.autoDailyLevelUpPointReward) + " (" + numberWithCommas(rewardResult.autoDailyLevelUpCount) + "회)");
-    lines.push("🤑 총 포인트 변동: 🅟" + numberWithCommas(pointDelta));
-    var hasQuestRewardFold = !!(rewardResult && rewardResult.summary);
-    if (hasQuestRewardFold) {
-        if (hasAutoDailyLevelUpPoint) lines.push("└ 레벨업 포인트 포함");
-        lines.push(rewardResult.summary, "", buildQuestRewardFold(rewardResult.detailMessage));
-    } else lines.push((hasAutoDailyLevelUpPoint ? "└ 레벨업 포인트 포함" : "") + allsee);
-    lines.push("━━━━━━━━━━━━");
-    lines.push("😈 시련의탑");
-    lines.push("- " + numberWithCommas(before.towerFloor) + "층 → " + numberWithCommas(after.towerFloor) + "층 도전");
-    lines.push("- 성공 " + numberWithCommas(towerSuccess) + "회 / 실패 " + numberWithCommas(towerFail) + "회");
-    lines.push("");
-    lines.push("🏆 캐슬대전");
-    lines.push("- " + numberWithCommas(castleAttempts) + "전 " + numberWithCommas(castleWin) + "승 " + numberWithCommas(castleLose) + "패");
-    lines.push("- 점수 " + numberWithCommas(before.castleScore) + " → " + numberWithCommas(after.castleScore) + " [" + (castleScoreDelta >= 0 ? "+" : "") + numberWithCommas(castleScoreDelta) + "]");
-    lines.push("");
-    lines.push("🐹 미니펫대전");
-    lines.push("- " + numberWithCommas(miniAttempts) + "전 " + numberWithCommas(miniWin) + "승 " + numberWithCommas(miniLose) + "패");
-    lines.push("━━━━━━━━━━━━");
-    lines.push("포인트 변동🤑 🅟" + numberWithCommas(pointDelta));
-    lines.push("획득 아이템💰");
-    lines.push(formatAutoDailyItemLines(itemDelta));
-    lines.push("발동 펫스킬📙");
-    lines.push(formatAutoDailyPetSkillActivationLines(capturedMessages));
-    lines.push("━━━━━━━━━━━━");
-    if (rewardResult && rewardResult.message) {
-        if (!hasQuestRewardFold) lines.push((rewardResult.detailMessage || rewardResult.message).split(allsee).join(""));
-    } else if (!status.isComplete) {
+    lines.push("", "📊 총 경험치: +" + formatExp(earnedExp) + " EXP", "🤑 획득 포인트: 🅟" + numberWithCommas(pointDelta));
+    if (reward.autoDailyLevelUpCount > 0) lines.push("🌟 레벨업 " + numberWithCommas(reward.autoDailyLevelUpCount) + "회");
+    lines.push(divider, "🎁 보상 상세보기 및 안내" + allsee, "【 📊 경험치 상세 】", "",
+        "⚔️ 전투 경험치: +" + formatExp(battleExp) + " EXP",
+        "└ 기본 " + formatExp(roundToTwo(battleExp - battleTier - battleBooster)) + " + 티어 " + formatExp(battleTier) + " + 가호 " + formatExp(battleBooster), "",
+        "✅ 일퀘 경험치: +" + formatExp(questExp) + " EXP",
+        "└ 기본 " + formatExp(roundToTwo(questExp - questTier - questBooster)) + " + 티어 " + formatExp(questTier) + " + 가호 " + formatExp(questBooster));
+    if (battleBoosterUsed || questBoosterUsed) lines.push("", "✨ 호월신의 가호 사용", "└ 전투 " + numberWithCommas(battleBoosterUsed) + "개 · 일퀘 " + numberWithCommas(questBoosterUsed) + "개");
+    if (reward.autoDailyLevelUpPointReward > 0) lines.push("", "🌟 레벨업 포인트: 🅟" + numberWithCommas(reward.autoDailyLevelUpPointReward), "└ 위 획득 포인트에 포함");
+    lines.push(divider, "【 ⚔️ 자동일퀘 진행 결과 】", "");
+    if (sharedBonus) lines.push("🎁 시탑·캐대전·미대전", "└ 각 " + sharedBonus + "판 추가 보상 적용", "");
+    lines.push("😈 시련의탑", "└ " + numberWithCommas(before.towerFloor) + "층 → " + numberWithCommas(after.towerFloor) + "층 도전",
+        "└ 성공 " + numberWithCommas(towerSuccess) + "회 · 실패 " + numberWithCommas(towerFail) + "회" + (!sharedBonus && towerBonus ? "\n└ " + towerBonus + "판 추가 보상 적용" : ""), "",
+        "🏆 캐슬대전", "└ " + numberWithCommas(castleAttempts) + "전 " + numberWithCommas(castleWin) + "승 " + numberWithCommas(castleLose) + "패",
+        "└ " + numberWithCommas(before.castleScore) + " → " + numberWithCommas(after.castleScore) + "점 (" + (castleScoreDelta >= 0 ? "+" : "") + numberWithCommas(castleScoreDelta) + ")" + (!sharedBonus && castleBonus ? "\n└ " + castleBonus + "판 추가 보상 적용" : ""), "",
+        "🐹 미니펫대전", "└ " + numberWithCommas(miniAttempts) + "전 " + numberWithCommas(miniWin) + "승 " + numberWithCommas(miniLose) + "패" + (!sharedBonus && miniBonus ? "\n└ " + miniBonus + "판 추가 보상 적용" : ""),
+        divider, "【 🎒 획득 아이템 】", "", formatAutoDailyItemLines(itemDelta));
+    var skillLines = formatAutoDailyPetSkillActivationLines(capturedMessages);
+    if (skillLines !== "- 없음") lines.push("", "발동 펫스킬📙", skillLines);
+    lines.push(divider);
+    if (!status.isComplete) {
         lines.push("⏳ 일일퀘스트 미완료");
         lines.push("- 시련탑😈[" + status.towerUsed + "/" + status.towerGoal + "]");
         lines.push("- 캐대전🏆[" + status.castleUsed + "/" + status.castleGoal + "]");
         lines.push("- 미대전🐹[" + status.miniUsed + "/" + status.miniGoal + "]");
         lines.push("- 펫탐험⛰️[" + status.exploreUsed + "/" + status.exploreMax + "]");
-        if (autoDailyIssues && autoDailyIssues.length > 0) {
-            lines.push("");
-            lines.push("⚠️ 자동 진행 중단 사유");
-            for (var issueIndex = 0; issueIndex < autoDailyIssues.length; issueIndex++) {
-                lines.push(autoDailyIssues[issueIndex]);
-            }
-        }
         if (autoTargetsComplete && status.exploreUsed < status.exploreMax) {
             lines.push("펫탐험 10/10 완료 후 /자동일퀘 또는 ㅇㅋㅋ 재입력 시 보상 수령 가능");
         }
     }
-    if (capturedMessages && capturedMessages.length > 0 && !progressed && !(rewardResult && rewardResult.claimed)) {
+    if (autoDailyIssues && autoDailyIssues.length > 0) {
+        lines.push("", "⚠️ 자동 진행 중단 사유");
+        for (var issueIndex = 0; issueIndex < autoDailyIssues.length; issueIndex++) {
+            lines.push(String(autoDailyIssues[issueIndex]).split(allsee).join(""));
+        }
+    }
+    if (capturedMessages && capturedMessages.length > 0 && !progressed && !reward.claimed) {
         lines.push("━━━━━━━━━━━━");
         lines.push("ℹ️ 자동 진행 안내");
-        lines.push(capturedMessages[capturedMessages.length - 1]);
+        lines.push(String(capturedMessages[capturedMessages.length - 1]).split(allsee).join(""));
     }
     return lines.join("\n");
 }
@@ -48709,7 +48713,7 @@ function runAutoDailyQuest(room, sender, isGroupChat, imageDB, packageName, repl
         rewardResult.autoDailyBoosterExperience = exactAutoDailyBoosterExperience;
 
         var after = getAutoDailyQuestSnapshot(sender);
-        rewardResult.autoDailyBoosterUsed = roundToTwo(Math.max(0, before.boosterCount - after.boosterCount));
+        rewardResult.autoDailyBoosterUsed = completedAutoDailyBatch ? completedAutoDailyBatch.boosterUsed : roundToTwo(Math.max(0, before.boosterCount - after.boosterCount));
         rewardResult.autoDailyLevelUpCount = completedAutoDailyBatch ? completedAutoDailyBatch.levelUpCount : 0;
         rewardResult.autoDailyLevelUpPointReward = completedAutoDailyBatch ? completedAutoDailyBatch.levelUpPointReward : 0;
         var resultMessage = buildAutoDailyQuestMessage(sender, before, after, rewardResult, capturedMessages, autoDailyIssues);
@@ -49384,7 +49388,15 @@ function formatWorldNewsPost(post, includeId) {
     lines.push("👤 작성자: " + post.authorAdjective + " 호월이🐹");
     lines.push("🗓️ 작성일: " + post.createdAt);
     lines.push("");
-    lines.push(post.content);
+    var content = post.content;
+    if (!includeId && Number(post.id) === 21 && post.title === "펫홈 평수당 매력상향 안내" && typeof content === "string" && content.indexOf("└ 두 매력 합계 +150,000!") !== -1) {
+        var perFloor = GLOBAL_CONFIG.petHomeFloor.perMode;
+        content = content.replace("♥️ 11월10일 적용 예정\n", "")
+            .replace(/(캐슬매력|레이드매력) \+75,000/g, "$1 +" + numberWithCommas(perFloor))
+            .replace("└ 두 매력 합계 +150,000!", "└ 두 매력 합계 +" + numberWithCommas(perFloor * 2) + "!")
+            .replace(/(캐슬매력|레이드매력) \+3,000,000/g, "$1 +" + numberWithCommas(40 * perFloor));
+    }
+    lines.push(content);
     if (post.link) {
         lines.push("");
         lines.push("🔗 안내 링크");
@@ -50423,6 +50435,28 @@ function usePackageFromBag(data, petData, guildData, sender, msg, packageInfoDat
     };
 }
 
+// 일반 일퀘가 끝난 뒤 남은 호이패스 조건과 전체보기 안내를 표시한다.
+function buildIncompleteHoiPassDailyMessage(status, nickname) {
+    var divider = "──────────────";
+    var remain = Math.max(0, status.weeklyMax - status.weeklyUsed); // 주간 보상까지 필요한 일퀘 완료 횟수
+    var lines = ["[" + nickname + "] 님", divider, "✅ 일일퀘스트 완료!", "호이패스 전용 일퀘가 아직 남아 있어요.", "", "【 호이패스 전용 일퀘 조건 】", "",
+        "마음 주기 💗 (/마음 닉네임)[" + status.passHeartGiveUsed + "/" + status.passHeartGiveMax + getC(status.passHeartGiveUsed >= status.passHeartGiveMax) + "]",
+        "인형뽑기 🧸 (/인형뽑기)[" + status.passDollDrawUsed + "/" + status.passDollDrawMax + getC(status.passDollDrawUsed >= status.passDollDrawMax) + "]",
+        "홈알림 열기 🔔 (/홈알림)[" + status.homeAlertOpenUsed + "/" + status.homeAlertOpenMax + getC(status.homeAlertOpenUsed >= status.homeAlertOpenMax) + "]",
+        divider, "🎁 보상 상세보기 및 안내" + allsee, ""];
+    if (status.hasBasePassDailyQuest) lines.push(status.passDailyRewardDone ? "[✅ 호이패스 퀘스트 보상 지급 완료]" :
+        "《🎁 호이패스 퀘스트 보상》\n1억포인트상자🪙(/포인트상자오픈) " + GLOBAL_CONFIG.daily.passDailyPointBoxReward + "개", "");
+    if (status.hasPremiumDailyQuest) {
+        var premium = GLOBAL_CONFIG.supportPass.premium;
+        lines.push(status.premiumDailyRewardDone ? "[✅ 호이패스 프리미엄 추가 보상 지급 완료]" :
+            "《 👑 호이패스 프리미엄 추가 보상 》\n📊 경험치: +" + premium.questExperienceReward + "exp\n다이아상자💠 (다이아상자오픈) " + premium.questDiamondBoxCount + "개", "");
+    }
+    lines.push("📅 주간퀘스트 [" + status.weeklyUsed + "/" + status.weeklyMax + "]",
+        remain ? "주간 보상까지 일퀘 " + remain + "회 남음" : getWeeklyQuestRemainText(status.weeklyUsed, status.weeklyMax),
+        divider, "모든 퀘스트를 완료하면", '"/일퀘완료" 또는 "ㅎㅎㅎ"("/ㅇㅇㅇ")를', "입력하세요.");
+    return lines.join("\n");
+}
+
 function buildDailyQuestInfoMessage(data, petData, guildData, sender) {
     var status = getDailyQuestStatus(data, petData, guildData, sender);
     var lines = [];
@@ -50909,7 +50943,7 @@ function generateBagOutput(bagItems, includeDonationNotice) {
         //  출력: 특수 → 한글 → 영어
         for (var a = 0; a < specialItemsSorted.length; a++) {
             var it1 = specialItemsSorted[a];
-            bagOutput += "   " + ++index + ". " + it1 + " x " + bagItems[it1] + "\n";
+            bagOutput += "   " + ++index + ". " + formatGuildShopItemName(it1) + " x " + bagItems[it1] + "\n";
             sortedItemList.push(it1);
         }
 
@@ -63716,7 +63750,7 @@ function buildEquipmentGuideMessage(msg) {
         null,
         "🏠 가구와 매력\n━━━━━━━━━━━━━\n가구는 장착하면 캐슬·레이드 매력을 올려줘요.\n현재 적용 매력과 가구스킬은 /가구정보에서 확인하세요.\n\n가구에 표시된 +10만💞 기준\n캐슬 +10만 / 레이드 +10만 / 두 매력 합계 +20만\n\n개별 가구 매력과 종합매력 합계는 다른 표시입니다.\n장착 가구·가구스킬·빌리지·평수 보너스는\n각자의 적용 기준으로 계산됩니다.\n━━━━━━━━━━━━━\n※ 목차: /가구가이드",
         "🪑 조회·장착·귀속해제\n━━━━━━━━━━━━━\n내 가방: /가구가방\n내 펫홈: /펫홈\n장착·스킬·매력 상세: /가구정보\n\n장착: /가구장착 [가구가방번호]\n장착 귀속해제: /가구해제 [장착번호]\n\n가방번호와 장착 목록 번호는 서로 달라요.\n장착 가구 번호는 /가구정보에서 확인해주세요.\n귀속해제에 필요한 조건·아이템은 기존 안내를 확인하세요.\n\n다른 유저 조회:\n/펫홈 [아이디]\n/가구정보 [아이디]\n━━━━━━━━━━━━━\n※ 목차: /가구가이드",
-        "🏡 집 확장·평수 매력\n━━━━━━━━━━━━━\n확장 재료 확인: /집짓기\n확장 진행: 집뚝딱\n확장 보류: 생각해본다\n\n집뚝딱·생각해본다는 슬래시 없이 입력해주세요.\n재료와 다음 집 정보를 확인한 뒤 결정할 수 있어요.\n\n집 1평당 기본 추가 매력\n⚔️ 캐슬 +75,000\n👾 레이드 +75,000\n💞 합계 +150,000\n\n현재 전체 평수에 적용됩니다.\n현재 평수 보너스 확인: /가구정보\n━━━━━━━━━━━━━\n※ 목차: /가구가이드",
+        "🏡 집 확장·평수 매력\n━━━━━━━━━━━━━\n확장 재료 확인: /집짓기\n확장 진행: 집뚝딱\n확장 보류: 생각해본다\n\n집뚝딱·생각해본다는 슬래시 없이 입력해주세요.\n재료와 다음 집 정보를 확인한 뒤 결정할 수 있어요.\n\n집 1평당 기본 추가 매력\n⚔️ 캐슬 +110,000\n👾 레이드 +110,000\n💞 합계 +220,000\n\n현재 전체 평수에 적용됩니다.\n현재 평수 보너스 확인: /가구정보\n━━━━━━━━━━━━━\n※ 목차: /가구가이드",
         "📐 가구 장착 가능 수\n━━━━━━━━━━━━━\n가방 보관 용량과 동시에 장착할 수 있는 가구 수는 달라요.\n\n100평까지는 기존 장착 한도를 따릅니다.\n100평 이후에는 5평마다 장착 가능 수가 1개 증가해요.\n\n100평 기준 추가 수\n104평: +0개\n105평: +1개\n110평: +2개\n200평: +20개\n\n현재 장착 가능 수와 적용 스킬: /가구정보\n집 확장 재료 확인: /집짓기\n━━━━━━━━━━━━━\n※ 목차: /가구가이드",
         "🏛️ 루미에르 빌리지·별채\n━━━━━━━━━━━━━\n미장착 그랑·로열·아르카나 가구로 별채를 성장시켜요.\n같은 등급 가구 10개마다 해당 별채가 확정으로 Lv.+1!\n\n🏠 그랑 별채: 레벨당 +10%p\n🏰 로열 별채: 레벨당 +20%p\n👑 아르카나 별채: 레벨당 +30%p\n\n등급별 진행도는 각각 누적되고 남은 수량은 이월됩니다.\n각 별채는 집 전체 평수 10평당 Lv.1까지 성장할 수 있어요.\n예: 40평이면 각 별채 Lv.4까지\n\n현재 레벨·진행도·적용 버프: /가구정보\n별채 등록 방법: /가구가이드 6\n━━━━━━━━━━━━━\n※ 목차: /가구가이드",
         "📦 별채 등록\n━━━━━━━━━━━━━\n/별채등록 [가구가방번호] …\n예: /별채등록 3 8\n\n본인 소유의 미장착 그랑·로열·아르카나 가구만 가능해요.\n한 번에 전체 합계 1~10개, 서로 다른 등급도 함께 선택할 수 있어요.\n\n확인 화면에서 소모할 가구와 결과를 확인해주세요.\n등록한다 → 등록 확정\n등록안한다 → 취소\n두 입력에는 슬래시를 붙이지 않습니다.\n\n등록한 가구는 소모되어 사라집니다.\n장착 가구를 자동 해제해 등록하지 않아요.\n번호 중복·대상 불가·성장 한도 초과가 있으면 전체 등록을 취소합니다.\n가구 소모로 스킬 조건이 달라질 수 있으니 확인 화면을 확인해주세요.\n━━━━━━━━━━━━━\n※ 목차: /가구가이드",
@@ -66709,6 +66743,11 @@ function ensureGuildMemberBuyData(data, user) {
     }
 
     return true;
+}
+
+// 기존 재고 키를 유지하며 길드탈퇴권의 명령 안내를 표시한다.
+function formatGuildShopItemName(itemName) {
+    return itemName === "길드탈퇴권👋(/길드탈퇴 길드명)" ? "길드탈퇴권👋(/길드탈퇴)" : itemName;
 }
 
 // 길드상점에서 판매 중인 아이템 목록(키) 반환
@@ -73340,6 +73379,35 @@ function applyAdventureGemCombine(data, user, store, confirmation) {
     return { changed: true, kind: "combine", gem: gem, cost: cost, point: deduction.nextPoint, beforeBag: beforeBag, afterBag: beforeBag - 1 };
 }
 
+// 반대 종류의 보석 옵션을 계산하고 확인 화면에는 원본을 그대로 남긴다.
+function getAdventureGemConversion(gem) {
+    var converted = JSON.parse(JSON.stringify(gem));
+    converted.kind = gem.kind === "ruby" ? "sapphire" : "ruby";
+    converted.castle = gem.raid;
+    converted.raid = gem.castle;
+    return converted;
+}
+
+// 원래 개체와 비용을 재검증한 후 보석과 포인트를 같은 게시용 상태에서 변경한다.
+function applyAdventureGemConversion(data, user, store, pending) {
+    var gem = findAdventureGem(store, pending.gem.id);
+    if (!gem || gem.slot || gem.kind === "emerald" || store.owner !== pending.owner || JSON.stringify(gem) !== pending.gemText) return { error: "changed" };
+    var cost = GLOBAL_CONFIG.adventureGem.grades[gem.grade].combinePoint;
+    if (cost !== pending.cost) return { error: "changed" };
+    var point = Number(data.member[user].point) || 0;
+    var deduction = calculatePendantPromotionPointDeduction(point, cost);
+    if (!deduction.ok) {
+        if (deduction.reason !== "insufficient") throw new Error("보석 변환비 차감 수치 오류");
+        return { error: "points", cost: cost, point: point };
+    }
+    var converted = getAdventureGemConversion(gem), from = gem.kind;
+    gem.kind = converted.kind;
+    gem.castle = converted.castle;
+    gem.raid = converted.raid;
+    data.member[user].point = deduction.nextPoint;
+    return { changed: true, kind: "convert", from: from, gem: converted, cost: cost, point: deduction.nextPoint };
+}
+
 // 현재 가방 순서로 대상을 모두 확정하고 판매와 포인트 지급을 함께 계산하는 함수
 function applyAdventureGemSale(data, user, store, start, end, range) {
     var bag = getAdventureGemBag(store);
@@ -73360,6 +73428,53 @@ function formatAdventureGemSlot(slot) {
 // 조합비·잔액을 기존 억 단위와 정수 포맷으로 표시하는 함수
 function formatAdventureGemPoint(point) {
     return point && point % 100000000 === 0 ? String(point / 100000000) + "억" : numberWithCommas(point);
+}
+
+// 변환 화면에서 억 단위에도 천 단위 쉼표를 적용한다.
+function formatAdventureGemConversionPoint(point) {
+    return "🅟" + (point % 100000000 === 0 && point !== 0 ? numberWithCommas(point / 100000000) + "억" : numberWithCommas(point));
+}
+
+// 변환 가능 목록에 기존 보석가방 번호를 붙이고 필요할 때만 접는다.
+function buildAdventureGemConversionList(store, nickname) {
+    var bag = getAdventureGemBag(store), rows = [], firstNumber = 0;
+    var divider = "━━━━━━━━━━━━━", title = "[" + nickname + "] 님\n🪽 보석변환\n" + divider + "\n";
+    for (var i = 0; i < bag.length; i++) {
+        var gem = bag[i]; // 시장 물품은 기존 시장 에스크로로 이동하므로 가방에 없다.
+        if (gem.kind === "emerald") continue;
+        if (!firstNumber) firstNumber = i + 1;
+        rows.push("[" + (i + 1) + "] " + formatAdventureGem(gem) + "\n└ " + (gem.kind === "ruby" ? "사파이어" : "루비") + "로 변환 · " + formatAdventureGemConversionPoint(GLOBAL_CONFIG.adventureGem.grades[gem.grade].combinePoint));
+    }
+    if (!rows.length) return title + "변환할 수 있는 보석이 없어요.\n미장착·시장 미등록 루비❤️ 또는 사파이어🩵가 필요해요.\n" + divider + "\n🎒 보석 확인: /보석가방\n📖 변환 안내·비용: /보석가이드 6";
+    if (rows.length > 5) rows[4] += allsee;
+    return title + "루비❤️ ↔ 사파이어🩵\n※ 등급·품질·매력 수치는 유지돼요.\n\n👉 변환: /보석변환 [보석가방번호]\n👉 예시: /보석변환 " + firstNumber +
+        "\n📖 변환 안내·비용: /보석가이드 6\n" + divider + "\n🎒 변환 가능한 보석\n\n" + rows.join("\n\n");
+}
+
+// 선택한 보석과 차감 전후 개인 포인트를 표시한다.
+function buildAdventureGemConversionPreview(pending, nickname) {
+    var divider = "━━━━━━━━━━━━━", point = formatAdventureGemConversionPoint;
+    return "[" + nickname + "] 님\n🪽 보석변환 확인\n" + divider + "\n🎒 선택한 보석: 가방 " + pending.index + "번\n\n변환 전\n" + formatAdventureGem(pending.gem) +
+        "\n\n변환 후\n" + formatAdventureGem(getAdventureGemConversion(pending.gem)) + "\n" + divider + "\n※ 등급·품질·매력 수치는 유지돼요.\n\n💰 변환 비용: " + point(pending.cost) +
+        "\n👛 내 포인트: " + point(pending.point) + " → " + point(pending.nextPoint) + "\n" + divider + "\n✅ 변환: /보석변환확인\n❎ 취소: /보석취소";
+}
+
+// 변환의 오류 사유와 원고에 지정된 재입력 명령만 표시한다.
+function buildAdventureGemConversionError(error, nickname) {
+    var divider = "\n━━━━━━━━━━━━━\n", point = formatAdventureGemConversionPoint;
+    var messages = {
+        syntax: ["❌ 보석가방 번호 1개를 입력해 주세요.", "👉 사용법: /보석변환 [보석가방번호]\n🎒 번호 확인: /보석가방"],
+        number: ["❌ 해당 번호의 보석을 찾을 수 없어요.", "🎒 번호 확인: /보석가방"],
+        emerald: ["❌ 에메랄드는 변환할 수 없어요.", "👉 루비·사파이어 선택: /보석변환"],
+        changed: ["❌ 선택한 보석이나 변환 정보가 변경됐어요. 다시 선택해 주세요.", "👉 다시 선택: /보석변환"],
+        request: ["❌ 확인할 보석변환 요청이 없어요.", "👉 보석 선택: /보석변환"],
+        save: ["❌ 보석변환을 완료하지 못했어요. 다시 확인해 주세요.", "🎒 보석 확인: /보석가방"]
+    };
+    var header = "[" + nickname + "] 님\n";
+    if (error.error === "points") return header + "❌ 변환에 필요한 포인트가 부족해요." + divider + "💰 변환 비용: " + point(error.cost) +
+        "\n👛 내 포인트: " + point(error.point) + "\n📉 부족한 포인트: " + point(error.cost - error.point) + divider + "👉 보석 선택: /보석변환";
+    var copy = messages[error.error] || messages.request;
+    return header + copy[0] + divider + copy[1];
 }
 
 // 마지막 추첨까지 반영한 실제 연속 미획득 횟수와 10칸 게이지를 만드는 함수
@@ -73386,7 +73501,7 @@ function replyAdventureGemBlocks(replier, blocks) {
 function replyAdventureGemResult(replier, result, nickname) {
     var blocks = result.kind === "pendantGem" ? buildPendantGemResultBlocks(result, nickname, true) : buildAdventureGemResultBlocks(result, nickname);
     if (result.kind !== "draw") { replyAdventureGemBlocks(replier, blocks); return; }
-    if (isDebuggerFlag) blocks = blocks.concat(buildAdventureGemProbabilityBlocks({ pity: result.pity }, nickname));
+    if (isDebuggerFlag) blocks.push(buildAdventureGemProbabilityBlocks({ pity: result.pity }, nickname).join("\n").split(allsee).join(""));
     replier.reply(blocks.join("\n"));
 }
 
@@ -73450,18 +73565,16 @@ function buildAdventureGemResultBlocks(result, nickname) {
         blocks.push(text);
         if (guaranteed.length) {
             blocks.push("🎯 천장시스템 발동! · " + guaranteed.length + "회");
-            for (var g = 0; g < guaranteed.length; g++) blocks.push(formatAdventureGem(guaranteed[g].gem));
             blocks.push((result.afterBag > config.bagLimit ? "✅ 가방 정원을 초과해도 천장 보석은 정상 지급됐어요!" : "✅ 보장 보석을 보석가방에 지급했어요!") + "\n🔄 천장 누적 초기화\n━━━━━━━━━━━━━━━");
         }
         if (ordinary.length) {
             blocks.push("✨ 창세 이상 획득!");
-            for (var o = 0; o < ordinary.length; o++) blocks.push(formatAdventureGem(ordinary[o].gem));
             blocks.push((result.afterBag > config.bagLimit ? "✅ 가방 초과 상태에서도 정상 지급됐어요!" : "✅ 획득 보석을 보석가방에 지급했어요!") + "\n🔄 천장 누적이 초기화됐어요.\n━━━━━━━━━━━━━━━");
         }
         if (result.first) blocks.push("👉 장착하려면 /보석가방");
         blocks.push(buildAdventureGemPity(result.pity) + "\n━━━━━━━━━━━━━━━");
         var sorted = result.results.slice().sort(function (a, b) { return b.gem.grade - a.gem.grade || b.gem.castle + b.gem.raid - a.gem.castle - a.gem.raid || (a.gem.id < b.gem.id ? -1 : a.gem.id > b.gem.id ? 1 : 0); });
-        for (var r = 0; r < sorted.length; r++) blocks.push(formatAdventureGem(sorted[r].gem) + " (" + (sorted[r].guaranteed ? "천장 등급 확률:" : "등급 확률:") + sorted[r].rate + "%)" + (r === 4 ? allsee : ""));
+        for (var r = 0; r < sorted.length; r++) blocks.push(formatAdventureGem(sorted[r].gem) + " (" + (sorted[r].guaranteed ? "천장 등급 확률:" : "등급 확률:") + sorted[r].rate + "%)" + (r === 1 && sorted.length > 2 ? allsee : ""));
         return blocks;
     }
     if (result.kind === "slot") {
@@ -73495,6 +73608,11 @@ function buildAdventureGemResultBlocks(result, nickname) {
         }
         return [text];
     }
+    if (result.kind === "convert") {
+        var direction = result.from === "ruby" ? "루비❤️ → 사파이어🩵" : "사파이어🩵 → 루비❤️";
+        return [header + "✅ 보석변환 완료!\n" + divider + "\n" + direction + "\n\n" + formatAdventureGem(result.gem) +
+            "\n\n💰 사용 포인트: " + formatAdventureGemConversionPoint(result.cost) + "\n👛 남은 포인트: " + formatAdventureGemConversionPoint(result.point) + "\n" + divider + "\n👉 보석 확인: /보석가방"];
+    }
     if (result.kind === "combine") return [header + "✅ 히든 에메랄드 조합 완료!\n" + divider + "\n" + formatAdventureGem(result.gem) + "\n\n🪽 재료 보석: 2개 소모\n💰 사용 포인트: 🅟" + formatAdventureGemPoint(result.cost) + "\n👛 남은 포인트: 🅟" + formatAdventureGemPoint(result.point) + "\n🎒 보석가방: " + result.beforeBag + "/" + config.bagLimit + " → " + result.afterBag + "/" + config.bagLimit + "\n" + divider + "\n👉 보석 확인: /보석가방"];
     if (result.kind === "sale" || result.kind === "saleRange") {
         var range = result.kind === "saleRange";
@@ -73508,7 +73626,7 @@ function buildAdventureGemResultBlocks(result, nickname) {
 
 // 실행 명령은 전체 입력을 검증하고 잘못된 뒷말은 안내 대상으로만 구분하는 함수
 function getAdventureGemRequest(message) {
-    var plain = { "/보석가방": "bag", "/보석정보": "info", "/장착보석": "info", "/보석확률": "probability", "/보석취소": "cancel", "/보석장착확인": "equipConfirm", "/보석교체확인": "replaceConfirm", "/보석조합확인": "combineConfirm", "/보석가이드": "guide" };
+    var plain = { "/보석가방": "bag", "/보석정보": "info", "/장착보석": "info", "/보석확률": "probability", "/보석취소": "cancel", "/보석장착확인": "equipConfirm", "/보석교체확인": "replaceConfirm", "/보석조합확인": "combineConfirm", "/보석변환": "convertList", "/보석변환확인": "convertConfirm", "/보석가이드": "guide" };
     if (Object.prototype.hasOwnProperty.call(plain, message)) return { kind: plain[message], action: message };
     var match = message.match(/^\/(보석오픈|보석슬롯오픈)(?:\s+(\d+))?$/);
     if (match) return { kind: match[1] === "보석오픈" ? "draw" : "slot", count: match[2] ? Number(match[2]) : match[1] === "보석오픈" ? 1 : NaN, action: "/" + match[1] };
@@ -73518,13 +73636,15 @@ function getAdventureGemRequest(message) {
     if (match) return { kind: "equip", index: Number(match[2] || match[1]), slot: match[2] ? Number(match[1]) : null, action: "/보석장착" };
     match = message.match(/^\/보석조합\s+(\d+)\s+(\d+)$/);
     if (match) return { kind: "combine", first: Number(match[1]), second: Number(match[2]), action: "/보석조합" };
+    match = message.match(/^\/보석변환\s+(\d+)$/);
+    if (match) return { kind: "convert", index: Number(match[1]), action: "/보석변환" };
     match = message.match(/^\/보석판매\s+(\d+)$/);
     if (match) return { kind: "sale", start: Number(match[1]), end: Number(match[1]), action: "/보석판매" };
     match = message.match(/^\/보석가방정리\s+(\d+)~(\d+)$/);
     if (match) return { kind: "saleRange", start: Number(match[1]), end: Number(match[2]), action: "/보석가방정리" };
     match = message.match(/^\/보석가이드\s+(\d+)$/);
     if (match) return { kind: "guide", page: Number(match[1]), action: "/보석가이드" };
-    match = message.match(/^\/(펜던트보석장착|보석오픈|보석슬롯오픈|보석장착|보석조합|보석판매|보석가방정리|보석가이드|보석장착확인|보석교체확인|보석조합확인|보석취소|보석가방|보석정보|장착보석|보석확률)(?:\s|$)/);
+    match = message.match(/^\/(펜던트보석장착|보석오픈|보석슬롯오픈|보석장착|보석조합|보석판매|보석가방정리|보석가이드|보석장착확인|보석교체확인|보석조합확인|보석변환|보석변환확인|보석취소|보석가방|보석정보|장착보석|보석확률)(?:\s|$)/);
     return match ? { kind: "invalid", action: "/" + match[1] } : null;
 }
 
@@ -73559,7 +73679,7 @@ function buildAdventureGemError(error, request, data, user, store, nickname) {
     if (error.error === "equipped") { reason = "❌ 장착 중인 보석은 조합할 수 없어요.\n같은 등급의 미장착 루비와 사파이어를 선택해 주세요."; tail += "\n📚 조합 안내: /보석가이드 4"; }
     if (error.error === "points") reason = "❌ 조합에 필요한 포인트가 부족해요.\n필요: 🅟" + formatAdventureGemPoint(error.cost) + " · 보유: 🅟" + formatAdventureGemPoint(error.point);
     if (error.error === "range") reason = "❌ 판매 범위가 보석가방 번호를 벗어났어요." + (bag.length ? "\n현재 보석가방 번호: 1번~" + bag.length + "번" : "");
-    if (error.error === "guide") { reason = "❌ 가이드 번호는 1~5 중에서 입력해 주세요."; usage = "/보석가이드 [번호]"; example = "예시: /보석가이드 4"; tail = "📚 전체 목차: /보석가이드"; }
+    if (error.error === "guide") return [text + "❌ 보석가이드 번호는 1~6 중 하나를 입력해 주세요.\n" + divider + "\n👉 사용법: /보석가이드 [번호]\n📚 목차: /보석가이드"];
     if (error.error === "expired") reason = "❌ 확인 요청이 만료됐어요. 보석을 다시 선택해 주세요.";
     if (error.error === "request") {
         reason = request.kind === "equipConfirm" ? "❌ 확인할 보석 장착 요청이 없어요.\n장착할 보석을 먼저 선택해 주세요." : "❌ 확인할 요청이 없어요.";
@@ -73603,11 +73723,17 @@ function buildAdventureGemProbabilityBlocks(store, nickname) {
 // 기획서의 보석 목차·종류·성장·조합·시장 안내를 같은 운영값으로 표시하는 함수
 function buildAdventureGemGuideBlocks(store, nickname, page) {
     var config = GLOBAL_CONFIG.adventureGem;
-    if (!page) return ["[" + nickname + "] 님\n📚 보석 가이드\n━━━━━━━━━━━━━\n1. 🪽 보석 종류·등급·품질\n2. 🪎 보석뽑기·확률·100회 보장\n3. 🔓 슬롯·장착·교체\n4. 💚 에메랄드 조합과 비용\n5. 🏪 판매·가방정리·자유시장\n━━━━━━━━━━━━━\n※ 조회: /보석가이드 [번호]\n예시: /보석가이드 4"];
-    if (page === 1) return ["🪽 보석 종류·등급·품질\n━━━━━━━━━━━━\n루비❤️ → 캐슬매력 · 모험가 슬롯\n사파이어🩵 → 레이드매력 · 모험가 슬롯\n에메랄드💚 → 캐슬·레이드매력 · 모험가·펜던트 슬롯\n\n🧭 모험가 보석: /레벨 · /보석정보\n💚 장착 펜던트 보석: /펜던트정보 0\n\n전체보기" + allsee + "\n━━━━━━━━━━━━\n🧭 모험가 보석\n루비·사파이어·에메랄드를 모두 장착할 수 있어요.\n/레벨에서 레벨과 보석 장착 요약을 확인해요.\n/보석정보에서 장착한 보석·빈 슬롯·매력을 확인해요.\n모험가 레벨 10마다 1칸씩 열리며, 슬롯추가 아이템으로 더 늘릴 수 있어요.\n\n💚 에메랄드 조합\n같은 등급의 루비 1개 + 사파이어 1개로 에메랄드를 조합해요.\n📖 조합 방법·비용: /보석가이드 4\n\n💚 펜던트 보석\n펜던트 강화 5단계마다 에메랄드 슬롯이 1칸씩 열려요.\n해당 펜던트를 장착 중일 때 보석 효과가 적용돼요.\n펜던트에 박힌 보석은 교체하지 않는 한 소멸하지 않아요.\n📖 펜던트 슬롯·장착: /펜던트가이드 10\n\n두 장착 공간은 별도이며, 각각 열린 슬롯 안에서 같은 종류를 여러 개 장착할 수 있어요.\n같은 에메랄드 1개를 양쪽에 동시에 장착할 수는 없어요.\n서로 다른 에메랄드는 모험가와 펜던트에 각각 장착할 수 있어요.\n━━━━━━━━━━━━\n📋 보석 표기 읽는 법\n등급: 하급 → 중급 → 상급 → 최상급 → 초월 → 창세 → 🌌창조\n\n루비❤️(+850만💕)[창세·A]\n→ 창세 등급 · 품질 A · 캐슬매력 +850만\n\n품질 C/B/A/S는 같은 등급 안의 매력 수준을 나타내요.\n품질 때문에 매력이 한 번 더 추가되는 것은 아니에요.\n\n에메랄드💚[창세]\n└ ⚔️ +850만 · 👾 +920만\n→ 캐슬 +850만, 레이드 +920만을 각각 적용해요.\n에메랄드는 두 수치를 표시하며 단일 품질 표시는 없어요.\n펜던트의 보석 종합매력💚에는 두 수치의 합계가 표시돼요.\n캐슬·레이드에는 각각 보석에 표시된 수치만큼 추가돼요.\n━━━━━━━━━━━━\n📖 모험가 슬롯·장착·교체: /보석가이드 3\n※ 목차: /보석가이드"];
+    if (page === undefined) return ["[" + nickname + "] 님\n📚 보석 가이드\n━━━━━━━━━━━━━\n1. 🪽 보석 종류·등급·품질\n2. 🪎 보석뽑기·확률·100회 보장\n3. 🔓 슬롯·장착·교체\n4. 에메랄드💚 조합과 비용\n5. 🏪 판매·가방정리·자유시장\n6. 🔄 보석변환과 비용\n━━━━━━━━━━━━━\n※ 조회: /보석가이드 [번호]\n예시: /보석가이드 6"];
+    if (page === 6) {
+        var costs = GLOBAL_CONFIG.adventureGem.grades.map(function (grade) { return grade.name + ": " + formatAdventureGemConversionPoint(grade.combinePoint); });
+        return ["[" + nickname + "] 님\n🔄 보석변환과 비용" + allsee +
+            "\n━━━━━━━━━━━━━\n루비❤️ ↔ 사파이어🩵 \n\n보석 종류만 변경하며,\n등급·품질·매력 수치는 유지돼요.\n\n미장착·시장 미등록 보석만 변환할 수 있어요.\n에메랄드💚는 변환할 수 없어요.\n━━━━━━━━━━━━━\n💰 등급별 변환 비용 · 보석 1개 기준\n\n" +
+            costs.join("\n") + "\n━━━━━━━━━━━━━\n⌨️ 변환 방법\n\n① /보석변환\n→ 변환 가능한 보석과 가방번호 확인\n\n② /보석변환 [보석가방번호]\n→ 선택한 보석의 변환 결과와 비용 확인\n\n③ /보석변환확인\n→ 포인트 차감 후 변환 완료\n\n❎ 취소: /보석취소\n확정 전에는 보석과 포인트가 변경되지 않아요.\n━━━━━━━━━━━━━\n🎒 보석 확인: /보석가방\n※ 목차: /보석가이드"];
+    }
+    if (page === 1) return ["🪽 보석 종류·등급·품질\n━━━━━━━━━━━━\n루비❤️ → 캐슬매력 · 모험가 슬롯\n사파이어🩵 → 레이드매력 · 모험가 슬롯\n에메랄드💚 → 캐슬·레이드매력 · 모험가·펜던트 슬롯\n\n🧭 모험가 보석: /레벨 · /보석정보\n💚 장착 펜던트 보석: /펜던트정보 0\n\n전체보기" + allsee + "\n━━━━━━━━━━━━\n🧭 모험가 보석\n루비·사파이어·에메랄드를 모두 장착할 수 있어요.\n/레벨에서 레벨과 보석 장착 요약을 확인해요.\n/보석정보에서 장착한 보석·빈 슬롯·매력을 확인해요.\n모험가 레벨 10마다 1칸씩 열리며, 슬롯추가 아이템으로 더 늘릴 수 있어요.\n\n💚 에메랄드 조합\n같은 등급의 루비 1개 + 사파이어 1개로 에메랄드를 조합해요.\n📖 조합 방법·비용: /보석가이드 4\n📖 변환 방법·비용: /보석가이드 6\n\n💚 펜던트 보석\n펜던트 강화 5단계마다 에메랄드 슬롯이 1칸씩 열려요.\n해당 펜던트를 장착 중일 때 보석 효과가 적용돼요.\n펜던트에 박힌 보석은 교체하지 않는 한 소멸하지 않아요.\n📖 펜던트 슬롯·장착: /펜던트가이드 10\n\n두 장착 공간은 별도이며, 각각 열린 슬롯 안에서 같은 종류를 여러 개 장착할 수 있어요.\n같은 에메랄드 1개를 양쪽에 동시에 장착할 수는 없어요.\n서로 다른 에메랄드는 모험가와 펜던트에 각각 장착할 수 있어요.\n━━━━━━━━━━━━\n📋 보석 표기 읽는 법\n등급: 하급 → 중급 → 상급 → 최상급 → 초월 → 창세 → 🌌창조\n\n루비❤️(+850만💕)[창세·A]\n→ 창세 등급 · 품질 A · 캐슬매력 +850만\n\n품질 C/B/A/S는 같은 등급 안의 매력 수준을 나타내요.\n품질 때문에 매력이 한 번 더 추가되는 것은 아니에요.\n\n에메랄드💚[창세]\n└ ⚔️ +850만 · 👾 +920만\n→ 캐슬 +850만, 레이드 +920만을 각각 적용해요.\n에메랄드는 두 수치를 표시하며 단일 품질 표시는 없어요.\n펜던트의 보석 종합매력💚에는 두 수치의 합계가 표시돼요.\n캐슬·레이드에는 각각 보석에 표시된 수치만큼 추가돼요.\n━━━━━━━━━━━━\n📖 모험가 슬롯·장착·교체: /보석가이드 3\n※ 목차: /보석가이드"];
     if (page === 2) return ["🪎 보석뽑기·확률·100회 보장\n━━━━━━━━━━━━\n🛒 구매: /다이아상점\n\n모험가 보석뽑기🪎(/보석오픈 숫자)\n→ 1개 사용 시 보석 1개 획득\n\n모험가 보석슬롯추가🔓(/보석슬롯오픈 숫자)\n→ 1개 사용 시 모험가 보석 슬롯 영구 +1칸\n\n※ 숫자는 사용할 아이템 개수예요.\n📊 확률 확인: /보석확률\n\n전체보기" + allsee + "\n━━━━━━━━━━━━\n🪎 보석뽑기\n뽑기권을 사용하면 루비 또는 사파이어를 획득해요.\n7등급 확률과 매력 범위는 /보석확률에서 확인해요.\n에메랄드는 일반 보석뽑기에서 나오지 않아요.\n📖 에메랄드 조합·비용: /보석가이드 4\n━━━━━━━━━━━━\n🎯 100회 보장\n창세·창조를 99회 연속 얻지 못하면 다음 1회는 창세 이상을 보장해요.\n보장 회차: 창세 99.8% · 🌌창조 0.2%\n일반 뽑기와 보장 회차 모두 창세·창조를 얻으면 누적이 0으로 초기화돼요.\n여러 개를 열 때도 한 개씩 순서대로 누적·초기화를 반영해요.\n조합이나 자유시장 구매로 얻은 보석은 뽑기 누적에 영향을 주지 않아요.\n━━━━━━━━━━━━\n🎒 가방 정원\n시작할 때 보석가방이 정원 이상이면 뽑을 수 없어요.\n정원 미만에서 시작한 일괄 뽑기는 도중 정원을 넘겨도 끝까지 지급해요.\n보석 확인: /보석가방\n\n슬롯추가 아이템은 모험가 보석 슬롯에 사용해요.\n펜던트 슬롯은 강화 5단계마다 자동으로 열려요.\n📖 슬롯·장착·교체: /보석가이드 3\n※ 목차: /보석가이드"];
-    if (page === 3) return ["🔓 보석 슬롯·장착·교체\n━━━━━━━━━━━━\n🧭 모험가 보석 · 루비·사파이어·에메랄드\n확인: /레벨 → /보석정보\n장착: /보석장착 [슬롯번호] [보석가방번호]\n\n💚 펜던트 보석 · 에메랄드\n확인: /펜던트정보 0\n장착: /펜던트보석장착 [펜던트번호] [슬롯번호] [보석가방번호]\n\n※ 에메랄드는 두 공간 중 장착할 곳을 선택할 수 있어요.\n\n전체보기" + allsee + "\n━━━━━━━━━━━━\n🧭 모험가 슬롯 개방·확인\n모험가 레벨 10마다 1칸씩 열려요.\n모험가 보석슬롯추가🔓(/보석슬롯오픈 숫자) 1개당 영구 슬롯이 1칸 늘어나요.\n🛒 구매: /다이아상점\n📖 뽑기권·슬롯추가 안내: /보석가이드 2\n\n/레벨 → 모험가 레벨과 보석 장착 요약 확인\n/보석정보 → 장착 보석·고정 슬롯번호·빈 슬롯·매력 확인\n모험가 슬롯에는 루비·사파이어·에메랄드를 모두 장착할 수 있어요.\n조회만으로 보석이 장착되지는 않아요.\n\n예: /보석장착 2 5\n→ 모험가 2번 슬롯에 보석가방 5번 장착\n/보석장착 [보석가방번호]만 입력하면 보석 선택 후 슬롯을 안내해요.\n\n장착·교체 전 확인 화면을 먼저 보여줘요.\n장착한 보석을 별도로 회수하는 기능은 없어요.\n교체 시 기존 보석은 소멸해요.\n가방이 가득 차 있어도 장착·교체할 수 있어요.\n※ 화면에 표시된 슬롯번호와 가방번호를 확인해주세요.\n━━━━━━━━━━━━\n💚 펜던트 슬롯 개방·확인\n펜던트 강화 5단계마다 1칸씩 열려요.\n+5는 1칸, +10은 2칸, +40은 8칸이에요.\n현재 최대 8칸은 펜던트 보석 슬롯 기준이에요.\n같은 에메랄드 1개를 모험가와 펜던트에 동시에 장착할 수는 없어요.\n모험가 슬롯추가 아이템으로 펜던트 슬롯이 늘어나지는 않아요.\n펜던트에 박힌 보석은 교체하지 않는 한 소멸하지 않아요.\n보석 교체: 선택한 슬롯의 기존 보석 소멸 → 새 보석 장착\n\n예: /펜던트보석장착 0 2 3\n→ 현재 펜던트 2번 칸에 보석가방 3번 장착\n\n확인: /펜던트정보 [번호]\n0은 현재 장착 펜던트, 1 이상은 펜던트가방 번호예요.\n가방번호 확인: /펜던트가방\n📖 펜던트 슬롯·장착: /펜던트가이드 10\n📖 에메랄드 조합·비용: /보석가이드 4\n━━━━━━━━━━━━\n※ 목차: /보석가이드"];
-    if (page === 4) return ["💚 에메랄드 조합과 비용\n━━━━━━━━━━━━\n같은 등급의 루비 1개 + 사파이어 1개\n→ 같은 등급의 에메랄드 1개\n\n/보석조합 [보석가방번호] [보석가방번호]\n성공률 100% · 재료 입력 순서 무관\n완성한 에메랄드는 모험가·펜던트 모두 장착할 수 있어요.\n\n전체보기" + allsee + "\n━━━━━━━━━━━━\n루비의 캐슬매력과 사파이어의 레이드매력을 그대로 계승해요.\n두 재료의 매력 수치는 달라도 돼요.\n미장착·시장 미등록 보석만 재료로 사용할 수 있어요.\n확정하면 재료 2개와 조합비가 소모돼요.\n가방이 가득 차거나 정원을 넘겨도 조합할 수 있어요.\n━━━━━━━━━━━━\n💰 등급별 조합비\n하급: 🅟1억\n중급: 🅟5억\n상급: 🅟10억\n최상급: 🅟50억\n초월: 🅟200억\n창세: 🅟500억\n🌌창조: 🅟1,000억\n━━━━━━━━━━━━\n완성된 에메랄드는 보석가방에 들어가요.\n모험가 또는 펜던트의 열린 보석 슬롯에 장착할 수 있어요.\n미장착 에메랄드는 자유시장에서 거래할 수 있어요.\n\n📖 모험가 슬롯·장착·교체: /보석가이드 3\n📖 펜던트 슬롯·장착: /펜던트가이드 10\n📖 판매·자유시장: /보석가이드 5\n※ 목차: /보석가이드"];
+    if (page === 3) return ["🔓 보석 슬롯·장착·교체\n━━━━━━━━━━━━\n🧭 모험가 보석 · 루비·사파이어·에메랄드\n확인: /레벨 → /보석정보\n장착: /보석장착 [슬롯번호] [보석가방번호]\n\n💚 펜던트 보석 · 에메랄드\n확인: /펜던트정보 0\n장착: /펜던트보석장착 [펜던트번호] [슬롯번호] [보석가방번호]\n\n※ 에메랄드는 두 공간 중 장착할 곳을 선택할 수 있어요.\n\n전체보기" + allsee + "\n━━━━━━━━━━━━\n🧭 모험가 슬롯 개방·확인\n모험가 레벨 10마다 1칸씩 열려요.\n모험가 보석슬롯추가🔓(/보석슬롯오픈 숫자) 1개당 영구 슬롯이 1칸 늘어나요.\n🛒 구매: /다이아상점\n📖 뽑기권·슬롯추가 안내: /보석가이드 2\n\n/레벨 → 모험가 레벨과 보석 장착 요약 확인\n/보석정보 → 장착 보석·고정 슬롯번호·빈 슬롯·매력 확인\n모험가 슬롯에는 루비·사파이어·에메랄드를 모두 장착할 수 있어요.\n조회만으로 보석이 장착되지는 않아요.\n\n예: /보석장착 2 5\n→ 모험가 2번 슬롯에 보석가방 5번 장착\n/보석장착 [보석가방번호]만 입력하면 보석 선택 후 슬롯을 안내해요.\n\n장착·교체 전 확인 화면을 먼저 보여줘요.\n장착한 보석을 별도로 회수하는 기능은 없어요.\n장착 중인 보석은 변환할 수 없어요.\n교체 시 기존 보석은 소멸해요.\n가방이 가득 차 있어도 장착·교체할 수 있어요.\n※ 화면에 표시된 슬롯번호와 가방번호를 확인해주세요.\n━━━━━━━━━━━━\n💚 펜던트 슬롯 개방·확인\n펜던트 강화 5단계마다 1칸씩 열려요.\n+5는 1칸, +10은 2칸, +40은 8칸이에요.\n현재 최대 8칸은 펜던트 보석 슬롯 기준이에요.\n같은 에메랄드 1개를 모험가와 펜던트에 동시에 장착할 수는 없어요.\n모험가 슬롯추가 아이템으로 펜던트 슬롯이 늘어나지는 않아요.\n펜던트에 박힌 보석은 교체하지 않는 한 소멸하지 않아요.\n보석 교체: 선택한 슬롯의 기존 보석 소멸 → 새 보석 장착\n\n예: /펜던트보석장착 0 2 3\n→ 현재 펜던트 2번 칸에 보석가방 3번 장착\n\n확인: /펜던트정보 [번호]\n0은 현재 장착 펜던트, 1 이상은 펜던트가방 번호예요.\n가방번호 확인: /펜던트가방\n📖 펜던트 슬롯·장착: /펜던트가이드 10\n📖 에메랄드 조합·비용: /보석가이드 4\n━━━━━━━━━━━━\n※ 목차: /보석가이드"];
+    if (page === 4) return ["💚 에메랄드 조합과 비용\n━━━━━━━━━━━━\n같은 등급의 루비 1개 + 사파이어 1개\n→ 같은 등급의 에메랄드 1개\n\n/보석조합 [보석가방번호] [보석가방번호]\n성공률 100% · 재료 입력 순서 무관\n완성한 에메랄드는 모험가·펜던트 모두 장착할 수 있어요.\n\n전체보기" + allsee + "\n━━━━━━━━━━━━\n루비의 캐슬매력과 사파이어의 레이드매력을 그대로 계승해요.\n두 재료의 매력 수치는 달라도 돼요.\n미장착·시장 미등록 보석만 재료로 사용할 수 있어요.\n확정하면 재료 2개와 조합비가 소모돼요.\n가방이 가득 차거나 정원을 넘겨도 조합할 수 있어요.\n━━━━━━━━━━━━\n💰 등급별 조합비\n하급: 🅟1억\n중급: 🅟5억\n상급: 🅟10억\n최상급: 🅟50억\n초월: 🅟200억\n창세: 🅟500억\n🌌창조: 🅟1,000억\n━━━━━━━━━━━━\n완성된 에메랄드는 보석가방에 들어가요.\n모험가 또는 펜던트의 열린 보석 슬롯에 장착할 수 있어요.\n미장착 에메랄드는 자유시장에서 거래할 수 있어요.\n\n📖 모험가 슬롯·장착·교체: /보석가이드 3\n📖 펜던트 슬롯·장착: /펜던트가이드 10\n📖 판매·자유시장: /보석가이드 5\n📖 보석변환·비용: /보석가이드 6\n※ 목차: /보석가이드"];
     var text = "[" + nickname + "] 님\n📚 보석 가이드\n━━━━━━━━━━━━━\n🏪 판매·가방정리·자유시장\n━━━━━━━━━━━━━\n";
     if (page === 5) text += "※ 보석 판매: /보석판매 [가방번호]\n※ 보석 정리: /보석가방정리 [번호~번호]\n\n숫자는 보석가방 목록의 번호다. 장착 슬롯번호나 판매할 개수가 아니다.\n/보석가방정리 1~10은 현재 가방 1번부터 10번까지 총 10개 판매\n\n시스템 판매가\n루비❤️ · 사파이어🩵 · 에메랄드💚\n🅟" + numberWithCommas(config.salePoint) + "\n\n🪽 보석 등록\n/보석거래등록 [보석가방번호] [판매금액]\n/자유시장판매가이드\n\n장착하면 거래·조합 불가 · 교체 시 기존 보석 소멸";
     return [text];
@@ -73712,6 +73838,7 @@ function buildAdventureGemSelectionBlocks(data, user, store, state, nickname) {
 // 새 요청이 기존 확인 대상을 덮지 않도록 같은 상태의 확인 화면만 재표시하는 함수
 function buildAdventureGemPendingBlocks(data, user, store, state, nickname) {
     if (state.pendant) return buildPendantGemResultBlocks(state, nickname, false);
+    if (state.kind === "convert") return [buildAdventureGemConversionPreview(state, nickname)];
     if (state.kind === "select") return buildAdventureGemSelectionBlocks(data, user, store, state, nickname);
     if (state.kind === "equip" || state.kind === "replace") return buildAdventureGemEquipPreview(data, user, store, state, nickname);
     return buildAdventureGemConfirmation(state, nickname);
@@ -73756,7 +73883,7 @@ function runAdventureGemEntry(data, petData, guildData, user, action, request, r
     if (action.kind === "info") { replyAdventureGemBlocks(replier, buildAdventureGemInfoBlocks(data, user, store, nickname)); return; }
     if (action.kind === "probability") { replyAdventureGemBlocks(replier, buildAdventureGemProbabilityBlocks(store, nickname)); return; }
     if (action.kind === "guide") {
-        if (action.page !== undefined && (!isAdventureGemInteger(action.page, 1) || action.page > 5)) replyAdventureGemBlocks(replier, buildAdventureGemError({ error: "guide" }, action, data, user, store, nickname));
+        if (action.page !== undefined && (!isAdventureGemInteger(action.page, 1) || action.page > 6)) replyAdventureGemBlocks(replier, buildAdventureGemError({ error: "guide" }, action, data, user, store, nickname));
         else {
             var gemGuide = buildAdventureGemGuideBlocks(store, nickname, action.page);
             if (action.page >= 1 && action.page <= 4) gemGuide = [foldHoiGuideTitle(gemGuide.join("\n"), 0)];
@@ -73764,6 +73891,30 @@ function runAdventureGemEntry(data, petData, guildData, user, action, request, r
         }
         return;
     }
+    if (action.kind === "convertList") { replier.reply(buildAdventureGemConversionList(store, nickname)); return; }
+    if (action.kind === "convert" || action.kind === "invalid" && action.action === "/보석변환") {
+        if (pending && pending.kind === "convert") delete userState[key];
+        var selection = isAdventureGemInteger(action.index, 1) ? getAdventureGemBag(store)[action.index - 1] : null;
+        var conversionError = !isAdventureGemInteger(action.index, 1) ? { error: "syntax" } : !selection ? { error: "number" } : selection.kind === "emerald" ? { error: "emerald" } : null;
+        if (!conversionError) {
+            var cost = config.grades[selection.grade].combinePoint, point = Number(member.point) || 0;
+            var deduction = calculatePendantPromotionPointDeduction(point, cost);
+            if (!deduction.ok) {
+                if (deduction.reason !== "insufficient") throw new Error("보석 변환비 차감 수치 오류");
+                conversionError = { error: "points", cost: cost, point: point };
+            } else {
+                var gemText = JSON.stringify(selection); // 가방 순번과 분리된 확인 시점의 개체 원문
+                var conversion = { kind: "convert", owner: owner, index: action.index, gem: JSON.parse(gemText), gemText: gemText, cost: cost, point: point,
+                    nextPoint: deduction.nextPoint, receivedAt: request.receivedAt, expiresAt: now + config.confirmationMs };
+                userState[key] = conversion;
+                replier.reply(buildAdventureGemConversionPreview(conversion, nickname));
+                return;
+            }
+        }
+        replier.reply(buildAdventureGemConversionError(conversionError, nickname));
+        return;
+    }
+    if (action.kind === "invalid" && action.action === "/보석변환확인") { replier.reply(buildAdventureGemConversionError({ error: "syntax" }, nickname)); return; }
     if (action.kind === "invalid" && action.action === "/펜던트보석장착" && /^(?:dev\/)?\/?펜던트보석장착$/.test(request.msg || "")) {
         replier.reply("[" + nickname + "] 님\n💚 펜던트 보석 장착 안내\n━━━━━━━━━━━━\n/펜던트보석장착 [펜던트번호] [슬롯번호] [보석가방번호]\n\n펜던트번호 0: 현재 장착 펜던트\n펜던트번호 1 이상: 펜던트가방 번호\n슬롯번호: 장착할 펜던트 보석 칸\n보석가방번호: 사용할 에메랄드 번호\n\n예: /펜던트보석장착 0 2 3\n→ 현재 펜던트의 2번 칸에 보석가방 3번 장착\n\n📦 펜던트 확인: /펜던트가방\n🎒 보석 확인: /보석가방\n📖 자세히: /펜던트가이드 10");
         return;
@@ -73771,7 +73922,8 @@ function runAdventureGemEntry(data, petData, guildData, user, action, request, r
     if (action.kind === "invalid") { replyAdventureGemBlocks(replier, buildAdventureGemError({ error: action.action === "/보석가이드" ? "guide" : "syntax" }, action, data, user, store, nickname)); return; }
     if (action.kind === "cancel") {
         delete userState[key];
-        if (pending && pending.kind === "combine") replier.reply("[" + nickname + "] 님\n✅ 진행 중인 보석 확인 요청을 취소했어요.");
+        if (pending && pending.kind === "convert") replier.reply("[" + nickname + "] 님\n❎ 보석변환을 취소했어요.\n보석과 포인트는 변경되지 않았어요.\n━━━━━━━━━━━━━\n👉 다시 선택: /보석변환");
+        else if (pending && pending.kind === "combine") replier.reply("[" + nickname + "] 님\n✅ 진행 중인 보석 확인 요청을 취소했어요.");
         else if (pending) replier.reply("[" + nickname + "] 님\n장착·교체를 취소했어요.\n장착 상태와 보석은 변경되지 않았어요.");
         else replyAdventureGemBlocks(replier, buildAdventureGemError({ error: "request" }, action, data, user, store, nickname));
         return;
@@ -73788,6 +73940,10 @@ function runAdventureGemEntry(data, petData, guildData, user, action, request, r
     var bag = getAdventureGemBag(store), result = null, isConfirm = /Confirm$/.test(action.kind);
     if (isConfirm) {
         if (!pending || request.receivedAt < pending.receivedAt) result = { error: expired ? "expired" : "request" };
+        else if (action.kind === "convertConfirm" && pending.kind === "convert") {
+            result = applyAdventureGemConversion(data, user, store, pending);
+            if (result.error) delete userState[key];
+        }
         else if (action.kind === "combineConfirm" && pending.kind === "combine") result = applyAdventureGemCombine(data, user, store, pending);
         else if (action.kind === "equipConfirm" && pending.kind === "equip" || action.kind === "replaceConfirm" && pending.kind === "replace") result = pending.pendant ? applyPendantGemEquip(petData, user, store, pending) : applyAdventureGemEquip(data, user, store, pending);
         else result = { error: "request" };
@@ -73852,7 +74008,11 @@ function runAdventureGemEntry(data, petData, guildData, user, action, request, r
     } else if (action.kind === "draw") result = applyAdventureGemDraw(data, user, store, action.count, Math.random);
     else if (action.kind === "slot") result = applyAdventureGemSlotExpansion(data, user, store, action.count);
     else if (action.kind === "sale" || action.kind === "saleRange") result = applyAdventureGemSale(data, user, store, action.start, action.end, action.kind === "saleRange");
-    if (!result || result.error) { replyAdventureGemBlocks(replier, buildAdventureGemError(result || { error: "request" }, action, data, user, store, nickname)); return; }
+    if (!result || result.error) {
+        if (action.kind === "convertConfirm") replier.reply(buildAdventureGemConversionError(result || { error: "request" }, nickname));
+        else replyAdventureGemBlocks(replier, buildAdventureGemError(result || { error: "request" }, action, data, user, store, nickname));
+        return;
+    }
     if (!owner) {
         member.serverRaidAccount = { id: String(java.util.UUID.randomUUID()), period: 0, server: normalizeHoiServerLabel(member.server), total: null };
         owner = member.serverRaidAccount.id; store.owner = owner; receipts.owner = owner;
@@ -73873,7 +74033,14 @@ function runAdventureGemEntry(data, petData, guildData, user, action, request, r
         extraRows.push({ name: config.noticeName, text: JSON.stringify(requireAdventureGemNotices(noticeStore)) });
     }
     if (result.kind === "pendantGem") extraRows.push({ name: "member_pet.json", text: JSON.stringify(petData) });
-    publishOperationalRows(buildAdventureGemPublicationRows(data, store, receipts, extraRows));
+    try {
+        publishOperationalRows(buildAdventureGemPublicationRows(data, store, receipts, extraRows));
+    } catch (publicationError) {
+        if (result.kind !== "convert") throw publicationError;
+        delete userState[key];
+        replier.reply(buildAdventureGemConversionError({ error: "save" }, nickname));
+        throw publicationError;
+    }
     if (isConfirm) delete userState[key];
     var ctx = getCurrentContext(); if (ctx) ctx.adventureGemSummaries = {};
     if (notices.length) scheduleAdventureGemNotices(ctx, config.noticeDelayMs);
