@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "2.948"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "2.949"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -47984,7 +47984,8 @@ function claimQuestReward(data, petData, guildData, petSkillData, sender) {
     var passDailyClaimed = false; // 호이·초보패스 전용 일퀘 보상 지급 여부
     var premiumDailyClaimed = false; // 호이패스 프리미엄 전용 일퀘 보상 지급 여부
     var experienceRewardTotal = 0; // 이번 호출에서 퀘스트 보상으로 지급한 총 경험치
-    var experienceRewardBoosterUsed = 0; // 일일·주간·프리미엄 보상에 사용한 가호\n    var experienceRewardBoosterTotal = 0; // 이번 호출에서 가호로 추가 지급한 퀘스트 경험치
+    var experienceRewardBoosterUsed = 0; // 일일·주간·프리미엄 보상에 사용한 가호
+    var experienceRewardBoosterTotal = 0; // 이번 호출에서 가호로 추가 지급한 퀘스트 경험치
     var experienceRewardTierTotal = 0; // 이번 호출에서 티어로 추가 지급한 퀘스트 경험치
     var boosterDepletionMessage = ""; // 가호가 0개가 된 경우 결과와 분리해 보낼 공통 안내
 
