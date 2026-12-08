@@ -8659,6 +8659,15 @@ Status: VERIFIED
 - 새 가호 누계와 과거 다이아 누계는 별도로 표시한다. 정상 `/인증`은 관리자에게 가방 가호 30개와 포인트 5천만을 지급하고 `searchAuthentication.points`에 실제 지급 누계만 저장한다. 기존 누계 미기록은 0부터 시작하며 과거 인증은 소급하지 않는다. `/관리자순위`는 누적 인증 수당을 별도 줄로 표시하고 `/관리자순위초기화`는 이 누계도 초기화하되 보유 잔액은 유지한다. `/인증초기화`의 일괄 인증은 수당을 지급하지 않는다. 신규 잔액·누계의 손상과 안전정수 초과는 변경 전에 차단하며 기존 두 파일 저장 롤백·DEV 분리를 유지한다.
 - tools/test_member_display_search_auth.js: 기존 가입·미가입·닉변·이전·정리·저장 실패 29개 회귀 그룹. tools/test_search_authentication_oct12.js: 새 권한·두 초기화·보상 전환·실적 보존·대전 잠금·정수 경계·DEV·부분 저장/응답 실패·일괄 인증 후 가입 이전·가방 보상 정수 경계/활성 가호 보존 12개 그룹.
 
+# /열어본다 [수량]
+
+Status: VERIFIED
+
+- `main.js`의 `runChristmasLetterOpen`에서 `/열어본다 숫자`의 1~100개 개봉을 처리한다.
+- 노션 첨부 원본 `christmas-letter-data-2026-12-08.json`을 환경별 데이터 폴더에서 검증해 읽는다. 운영은 `/sdcard/호이랜드/`, DEV는 `/sdcard/호이랜드_dev/`를 사용한다.
+- `planChristmasLetterOpen`에서 편지마다 4개 그룹을 독립 추첨한다. 가방·포인트·요청 기록 및 신규 타이틀은 `publishOperationalRows`에서 함께 확정한다.
+- 실제 타이틀 판매는 `getMemberTitleSalePoint`를 거친다. 산타 공지는 지급 확정 후 현재 공통 공지방 목록에 발송한다.
+
 # /호츈오픈 [수량] · 타이틀 판매
 
 Status: VERIFIED
