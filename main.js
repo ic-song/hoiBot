@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "2.949"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "2.950"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -836,7 +836,7 @@ const room11 = "🖤3040대 친목 반말방🔥보이스룸 도파민🔥";
 const room12 = "🎀30대,주파수가 맞는 사이🌙,보룸 수다 벙 반말";
 const room14 = "🐶30대 반말방💞친목🐩봇,보룸,수다,벙🎤";
 const room15 = "🚨 30대 반말방｜30대 도파민 폭주구역 💣🔥";
-const room16 = "🍋 2030｜초면인데 반말 좀 할게 | 수다ㆍ보이스룸";
+const room16 = "🍋 2030 반말방｜초면인데 반말 좀 | 수다ㆍ보룸";
 const room90 = "호이월드 GM 관리자방";
 const room91 = "통합스텝";
 const room92 = "서버관리자";
