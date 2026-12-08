@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "2.950"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "2.951"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -5741,7 +5741,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
             return;
         }
 
-        if (msg === "/최종순위보상지급") { runDailyRankingPayoutEntry(ctx, replier, msg, sender); return; }
+        if (msg === "/최종순위보상지급") { runDailyRankingPayoutEntry(ctx, replier, msg, sender, isGroupChat); return; }
 
         var packageStatsRequest = getPackageGrantStatsRequest(msg);
         if (packageStatsRequest) {
@@ -45783,8 +45783,14 @@ function getDailyRankingPayoutRequest(msg) {
 }
 
 // 통합 권한과 개별 명령의 기존 허용 대상을 확인하는 함수
-function isDailyRankingPayoutOperator(sender, request) {
-    if (request.all) return sender === "오픈채팅봇" || isMaster(sender);
+function isDailyRankingPayoutOperator(sender, request, ctx, isGroupChat) {
+    if (request.all) {
+        if (sender === "오픈채팅봇" || isMaster(sender)) return true;
+        if (isGroupChat !== true || ctx.permissionRoom !== room92) return false;
+        // 이 명령과 방에서만 발신자 표기의 비표시 문자와 앞뒤 공백을 제거한다.
+        var name = sender.replace(/[\u200B\u200C\u200D\u2060\uFEFF]/g, "").trim();
+        return String(java.text.Normalizer.normalize(name, java.text.Normalizer.Form.NFC)) === "오픈채팅봇";
+    }
     if (request.key === "territory") return isMaster(sender) || isAdmin(sender);
     return (request.key === "guildRank" ? GLOBAL_CONFIG.rewardPayout.guildOperators : GLOBAL_CONFIG.rewardPayout.basicOperators).indexOf(sender) !== -1;
 }
@@ -45881,9 +45887,9 @@ function recoverDailyRankingPending() {
 }
 
 // 통합·개별·봇 지급에 같은 잠금과 날짜별 확정 기록을 적용하는 저장 진입 함수
-function runDailyRankingPayoutEntry(ctx, replier, msg, sender) {
+function runDailyRankingPayoutEntry(ctx, replier, msg, sender, isGroupChat) {
     var request = getDailyRankingPayoutRequest(msg);
-    if (!request || !isDailyRankingPayoutOperator(sender,request)) { replier.reply("⛔ 권한이 없습니다.\n/최종순위보상지급 명령어는\n오픈채팅봇 또는 MASTER만 사용할 수 있습니다."); return; }
+    if (!request || !isDailyRankingPayoutOperator(sender, request, ctx, isGroupChat)) { replier.reply("⛔ 권한이 없습니다.\n/최종순위보상지급 명령어는\n오픈채팅봇 또는 MASTER만 사용할 수 있습니다."); return; }
     var schedules = GLOBAL_CONFIG.rewardPayout.schedules, day = null, outcomes = [], singleMessage = "";
     var path = resolveActiveDataPath(DATA_ROOT_PATH+GLOBAL_CONFIG.rewardPayout.fileName), pendingPath = resolveActiveDataPath(DATA_ROOT_PATH+GLOBAL_CONFIG.rewardPayout.pendingName);
     dataTransactionLock.lock();
