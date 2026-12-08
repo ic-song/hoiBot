@@ -32591,19 +32591,29 @@ function runChristmasLetterOpen(data, petData, guildData, user, msg, request, re
         titles.member[user].title.list = titles.member[user].title.list.concat(result.awarded);
         rows.push({ name: "member_title.json", text: JSON.stringify(titles) });
     }
-    publishOperationalRows(rows);
-
+    var noticeConfig = GLOBAL_CONFIG.adventureGem, noticeQueued = false;
     var nickname = checkRank(data, petData, guildData, user);
+    if (result.totals.santa) {
+        var rooms = getNoticeTargetRooms(ctx), deliveries = [];
+        for (var roomIndex = 0; roomIndex < rooms.length; roomIndex++) {
+            if (rooms.indexOf(rooms[roomIndex]) === roomIndex) deliveries.push({ room: rooms[roomIndex], status: "pending" });
+        }
+        if (deliveries.length) {
+            var noticePath = resolveActiveDataPath(DATA_ROOT_PATH + noticeConfig.noticeName), notices;
+            if (new java.io.File(noticePath).exists()) notices = requireAdventureGemNotices(loadJsonFile(noticePath));
+            else {
+                if (new java.io.File(noticePath + ".rollback").exists() || new java.io.File(getManagedJsonBackupPath(noticePath)).exists() || new java.io.File(getManagedJsonSecondaryBackupPath(noticePath)).exists()) throw new Error("보석 알림 원본 누락");
+                notices = { version: 1, rows: [] };
+            }
+            notices.rows.push({ id: String(java.util.UUID.randomUUID()), kind: "christmasLetter", nickname: nickname, count: result.totals.santa, deliveries: deliveries });
+            rows.push({ name: noticeConfig.noticeName, text: JSON.stringify(requireAdventureGemNotices(notices)) });
+            noticeQueued = true;
+        }
+    }
+    try { publishOperationalRows(rows); }
+    finally { if (noticeQueued) scheduleAdventureGemNotices(ctx, noticeConfig.noticeDelayMs); }
     try { replyAdventureGemBlocks(replier, buildChristmasLetterOpenBlocks(result, nickname)); }
     catch (error) { debuggerLog("[ERROR : 크리스마스 편지 결과 전송 실패]"); }
-    if (!result.totals.santa) return;
-    var notice = buildChristmasLetterSantaNotice(result.totals.santa, nickname);
-    var rooms = getNoticeTargetRooms(ctx);
-    for (var roomIndex = 0; roomIndex < rooms.length; roomIndex++) {
-        if (rooms.indexOf(rooms[roomIndex]) !== roomIndex) continue;
-        try { if (noticeMsg(notice, [rooms[roomIndex]]) === false) debuggerLog("[ERROR : 크리스마스 편지 산타 알림 전송 실패]"); }
-        catch (error) { debuggerLog("[ERROR : 크리스마스 편지 산타 알림 전송 실패]"); }
-    }
 }
 
 // 이벤트 타이틀의 확정 판매가와 기존 타이틀의 판매가를 반환하는 함수
@@ -74161,9 +74171,14 @@ function requireAdventureGemNotices(store) {
     var ids = {};
     for (var i = 0; i < store.rows.length; i++) {
         var row = store.rows[i];
-        if (!row || typeof row.id !== "string" || !row.id || ids[row.id] || (row.kind !== "draw" && row.kind !== "combine") || typeof row.nickname !== "string" || !row.nickname || typeof row.guaranteed !== "boolean" || !isFinite(row.rate) || row.rate < 0 || row.rate > 100 || !Array.isArray(row.deliveries)) throw new Error("보석 알림 항목 오류");
+        if (!row || typeof row.id !== "string" || !row.id || ids[row.id] || typeof row.nickname !== "string" || !row.nickname || !Array.isArray(row.deliveries)) throw new Error("보석 알림 항목 오류");
         ids[row.id] = true;
-        var validation = createAdventureGemState("notice"); validation.gems = [row.gem]; requireAdventureGemState(validation, "notice");
+        if (row.kind === "christmasLetter") {
+            if (!isPointShopSafeCount(row.count) || row.count < 1 || row.count > GLOBAL_CONFIG.christmasLetter.maxOpen) throw new Error("크리스마스 편지 알림 항목 오류");
+        } else {
+            if ((row.kind !== "draw" && row.kind !== "combine") || typeof row.guaranteed !== "boolean" || !isFinite(row.rate) || row.rate < 0 || row.rate > 100) throw new Error("보석 알림 항목 오류");
+            var validation = createAdventureGemState("notice"); validation.gems = [row.gem]; requireAdventureGemState(validation, "notice");
+        }
         var rooms = {};
         for (var j = 0; j < row.deliveries.length; j++) {
             var d = row.deliveries[j];
@@ -74176,6 +74191,7 @@ function requireAdventureGemNotices(store) {
 
 // 저장된 개체와 실제 확률을 기획서 전체알림 문구로만 만드는 함수
 function formatAdventureGemNotice(row) {
+    if (row.kind === "christmasLetter") return buildChristmasLetterSantaNotice(row.count, row.nickname);
     var header = "🪽[전체알림]🎉\n\n";
     if (row.kind === "combine") {
         var lines = formatAdventureGem(row.gem).split("\n");
