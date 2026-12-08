@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "2.951"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "2.952"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -2292,6 +2292,14 @@ const GLOBAL_CONFIG = {
         maxOpen: 100, titlePrice: 100000000, duplicatePoint: 50000000,
         specialTitle: "🪦 11월 11일 솔로 확정",
         titles: ["💔 빼빼로 줬는데 차였음","🥜 아몬드 줬는데 읽씹당함","🫣 누드 빼빼로처럼 마음만 벗겨짐","🍪 쿠앤크 줬더니 친구로 지내재","😭 쿠키 빼빼로보다 바삭하게 차임","🥲 그냥 빼빼로 줬더니 그냥 친구","💔 더블 빼빼로 줬는데 두 번 차임","🍓 딸기 빼빼로만큼 달콤한 착각","🤍 화이트 빼빼로보다 새하얀 내 연애경력","🍫 초코필드 줬는데 내 속만 타들어감","🍵 녹차 빼빼로 줬다가 차갑게 식음","💥 크런키 빼빼로처럼 박살 난 썸","🖤 블랙 빼빼로 주고 차단당함","📏 롱 빼빼로 줬는데 답장은 ‘ㅇ’","🤏 미니 빼빼로보다 작은 연애 가능성","🪦 11월 11일 솔로 확정"]
+    },
+    christmasLetter: {
+        itemName: "크리스마스 편지💌(/열어본다 숫자)", catalogName: "christmas-letter-data-2026-12-08.json",
+        maxOpen: 100, senderCount: 326, letterCount: 300, receiptLimit: 100,
+        basePoint: 50000000, duplicatePoint: 50000000, titleSalePoint: 15000000, santaBoxes: 100,
+        petRate: 0.10, attackRate: 0.10, defenseRate: 0.10, titleRate: 0.05, santaRate: 0.01,
+        petItem: "펫강화확률UP🌟(10%)", attackItem: "기습공격권🔥(40%)", defenseItem: "절대방어권🛡(50%)",
+        santaImage: "https://ibb.co/qYNHG5yf"
     },
     fortuneCookie: { // 호츈쿠키의 개봉·보상·추첨 규칙
         itemName: "호츈쿠키🥠(/호츈오픈 숫자)", legacyItemName: "호츈쿠키🥠", maxOpen: 100, generalRate: 0.5, specialRate: 0.01,
@@ -16370,6 +16378,11 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     }
                     return;
                 }
+                if (/^\/열어본다(?:[ \t]|$)/.test(msg)) {
+                    runChristmasLetterOpen(data, petData, guildData, sender, msg, request, replier, ctx);
+                    return;
+                }
+
                 if (msg === "/호츈오픈" || /^\/호츈오픈\s+\S+$/.test(msg)) {
                     var fortuneNick = "[" + checkRank(data, petData, guildData, sender) + "]";
                     var fortuneMatch = msg.match(/^\/호츈오픈\s+(\d+)$/);
@@ -31836,6 +31849,7 @@ function isExclusiveDataMutationCommandMessage(msg) {
     if (command === "/데이터분리" || command === "/분리") return true;
     if (command === "/할인쿠폰파일생성") return true;
     if (getSupportCouponRequest(command) !== null) return true;
+    if (getChristmasLetterOpenCount(command)) return true;
     if (getAdventureGemRequest(command)) return true;
     if (isFreeMarketRegisterCommand(command) || command === "자유시장거래" || /^\/(?:거래확인|자유시장구매|자유시장취소|거래소강제취소)(?:\s|$)/.test(command) || /^\/자유시장가격수정\s+선택[a-f0-9]{8}-[1-9]\d*\s+\d+$/.test(command)) return true;
     if (/^\/길드공헌(?:추가)?(?:\s|$)/.test(command) || command === "/전체오픈" || command === "/정리" || command === "ㅇㅇㅇ") return true;
@@ -32417,9 +32431,195 @@ function buildFortuneCookieSpecialNotice(result, nick) {
         "└ " + result.quote, "💎 특별 보상: 다이아 " + config.specialDiamond + "개"].join("\n");
 }
 
-// 쿠키 타이틀은 확정 판매가를 사용하고 기존 타이틀의 판매 계산을 유지하는 함수
+// 첨부 원본의 명단, 문구 번호, 중복과 제외 범위를 확인하는 함수
+function requireChristmasLetterCatalog(catalog) {
+    var config = GLOBAL_CONFIG.christmasLetter;
+    if (!catalog || catalog.item !== config.itemName || !Array.isArray(catalog.senderNames) || catalog.senderNames.length !== config.senderCount ||
+        !Array.isArray(catalog.letters) || catalog.letters.length !== config.letterCount || !Array.isArray(catalog.excludedNames) || catalog.excludedNames.length !== 3) {
+        throw new Error("크리스마스 편지 원본 형식 오류");
+    }
+    var senders = Object.create(null), messages = Object.create(null), tones = Object.create(null);
+    for (var i = 0; i < catalog.senderNames.length; i++) {
+        var name = catalog.senderNames[i];
+        if (typeof name !== "string" || !name.trim() || /[\r\n]/.test(name) || senders[name]) throw new Error("크리스마스 편지 발신자 원본 오류");
+        senders[name] = true;
+    }
+    for (var e = 0; e < catalog.excludedNames.length; e++) {
+        var excluded = catalog.excludedNames[e];
+        if (typeof excluded !== "string" || !excluded.trim() || catalog.excludedNames.indexOf(excluded) !== e ||
+            catalog.senderNames.some(function (name) { return name.slice(-excluded.length) === excluded; })) throw new Error("크리스마스 편지 제외 명단 오류");
+    }
+    for (var j = 0; j < catalog.letters.length; j++) {
+        var letter = catalog.letters[j];
+        if (!letter || letter.id !== j + 1 || typeof letter.tone !== "string" || !letter.tone.trim() ||
+            typeof letter.message !== "string" || !letter.message.trim() || messages[letter.message]) throw new Error("크리스마스 편지 문구 원본 오류");
+        messages[letter.message] = true;
+        tones[letter.tone] = (tones[letter.tone] || 0) + 1;
+    }
+    var toneNames = Object.keys(tones);
+    if (toneNames.length !== 6 || toneNames.some(function (tone) { return tones[tone] !== 50; })) throw new Error("크리스마스 편지 분위기 원본 오류");
+    return catalog;
+}
+
+// 개봉 입력을 해석하되 유효한 수량 외에는 변경하지 않는 함수
+function getChristmasLetterOpenCount(message) {
+    var match = /^\/열어본다[ \t]+([1-9]\d*)$/.exec(message);
+    var count = match ? Number(match[1]) : 0;
+    return isPointShopSafeCount(count) && count <= GLOBAL_CONFIG.christmasLetter.maxOpen ? count : 0;
+}
+
+// 편지별 독립 추첨과 묶음 안의 중복까지 반영해 보상 계획을 계산하는 함수
+function planChristmasLetterOpen(member, ownedTitles, catalog, count, random, acquiredAt) {
+    var config = GLOBAL_CONFIG.christmasLetter, bag = member.bag || {}, held = bag[config.itemName] === undefined ? 0 : bag[config.itemName];
+    if (!isPointShopSafeCount(count) || count < 1 || count > config.maxOpen) return { invalid: true };
+    if (!isPointShopSafeCount(held) || !Array.isArray(ownedTitles)) throw new Error("크리스마스 편지 보유 원본 오류");
+    if (held < count) return { shortage: true, held: held };
+    var seen = Object.create(null), awarded = [], results = [];
+    ownedTitles.forEach(function (row) { if (row && typeof row.name === "string") seen[row.name] = true; });
+    var totals = { pet: 0, attack: 0, defense: 0, duplicate: 0, santa: 0 };
+    for (var i = 0; i < count; i++) {
+        if (random() < config.petRate) totals.pet++;
+        var combat = random();
+        if (combat < config.attackRate) totals.attack++;
+        else if (combat < config.attackRate + config.defenseRate) totals.defense++;
+        if (random() < config.titleRate) {
+            var senderIndex = Math.floor(random() * catalog.senderNames.length);
+            var letter = catalog.letters[Math.floor(random() * catalog.letters.length)];
+            var name = "[" + catalog.senderNames[senderIndex] + "]: " + letter.message;
+            var duplicate = seen[name] === true;
+            results.push({ name: name, duplicate: duplicate });
+            if (duplicate) totals.duplicate++;
+            else {
+                seen[name] = true;
+                awarded.push({ name: name, kind: "christmasLetter", senderId: senderIndex + 1, letterId: letter.id,
+                    price: config.duplicatePoint, inDate: acquiredAt });
+            }
+        }
+        if (random() < config.santaRate) totals.santa++;
+    }
+    var point = member.point === undefined ? 0 : member.point;
+    var basePoint = config.basePoint * count, duplicatePoint = totals.duplicate * config.duplicatePoint;
+    if (!isPointShopSafeCount(point) || !isPointShopSafeCount(point + basePoint + duplicatePoint)) throw new Error("크리스마스 편지 포인트 범위 오류");
+    var rewards = [
+        { name: GLOBAL_CONFIG.adventureQuest.tierTicketItemName, count: count },
+        { name: GLOBAL_CONFIG.items.diamondBoxName, count: count + totals.santa * config.santaBoxes },
+        { name: config.petItem, count: totals.pet }, { name: config.attackItem, count: totals.attack },
+        { name: config.defenseItem, count: totals.defense }, { name: GLOBAL_CONFIG.adventureGem.ticketName, count: totals.santa }
+    ];
+    for (var r = 0; r < rewards.length; r++) {
+        var reward = rewards[r], qty = bag[reward.name] === undefined ? 0 : bag[reward.name];
+        if (reward.count && (!isPointShopSafeCount(qty) || !isPointShopSafeCount(qty + reward.count))) throw new Error("크리스마스 편지 보상 수량 오류");
+    }
+    return { count: count, remaining: held - count, basePoint: basePoint, duplicatePoint: duplicatePoint, pointAfter: point + basePoint + duplicatePoint,
+        awarded: awarded, results: results, totals: totals, rewards: rewards };
+}
+
+// 승인된 개인 결과의 구간과 편지별 분할 단위를 구성하는 함수
+function buildChristmasLetterOpenBlocks(result, nickname) {
+    var config = GLOBAL_CONFIG.christmasLetter, fmt = numberWithCommas, rule = "━━━━━━━━━━━━━━", totals = result.totals;
+    var lines = ["💌 크리스마스 편지 개봉", "[" + nickname + "] 님", "💌 개봉: " + fmt(result.count) + "개 · 남음: " + fmt(result.remaining) + "개",
+        rule, "🎁 기본 획득 보상", GLOBAL_CONFIG.adventureQuest.tierTicketItemName + " " + fmt(result.count) + "개",
+        GLOBAL_CONFIG.items.diamondBoxName + " " + fmt(result.count) + "개", "🅟" + fmt(result.basePoint)];
+    if (totals.pet) lines.push(rule, "✨ 추가 획득 보상", config.petItem + " " + fmt(totals.pet) + "개");
+    if (totals.attack || totals.defense) {
+        lines.push(rule, "⚔️ 전투권 추가 보상");
+        if (totals.attack) lines.push(config.attackItem + " " + fmt(totals.attack) + "개");
+        if (totals.defense) lines.push(config.defenseItem + " " + fmt(totals.defense) + "개");
+    }
+    if (result.results.length) {
+        lines.push(rule, "💌 타이틀 당첨 " + fmt(result.results.length) + "회",
+            "신규 " + fmt(result.awarded.length) + "개 · 중복 " + fmt(totals.duplicate) + "회");
+        if (totals.duplicate) lines.push("중복 보상: 🅟" + fmt(result.duplicatePoint));
+    }
+    if (totals.santa) lines.push(rule, "🎅 산타의 축복 " + fmt(totals.santa) + "회 당첨!",
+        GLOBAL_CONFIG.items.diamondBoxName + " +" + fmt(totals.santa * config.santaBoxes) + "개", GLOBAL_CONFIG.adventureGem.ticketName + " +" + fmt(totals.santa) + "개");
+    if (!result.results.length) return [lines.join("\n")];
+    lines.push(rule, "💌 당첨된 편지 읽기", allsee + "\n");
+    var blocks = [lines.join("\n")];
+    for (var i = 0; i < result.results.length; i++) {
+        var letter = result.results[i], label = letter.duplicate ? "💌 중복 타이틀 · 🅟" + fmt(config.duplicatePoint) + " 전환" : "💌 신규 타이틀";
+        blocks.push((i ? rule + "\n" : "") + label + "\n" + letter.name);
+    }
+    return blocks;
+}
+
+// 산타 당첨을 한 개의 방별 전체알림 문구로 합산하는 함수
+function buildChristmasLetterSantaNotice(count, nickname) {
+    return "[🎄 전체알림]\n이미지 링크: " + GLOBAL_CONFIG.christmasLetter.santaImage + "\n\n🎅 산타의 축복 · " +
+        (count > 1 ? numberWithCommas(count) + "회 " : "") + "특별 당첨!\n\n[" + nickname + "] 님에게\n산타 호월이의 선물이 도착했습니다! 🎄\n━━━━━━━━━━━━━━\n💎 다이아상자 " +
+        numberWithCommas(count * GLOBAL_CONFIG.christmasLetter.santaBoxes) + "개\n🪎 모험가 보석뽑기 " + numberWithCommas(count) + "개\n\n✨ 메리 크리스마스! ✨";
+}
+
+// 회원·타이틀의 변경을 함께 확정하고 성공한 요청만 알리는 함수
+function runChristmasLetterOpen(data, petData, guildData, user, msg, request, replier, ctx) {
+    var config = GLOBAL_CONFIG.christmasLetter, member = data.member[user], count = getChristmasLetterOpenCount(msg);
+    if (!count) {
+        replier.reply("1~100 사이의 정수로 입력해주세요.");
+        return;
+    }
+    if (!request.christmasLetterId) request.christmasLetterId = getServerRaidEventId(request.callbackEvent) || "request:" + String(java.util.UUID.randomUUID());
+    var receipts = member.christmasLetterReceipts === undefined ? [] : member.christmasLetterReceipts;
+    if (!Array.isArray(receipts) || receipts.some(function (id) { return typeof id !== "string"; })) throw new Error("크리스마스 편지 요청 기록 오류");
+    if (receipts.indexOf(request.christmasLetterId) !== -1) return;
+
+    var bag = member.bag;
+    if (bag !== undefined && (!bag || typeof bag !== "object" || Array.isArray(bag))) throw new Error("크리스마스 편지 가방 원본 오류");
+    var held = bag && bag[config.itemName] !== undefined ? bag[config.itemName] : 0;
+    if (!isPointShopSafeCount(held)) throw new Error("크리스마스 편지 수량 오류");
+    if (held < count) {
+        replier.reply("아이템 수량이 부족합니다.");
+        return;
+    }
+    var catalog = requireChristmasLetterCatalog(loadJsonFile(DATA_ROOT_PATH + config.catalogName));
+    var titles = loadJsonFile(memberTitlePath);
+    var owned = titles.member && titles.member[user] && titles.member[user].title;
+    var result = planChristmasLetterOpen(member, owned && owned.list !== undefined ? owned.list : [], catalog, count, Math.random, new Date());
+    if (result.remaining) bag[config.itemName] = result.remaining;
+    else delete bag[config.itemName];
+    result.rewards.forEach(function (reward) { if (reward.count) addItemToBag(bag, reward.name, reward.count); });
+    member.point = result.pointAfter;
+    member.christmasLetterReceipts = receipts.concat(request.christmasLetterId).slice(-config.receiptLimit);
+
+    var plan = buildMemberSplitSavePlan(data) || { member: data, writes: [] }, rows = [];
+    for (var i = 0; i < plan.writes.length; i++) {
+        var entry = plan.writes[i];
+        rows.push({ name: String(new java.io.File(entry.path).getName()), text: typeof entry.text === "string" ? entry.text : JSON.stringify(entry.text) });
+    }
+    rows.push({ name: "member.json", text: JSON.stringify(plan.member) });
+    if (result.awarded.length) {
+        ensureTitleUserData(titles, user);
+        titles.member[user].title.list = titles.member[user].title.list.concat(result.awarded);
+        rows.push({ name: "member_title.json", text: JSON.stringify(titles) });
+    }
+    var noticeConfig = GLOBAL_CONFIG.adventureGem, noticeQueued = false;
+    var nickname = checkRank(data, petData, guildData, user);
+    if (result.totals.santa) {
+        var rooms = getNoticeTargetRooms(ctx), deliveries = [];
+        for (var roomIndex = 0; roomIndex < rooms.length; roomIndex++) {
+            if (rooms.indexOf(rooms[roomIndex]) === roomIndex) deliveries.push({ room: rooms[roomIndex], status: "pending" });
+        }
+        if (deliveries.length) {
+            var noticePath = resolveActiveDataPath(DATA_ROOT_PATH + noticeConfig.noticeName), notices;
+            if (new java.io.File(noticePath).exists()) notices = requireAdventureGemNotices(loadJsonFile(noticePath));
+            else {
+                if (new java.io.File(noticePath + ".rollback").exists() || new java.io.File(getManagedJsonBackupPath(noticePath)).exists() || new java.io.File(getManagedJsonSecondaryBackupPath(noticePath)).exists()) throw new Error("보석 알림 원본 누락");
+                notices = { version: 1, rows: [] };
+            }
+            notices.rows.push({ id: String(java.util.UUID.randomUUID()), kind: "christmasLetter", nickname: nickname, count: result.totals.santa, deliveries: deliveries });
+            rows.push({ name: noticeConfig.noticeName, text: JSON.stringify(requireAdventureGemNotices(notices)) });
+            noticeQueued = true;
+        }
+    }
+    try { publishOperationalRows(rows); }
+    finally { if (noticeQueued) scheduleAdventureGemNotices(ctx, noticeConfig.noticeDelayMs); }
+    try { replyAdventureGemBlocks(replier, buildChristmasLetterOpenBlocks(result, nickname)); }
+    catch (error) { debuggerLog("[ERROR : 크리스마스 편지 결과 전송 실패]"); }
+}
+
+// 이벤트 타이틀의 확정 판매가와 기존 타이틀의 판매가를 반환하는 함수
 function getMemberTitleSalePoint(title) {
     if (title.kind === "fortuneCookie") return GLOBAL_CONFIG.fortuneCookie.titleSalePoint;
+    if (title.kind === "christmasLetter") return GLOBAL_CONFIG.christmasLetter.titleSalePoint;
     return title.price < 10000 ? 1000000 : parseInt(title.price * 0.3, 10);
 }
 
@@ -73971,9 +74171,14 @@ function requireAdventureGemNotices(store) {
     var ids = {};
     for (var i = 0; i < store.rows.length; i++) {
         var row = store.rows[i];
-        if (!row || typeof row.id !== "string" || !row.id || ids[row.id] || (row.kind !== "draw" && row.kind !== "combine") || typeof row.nickname !== "string" || !row.nickname || typeof row.guaranteed !== "boolean" || !isFinite(row.rate) || row.rate < 0 || row.rate > 100 || !Array.isArray(row.deliveries)) throw new Error("보석 알림 항목 오류");
+        if (!row || typeof row.id !== "string" || !row.id || ids[row.id] || typeof row.nickname !== "string" || !row.nickname || !Array.isArray(row.deliveries)) throw new Error("보석 알림 항목 오류");
         ids[row.id] = true;
-        var validation = createAdventureGemState("notice"); validation.gems = [row.gem]; requireAdventureGemState(validation, "notice");
+        if (row.kind === "christmasLetter") {
+            if (!isPointShopSafeCount(row.count) || row.count < 1 || row.count > GLOBAL_CONFIG.christmasLetter.maxOpen) throw new Error("크리스마스 편지 알림 항목 오류");
+        } else {
+            if ((row.kind !== "draw" && row.kind !== "combine") || typeof row.guaranteed !== "boolean" || !isFinite(row.rate) || row.rate < 0 || row.rate > 100) throw new Error("보석 알림 항목 오류");
+            var validation = createAdventureGemState("notice"); validation.gems = [row.gem]; requireAdventureGemState(validation, "notice");
+        }
         var rooms = {};
         for (var j = 0; j < row.deliveries.length; j++) {
             var d = row.deliveries[j];
@@ -73986,6 +74191,7 @@ function requireAdventureGemNotices(store) {
 
 // 저장된 개체와 실제 확률을 기획서 전체알림 문구로만 만드는 함수
 function formatAdventureGemNotice(row) {
+    if (row.kind === "christmasLetter") return buildChristmasLetterSantaNotice(row.count, row.nickname);
     var header = "🪽[전체알림]🎉\n\n";
     if (row.kind === "combine") {
         var lines = formatAdventureGem(row.gem).split("\n");
