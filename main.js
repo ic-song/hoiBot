@@ -8821,6 +8821,10 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     }
                     var marketV2 = requireFreeMarketSource(loadJsonFile(freeMarketPath));
                     if (marketV2.version !== 2) { replier.reply("🏪 자유시장 전환 점검 중입니다. Master가 /자유시장전환을 확인해주세요."); return; }
+                    if (replayFreeMarketPurchaseResets(marketV2, guildData, Date.now())) {
+                        saveJsonFile(marketV2, freeMarketPath);
+                        endDataSaveTransaction(); beginDataSaveTransaction();
+                    }
                     var marketItemList = loadJsonFile(itemListPath), marketPackages = requirePackageInfoData(loadJsonFile(packageInfoPath));
                     if (recallFreeMarketBlockedItems(data, marketV2, marketPackages, marketItemList)) {
                         var marketRecallReplier = replier;
@@ -9742,13 +9746,14 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     var resetWarNow = Date.now();
                     initializeGuildWar(data, guildData, resetWarNow);
                     resetGuildWarDay(guildData, resetWarNow, data);
+                    recordFreeMarketPurchaseReset(guildData, resetWarNow);
                     publishGuildWar(data, guildData, true);
                     scheduleGuildWarWork(ctx);
                     if (miniGameResetWrites.length) scheduleMiniGameWork(ctx, 1);
                     // 길드 리셋 게시가 성공한 뒤 시장의 일자와 해제 번호를 한 파일에 확정한다.
                     if (new java.io.File(resolveActiveDataPath(freeMarketPath)).exists()) {
                         var resetMarket = requireFreeMarketSource(loadJsonFile(freeMarketPath));
-                        if (resetMarket.version === 2 && advanceFreeMarketPurchaseReset(resetMarket, resetWarNow)) saveJsonFile(resetMarket, freeMarketPath);
+                        if (resetMarket.version === 2 && replayFreeMarketPurchaseResets(resetMarket, guildData, resetWarNow)) saveJsonFile(resetMarket, freeMarketPath);
                     }
                     if (resetMarbleResult) replier.reply("🎲 길드마블 정리: 경기 " + resetMarbleResult.closed + "개 종료 · 모집 " + resetMarbleResult.cancelled + "개 취소 · 정산 대기 " + resetMarbleResult.pending + "개");
                     if (ctx.miniGameRecoveryBlocked) replier.reply("⏸️ 미니게임 지급 확인 중이라 미니게임의 일일 초기화는 보류했어요. 기존 기록은 보존했어요.");
@@ -52952,6 +52957,38 @@ function advanceFreeMarketPurchaseReset(market, now) {
         });
     }
     return true;
+}
+
+// 길드 저장에 있는 시장 리셋 완료 시각의 형식과 한국 날짜 순서를 확인하는 함수
+function getFreeMarketPurchaseResetReceipts(guildData) {
+    var resets = guildData.freeMarketPurchaseResetReceipts;
+    if (resets === undefined) return [];
+    if (!Array.isArray(resets) || resets.length > GLOBAL_CONFIG.freeMarket.purchaseWaitResets ||
+        resets.some(function (at, index) {
+            return !isPointShopSafeCount(at) || at < 1 || !isFinite(new Date(at + 9 * 60 * 60 * 1000).getTime()) ||
+                index > 0 && getFreeMarketDay(at) <= getFreeMarketDay(resets[index - 1]);
+        })) throw new Error("자유시장 리셋 완료 기록 형식 오류");
+    return resets;
+}
+
+// 게시에 성공한 리셋만 시장 복구에 쓸 수 있도록 길드 저장에 최근 완료 시각을 함께 남기는 함수
+function recordFreeMarketPurchaseReset(guildData, now) {
+    var resets = getFreeMarketPurchaseResetReceipts(guildData);
+    var today = getFreeMarketDay(now);
+    if (resets.length && getFreeMarketDay(resets[resets.length - 1]) >= today) return;
+    guildData.freeMarketPurchaseResetReceipts = resets.concat(now).slice(-GLOBAL_CONFIG.freeMarket.purchaseWaitResets);
+}
+
+// 시장 저장에 빠진 리셋 완료 시각만 날짜순으로 적용해 구매번호 발급을 복구하는 함수
+function replayFreeMarketPurchaseResets(market, guildData, now) {
+    var resets = getFreeMarketPurchaseResetReceipts(guildData);
+    var today = getFreeMarketDay(now);
+    var changed = false;
+    for (var i = 0; i < resets.length; i++) {
+        if (getFreeMarketDay(resets[i]) > today) break;
+        if (advanceFreeMarketPurchaseReset(market, resets[i])) changed = true;
+    }
+    return changed;
 }
 
 // 남은 리셋의 가장 빠른 날짜를 표시하며 날짜 경과만으로 잠금을 해제하지 않는다.
