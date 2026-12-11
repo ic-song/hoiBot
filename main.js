@@ -31892,6 +31892,7 @@ function isExclusiveDataMutationCommandMessage(msg) {
         /^\/알림\s+.+$/.test(command) || /^\/기록\s+\S(?:[\s\S]*\S)?\s*$/.test(command) || command === "/글자수전체정리" ||
         command === "/별채등록" || /^\/별채등록(?:\s+\d+)+$/.test(command) || command === "등록한다" || command === "등록안한다" ||
         command === "/펫홈" || /^\/펫홈\s+.+$/.test(command) || command === "/가구정보" || /^\/가구정보\s+.+$/.test(command) ||
+        /^\/보석빼기[ \t]+[^\s]+[ \t]+[0-9]+$/.test(command) ||
         command === "/홈알림" || command === "ㅎㄹ" || /^\/피드(?:\s+[\s\S]+)?$/.test(command) ||
         /^\/서버변경\s+\S(?:.*\S)?$/.test(command) || /^\/관리자추가\s+\S(?:.*\S)?$/.test(command) || /^\/관리자삭제\s+\S(?:.*\S)?$/.test(command) ||
         command === "/관리자감추기" || command === "/이모지감추기" || command === "/관리자순위초기화" || command === "/인증초기화" || /^\/인증\s+[^\s]+\s+(?:남|여)\s+[\s\S]+$/.test(command) || /^\/미니펫보조장착\s+\d+$/.test(command) || command === "/보조귀속해제" || command === "입양할래";
