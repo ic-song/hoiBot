@@ -4574,10 +4574,10 @@ Status: VERIFIED
 
 ---
 
-# /펫스킬확률
+# /펫스킬확률 · /펫스킬목록
 Status: VERIFIED
 ## Command Anchors
-- Search in main.js: `/펫스킬확률`
+- Search in main.js: `/펫스킬확률` or `/펫스킬목록` (same response in education and general chat paths)
 ## Files
 - `main.js`
 ## Related Helpers
