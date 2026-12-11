@@ -971,6 +971,18 @@ const MONSTER_SLOT_TICKET = "몬스터슬롯대전권🎰(/슬롯)";
 const MEDIUM_DIAMOND_BOX_ITEM = "다이아상자💎(중)";
 const MONSTER_SLOT_SKILLS = { step: "한 걸음 더", one: "한 판만 더", two: "아 두 판만 더" };
 const HOI_GUIDE_COPY = {
+    petChallengeHelp: "{rank} 님, 펫 챌린지 이용 안내예요.\n👾 펫 챌린지\n━━━━━━━━━━━━━━\n🏰 길드원만 참여 · 하루 2회\n👾 레이드매력으로 유저와 펫이 협공해요.\n🏆 두 도전 중 최고 공격 기록으로 등수를 정해요.\n\n⏱️ 월~토: 15초 기믹 성공마다 🅟 3억\n👑 일요일: 룬 암호 → 궁극기 피하기, 각 15초\n🎁 일요일은 두 단계 모두 성공하면 🅟 6억\n기믹에 실패해도 공격 기록은 남아요.\n\n🕛 매일 00:01 마감 · 공동 1등 전원 우승\n👉 /펫도전\n👉 /펫도전순위\n📖 자세한 방법: /펫챌린지가이드",
+    petChallengeHelpDetails: "📖 규칙 상세\n기믹 성공 여부는 공격 기록에 영향을 주지 않아요.\n호월이는 한 단계라도 실패하면 기믹 보상 없이 협공해요.\n공동 등수는 1등·1등·3등으로 표시해요.\n마감 후 해당 요일의 기록과 도전 횟수는 초기화돼요.\n누적 우승 이력은 유지돼요. 마감 기준은 한국 시간이에요.\n첫 안내는 최초 이용 때만 나와요.",
+    petChallengeGuide: [
+        "👾 펫 챌린지 가이드\n━━━━━━━━━━━━\n1. 🎮 참여·기본 규칙\n2. 🗓️ 월~토 보스·기믹\n3. 👑 호월이 2단계\n4. 🎁 포인트 보상\n5. 🏆 등수·우승\n6. 🏰 길드 가입\n━━━━━━━━━━━━\n📖 /펫챌린지가이드 번호\n예: /펫챌린지가이드 1\n📚 전체 가이드: /가이드",
+        "👾 펫 챌린지 가이드 · 1/6\n【 🎮 참여·기본 규칙 】\n━━━━━━━━━━━━\n🏰 길드에 가입했다면 하루 2회 도전!\n👾 레이드매력으로 나와 펫이 함께 공격해요.\n👉 시작: /펫도전\n처음 이용할 때만 짧은 안내가 나와요.\n그다음 /펫도전부터 바로 도전해요.\n⏱️ 문제마다 15초 안에 같은 방에 답을 보내세요.\n기믹에 실패해도 공격 기록은 남아요.\n기믹 성공 여부는 공격력에 영향을 주지 않아요.\n가이드 조회는 도전 횟수를 사용하지 않아요.\n진행 중 읽어도 제한 시간은 계속 흘러요.\n━━━━━━━━━━━━\n📚 목차: /펫챌린지가이드 · 전체: /가이드",
+        "👾 펫 챌린지 가이드 · 2/6\n【 🗓️ 월~토 보스·기믹 】\n━━━━━━━━━━━━\n월 🐥 입구컷 삐약이\n└ 초성 그대로! 언더바는 띄어쓰기입니다.\n화 🐰 토끼지마 깡총이\n└ 따라 하되 글자 순서를 반대로!\n수 🐻 간식압수 곰탱이\n└ 간식 두 개의 번호를 작은 순서로!\n목 🦊 집사조련사 꼬리\n└ 화면 기준 바로 옆 동물 이름을 입력해요.\n금 🦥 낮잠사수 늘보\n└ 💤 표시만 세어 숫자로 입력해요.\n토 🦝 핑계대장 너굴\n└ 계산·비교해서 맞으면 O, 틀리면 X!\n곰탱이: 숫자 사이 띄어쓰기도 인정해요.\n━━━━━━━━━━━━\n👑 일요일: /펫챌린지가이드 3\n📚 목차: /펫챌린지가이드 · 전체: /가이드",
+        "👾 펫 챌린지 가이드 · 3/6\n【 👑 호월이 2단계 】\n━━━━━━━━━━━━\n1️⃣ 룬 암호\n룬을 숫자로 바꿔 네 자리 암호를 보내세요.\n숫자 사이에 공백을 넣지 않아요.\n성공하면 바로 2단계로 이어져요.\n2️⃣ 궁극기 피하기\n🟥 공격 · ⬜ 안전\n⬜ 안전 칸 옆에 적힌 번호 하나를 보내세요.\n⏱️ 각 단계 15초 · 총 2단계\n두 단계 모두 성공하면 🅟 6억!\n한 단계라도 실패하면 기믹 보상은 없어요.\n실패해도 펫과 협공한 공격 기록은 남아요.\n━━━━━━━━━━━━\n📚 목차: /펫챌린지가이드 · 전체: /가이드",
+        "👾 펫 챌린지 가이드 · 4/6\n【 🎁 포인트 보상 】\n━━━━━━━━━━━━\n월~토: 성공한 도전마다 🅟 3억\n일요일: 두 단계 모두 성공하면 🅟 6억\n호월이는 한 단계라도 실패하면 보상 0이에요.\n성공 보상은 결과와 함께 자동 지급돼요.\n별도로 받기 명령을 입력할 필요 없어요.\n최고 기록을 못 넘겨도 성공 보상은 받아요.\n━━━━━━━━━━━━\n📚 목차: /펫챌린지가이드 · 전체: /가이드",
+        "👾 펫 챌린지 가이드 · 5/6\n【 🏆 등수·우승 】\n━━━━━━━━━━━━\n하루 두 도전 중 최고 공격 기록으로 겨뤄요.\n첫 기록은 등수 진입, 상대를 넘어서면 추월!\n동점은 공동 등수예요. 예: 1등·1등·3등\n공동 1등도 모두 우승해요.\n🕛 한국 시간 매일 00:01에 최종 결과 발표!\n1~3등은 바로, 나머지는 전체보기로 확인해요.\n발표 후 당일 기록·횟수는 초기화돼요.\n받은 포인트와 누적 우승 이력은 유지돼요.\n👉 오늘 등수: /펫도전순위\n📋 누적 우승: /내정보 · 오늘 등수: /펫정보\n━━━━━━━━━━━━\n📚 목차: /펫챌린지가이드 · 전체: /가이드",
+        "👾 펫 챌린지 가이드 · 6/6\n【 🏰 길드 가입 】\n━━━━━━━━━━━━\n길드에 가입하면 펫 챌린지에 참여할 수 있어요!\n1. /길드목록에서 함께할 길드를 찾아요.\n2. /길드가입 길드번호로 가입해요.\n가입 조건·승인 여부는 해당 안내를 확인하세요.\n📖 자세한 가입 안내: /길드가이드\n이미 가입했다면 바로 /펫도전으로 도전해요.\n🏆 등수와 보상은 개인 기준이에요.\n━━━━━━━━━━━━\n📚 목차: /펫챌린지가이드 · 전체: /가이드",
+        "📖 /펫챌린지가이드 1~6 중 하나를 입력해주세요.\n예: /펫챌린지가이드 1\n📚 목차: /펫챌린지가이드 · 전체: /가이드"
+    ],
     adminGuideMenu: "🛠 관리자 명령어\n━━━━━━━━━━━━\n1. 👤 계정·서버·권한\n2. 🔎 유저 조회·점검\n3. 💎 재화·상점·거래\n4. 📦 패키지·패스·후원\n5. 🐾 장비·펫·보석\n6. 🏰 길드·전쟁\n7. 🎮 콘텐츠·이벤트\n8. 🏆 순위·보상·정산\n9. 📚 교육·소식·기록\n10. 🧹 정리·초기화\n━━━━━━━━━━━━\n📖 /관리자명령어 번호\n🔎 /관리자명령어 검색 단어\n📋 /관리자명령어 전체",
     adminGuideGroups: ["👤 계정·서버·권한","🔎 유저 조회·점검","💎 재화·상점·거래","📦 패키지·패스·후원","🐾 장비·펫·보석","🏰 길드·전쟁","🎮 콘텐츠·이벤트","🏆 순위·보상·정산","📚 교육·소식·기록","🧹 정리·초기화"],
     adminGuideRows: [
@@ -3958,6 +3970,9 @@ blockedNicknameTerms: [
         skipKeyword: "없음",
         visibleRankCount: 10
     },
+    petChallenge: {
+        enabled: false // 실제 도전과 정상 응답 진행 기록이 연결된 뒤 가이드와 같이 공개
+    },
     adventureQuest: { // 모험가 퀘스트 튜토리얼 설정
         history: { fileName: "adventureQuestHistory.json", pendingName: "adventureQuestHistoryPending.json", snapshotSuffix: ".quest-rollback", backupName: "adventureQuestHistory_legacy.json", markerKey: "adventureQuestHistorySplit20261014", schemaVersion: 1 },
         seasonMaxStage: 100,
@@ -5935,6 +5950,15 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
             }
         }
 
+        if (GLOBAL_CONFIG.petChallenge.enabled && (msg === "/펫도전도움말" || isPetChallengeGuideRequest(msg))) {
+            if (data.member && data.member[sender]) {
+                var petGuideGuildData = getResponseGuildData(territoryEntryGuildData, territoryEntryTransaction);
+                var petGuidePets = loadJsonFile(memberPetPath);
+                var petGuideRank = checkRank(data, petGuidePets, petGuideGuildData, sender);
+                replier.reply(msg === "/펫도전도움말" ? buildPetChallengeHelpMessage(petGuideRank) : buildPetChallengeGuideMessage(msg, petGuideRank));
+            }
+            return;
+        }
         if (runHowolMysteryEntry(ctx, sender, msg, replier, data)) return;
         ctx.guildWarGroupChat = isGroupChat;
         if (GLOBAL_CONFIG.guildWar.legacyPaused && /^(?:\/(?:길드영지(?:준비|확인|시작|순서)?|영지공격|영지온|영지오프|영지종료보상)(?:\s|$)|영지종료보상$)/.test(msg)) {
@@ -59893,6 +59917,24 @@ function buildMasterMiniPetGrowthLines() {
         first = range.max + 1;
         return line;
     }).join("\n");
+}
+
+// 펫 챌린지 안내만 식별해 진행 중인 기믹의 숫자 답안을 메뉴에서 소비하지 않는 함수
+function isPetChallengeGuideRequest(msg) {
+    return !/[\r\n]/.test(msg) && /^\/펫챌린지가이드(?:[ \t]+[^\r\n]*)?$/.test(msg);
+}
+
+// 요청 시에만 도전 안내와 접힌 상세 규칙을 함께 출력하는 함수
+function buildPetChallengeHelpMessage(rank) {
+    return HOI_GUIDE_COPY.petChallengeHelp.replace("{rank}", function () { return "[" + rank + "]"; }) +
+        allsee + "\n" + HOI_GUIDE_COPY.petChallengeHelpDetails;
+}
+
+// 노션 목차·1~6번 원고와 잘못된 번호 안내 중 한 화면을 표시하는 함수
+function buildPetChallengeGuideMessage(msg, rank) {
+    var match = /^\/펫챌린지가이드[ \t]+([1-6])$/.exec(msg);
+    var index = msg === "/펫챌린지가이드" ? 0 : match ? Number(match[1]) : 7;
+    return "[" + rank + "] 님\n" + HOI_GUIDE_COPY.petChallengeGuide[index];
 }
 
 // 검증된 관리자 명령만 실제 권한 규격에 맞춰 도움말에 표시하는 함수
