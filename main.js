@@ -39250,6 +39250,7 @@ function runGuildTerritoryRankReward(data, guildData, sender, authorizedOperator
     var notice = "🏅 길드영지 순위 보상 지급 완료 🏅\n\n";
     notice += "누적 길드영지 점수를 기준으로\n1위부터 10위까지 길드창고에\n포인트 보상이 지급되었습니다.\n\n";
     notice += "획득한 점수는 길드영지순위에\n자동으로 누적되며 영지pt 또한\n길드영지 부스터🔮가 적용됩니다.\n1.영지종료 보상->영지포인트 보상 순으로 적용\n\n";
+    var noticeCount = 0; // 순위 번호와 별도로 실제 출력한 길드 수를 셉니다.
     for (var i = 0; i < maxCount; i++) {
         var reward = parseInt(rewardTable[i] || 0, 10);
         if (isNaN(reward) || reward <= 0) continue;
@@ -39257,9 +39258,10 @@ function runGuildTerritoryRankReward(data, guildData, sender, authorizedOperator
         ensureGuildWarehouseObj(guild);
         guild.warehouse.fund += reward;
         totalPoint += reward;
-        if (i === 5 && typeof allsee !== "undefined") notice += allsee;
+        if (noticeCount === 3) notice += allsee;
         notice += formatSimpleRankPrefix(i + 1) + " " + formatGuildDisplay(guild) + "\n";
         notice += "길드창고 +🅟" + numberWithCommas(reward) + "\n\n";
+        noticeCount++;
     }
     notice += "순위 확인: /길드영지순위\n";
     notice += "보상 기준: /영지순위보상";
@@ -45750,11 +45752,8 @@ function payMiniPetRankingReward(data, petData, guildData) {
             if (!data.member[user]) data.member[user] = {};
             if (!data.member[user].bag) data.member[user].bag = {};
             data.member[user].bag[rewardItem] = (data.member[user].bag[rewardItem] || 0) + reward;
+            if (rewardsGiven === 3) rewardMsg += allsee;
             rewardsGiven++;
-            // 메시지 구성
-            if (i === 10) {
-                rewardMsg += allsee;
-            }
             rewardMsg += getRankEmoji(i + 1) + checkRank(data, petData, guildData, user) + " 🐹 " + rewardItem + " " + reward + "개 지급\n";
         }
     }
@@ -45942,10 +45941,12 @@ function payOverallRankingReward(data, petData, guildData, homeData, petSkillDat
     }
     let message = "✨✨ 펑! 펑펑! ✨✨💥 펑펑 💥\n💥 펑펑 💥\n🔥 빵! 펑펑펑 🔥\n💥 펑펑 💥✨ 펑 💫 펑펑펑 ✨\n";
     message += "[보상알림]\n🔔종합순위 보상 지급이 완료되었습니다.🔔\n(/종합순위) (/종합순위보상) 참조해주세요🐶\n\n[하루에 한번 1등~150등 차등으로 보상됩니다.]\n\n";
-    let isBelowTop10 = false; // 10위 이후 문구 추가 여부
+    let noticeCount = 0; // 개별 지급 품목이 아닌 공지의 수령자 수
     // 보상 지급 로직 실행 및 메시지 누적
     Object.keys(rewardsTarget).forEach((rank) => {
         rewardsTarget[rank].forEach((user) => {
+            if (noticeCount === 3) message += allsee;
+            noticeCount++;
             rewards[rank].forEach((item) => {
                 let itemName = item.itemName;
                 let count = item.count;
@@ -45958,11 +45959,6 @@ function payOverallRankingReward(data, petData, guildData, homeData, petSkillDat
                     data.member[user].bag[itemName] = 0;
                 }
                 data.member[user].bag[itemName] += count;
-                // 10위 이후 전체보기
-                if (!isBelowTop10 && rank === "top10") {
-                    message += allsee;
-                    isBelowTop10 = true;
-                }
                 message += getRankEmoji(rankNum) + user + "에게 " + itemName + " " + count + "개 지급\n";
             });
         });
@@ -52304,6 +52300,7 @@ function payTierRankingReward(data, petData, guildData) {
         var reward = rewardTable[i];
         if (reward.fragment > 0) addItem(data, row.user, GLOBAL_CONFIG.petExplore.tierReward.fragmentItemName, reward.fragment);
         if (reward.diamondBox > 0) addItem(data, row.user, GLOBAL_CONFIG.items.diamondBoxName, reward.diamondBox);
+        if (i === 3) notice += allsee;
         notice += "[" + getRankEmoji(i + 1) + checkRank(data, petData, guildData, row.user) + "]\n";
         notice += formatTierRewardLine(reward) + "\n\n";
     }
@@ -67155,17 +67152,13 @@ function buildGuildRankRewardPayoutMessage(payoutResult) {
 
     for (var i = 0; i < rows.length; i++) {
         var row = rows[i];
+        if (i === 3) lines.push(allsee);
         lines.push(row.rank + "등 " + row.name + (row.mark || ""));
         lines.push(rewardItemName + " " + row.count + "개");
         lines.push("지급: " + row.paidUsers.length + "명 / 제외: " + row.skippedUsers.length + "명");
 
         if (row.skippedUsers.length > 0) {
             lines.push("제외대상: " + row.skippedUsers.join(", "));
-        }
-
-        if (i === 4 && rows.length > 5) {
-            lines.push("6등~20등 보상 확인하기..");
-            lines.push(allsee);
         }
 
         lines.push("");
