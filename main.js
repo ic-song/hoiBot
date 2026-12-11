@@ -39,6 +39,8 @@ const ACCOUNT_SUSPENSION_BLOCKED_PLAIN_MESSAGES = [
     "쫄아뜸",
     "홈뱃지교체",
     "홈뱃지해제확정",
+    "승계한다",
+    "안한다",
     "홈뱃지취소",
     "생각해볼게",
     "장착할래",
@@ -1019,17 +1021,25 @@ const HOI_GUIDE_COPY = {
         "🧸 인형 가이드 · 12/12\n【 📦 인형상자·다중 개봉 】[ALLSEE]\n━━━━━━━━━━━━\n인형상자 1개로 해당 등급 인형 1개를 얻어요.\n실패 없이 상자에 적힌 등급을 확정 획득해요.\n그 등급의 전체 인형 중 같은 확률로 뽑으므로\n스페셜과 이미 보유한 인형도 나올 수 있어요.\n\n사용법: /인형상자오픈등급 숫자\n예: /인형상자오픈고급 10\n예: /인형상자오픈엘리트 1\n수량을 생략하면 1개를 열어요.\n\n사용 가능 등급\n일반·고급·희귀·영웅·전설\n신화·초월·창세·창조·엘리트\n━━━━━━━━━━━━\n수량은 1 이상의 정수로 입력해요.\n요청한 수량보다 상자가 부족하면 열리지 않아요.\n상자 대신 이용권·확률UP·포인트를 쓰지 않아요.\n뽑기 성공률과 확률UP은 상자에 영향을 주지 않아요.\n\n신규·중복·크기·도감·매력·자동 판매는\n인형을 뽑아 얻었을 때와 같은 규칙을 적용해요.\n경험치의 티어 보너스와 가호도 적용돼요.\n━━━━━━━━━━━━\n여러 개를 열면 각각 따로 추첨해요.\n같은 미보유 인형이 3번 나오면\n첫 1개는 신규, 나머지 2개는 중복이에요.\n\n상자 개봉은 일퀘의 /인형뽑기 1회를 대신하지 않아요.\n인형뽑기 일퀘는 /인형뽑기로 진행해주세요.\n━━━━━━━━━━━━\n📚 목차: /인형가이드 · 전체: /가이드"
     ],
     home: [
-        "💟 홈뱃지·큐브 가이드\n━━━━━━━━━━━━\n1. 🏅 홈뱃지 확인·기본 명령\n2. 🎁 뱃지 획득·뽑기\n3. 🔗 대표·보조 장착·교체\n4. 🔄 해제·보조 자동 이동\n5. 💟 큐브 1회·연속 사용\n6. 🎛️ 옵션·최대치·소모량\n7. 🎲 성장·보호·확률\n8. ✨ 합계 100%·프리미엄 효과\n9. 🪙 큐브 사용 포인트 보상\n10. 🛍️ 큐브 획득·구매\n━━━━━━━━━━━━\n📖 조회: /홈뱃지큐브가이드 [번호]\n예: /홈뱃지큐브가이드 5\n📚 전체 가이드: /가이드",
-        "💟 홈뱃지·큐브 가이드 · 1/10\n【 🏅 홈뱃지 확인·기본 명령 】\n━━━━━━━━━━━━\n🏅 /홈뱃지\n보유 목록·대표·보조 장착 상태와\n최종 적용 효과를 확인해요.\n\n📚 /홈뱃지전체: 전체 뱃지 목록\n🔎 /홈뱃지정보 [번호]: 뱃지 상세\n🔗 /홈뱃지장착: 현재 상태·장착 안내\n🔄 /홈뱃지해제: 현재 상태·해제 안내\n🎲 /큐브확률: 큐브 확률 안내\n\n큐브 옵션은 뱃지마다 따로 저장돼요.\n보유만 한 뱃지는 효과가 적용되지 않아요.\n━━━━━━━━━━━━\n📚 목차: /홈뱃지큐브가이드 · 전체: /가이드",
-        "💟 홈뱃지·큐브 가이드 · 2/10\n【 🎁 뱃지 획득·뽑기 】[ALLSEE]\n━━━━━━━━━━━━\n홈뱃지는 활동 조건 달성·특별 지급·뽑기 등으로\n획득하며, 뱃지마다 획득 방법이 달라요.\n\n🎁 기본 뽑기\n홈뱃지뽑기🛡️[1] 사용: /홈뱃지오픈 1\n\n🧠 MBTI 뽑기\n홈뱃지뽑기🛡️[2] 사용: /홈뱃지오픈2 1\n\n💘 연애유형 뽑기\n홈뱃지뽑기🛡️[3] 사용: /홈뱃지오픈3 1\n\n뒤의 숫자는 개봉할 뽑기 아이템 개수예요.\n예: /홈뱃지오픈2 10\n해당 시리즈의 뽑기 아이템을 그만큼 사용해요.\n━━━━━━━━━━━━\n이미 보유한 뱃지도 다시 나올 수 있어요.\n획득·중복 지급 내역은 개봉 결과에서 확인해요.\n기본 뽑기 확률은 /홈뽑기확률에서 확인해요.\n\n💎 뽑기 아이템 구매\n/다이아상점에서 현재 판매 상품을 확인해요.\n구매한 뱃지뽑기는 해당 개봉 명령으로 사용해요.\n획득 결과는 /홈뱃지에서 확인할 수 있어요.\n━━━━━━━━━━━━\n📚 목차: /홈뱃지큐브가이드 · 전체: /가이드",
-        "💟 홈뱃지·큐브 가이드 · 3/10\n【 🔗 대표·보조 장착·교체 】[ALLSEE]\n━━━━━━━━━━━━\n[1] 대표: 캐슬·레이드·펫강화·펫탐험 효과 적용\n[2] 보조: 캐슬·레이드 효과만 적용\n펫홈과 홈알림에는 대표 뱃지만 표시돼요.\n같은 뱃지를 두 슬롯에 동시에 장착할 수 없어요.\n━━━━━━━━━━━━\n먼저 /홈뱃지에서 보유 뱃지번호를 확인해요.\n\n대표만 장착\n/홈뱃지장착 [뱃지번호 또는 ID]\n예: /홈뱃지장착 3\n\n대표·보조 함께 장착\n/홈뱃지장착 [대표뱃지번호] [보조뱃지번호]\n예: /홈뱃지장착 3 5\n→ 보유 3번을 대표, 보유 5번을 보조로 지정해요.\n두 개를 지정할 때는 숫자 번호 두 개를 사용해요.\n━━━━━━━━━━━━\n빈 슬롯에 처음 장착하면 바로 적용돼요.\n사용 중인 슬롯을 교체하면 변경 전후를 보여줘요.\n30초 안에 화면의 확인 문구로 선택해요.\n[홈뱃지교체] / [홈뱃지취소]\n\n뱃지를 바꾸면 적용되는 옵션도 새 뱃지 기준이에요.\n장착 결과는 /홈뱃지에서 다시 확인해요.\n━━━━━━━━━━━━\n📚 목차: /홈뱃지큐브가이드 · 전체: /가이드",
-        "💟 홈뱃지·큐브 가이드 · 4/10\n【 🔄 해제·보조 자동 이동 】[ALLSEE]\n━━━━━━━━━━━━\n/홈뱃지해제만 입력하면\n현재 장착 상태와 해제 방법을 보여줘요.\n명령만 입력했다고 바로 모두 해제되지는 않아요.\n\n하나 해제\n/홈뱃지해제 [현재 장착된 뱃지번호]\n\n대표·보조 함께 해제\n/홈뱃지해제 [대표뱃지번호] [보조뱃지번호]\n\n여기에는 보유 목록의 실제 뱃지번호를 넣어요.\n큐브에 쓰는 슬롯번호 1·2와 구분해주세요.\n━━━━━━━━━━━━\n해제 후 상태를 확인한 뒤 30초 안에 선택해요.\n[홈뱃지해제확정] / [홈뱃지취소]\n\n대표만 해제하고 보조가 남으면\n보조 뱃지가 대표로 자동 이동해요.\n이때부터 그 뱃지의 네 옵션이 대표 기준으로 적용돼요.\n\n해제는 뱃지를 보유한 채 장착만 푸는 기능이에요.\n/홈뱃지삭제는 뱃지를 영구 삭제하는 별도 기능이에요.\n장착만 바꾸려면 장착·해제 명령을 사용해주세요.\n━━━━━━━━━━━━\n📚 목차: /홈뱃지큐브가이드 · 전체: /가이드",
-        "💟 홈뱃지·큐브 가이드 · 5/10\n【 💟 큐브 1회·연속 사용 】[ALLSEE]\n━━━━━━━━━━━━\n사용법\n/홈뱃지큐브 [슬롯] [옵션] [횟수]\n\n첫 번째 숫자는 보유 뱃지번호가 아닌 장착 슬롯이에요.\n1 = 대표 뱃지 · 2 = 보조 뱃지\n해당 슬롯에 먼저 홈뱃지를 장착해야 해요.\n\n대표의 캐슬 옵션 1회\n/홈뱃지큐브 1 1\n\n보조의 레이드 옵션 최대 10회\n/홈뱃지큐브 2 2 10\n━━━━━━━━━━━━\n횟수를 생략하면 1회, 한 번에 최대 1,000회예요.\n횟수는 사용할 큐브 개수가 아닌 시도 횟수예요.\n선택한 옵션 하나만 변경하며 나머지는 유지해요.\n\n목표 옵션이 최대치에 도달하거나\n진행 중 큐브가 부족하면 연속 사용이 종료돼요.\n실제로 진행한 시도만큼 큐브를 사용해요.\n\n보조는 옵션 1·2만 사용할 수 있어요.\n빈 슬롯·잘못된 입력·보조의 옵션 3·4는\n실행되지 않으며 큐브와 포인트도 바뀌지 않아요.\n━━━━━━━━━━━━\n🎛️ 옵션·소모량: /홈뱃지큐브가이드 6\n📚 목차: /홈뱃지큐브가이드 · 전체: /가이드",
-        "💟 홈뱃지·큐브 가이드 · 6/10\n【 🎛️ 옵션·최대치·소모량 】[ALLSEE]\n━━━━━━━━━━━━\n1. ⚔️ 캐슬매력\n기본 옵션 최대 50% · 시도당 큐브 1개\n대표·보조 모두 사용 및 효과 적용\n\n2. 👾 레이드매력\n기본 옵션 최대 50% · 시도당 큐브 1개\n대표·보조 모두 사용 및 효과 적용\n\n3. 🌟 펫강화\n기본 옵션 최대 30% · 시도당 큐브 2개\n대표만 사용 및 효과 적용\n\n4. ⛰️ 펫탐험\n기본 옵션 최대 15% · 시도당 큐브 3개\n대표만 사용 및 효과 적용\n━━━━━━━━━━━━\n보조의 펫강화·펫탐험 수치는 보존돼요.\n보조에서는 숨겨지고 효과가 적용되지 않으며,\n대표로 옮기면 다시 표시·적용돼요.\n\n위 최대치는 큐브로 성장하는 기본 옵션의 한도예요.\n추가 버프를 받은 최종 효과는 더 높을 수 있어요.\n━━━━━━━━━━━━\n✨ 추가 효과: /홈뱃지큐브가이드 8\n📚 목차: /홈뱃지큐브가이드 · 전체: /가이드",
-        "💟 홈뱃지·큐브 가이드 · 7/10\n【 🎲 성장·보호·확률 】[ALLSEE]\n━━━━━━━━━━━━\n큐브는 선택한 옵션의 다음 단계에 도전해요.\n추첨 수치가 다음 목표 단계 이상이면 상승하고,\n미달하면 현재 달성한 수치를 유지해요.\n높은 수치를 뽑아도 여러 단계를 한 번에 건너뛰지 않아요.\n\n상승하지 않은 시도도 큐브를 사용해요.\n이미 최대치인 옵션은 더 이상 시도하지 않아요.\n선택하지 않은 옵션은 바뀌지 않아요.\n━━━━━━━━━━━━\n🎲 /큐브확률\n현재 구간별 추첨 확률과 성장 안내를 확인해요.\n추첨 구간을 먼저 정하고,\n그 안에서 0.1% 단위 수치를 같은 확률로 뽑아요.\n\n추첨 수치와 최종 적용 옵션은 구분해주세요.\n확률표는 수치가 나올 확률이고,\n상승 여부는 현재 옵션의 다음 목표와 비교해 정해요.\n━━━━━━━━━━━━\n📢 단계 달성 알림\n캐슬·레이드: 10%·20%·30%·40%·50%\n펫강화: 10%·20%·30%\n펫탐험: 10%\n옵션이 실제 상승해 해당 단계에 처음 도달할 때 알려줘요.\n━━━━━━━━━━━━\n📚 목차: /홈뱃지큐브가이드 · 전체: /가이드",
-        "💟 홈뱃지·큐브 가이드 · 8/10\n【 ✨ 합계 100%·프리미엄 효과 】[ALLSEE]\n━━━━━━━━━━━━\n✨ 기본 옵션 합계 100% 버프\n홈뱃지 하나의 네 옵션 기본값 합계가\n100% 이상이면 그 뱃지의 각 옵션에 ×1.1을 적용해요.\n옵션마다 10%p를 더하는 방식은 아니에요.\n\n예: 40% + 30% + 20% + 10% = 100%\n적용: 44% + 33% + 22% + 11%\n\n대표·보조는 뱃지마다 따로 조건을 확인해요.\n두 뱃지의 수치를 합쳐 100% 조건을 채우지 않아요.\n━━━━━━━━━━━━\n👑 호이패스 프리미엄\n장착한 뱃지의 적용 가능한 옵션에 +3%p를 더해요.\n캐슬·레이드는 대표·보조 각각 적용하므로\n두 슬롯을 장착하면 프리미엄 추가분은 최대 +6%p예요.\n펫강화·펫탐험에는 대표의 +3%p만 적용돼요.\n\n프리미엄 추가분은 기본 옵션 저장값을 바꾸지 않아요.\n프리미엄이 끝나면 추가분만 제거돼요.\n━━━━━━━━━━━━\n⚔️ 캐슬·👾 레이드: 대표 효과 + 보조 효과\n🌟 펫강화·⛰️ 펫탐험: 대표 효과만 적용\n\n각 뱃지의 합계 버프를 계산한 뒤\n해당 옵션의 프리미엄 추가분을 더해요.\n최종 효과는 /홈뱃지에서 확인해요.\n━━━━━━━━━━━━\n📚 목차: /홈뱃지큐브가이드 · 전체: /가이드",
-        "💟 홈뱃지·큐브 가이드 · 9/10\n【 🪙 큐브 사용 포인트 보상 】\n━━━━━━━━━━━━\n실제로 사용한 큐브 1개당 50만 포인트를 받아요.\n옵션이 오르지 않아도 같은 기준으로 지급돼요.\n\n⚔️ 캐슬·👾 레이드: 1회 큐브 1개 → 50만\n🌟 펫강화: 1회 큐브 2개 → 100만\n⛰️ 펫탐험: 1회 큐브 3개 → 150만\n\n보상 = 실제 소모 큐브 수 × 50만 포인트\n요청한 횟수가 아닌 실제 소모량으로 계산해요.\n시작되지 않은 시도나 최대치 도달 후 남은 횟수는\n큐브를 쓰지 않으므로 포인트도 지급되지 않아요.\n━━━━━━━━━━━━\n📚 목차: /홈뱃지큐브가이드 · 전체: /가이드",
-        "💟 홈뱃지·큐브 가이드 · 10/10\n【 🛍️ 큐브 획득·구매 】[ALLSEE]\n━━━━━━━━━━━━\n💎 다이아상점\n/다이아상점에서 홈뱃지 큐브💟 상품의\n현재 가격·지급 개수·구매 한도를 확인해요.\n\n구매: /다이아구매 [상품번호] [갯수]\n갯수는 상품 묶음 수예요.\n예를 들어 50개 묶음을 2개 사면 큐브 100개예요.\n실제 구매에는 현재 상점에 표시된 번호를 사용해요.\n━━━━━━━━━━━━\n👑 호이패스 프리미엄\n활성 이용자에게 매일 홈뱃지 큐브 1개가 지급돼요.\n\n📚 펫스킬 컬렉션\n실제 등록에 성공한 수량에 따라 큐브를 받아요.\n등록 재료가 소모되며 등급별 지급량이 달라요.\n자세히: /펫스킬가이드 6\n\n🗺️ 모험가퀘스트\n14단계 진입 시 준비물로 큐브 100개를\n최초 한 번 받아요. 재조회로 다시 지급되지는 않아요.\n\n🔒 봉인금고\n큐브 보상에 당첨되면 획득할 수 있어요.\n현재 보상·확률: /봉인금고 · /봉인금고확률\n━━━━━━━━━━━━\n후원 안내는 /후원에서 확인할 수 있어요.\n보유 큐브는 /가방에서 확인해주세요.\n━━━━━━━━━━━━\n📚 목차: /홈뱃지큐브가이드 · 전체: /가이드"
+        "💟 홈뱃지·큐브 가이드\n━━━━━━━━━━━━\n1. 🏅 홈뱃지 확인·기본 명령\n2. 🎁 뱃지 획득·뽑기\n3. 🔗 대표·보조 장착·교체\n4. 🔄 해제·보조 자동 이동\n5. 💟 큐브 1회·연속 사용\n6. 🎛️ 옵션·최대치·소모량\n7. 🎲 성장·보호·확률\n8. ✨ 합계 100%·프리미엄 효과\n9. 🪙 큐브 사용 포인트 보상\n10. 🛍️ 큐브 획득·구매\n11. 💟 홈뱃지 옵션 승계\n━━━━━━━━━━━━\n🏅 뱃지 도감\n12. 🐾 팔로워·맞팔 뱃지\n13. 💬 댓글·좋아홈 뱃지\n14. 💌 마음표현·누적 방문 뱃지\n15. 🏆 종합 업적·특별 뱃지\n16. 🎁 기본 뽑기 뱃지\n17. 🧠 MBTI 뱃지\n18. 💘 연애유형 뱃지\n━━━━━━━━━━━━\n📖 조회: /홈뱃지큐브가이드 [번호]\n예: /홈뱃지큐브가이드 11\n🌐 홈뱃지 가이드\nhttps://hoi-world.netlify.app/posts/639\n📚 전체 가이드: /가이드",
+        "💟 홈뱃지·큐브 가이드 · 1/18\n【 🏅 홈뱃지 확인·기본 명령 】\n━━━━━━━━━━━━\n💟 옵션 승계: /홈뱃지큐브가이드 11\n\n🏅 /홈뱃지\n보유 목록·대표·보조 장착 상태와\n최종 적용 효과를 확인해요.\n\n📚 /홈뱃지전체: 전체 뱃지 목록\n🔎 /홈뱃지정보 [번호]: 뱃지 상세\n🔗 /홈뱃지장착: 현재 상태·장착 안내\n🔄 /홈뱃지해제: 현재 상태·해제 안내\n🎲 /큐브확률: 큐브 확률 안내\n\n큐브 옵션은 뱃지마다 따로 저장돼요.\n보유만 한 뱃지는 효과가 적용되지 않아요.\n━━━━━━━━━━━━\n📚 목차: /홈뱃지큐브가이드 · 전체: /가이드",
+        "💟 홈뱃지·큐브 가이드 · 2/18\n【 🎁 뱃지 획득·뽑기 】[ALLSEE]\n━━━━━━━━━━━━\n홈뱃지는 활동 조건 달성·특별 지급·뽑기 등으로\n획득하며, 뱃지마다 획득 방법이 달라요.\n\n🎁 기본 뽑기\n홈뱃지뽑기🛡️[1] 사용: /홈뱃지오픈 1\n\n🧠 MBTI 뽑기\n홈뱃지뽑기🛡️[2] 사용: /홈뱃지오픈2 1\n\n💘 연애유형 뽑기\n홈뱃지뽑기🛡️[3] 사용: /홈뱃지오픈3 1\n\n뒤의 숫자는 개봉할 뽑기 아이템 개수예요.\n예: /홈뱃지오픈2 10\n해당 시리즈의 뽑기 아이템을 그만큼 사용해요.\n━━━━━━━━━━━━\n이미 보유한 뱃지도 다시 나올 수 있어요.\n획득·중복 지급 내역은 개봉 결과에서 확인해요.\n기본 뽑기 확률은 /홈뽑기확률에서 확인해요.\n\n💎 뽑기 아이템 구매\n/다이아상점에서 현재 판매 상품을 확인해요.\n구매한 뱃지뽑기는 해당 개봉 명령으로 사용해요.\n획득 결과는 /홈뱃지에서 확인할 수 있어요.\n━━━━━━━━━━━━\n12. 🐾 팔로워·맞팔 뱃지 · /홈뱃지큐브가이드 12\n13. 💬 댓글·좋아홈 뱃지 · /홈뱃지큐브가이드 13\n14. 💌 마음표현·누적 방문 뱃지 · /홈뱃지큐브가이드 14\n15. 🏆 종합 업적·특별 뱃지 · /홈뱃지큐브가이드 15\n16. 🎁 기본 뽑기 뱃지 · /홈뱃지큐브가이드 16\n17. 🧠 MBTI 뱃지 · /홈뱃지큐브가이드 17\n18. 💘 연애유형 뱃지 · /홈뱃지큐브가이드 18\n📚 목차: /홈뱃지큐브가이드 · 전체: /가이드",
+        "💟 홈뱃지·큐브 가이드 · 3/18\n【 🔗 대표·보조 장착·교체 】[ALLSEE]\n💟 옵션 승계: /홈뱃지큐브가이드 11\n━━━━━━━━━━━━\n[1] 대표: 캐슬·레이드·펫강화·펫탐험 효과 적용\n[2] 보조: 캐슬·레이드 효과만 적용\n펫홈과 홈알림에는 대표 뱃지만 표시돼요.\n같은 뱃지를 두 슬롯에 동시에 장착할 수 없어요.\n━━━━━━━━━━━━\n먼저 /홈뱃지에서 보유 뱃지번호를 확인해요.\n\n대표만 장착\n/홈뱃지장착 [뱃지번호 또는 ID]\n예: /홈뱃지장착 3\n\n대표·보조 함께 장착\n/홈뱃지장착 [대표뱃지번호] [보조뱃지번호]\n예: /홈뱃지장착 3 5\n→ 보유 3번을 대표, 보유 5번을 보조로 지정해요.\n두 개를 지정할 때는 숫자 번호 두 개를 사용해요.\n━━━━━━━━━━━━\n빈 슬롯에 처음 장착하면 바로 적용돼요.\n사용 중인 슬롯을 교체하면 변경 전후를 보여줘요.\n30초 안에 화면의 확인 문구로 선택해요.\n[홈뱃지교체] / [홈뱃지취소]\n\n뱃지를 바꾸면 적용되는 옵션도 새 뱃지 기준이에요.\n장착 결과는 /홈뱃지에서 다시 확인해요.\n━━━━━━━━━━━━\n📚 목차: /홈뱃지큐브가이드 · 전체: /가이드",
+        "💟 홈뱃지·큐브 가이드 · 4/18\n【 🔄 해제·보조 자동 이동 】[ALLSEE]\n━━━━━━━━━━━━\n/홈뱃지해제만 입력하면\n현재 장착 상태와 해제 방법을 보여줘요.\n명령만 입력했다고 바로 모두 해제되지는 않아요.\n\n하나 해제\n/홈뱃지해제 [현재 장착된 뱃지번호]\n\n대표·보조 함께 해제\n/홈뱃지해제 [대표뱃지번호] [보조뱃지번호]\n\n여기에는 보유 목록의 실제 뱃지번호를 넣어요.\n큐브에 쓰는 슬롯번호 1·2와 구분해주세요.\n━━━━━━━━━━━━\n해제 후 상태를 확인한 뒤 30초 안에 선택해요.\n[홈뱃지해제확정] / [홈뱃지취소]\n\n대표만 해제하고 보조가 남으면\n보조 뱃지가 대표로 자동 이동해요.\n이때부터 그 뱃지의 네 옵션이 대표 기준으로 적용돼요.\n\n해제는 뱃지를 보유한 채 장착만 푸는 기능이에요.\n/홈뱃지삭제는 뱃지를 영구 삭제하는 별도 기능이에요.\n장착만 바꾸려면 장착·해제 명령을 사용해주세요.\n━━━━━━━━━━━━\n📚 목차: /홈뱃지큐브가이드 · 전체: /가이드",
+        "💟 홈뱃지·큐브 가이드 · 5/18\n【 💟 큐브 1회·연속 사용 】[ALLSEE]\n━━━━━━━━━━━━\n사용법\n/홈뱃지큐브 [슬롯] [옵션] [횟수]\n\n첫 번째 숫자는 보유 뱃지번호가 아닌 장착 슬롯이에요.\n1 = 대표 뱃지 · 2 = 보조 뱃지\n해당 슬롯에 먼저 홈뱃지를 장착해야 해요.\n\n대표의 캐슬 옵션 1회\n/홈뱃지큐브 1 1\n\n보조의 레이드 옵션 최대 10회\n/홈뱃지큐브 2 2 10\n━━━━━━━━━━━━\n횟수를 생략하면 1회, 한 번에 최대 1,000회예요.\n횟수는 사용할 큐브 개수가 아닌 시도 횟수예요.\n선택한 옵션 하나만 변경하며 나머지는 유지해요.\n\n목표 옵션이 최대치에 도달하거나\n진행 중 큐브가 부족하면 연속 사용이 종료돼요.\n실제로 진행한 시도만큼 큐브를 사용해요.\n\n보조는 옵션 1·2만 사용할 수 있어요.\n빈 슬롯·잘못된 입력·보조의 옵션 3·4는\n실행되지 않으며 큐브와 포인트도 바뀌지 않아요.\n━━━━━━━━━━━━\n🎛️ 옵션·소모량: /홈뱃지큐브가이드 6\n📚 목차: /홈뱃지큐브가이드 · 전체: /가이드",
+        "💟 홈뱃지·큐브 가이드 · 6/18\n【 🎛️ 옵션·최대치·소모량 】[ALLSEE]\n━━━━━━━━━━━━\n1. ⚔️ 캐슬매력\n기본 옵션 최대 50% · 시도당 큐브 1개\n대표·보조 모두 사용 및 효과 적용\n\n2. 👾 레이드매력\n기본 옵션 최대 50% · 시도당 큐브 1개\n대표·보조 모두 사용 및 효과 적용\n\n3. 🌟 펫강화\n기본 옵션 최대 30% · 시도당 큐브 2개\n대표만 사용 및 효과 적용\n\n4. ⛰️ 펫탐험\n기본 옵션 최대 15% · 시도당 큐브 3개\n대표만 사용 및 효과 적용\n━━━━━━━━━━━━\n보조의 펫강화·펫탐험 수치는 보존돼요.\n보조에서는 숨겨지고 효과가 적용되지 않으며,\n대표로 옮기면 다시 표시·적용돼요.\n\n위 최대치는 큐브로 성장하는 기본 옵션의 한도예요.\n추가 버프를 받은 최종 효과는 더 높을 수 있어요.\n━━━━━━━━━━━━\n✨ 추가 효과: /홈뱃지큐브가이드 8\n📚 목차: /홈뱃지큐브가이드 · 전체: /가이드",
+        "💟 홈뱃지·큐브 가이드 · 7/18\n【 🎲 성장·보호·확률 】[ALLSEE]\n━━━━━━━━━━━━\n큐브는 선택한 옵션의 다음 단계에 도전해요.\n추첨 수치가 다음 목표 단계 이상이면 상승하고,\n미달하면 현재 달성한 수치를 유지해요.\n높은 수치를 뽑아도 여러 단계를 한 번에 건너뛰지 않아요.\n\n상승하지 않은 시도도 큐브를 사용해요.\n이미 최대치인 옵션은 더 이상 시도하지 않아요.\n선택하지 않은 옵션은 바뀌지 않아요.\n━━━━━━━━━━━━\n🎲 /큐브확률\n현재 구간별 추첨 확률과 성장 안내를 확인해요.\n추첨 구간을 먼저 정하고,\n그 안에서 0.1% 단위 수치를 같은 확률로 뽑아요.\n\n추첨 수치와 최종 적용 옵션은 구분해주세요.\n확률표는 수치가 나올 확률이고,\n상승 여부는 현재 옵션의 다음 목표와 비교해 정해요.\n━━━━━━━━━━━━\n📢 단계 달성 알림\n캐슬·레이드: 10%·20%·30%·40%·50%\n펫강화: 10%·20%·30%\n펫탐험: 10%\n옵션이 실제 상승해 해당 단계에 처음 도달할 때 알려줘요.\n━━━━━━━━━━━━\n📚 목차: /홈뱃지큐브가이드 · 전체: /가이드",
+        "💟 홈뱃지·큐브 가이드 · 8/18\n【 ✨ 합계 100%·프리미엄 효과 】[ALLSEE]\n━━━━━━━━━━━━\n✨ 기본 옵션 합계 100% 버프\n홈뱃지 하나의 네 옵션 기본값 합계가\n100% 이상이면 그 뱃지의 각 옵션에 ×1.1을 적용해요.\n옵션마다 10%p를 더하는 방식은 아니에요.\n\n예: 40% + 30% + 20% + 10% = 100%\n적용: 44% + 33% + 22% + 11%\n\n대표·보조는 뱃지마다 따로 조건을 확인해요.\n두 뱃지의 수치를 합쳐 100% 조건을 채우지 않아요.\n━━━━━━━━━━━━\n👑 호이패스 프리미엄\n장착한 뱃지의 적용 가능한 옵션에 +3%p를 더해요.\n캐슬·레이드는 대표·보조 각각 적용하므로\n두 슬롯을 장착하면 프리미엄 추가분은 최대 +6%p예요.\n펫강화·펫탐험에는 대표의 +3%p만 적용돼요.\n\n프리미엄 추가분은 기본 옵션 저장값을 바꾸지 않아요.\n프리미엄이 끝나면 추가분만 제거돼요.\n━━━━━━━━━━━━\n⚔️ 캐슬·👾 레이드: 대표 효과 + 보조 효과\n🌟 펫강화·⛰️ 펫탐험: 대표 효과만 적용\n\n각 뱃지의 합계 버프를 계산한 뒤\n해당 옵션의 프리미엄 추가분을 더해요.\n최종 효과는 /홈뱃지에서 확인해요.\n━━━━━━━━━━━━\n📚 목차: /홈뱃지큐브가이드 · 전체: /가이드",
+        "💟 홈뱃지·큐브 가이드 · 9/18\n【 🪙 큐브 사용 포인트 보상 】\n━━━━━━━━━━━━\n실제로 사용한 큐브 1개당 50만 포인트를 받아요.\n옵션이 오르지 않아도 같은 기준으로 지급돼요.\n\n⚔️ 캐슬·👾 레이드: 1회 큐브 1개 → 50만\n🌟 펫강화: 1회 큐브 2개 → 100만\n⛰️ 펫탐험: 1회 큐브 3개 → 150만\n\n보상 = 실제 소모 큐브 수 × 50만 포인트\n요청한 횟수가 아닌 실제 소모량으로 계산해요.\n시작되지 않은 시도나 최대치 도달 후 남은 횟수는\n큐브를 쓰지 않으므로 포인트도 지급되지 않아요.\n━━━━━━━━━━━━\n📚 목차: /홈뱃지큐브가이드 · 전체: /가이드",
+        "💟 홈뱃지·큐브 가이드 · 10/18\n【 🛍️ 큐브 획득·구매 】[ALLSEE]\n━━━━━━━━━━━━\n💎 다이아상점\n/다이아상점에서 홈뱃지 큐브💟 상품의\n현재 가격·지급 개수·구매 한도를 확인해요.\n\n구매: /다이아구매 [상품번호] [갯수]\n갯수는 상품 묶음 수예요.\n예를 들어 50개 묶음을 2개 사면 큐브 100개예요.\n실제 구매에는 현재 상점에 표시된 번호를 사용해요.\n━━━━━━━━━━━━\n👑 호이패스 프리미엄\n활성 이용자에게 매일 홈뱃지 큐브 1개가 지급돼요.\n\n📚 펫스킬 컬렉션\n실제 등록에 성공한 수량에 따라 큐브를 받아요.\n등록 재료가 소모되며 등급별 지급량이 달라요.\n자세히: /펫스킬가이드 6\n\n🗺️ 모험가퀘스트\n14단계 진입 시 준비물로 큐브 100개를\n최초 한 번 받아요. 재조회로 다시 지급되지는 않아요.\n\n🔒 봉인금고\n큐브 보상에 당첨되면 획득할 수 있어요.\n현재 보상·확률: /봉인금고 · /봉인금고확률\n━━━━━━━━━━━━\n후원 안내는 /후원에서 확인할 수 있어요.\n보유 큐브는 /가방에서 확인해주세요.\n━━━━━━━━━━━━\n📚 목차: /홈뱃지큐브가이드 · 전체: /가이드",
+        "💟 홈뱃지·큐브 가이드 · 11/18\n【 💟 홈뱃지 옵션 승계 】\n[ALLSEE]\n━━━━━━━━━━━━\n홈뱃지승계권💟 1개로\n장착한 뱃지의 큐브 옵션을 다른 뱃지로 옮겨요.\n\n1. /홈뱃지승계\n현재 장착 상태와 보유 뱃지를 확인해요.\n전체보기를 열면 보유한 모든 뱃지가 나와요.\n\n2. /홈뱃지승계 1\n1은 대표, 2는 보조 슬롯을 선택해요.\n\n3. /홈뱃지승계 1 3\n대표의 옵션을 보유 3번 뱃지로 옮기는 예시예요.\n받을 뱃지 번호는 내 목록에서 확인해주세요.\n미장착 뱃지만 받을 수 있어요.\n\n4. 변경 전후를 확인하고 선택해요.\n✅ 승계한다 / ❌ 안한다\n확인 화면이 나온 뒤 30초 안에 입력해요.\n━━━━━━━━━━━━\n⚠️ 받을 뱃지의 이전 옵션은 덮어써져요.\n보내는 뱃지의 옵션 4종은 모두 0%가 돼요.\n보내는 뱃지는 미장착 상태로 계속 보유해요.\n받은 뱃지는 같은 대표·보조 자리에 장착돼요.\n\n보조에서 숨겨진 옵션 3·4도 함께 옮겨요.\n장착 후 적용되는 효과는 해당 슬롯 기준이에요.\n\n완료될 때만 승계권 1개를 사용해요.\n취소·시간 초과·실패 시에는 사용하지 않아요.\n━━━━━━━━━━━━\n📚 목차: /홈뱃지큐브가이드 · 전체: /가이드",
+        "💟 홈뱃지·큐브 가이드 · 12/18\n【 🐾 팔로워·맞팔 뱃지 】\n[ALLSEE]\n━━━━━━━━━━━━\n활동 조건을 달성하면 뱃지를 획득해요.\n\n🐾 팔로워 뱃지\n첫인연\n└ 팔로워 1명\n\n친근한 홈\n└ 팔로워 10명\n\n소문난 홈\n└ 팔로워 30명\n\n인기 펫홈\n└ 팔로워 50명\n\n펫홈 스타\n└ 팔로워 100명\n\n펫홈 인플루언서\n└ 팔로워 200명\n\n호이월드 셀럽\n└ 팔로워 300명\n\n모두의 친구\n└ 팔로워 500명\n\n팔로워 레전드\n└ 팔로워 1,000명\n━━━━━━━━━━━━\n🤝 맞팔 뱃지\n첫 맞팔\n└ 맞팔 1명\n\n가까운 사이\n└ 맞팔 10명\n\n인맥이 넓은 홈\n└ 맞팔 30명\n\n우정 가득\n└ 맞팔 50명\n\n인싸 펫홈\n└ 맞팔 100명\n\n호이월드 마당발\n└ 맞팔 300명\n━━━━━━━━━━━━\n📚 전체 뱃지: /홈뱃지전체\n🏅 내 보유 현황: /홈뱃지\n🔎 상세: /홈뱃지정보 [번호, ID 또는 이름]\n📚 목차: /홈뱃지큐브가이드 · 전체: /가이드",
+        "💟 홈뱃지·큐브 가이드 · 13/18\n【 💬 댓글·좋아홈 뱃지 】\n[ALLSEE]\n━━━━━━━━━━━━\n활동 조건을 달성하면 뱃지를 획득해요.\n\n💬 받은 댓글 뱃지\n첫 대화\n└ 받은 댓글 1개\n\n대화가 시작된 홈\n└ 받은 댓글 10개\n\n이야기 우체통\n└ 받은 댓글 30개\n\n북적이는 홈\n└ 받은 댓글 50개\n\n이야기꾼\n└ 받은 댓글 100개\n\n소통의 달인\n└ 받은 댓글 300개\n\n이야기 도서관\n└ 받은 댓글 500개\n\n소통 왕국\n└ 받은 댓글 1,000개\n━━━━━━━━━━━━\n💗 좋아홈 뱃지\n첫 번째 좋아홈\n└ 좋아홈 1개\n\n포근한 홈\n└ 좋아홈 10개\n\n사랑이 머무는 곳\n└ 좋아홈 30개\n\n사랑받는 홈\n└ 좋아홈 100개\n\n애정 가득 펫홈\n└ 좋아홈 300개\n\n모두가 사랑한 홈\n└ 좋아홈 500개\n\n사랑의 전당\n└ 좋아홈 1,000개\n━━━━━━━━━━━━\n📚 전체 뱃지: /홈뱃지전체\n🏅 내 보유 현황: /홈뱃지\n🔎 상세: /홈뱃지정보 [번호, ID 또는 이름]\n📚 목차: /홈뱃지큐브가이드 · 전체: /가이드",
+        "💟 홈뱃지·큐브 가이드 · 14/18\n【 💌 마음표현·누적 방문 뱃지 】\n[ALLSEE]\n━━━━━━━━━━━━\n마음표현은 받은 마음표현의 누적 합계로 계산해요.\n\n💌 마음표현 뱃지\n첫 마음\n└ 마음표현 1회\n\n기분 좋은 홈\n└ 마음표현 10회\n\n반짝이는 홈\n└ 마음표현 50회\n\n마음 부자\n└ 마음표현 100회\n\n표현이 넘치는 홈\n└ 마음표현 300회\n\n마음 수집가\n└ 마음표현 500회\n\n모두의 마음속에\n└ 마음표현 1,000회\n\n모두 날 좋아해\n└ 마음표현 10,000회\n━━━━━━━━━━━━\n👣 누적 방문 뱃지\n첫 방문\n└ 누적 방문 1회\n\n손님이 찾아온 홈\n└ 누적 방문 10회\n\n동네 사랑방\n└ 누적 방문 100회\n\n펫홈 핫플레이스\n└ 누적 방문 500회\n\n홈마스터\n└ 누적 방문 1,000회\n\n호이월드 명소\n└ 누적 방문 3,000회\n\n호이월드 랜드마크\n└ 누적 방문 10,000회\n━━━━━━━━━━━━\n📚 전체 뱃지: /홈뱃지전체\n🏅 내 보유 현황: /홈뱃지\n🔎 상세: /홈뱃지정보 [번호, ID 또는 이름]\n📚 목차: /홈뱃지큐브가이드 · 전체: /가이드",
+        "💟 홈뱃지·큐브 가이드 · 15/18\n【 🏆 종합 업적·특별 뱃지 】\n[ALLSEE]\n━━━━━━━━━━━━\n종합 업적은 여러 조건을 함께 달성해요.\n특별 뱃지는 운영자가 직접 지급해요.\n\n🏆 종합 업적 뱃지\n펫홈 새내기\n└ 팔로워 10명 + 좋아홈 10개\n\n따뜻한 이웃\n└ 맞팔 10명 + 댓글 30개\n\n활기찬 펫홈\n└ 댓글 50개 + 마음표현 50회\n\n펫홈 애호가\n└ 방문 500회 + 좋아홈 50개\n\n펫홈 크리에이터\n└ 팔로워 50명 + 좋아홈 100개 + 방문 1,000회\n\n펫홈 인플루언서\n└ 팔로워 100명 + 댓글 300개 + 방문 3,000회\n\n호이월드 유명인\n└ 팔로워 300명 + 좋아홈 500개 + 방문 5,000회 + 마음 1,000개\n\n펫홈의 제왕\n└ 팔로워 500명 + 댓글 1,000개 + 방문 10,000회\n\n명예의 전당\n└ 모든 종합 업적 뱃지 획득\n━━━━━━━━━━━━\n🏅 특별 뱃지\n펫홈 1주년\n└ 펫홈 개설 1주년 기념\n\n이벤트 스타\n└ 펫홈 관련 이벤트 당첨\n\n펫홈 개척자\n└ 펫홈 기능 초기 이용자\n\n명예 유저\n└ 운영상 특별 공로 인정\n\n공식 인증 홈\n└ 운영자가 공식 인증한 펫홈\n\n공식 관리자\n└ 관리자 전용\n\n펫홈 콘테스트 우승\n└ 펫홈 콘테스트 우승\n\n특별 후원 감사\n└ 특별 후원 유저\n\n호이월드 공로자\n└ 호이월드 발전 공로 인정\n\n전설의 홈\n└ 최고 등급 특별 선정\n━━━━━━━━━━━━\n📚 전체 뱃지: /홈뱃지전체\n🏅 내 보유 현황: /홈뱃지\n🔎 상세: /홈뱃지정보 [번호, ID 또는 이름]\n📚 목차: /홈뱃지큐브가이드 · 전체: /가이드",
+        "💟 홈뱃지·큐브 가이드 · 16/18\n【 🎁 기본 뽑기 뱃지 】\n[ALLSEE]\n━━━━━━━━━━━━\n기본 홈뱃지뽑기 아이템으로 얻는 재미 시리즈예요.\n사용: /홈뱃지오픈 [개수]\n예시: /홈뱃지오픈 1\n뒤의 숫자는 개봉할 뽑기 아이템 개수예요.\n━━━━━━━━━━━━\n🛏️ 이불 밖은 위험해 [C]\n👀 눈팅 장인 [C]\n💤 접속 중 수면 [C]\n🔋 사회성 1% [C]\n🫠 녹아내리는 중 [C]\n🍚 밥은 먹고 다니냐 [C]\n🐌 답장은 천천히 [C]\n🤐 할많하않 [C]\n🧊 낯가림 만렙 [C]\n🧹 청소는 내일부터 [C]\n🥄 숟가락만 얹음 [C]\n🐾 발도장 쾅 [C]\n🫡 출석만 하고 감 [C]\n🐸 일단 지켜봄 [C]\n🍜 야식 전문가 [C]\n💸 월급 로그아웃 [C]\n🎭 정상인인 척 [C]\n🧻 급똥 비상 [C]\n🧠 생각은 나중에 [C]\n🛋️ 누워서 세계정복 [C]\n🗣️ TMI 제조기 [B]\n💬 댓글 요정 [B]\n🤝 맞팔 강요단 [B]\n🕵️ 홈 순찰대 [B]\n🧲 사람 끌어당김 [B]\n🚪 들어올 땐 마음대로 [B]\n🎢 감정 롤러코스터 [B]\n🧨 팩트 폭격기 [B]\n🦆 오리발 장인 [B]\n🧃 도파민 충전 중 [B]\n👑 내가 이 홈 주인 [B]\n🧸 귀여우면 장땡 [B]\n🧯 관심이 필요해 [B]\n🏃 할 말만 하고 튐 [B]\n🪩 텐션 과다 [B]\n🧿 알고리즘의 선택 [A]\n🌟 존재 자체가 이벤트 [A]\n🏆 홈꾸미기 국가대표 [A]\n💎 비싼 척 성공 [A]\n🧠 드립 자동생성기 [A]\n🛸 지구인 아님 [A]\n🐲 전설의 눈팅러 [A]\n🎤 마이크 절대 안 놓음 [A]\n🧙 인맥 소환술사 [A]\n🤑 개혜자 인생 [A]\n👁️ 다 보고 있다\n🌌 우주가 밀어주는 관종 [S]\n🔥 접속만 해도 서버 과열 [S]\n👑 홈뱃지 재벌 [S]\n🪄 이 뱃지 본 사람 대박 [S]\n🍺 맥주가 물이야 [C]\n🍻 짠의 제왕 [B]\n🍶 타고난 주당 [A]\n🍾 오늘은 내가 쏜다 [S]\n🥴 필름 어디 갔지? [C]\n🫗 오늘도 비싼 물을 마신다 [C]\n🧑 사장님이 맛있고 안주가 멋져요 [B]\n━━━━━━━━━━━━\n뱃지별 자세한 소개\nhttps://hoi-world.netlify.app/shop/p/p655\n보유 번호는 /홈뱃지에서 확인해주세요.\n게시글의 번호는 장착·승계 번호가 아니에요.\n기본 뽑기 확률: /홈뽑기확률\n\n━━━━━━━━━━━━\n📚 전체 뱃지: /홈뱃지전체\n🏅 내 보유 현황: /홈뱃지\n🔎 상세: /홈뱃지정보 [번호, ID 또는 이름]\n📚 목차: /홈뱃지큐브가이드 · 전체: /가이드",
+        "💟 홈뱃지·큐브 가이드 · 17/18\n【 🧠 MBTI 뱃지 】\n[ALLSEE]\n━━━━━━━━━━━━\n성격 유형을 표현하는 MBTI 시리즈예요.\n사용: /홈뱃지오픈2 [개수]\n예시: /홈뱃지오픈2 1\n뒤의 숫자는 개봉할 뽑기 아이템 개수예요.\n━━━━━━━━━━━━\n🧠 INTJ 전략가 [MBTI]\n🔮 INTP 몽상가 [MBTI]\n👑 ENTJ 지휘관 [MBTI]\n💡 ENTP 토론왕 [MBTI]\n🌙 INFJ 예언자 [MBTI]\n🌷 INFP 감성요정 [MBTI]\n✨ ENFJ 인싸대장 [MBTI]\n🎉 ENFP 댕댕이 [MBTI]\n🧊 ISTJ 원칙주의자 [MBTI]\n🧸 ISFJ 수호천사 [MBTI]\n💼 ESTJ 총관리자 [MBTI]\n🍰 ESFJ 사랑둥이 [MBTI]\n🛠️ ISTP 해결사 [MBTI]\n🎨 ISFP 자유영혼 [MBTI]\n🔥 ESTP 행동대장 [MBTI]\n💃 ESFP 슈퍼스타 [MBTI]\n🐰 CUTE 귀염둥이 [MBTI]\n💋 SE3Y 치명적매력 [MBTI]\n🖕 FUCK 분노조절중 [MBTI]\n🤍 PURE 순수결정체 [MBTI]\n━━━━━━━━━━━━\n뱃지별 자세한 소개\nhttps://hoi-world.netlify.app/shop/p/p656\n보유 번호는 /홈뱃지에서 확인해주세요.\n게시글의 번호는 장착·승계 번호가 아니에요.\n\n━━━━━━━━━━━━\n📚 전체 뱃지: /홈뱃지전체\n🏅 내 보유 현황: /홈뱃지\n🔎 상세: /홈뱃지정보 [번호, ID 또는 이름]\n📚 목차: /홈뱃지큐브가이드 · 전체: /가이드",
+        "💟 홈뱃지·큐브 가이드 · 18/18\n【 💘 연애유형 뱃지 】\n[ALLSEE]\n━━━━━━━━━━━━\n연애 스타일을 표현하는 연애유형 시리즈예요.\n사용: /홈뱃지오픈3 [개수]\n예시: /홈뱃지오픈3 1\n뒤의 숫자는 개봉할 뽑기 아이템 개수예요.\n━━━━━━━━━━━━\n💘 금사빠 [연애유형]\n🧊 철벽 수비수\n🚀 직진 로맨티스트\n🎣 밀당의 고수 [연애유형]\n🌙 짝사랑 전문가 [연애유형]\n🍯 사랑꾼\n📱 연락 집착러 [연애유형]\n👻 잠수 전문\n🐶 애정 표현 만렙\n🐱 표현 서툰 사람 [연애유형]\n🔥 질투의 화신 [연애유형]\n🕵️ 의미부여 탐정 [연애유형]\n💬 선톡 기다리는 자\n🫶 친구 같은 연애\n🎁 이벤트 장인 [연애유형]\n📅 기념일 수집가 [연애유형]\n🏠 집데이트 애호가\n🍽️ 데이트 맛집러\n💸 연애 플렉스 [연애유형]\n🧸 보호본능 만렙\n👑 공주님 연애\n🛡️ 든든한 기사\n🧠 연애 분석가 [연애유형]\n🎢 감정 롤러코스터 [연애유형]\n🧲 나쁜 사람 수집가\n🔁 재회 반복러\n💍 결혼까지 상상 완료 [연애유형]\n🕊️ 자유로운 연애 [연애유형]\n🛌 솔로가 편한 사람 [연애유형]\n✨ 운명론자\n⚡ 답장 초고속\n🐢 느긋한 연락러 [연애유형]\n👀 눈치만 보는 자\n🙈 고백 대기조 [연애유형]\n💥 고백 돌격대 [연애유형]\n🌸 썸 장인 [연애유형]\n🧨 썸 파괴자\n🪨 눈치 제로\n🥰 과몰입 연애러\n🧘 안정형 연애\n🤳 공개 연애파\n🤫 비밀 연애파\n🫂 스킨십 애호가\n🌍 장거리 연애 전문가 [연애유형]\n🪞 자존심 대결러\n🩹 상처 회복 중\n🧹 미련 정리왕\n📦 추억 보관러\n🥂 연애 상담가\n♾️ 평생 한 사람 [연애유형]\n━━━━━━━━━━━━\n뱃지별 자세한 소개\nhttps://hoi-world.netlify.app/shop/p/p659\n보유 번호는 /홈뱃지에서 확인해주세요.\n게시글의 번호는 장착·승계 번호가 아니에요.\n\n━━━━━━━━━━━━\n📚 전체 뱃지: /홈뱃지전체\n🏅 내 보유 현황: /홈뱃지\n🔎 상세: /홈뱃지정보 [번호, ID 또는 이름]\n📚 목차: /홈뱃지큐브가이드 · 전체: /가이드"
     ],
     menus: [
         "🐹 미니펫 가이드\n━━━━━━━━━━━━━\n1. 🎮 미니펫 명령어\n2. 🐹 미니펫이란?\n3. 🧩 미니펫 장착 슬롯\n4. 🎒 미니펫 아이템\n5. 💫 미니펫 강화\n6. 🎲 미니펫 등급 확률\n7. 💰 미니펫 판매가격·정리\n8. 🏪 미니펫 거래 — 자유시장\n9. ✨ 엘리트 미니펫\n10. 👑 마스터 미니펫\n11. 🧪 미니펫 연금\n12. ⚔️ 미니펫대전\n13. 📚 미니펫 컬렉션\n━━━━━━━━━━━━━\n※ 조회: /미니펫가이드 [번호]\n예시: /미니펫가이드 5",
@@ -1047,7 +1057,7 @@ const HOI_GUIDE_COPY = {
         "{nickname}\n🧙‍♂️ 장착·소멸·중복 제한[ALLSEE]\n━━━━━━━━━━━━━\n장착: /펫스킬장착 [펫스킬가방번호]\n장착 목록: /펫스킬\n중복 제한: /펫스킬중복\n\n장착 가능 칸과 스킬별 조건을 먼저 확인해주세요.\n같은 스킬의 중복 보유와 중복 장착은 달라요.\n서로 다른 종합매력·레이드매력 상승 스킬은\n허용된 조합으로 함께 장착할 수 있어요.\n티어 전용 스킬끼리는 한 종류만 장착할 수 있어요.\n\n🎰 슬롯 추가판 스킬\n※ 한 판만 더📙와 아 두 판만 더📙는 서로 중복 장착 불가\n※ 두 스킬은 동일 스킬 중복 장착도 불가\n중복 장착을 요청하면 기존 장착은 그대로 유지돼요.\n자동으로 기존 스킬이 교체되지는 않아요.\n\n장착 스킬 소멸: /펫스킬소멸 [장착목록번호]\n펫스킬소멸권🧙‍♂️이 필요해요.\n선택한 장착 스킬을 삭제하는 명령이므로 대상을 확인해주세요.\n가방으로 돌려받는 명령으로 생각하고 사용하지 마세요.\n━━━━━━━━━━━━━\n※ 티어 제한: /펫스킬가이드 5\n※ 목차: /펫스킬가이드",
         "{nickname}\n🆕 최근 스킬·효과 확인[ALLSEE]\n━━━━━━━━━━━━━\n궁금한 스킬은 /펫스킬정보에 이름을 입력해 효과와 적용 조건을 확인해요.\n\n/펫스킬정보 반짝반짝\n/펫스킬정보 수수료 시져시져\n/펫스킬정보 삼성전자\n/펫스킬정보 망작귀의 지팡이\n/펫스킬정보 강철왁뿌볼\n\n레이드 스킬: 레이드정복자·호월토벌대·레이드돌격대·레이드타격대\n조건부 스킬: 창조림·엘리트 박사\n위 스킬도 이름을 넣어 상세 스펙을 볼 수 있어요.\n\n━━━━━━━━━━━━━\n🎰 몬스터 슬롯 전용 스킬\n👣 한 걸음 더📙[SS]\n레이드매력으로 입장 가능한 최고 사냥터보다\n한 단계 높은 사냥터에 입장할 수 있어요.\n최대 Lv.19까지 적용돼요.\n가능한 지역 확인: /슬롯사냥터\n\n🎮 한 판만 더📙[A]\n장착 중 몬스터 슬롯 하루 기본 한도 +1판\n\n🎮 아 두 판만 더📙[SS]\n장착 중 몬스터 슬롯 하루 기본 한도 +2판\n※ 두 추가판 스킬은 동일 스킬 및 서로 중복 장착 불가\n장착을 바꿔도 오늘 사용한 기본판은 초기화되지 않아요.\n현재 효과와 스킬 이름은 /슬롯에서 확인해요.\n\n개별 효과·확률: /펫스킬정보 [스킬이름]\n예: /펫스킬정보 한 걸음 더\n슬롯 이용 안내: /몬스터슬롯가이드 1\n사냥터 입장 안내: /몬스터슬롯가이드 2\n\n스킬마다 캐슬·레이드 적용 범위, 필요한 장착 조건,\n소멸 후 회수되는 효과와 중복 제한을 확인해주세요.\n━━━━━━━━━━━━━\n📖 전체 펫스킬 목록: /펫스킬목록\n※ /펫스킬확률도 같은 화면이에요.\n※ 목차: /펫스킬가이드"
     ],
-    homeUsage: "번호를 확인해주세요.\n사용법: /홈뱃지큐브가이드 [1~10]\n예: /홈뱃지큐브가이드 5\n📚 목차: /홈뱃지큐브가이드 · 전체: /가이드"
+    homeUsage: "번호를 확인해주세요.\n사용법: /홈뱃지큐브가이드 [1~18]\n예: /홈뱃지큐브가이드 5\n📚 목차: /홈뱃지큐브가이드 · 전체: /가이드"
 };
 const packageInfoPath = "/sdcard/호이랜드/packageInfo.json"; // 패키지 정보 데이터
 const packageLogPath = "/sdcard/호이랜드/packageLog.json"; // 패키지 지급/사용 로그 데이터
@@ -2994,6 +3004,8 @@ const GLOBAL_CONFIG = {
         },
         cube: {
             itemName: "홈뱃지 큐브💟",
+            transferItemName: "홈뱃지승계권💟(/홈뱃지승계)",
+            transferConfirmMs: 30000,
             pointRewardPerCube: 500000,
             maxTryCount: 1000,
             optionKeys: ["castle", "raid", "petUpgrade", "explore"],
@@ -24343,6 +24355,11 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     saveJsonFile(petHomeActivityDataForBadgeView, petHomeActivityFile);
                     return;
                 }
+                if (/^\/홈뱃지승계(?:\s|$)/.test(msg) || msg === "승계한다" ||
+                    msg === "안한다" && getHomeBadgeTransferSession(sender, room).pending) {
+                    runHomeBadgeTransfer(data, petData, guildData, sender, room, msg, request, replier);
+                    return;
+                }
                 if (msg === "/홈뱃지장착" || msg === "/홈뱃지해제") {
                     var petHomeActivityDataForBadgeGuide = requirePetHomeActivityData(loadJsonFile(petHomeActivityFile));
                     replier.reply(buildHomeBadgeSlotGuideMessage(data, petData, guildData, petHomeActivityDataForBadgeGuide, sender, msg === "/홈뱃지해제" ? "해제" : "장착"));
@@ -31875,7 +31892,7 @@ function isExclusiveDataMutationCommandMessage(msg) {
         command === "/홈뱃지오픈3" || /^\/홈뱃지오픈3\s+\d+$/.test(command) ||
         /^\/홈뱃지큐브\s+\d+\s+[1-4](?:\s+\d+)?$/.test(command) ||
         /^\/홈뱃지큐브수정\s+[12]\s+\d+(?:\.\d)?\s+\d+(?:\.\d)?\s+\d+(?:\.\d)?\s+\d+(?:\.\d)?$/.test(command) ||
-        command === "홈뱃지교체" || command === "홈뱃지해제확정" || command === "홈뱃지취소" ||
+        command === "홈뱃지교체" || command === "홈뱃지해제확정" || command === "홈뱃지취소" || command === "승계한다" ||
         /^\/홈뱃지장착\s+(?:(?:\d+\s+\d+)|(?:\d+|[A-Za-z]{1,4}\d{2,3}))$/.test(command) ||
         /^\/홈뱃지해제\s+\d+(?:\s+\d+)?$/.test(command) || /^\/홈뱃지삭제\s+(?:\d+|[A-Za-z]{1,4}\d{2,3})$/.test(command) ||
         /^\/펜던트승급\s+\d+$/.test(command) || command === "승급할거임" || command === "쫄아뜸" ||
@@ -45108,6 +45125,7 @@ function isPassFreeHomeBadgeCommand(msg) {
         msg === "/홈뱃지해제" ||
         msg === "홈뱃지교체" ||
         msg === "홈뱃지해제확정" ||
+        msg === "승계한다" || msg === "안한다" || /^\/홈뱃지승계(?:\s|$)/.test(msg) ||
         msg === "홈뱃지취소" ||
         msg === "/큐브확률" ||
         /^\/홈뱃지정보\s+\S(?:.*\S)?$/.test(msg) ||
@@ -52639,6 +52657,7 @@ function getDiamondShopItemNames(data, items, packages) {
     var aliases = GLOBAL_CONFIG.petHomeActivity.shopAliases;
     names[aliases.gacha1] = true; names[aliases.gacha2] = true; names[aliases.gacha3] = true; names[aliases.cube50] = true;
     names[GLOBAL_CONFIG.peperoTitle.itemName] = true;
+    names[GLOBAL_CONFIG.petHomeActivity.cube.transferItemName] = true;
     names[GLOBAL_CONFIG.adventureGem.ticketName] = true;
     names[GLOBAL_CONFIG.adventureGem.slotItemName] = true;
     for (key in names) if (Object.prototype.hasOwnProperty.call(names, key) && isRetiredCarrotValue(key)) delete names[key]; delete names[GLOBAL_CONFIG.spiritRetirement.removedItem];
@@ -57419,6 +57438,217 @@ function getPetHomeBadgeProgressText(activityData, user, badge) {
     if (badge.source === "HOME_BADGE_GACHA_3") return "[연애유형] “" + badge.text + "”";
     if (badge.id.indexOf("S") === 0) return "운영자 지급 특별 뱃지";
     return labels[badge.stat] + " " + numberWithCommas(values[badge.stat] || 0) + "/" + numberWithCommas(badge.threshold);
+}
+
+// 선택한 홈뱃지의 장착 위치와 적용 옵션을 기존 카드 형식으로 표시하는 함수
+function buildHomeBadgeTransferCard(data, activity, sender, badge, slot) {
+    var header = slot >= 0 ? "[" + (slot + 1) + "번] " + (slot === 0 ? "대표" : "보조") + " 뱃지\n" : "";
+    if (!badge) return header + "없음";
+    var number = getPetHomeOwnedBadgeNumber(activity, sender, badge.id);
+    var name = badge.emoji + " " + badge.name;
+    return header + (slot >= 0 ? name + "[" + number + "번]" : "[" + number + "] " + name + " ⚠️ 미장착") +
+        "\n" + buildHomeBadgeCubeOptionLines(data, sender, badge);
+}
+
+// 보유 홈뱃지를 홈뱃지 화면과 같은 번호·옵션·조건으로 표시하는 함수
+function buildHomeBadgeTransferList(data, activity, sender, owned, ids) {
+    var count = "수집 현황: " + owned.length + "/" + getAllPetHomeBadges().length + "개";
+    var cards = [];
+    for (var i = 0; i < owned.length; i++) {
+        var badge = owned[i];
+        var status = ids[0] === badge.id ? " ✅ 대표 장착" : ids[1] === badge.id ? " ✅ 보조 장착" : " ⚠️ 미장착";
+        cards.push("[" + (i + 1) + "] " + badge.emoji + " " + badge.name + getPetHomeBadgeTypeLabel(badge) + status + "\n" +
+            buildHomeBadgeCubeOptionLines(data, sender, badge) + "\n└ " + getPetHomeBadgeProgressText(activity, sender, badge));
+    }
+    return "━━━━━━━━━━━━\n" + count + "\n📖 보유한 뱃지 전체보기" + allsee + "\n" + count +
+        "\n\n[보유한 뱃지]\n━━━━━━━━━━━━\n" + (cards.length ? cards.join("\n\n") : "아직 획득한 뱃지가 없습니다.");
+}
+
+// 옵션 원본의 정밀도를 보존하고 깨진 저장값은 승계에서 제외하는 함수
+function getHomeBadgeTransferValues(data, sender, id) {
+    var record = getHomeBadgeCubeRecord(data, sender, id, false);
+    var options = GLOBAL_CONFIG.petHomeActivity.cube.options, values = {};
+    for (var i = 0; i < options.length; i++) {
+        var option = options[i];
+        var value = record ? record[option.key] : 0;
+        if (typeof value !== "number" || !isFinite(value) || value < 0 || value > option.max) throw new Error("승계 옵션 원본 형식 오류");
+        values[option.key] = value;
+    }
+    return values;
+}
+
+// 저장 없이 승계 후의 회원·장착 상태를 만들고 실제 반영 경로와 공유하는 함수
+function prepareHomeBadgeTransfer(data, activity, sender, state) {
+    var previewData = { member: {} }, previewActivity = { petHomeSocial: {} };
+    previewData.member[sender] = JSON.parse(JSON.stringify(data.member[sender]));
+    previewActivity.petHomeSocial[sender] = JSON.parse(JSON.stringify(getPetHomeSocialUser(activity, sender)));
+    var nextIds = state.ids.slice();
+    nextIds[state.slot] = state.targetId;
+    var store = getHomeBadgeCubeStore(previewData, sender, true);
+    var keys = GLOBAL_CONFIG.petHomeActivity.cube.optionKeys;
+    var source = store.badges[state.sourceId] || {};
+    var target = store.badges[state.targetId] || {};
+    for (var i = 0; i < keys.length; i++) {
+        source[keys[i]] = 0;
+        target[keys[i]] = state.sourceValues[keys[i]];
+    }
+    source.notified10 = {}; source.allMaxNotified = false;
+    target.notified10 = {}; target.allMaxNotified = false;
+    store.badges[state.sourceId] = source;
+    store.badges[state.targetId] = target;
+    setPetHomeEquippedBadgeIds(previewActivity.petHomeSocial[sender], nextIds);
+    syncHomeBadgeCubeEquippedBadges(previewData, sender, nextIds);
+    return { data: previewData, activity: previewActivity };
+}
+
+// 같은 계정·방·환경에서 선택한 원본과 옵션·이용권·효과 조건을 다시 점검하는 함수
+function getHomeBadgeTransferFingerprint(data, activity, sender, slot, source, target, count) {
+    return JSON.stringify({
+        account: getAdventureGemAccountId(data, sender),
+        slot: slot,
+        equipped: getPetHomeEquippedBadgeIds(activity, sender),
+        source: source.id,
+        target: target.id,
+        sourceValues: getHomeBadgeTransferValues(data, sender, source.id),
+        targetValues: getHomeBadgeTransferValues(data, sender, target.id),
+        premium: isHoiPassPremiumActive(data, sender),
+        effects: buildHomeBadgeCubeEffectSummary(data, sender),
+        count: count
+    });
+}
+
+// 현재 유저·채팅방의 승계 단계만 읽는 함수
+function getHomeBadgeTransferSession(sender, room) {
+    var ctx = getCurrentContext(), sessions = userState[sender] && userState[sender].homeBadgeTransfer;
+    var key = JSON.stringify([ctx.rootPath, room]);
+    return { key: key, pending: sessions && sessions[key] };
+}
+
+// 승인 원고의 장착 카드·효과·보유 수량을 실제 상태로 채워 단계를 진행하는 함수
+function runHomeBadgeTransfer(data, petData, guildData, sender, room, message, request, replier) {
+    var ctx = getCurrentContext(), cube = GLOBAL_CONFIG.petHomeActivity.cube, item = cube.transferItemName;
+    var header = getHoiPassPremiumHeader(data, sender) + "🏅 [" + checkRank(data, petData, guildData, sender, true) + "] 님의 펫홈 뱃지 승계\n━━━━━━━━━━━━\n";
+    var session = getHomeBadgeTransferSession(sender, room);
+    var pending = session.pending;
+    if (message === "안한다" || message === "승계한다") {
+        if (!pending || message === "승계한다" && !pending.fingerprint) {
+            replier.reply(header + "진행 중인 승계 확인이 없어요.\n다시 진행: /홈뱃지승계"); return;
+        }
+        if (pending.expiresAt && Date.now() > pending.expiresAt) {
+            delete userState[sender].homeBadgeTransfer[session.key];
+            replier.reply(header + "⏱️ 승계 확인 시간이 지났어요.\n뱃지·옵션·장착 상태는 그대로예요.\n홈뱃지승계권💟도 사용하지 않았어요.\n다시 진행: /홈뱃지승계"); return;
+        }
+        if (message === "안한다") {
+            delete userState[sender].homeBadgeTransfer[session.key];
+            replier.reply(header + "홈뱃지 승계를 취소했어요.\n뱃지·옵션·장착 상태는 그대로예요.\n홈뱃지승계권💟도 사용하지 않았어요.\n다시 진행: /홈뱃지승계"); return;
+        }
+        if (request.receivedAt < pending.previewAt) return;
+        delete userState[sender].homeBadgeTransfer[session.key];
+    }
+    var match = /^\/홈뱃지승계[ \t]+([12])(?:[ \t]+([1-9][0-9]*))?$/.exec(message);
+    if (message !== "/홈뱃지승계" && message !== "승계한다" && !match) {
+        replier.reply(header + "보유한 뱃지 번호를 확인해주세요.\n다시 선택: /홈뱃지승계"); return;
+    }
+    var activity, owned, ids, count;
+    try {
+        activity = requirePetHomeActivityData(loadJsonFile(petHomeActivityFile));
+        owned = getOwnedPetHomeBadges(activity, sender);
+        ids = getPetHomeEquippedBadgeIds(activity, sender);
+        count = getItemCount(data, sender, item);
+    } catch (error) {
+        debuggerLog("[ERROR : 홈뱃지 승계 조회 실패] " + String(error));
+        replier.reply(header + "승계를 완료하지 못했어요.\n뱃지·옵션·승계권은 변경되지 않았어요.\n다시 확인: /홈뱃지"); return;
+    }
+    var effects = "💟 최종 적용 효과\n" + buildHomeBadgeCubeEffectSummary(data, sender);
+    var divider = "\n━━━━━━━━━━━━\n";
+    var confirming = message === "승계한다";
+    var slot = confirming ? pending.slot : match ? Number(match[1]) - 1 : null;
+    var source = slot === null ? null : getPetHomeBadgeById(ids[slot]);
+    var selectable = owned.filter(function (badge) { return ids.indexOf(badge.id) === -1; });
+    var target = confirming ? owned.filter(function (badge) { return badge.id === pending.targetId; })[0] :
+        match && match[2] ? owned[Number(match[2]) - 1] : null;
+
+    if (confirming && (!source || !target || ids.indexOf(target.id) !== -1)) {
+        replier.reply(header + "뱃지 또는 승계권 상태가 바뀌어 승계하지 않았어요.\n다시 확인: /홈뱃지승계"); return;
+    }
+    if (slot !== null && !source) { replier.reply(header + "선택한 슬롯에 장착된 홈뱃지가 없어요.\n확인: /홈뱃지"); return; }
+    if (!confirming && slot !== null && !selectable.length) { replier.reply(header + "승계받을 미장착 홈뱃지가 없어요.\n보유 뱃지 확인: /홈뱃지"); return; }
+    if (match && match[2] && !target) { replier.reply(header + "보유한 뱃지 번호를 확인해주세요.\n다시 선택: /홈뱃지승계"); return; }
+    if (target && ids.indexOf(target.id) !== -1) { replier.reply(header + "현재 장착 중인 뱃지는 대상이 될 수 없어요.\n미장착 뱃지를 선택해주세요.\n다시 선택: /홈뱃지승계"); return; }
+    if (target && !hasItem(data, sender, item, 1)) { replier.reply(header + "홈뱃지승계권💟가 없어요.\n뱃지와 옵션은 변경하지 않았어요."); return; }
+    if (!userState[sender]) userState[sender] = {};
+    if (!userState[sender].homeBadgeTransfer) userState[sender].homeBadgeTransfer = {};
+    var sessions = userState[sender].homeBadgeTransfer;
+    if (slot === null) {
+        sessions[session.key] = {};
+        var worn = ids.map(function (id, index) { return buildHomeBadgeTransferCard(data, activity, sender, getPetHomeBadgeById(id), index); });
+        replier.reply(header + "장착 홈뱃지 [" + ids.filter(Boolean).length + "/2]\n\n" + worn.join("\n\n") + "\n\n" + effects + divider +
+            "💟 홈뱃지 승계 · 1/3\n보유 홈뱃지승계권💟: " + numberWithCommas(count) + "개\n\n승계할 장착 슬롯을 선택해주세요.\n대표: /홈뱃지승계 1\n보조: /홈뱃지승계 2\n취소: 안한다\n" +
+            buildHomeBadgeTransferList(data, activity, sender, owned, ids));
+        return;
+    }
+    if (!target) {
+        sessions[session.key] = {};
+        var example = selectable[0], exampleNumber = getPetHomeOwnedBadgeNumber(activity, sender, example.id);
+        replier.reply(header + "💟 홈뱃지 승계 · 2/3\n\n" + buildHomeBadgeTransferCard(data, activity, sender, source, slot) + divider +
+            "전체보기에서 받을 뱃지 번호를 확인해요.\n미장착 뱃지만 선택할 수 있어요.\n\n사용: /홈뱃지승계 [장착슬롯 1|2] [받을뱃지번호]\n예시: /홈뱃지승계 " +
+            (slot + 1) + " " + exampleNumber + "\n└ " + (slot === 0 ? "대표" : "보조") + " 뱃지 → " + example.emoji + " " + example.name + "[" + exampleNumber + "번]\n취소: 안한다\n" +
+            buildHomeBadgeTransferList(data, activity, sender, owned, ids));
+        return;
+    }
+    var plan;
+    var preview;
+    try {
+        plan = { slot: slot, ids: ids, sourceId: source.id, targetId: target.id, sourceValues: getHomeBadgeTransferValues(data, sender, source.id),
+            fingerprint: getHomeBadgeTransferFingerprint(data, activity, sender, slot, source, target, count) };
+        if (confirming && plan.fingerprint !== pending.fingerprint) {
+            replier.reply(header + "뱃지 또는 승계권 상태가 바뀌어 승계하지 않았어요.\n다시 확인: /홈뱃지승계"); return;
+        }
+        preview = prepareHomeBadgeTransfer(data, activity, sender, plan);
+    } catch (prepareError) {
+        debuggerLog("[ERROR : 홈뱃지 승계 준비 실패] " + String(prepareError));
+        replier.reply(header + "승계를 완료하지 못했어요.\n뱃지·옵션·승계권은 변경되지 않았어요.\n다시 확인: /홈뱃지"); return;
+    }
+    var afterEffects = "💟 최종 적용 효과\n" + buildHomeBadgeCubeEffectSummary(preview.data, sender);
+    var afterCard = buildHomeBadgeTransferCard(preview.data, preview.activity, sender, target, slot);
+    if (!confirming) {
+        plan.previewAt = Date.now();
+        plan.expiresAt = plan.previewAt + cube.transferConfirmMs;
+        sessions[session.key] = plan;
+        replier.reply(header + "💟 홈뱃지 승계 · 3/3\n이 내용으로 승계할까요?\n\n⚠️ 받을 뱃지의 기존 옵션은 사라져요.\n기존 뱃지의 옵션 4종은 0%로 초기화돼요." + divider +
+            "[현재]\n" + buildHomeBadgeTransferCard(data, activity, sender, source, slot) + "\n\n" + buildHomeBadgeTransferCard(data, activity, sender, target, -1) + divider +
+            "[승계 후]\n" + afterCard + "\n\n" + buildHomeBadgeTransferCard(preview.data, preview.activity, sender, source, -1) + divider +
+            "새 뱃지를 같은 자리에 장착해요.\n기존 뱃지는 미장착 상태로 보관돼요." + divider +
+            afterEffects + (effects === afterEffects ? "\n└ 승계 전후 변화 없음" : "") + divider +
+            "홈뱃지승계권💟 1개 사용\n남은 승계권: " + numberWithCommas(count) + "개 → " + numberWithCommas(count - 1) + "개" + divider +
+            "30초 안에 입력해주세요.\n✅ 승계한다\n❌ 안한다\n시간이 지나면 변경 없이 취소돼요.");
+        return;
+    }
+    removeItem(preview.data, sender, item, 1);
+    data.member[sender] = preview.data.member[sender];
+    activity.petHomeSocial[sender] = preview.activity.petHomeSocial[sender];
+    var storage = buildMemberSplitSavePlan(data) || { member: data, writes: [] };
+    var rows = storage.writes.map(function (write) { return { name: String(new java.io.File(write.path).getName()), text: write.text }; });
+    rows.push({ name: "member.json", text: JSON.stringify(storage.member) }, { name: "petHomeActivityData.json", text: JSON.stringify(activity) });
+    try {
+        publishOperationalRows(rows);
+    } catch (publicationError) {
+        debuggerLog("[ERROR : 홈뱃지 승계 저장 실패] " + String(publicationError));
+        if (!recoverAdventurePublication()) {
+            var savedData = loadJsonFile(filePath), savedActivity = requirePetHomeActivityData(loadJsonFile(petHomeActivityFile));
+            var savedCount = getItemCount(savedData, sender, item);
+            if (getHomeBadgeTransferFingerprint(savedData, savedActivity, sender, slot, source, target, savedCount) === plan.fingerprint) {
+                replier.reply(header + "승계를 완료하지 못했어요.\n뱃지·옵션·승계권은 변경되지 않았어요.\n다시 확인: /홈뱃지"); return;
+            }
+            if (savedCount !== count - 1 || getPetHomeEquippedBadgeIds(savedActivity, sender)[slot] !== target.id) throw publicationError;
+        }
+        if (String(FileStream.read(resolveActiveDataPath(petHomeActivityFile), "utf-8")) !== rows[rows.length - 1].text) throw publicationError;
+    }
+    ctx.adventureGemSummaries = {};
+    var sourceNumber = getPetHomeOwnedBadgeNumber(activity, sender, source.id);
+    replier.reply(header + "✅ 홈뱃지 승계 완료!\n\n" + afterCard + divider +
+        source.emoji + " " + source.name + "[" + sourceNumber + "번]\n└ 옵션 4종 0% 초기화 · 미장착 보관\n받을 뱃지의 이전 옵션은 삭제됐어요." + divider +
+        afterEffects + divider + "사용한 승계권: 1개\n🎒 남은 홈뱃지승계권💟: " + numberWithCommas(count - 1) + "개\n확인: /홈뱃지");
 }
 
 // 보유한 펫홈 뱃지와 대표 뱃지를 보여주는 메시지를 생성하는 함수

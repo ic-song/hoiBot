@@ -2451,6 +2451,15 @@ Status: VERIFIED
 
 ---
 
+# /홈뱃지승계
+
+Status: VERIFIED
+
+- `main.js`: 대표·보조 출발 슬롯, 미장착 받을 뱃지, 30초 최종 확인.
+- 확정 시 `prepareHomeBadgeTransfer`와 `publishOperationalRows`를 거쳐 회원 가방·옵션과 펫홈 활동의 장착 ID를 함께 반영한다.
+
+---
+
 # /길드가이드
 
 Status: VERIFIED
