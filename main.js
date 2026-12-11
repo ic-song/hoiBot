@@ -3319,6 +3319,7 @@ blockedNicknameTerms: [
     freeMarket: { // 자유시장 설정
         manageSelectionMs: 300000, // 판매 관리 메뉴 선택 유효 시간
         purchaseWaitResets: 2,
+        missedPurchaseResetDay: "2026-12-12",
         mainPriceLimit: 3,
         mainCategories: [["gem", "보석", "💎"], ["miniPet", "미니펫", "🐹"], ["pendant", "펜던트", "📿"], ["furniture", "가구", "🏡"], ["skill", "펫스킬", "📙"], ["bag", "아이템", "🎒"], ["package", "패키지", "📦"]],
         mySalesHistoryLimit: 10, // 본인의 최근 판매 완료 기록 표시 개수
@@ -8821,7 +8822,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     }
                     var marketV2 = requireFreeMarketSource(loadJsonFile(freeMarketPath));
                     if (marketV2.version !== 2) { replier.reply("🏪 자유시장 전환 점검 중입니다. Master가 /자유시장전환을 확인해주세요."); return; }
-                    if (replayFreeMarketPurchaseResets(marketV2, guildData, Date.now())) {
+                    if (replayFreeMarketPurchaseResets(marketV2, guildData, Date.now(), data)) {
                         saveJsonFile(marketV2, freeMarketPath);
                         endDataSaveTransaction(); beginDataSaveTransaction();
                     }
@@ -52981,9 +52982,24 @@ function recordFreeMarketPurchaseReset(guildData, now) {
     guildData.freeMarketPurchaseResetReceipts = resets.concat(now).slice(-GLOBAL_CONFIG.freeMarket.purchaseWaitResets);
 }
 
+// 12월 12일 회원 리셋·길드 완료·시장 누락 기록이 모두 맞을 때만 해당 회차를 복구하는 함수
+function getFreeMarketMissedPurchaseReset(market, guildData, memberData) {
+    var incidentDay = GLOBAL_CONFIG.freeMarket.missedPurchaseResetDay;
+    var incidentStart = Date.parse(incidentDay + "T00:00:00+09:00"); // 한국 시간 장애일의 시작 시각
+    var marketDays = market.purchaseResetDays, recordedReset = memberData && memberData.rewardPayoutReset;
+    if (!recordedReset || !marketDays || !marketDays.length || !guildData.war24 ||
+        marketDays[marketDays.length - 1] !== shiftFreeMarketDay(incidentDay, -1) ||
+        recordedReset.day !== incidentDay.replace(/-/g, "") || !isPointShopSafeCount(recordedReset.at) ||
+        recordedReset.at < incidentStart || recordedReset.at >= incidentStart + 86400000 ||
+        guildData.war24.day !== getVaultRobberyDay(recordedReset.at)) return 0;
+    return recordedReset.at;
+}
+
 // 시장 저장에 빠진 리셋 완료 시각만 날짜순으로 적용해 구매번호 발급을 복구하는 함수
-function replayFreeMarketPurchaseResets(market, guildData, now) {
+function replayFreeMarketPurchaseResets(market, guildData, now, memberData) {
     var resets = getFreeMarketPurchaseResetReceipts(guildData);
+    var missed = getFreeMarketMissedPurchaseReset(market, guildData, memberData);
+    if (missed && (!resets.length || getFreeMarketDay(missed) < getFreeMarketDay(resets[0]))) resets = [missed].concat(resets);
     var today = getFreeMarketDay(now);
     var changed = false;
     for (var i = 0; i < resets.length; i++) {
