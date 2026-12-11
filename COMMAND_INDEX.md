@@ -2451,6 +2451,16 @@ Status: VERIFIED
 
 ---
 
+# /길드가이드
+
+Status: VERIFIED
+
+- `main.js`: `/길드가이드` · `HOI_GUIDE_COPY.guildGuideTop` / `guildGuideDetail`
+- 길드 가입·창고·기부·보급·전쟁·탈퇴 안내 조회
+- 데이터 저장 없음
+
+---
+
 # /길드순위
 
 Status: VERIFIED
