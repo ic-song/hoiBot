@@ -2931,7 +2931,7 @@ const GLOBAL_CONFIG = {
                 { id: "MBTI15", emoji: "🔥", name: "ESTP 행동대장", description: "생각보다 행동이 항상 먼저 나갑니다.", message: "일단 하고 생각하자!", source: "HOME_BADGE_GACHA_2" },
                 { id: "MBTI16", emoji: "💃", name: "ESFP 슈퍼스타", description: "어디서든 관심의 중심이 됩니다.", message: "오늘의 주인공은 나야!", source: "HOME_BADGE_GACHA_2" },
                 { id: "MBTI17", emoji: "🐰", name: "CUTE 귀염둥이", description: "MBTI보다 귀여움이 먼저 보입니다.", message: "내 유형? 그냥 CUTE인데?", source: "HOME_BADGE_GACHA_2" },
-                { id: "MBTI18", emoji: "💋", name: "SEXY 치명적매력", description: "존재 자체가 유혹이자 플러팅입니다.", message: "검사 결과, 너무 섹시합니다.", source: "HOME_BADGE_GACHA_2" },
+                { id: "MBTI18", emoji: "💋", name: "SE3Y 치명적매력", description: "존재 자체가 유혹이자 플러팅입니다.", message: "검사 결과, 너무 섹시합니다.", source: "HOME_BADGE_GACHA_2" },
                 { id: "MBTI19", emoji: "🖕", name: "FUCK 분노조절중", description: "오늘은 세상 모든 것이 마음에 들지 않습니다.", message: "내 MBTI 묻지 마. 지금 FUCK야.", source: "HOME_BADGE_GACHA_2" },
                 { id: "MBTI20", emoji: "🤍", name: "PURE 순수결정체", description: "아직 세상의 때가 묻지 않은 척합니다.", message: "저는 아무것도 몰라요.", source: "HOME_BADGE_GACHA_2" }
             ]
