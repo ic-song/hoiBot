@@ -76093,10 +76093,9 @@ function buildMonsterSlotResult(data, user, nickname, result, pet, effectiveUpgr
     var text = result.premium ? cfg.premiumHeader : "";
     if (result.grade === 3) text += "🎰🎉 JACKPOT! 잭팟 당첨! 🎉🎰\n";
     text += "🎰 몬스터 슬롯\n━━━━━━━━━━━━\n🧭 [" + nickname + "] 님 🌟 Lv." + member.lv + "\n🐾 동행 펫: " + petDisplay + "\n";
-    var highest = result.access.highest, noticeKey = state.region + ":" + highest;
-    if (highest > state.region && state.notices.indexOf(noticeKey) === -1) {
+    var highest = result.access.highest;
+    if (highest > state.region) {
         text += "━━━━━━━━━━━━\n🧭 " + cfg.regions[highest - 1].name + " Lv." + highest + " 입장 가능!\n👉 /슬롯사냥터 " + highest + "\n";
-        state.notices.push(noticeKey);
     }
     text += "━━━━━━━━━━━━\n📍 " + region.name + " Lv." + state.region + (state.region > result.access.normal ? " · 👣 한 걸음 더📙" : "") + "\n🅟×" + rates.point + "🔺 · EXP×" + rates.exp + "🔺\n";
     if (result.unlimited) text += "🧪 테스트 계정 · 사냥 무제한" + (state.fever ? " · 🔥 피버 " + state.fever + "판 남음" : "");

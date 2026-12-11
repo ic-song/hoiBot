@@ -9233,6 +9233,7 @@ Status: VERIFIED
 - applyMonsterSlotBox, grantMonsterSlotItem
 - buildMonsterSlotRegions, buildMonsterSlotResult, buildMonsterSlotLocked, buildMonsterSlotJackpotNotice
 - buildMonsterSlotResult는 현재 펫 외형과 이름을 동행 펫 줄 및 일반 WIN 성공 문구에 동일하게 표시한다.
+- 상위 사냥터 입장 조건을 충족하는 동안 매 사냥 결과의 동행 펫과 현재 사냥터 사이에 이동 안내를 표시한다. 조회·이동·사냥은 현재 레이드매력과 장착 스킬을 기준으로 입장 가능 지역을 계산한다.
 - buildAdventureLevelUpMessage (사냥 결과 뒤 공통 레벨업 안내)
 - blockMatzangFieldCommand, getMonsterSlotDelivery, publishMonsterSlotDelivery, rememberMonsterSlotEvent
 - sendMonsterSlotJackpotNotice (방별 전송과 실패 기록)
