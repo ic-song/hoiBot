@@ -9714,6 +9714,8 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     return;
                 }
                 if (msg === "/리셋" && (sender == "오픈채팅봇" || sender == "호이 남")) {
+                    var resetMarket = new java.io.File(resolveActiveDataPath(freeMarketPath)).exists() ?
+                        requireFreeMarketSource(loadJsonFile(freeMarketPath)) : null;
                     advanceHowolMysteryDay(data, Date.now(), true);
                     runHalloweenEntry("dailyReset", { ctx: ctx, now: Date.now() });
                     var resetMarbleText = new java.io.File(marblePath).exists() ? String(FileStream.read(marblePath, "utf-8")) : null;
@@ -9748,13 +9750,13 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     resetGuildWarDay(guildData, resetWarNow, data);
                     recordFreeMarketPurchaseReset(guildData, resetWarNow);
                     publishGuildWar(data, guildData, true);
+                    // 시장 해제 저장까지 끝난 뒤에 후속 예약과 리셋 완료 응답을 진행한다.
+                    if (resetMarket && resetMarket.version === 2 && replayFreeMarketPurchaseResets(resetMarket, guildData, resetWarNow)) {
+                        saveJsonFile(resetMarket, freeMarketPath);
+                        endDataSaveTransaction(); beginDataSaveTransaction();
+                    }
                     scheduleGuildWarWork(ctx);
                     if (miniGameResetWrites.length) scheduleMiniGameWork(ctx, 1);
-                    // 길드 리셋 게시가 성공한 뒤 시장의 일자와 해제 번호를 한 파일에 확정한다.
-                    if (new java.io.File(resolveActiveDataPath(freeMarketPath)).exists()) {
-                        var resetMarket = requireFreeMarketSource(loadJsonFile(freeMarketPath));
-                        if (resetMarket.version === 2 && replayFreeMarketPurchaseResets(resetMarket, guildData, resetWarNow)) saveJsonFile(resetMarket, freeMarketPath);
-                    }
                     if (resetMarbleResult) replier.reply("🎲 길드마블 정리: 경기 " + resetMarbleResult.closed + "개 종료 · 모집 " + resetMarbleResult.cancelled + "개 취소 · 정산 대기 " + resetMarbleResult.pending + "개");
                     if (ctx.miniGameRecoveryBlocked) replier.reply("⏸️ 미니게임 지급 확인 중이라 미니게임의 일일 초기화는 보류했어요. 기존 기록은 보존했어요.");
                     if (resetAutoAttendanceResult.noticeMessage) {
