@@ -2476,6 +2476,7 @@ Status: VERIFIED
 ## Related Helpers
 
 - `buildGuildRankingRows`
+- `buildGuildRankingMessage`
 
 ## Data Usage
 
@@ -2487,12 +2488,13 @@ Status: VERIFIED
 
 ## Save Flow
 
-- Read-only in the confirmed branch
+- `saveJsonFile(guildData, guildPath)` persists rank and rank title before replying
 
 ## Related Commands
 
 - `/길드정보`
 - `/길드목록`
+- `/길드계급표`
 
 ## AI Notes
 

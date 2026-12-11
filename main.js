@@ -28918,25 +28918,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     // 길드 순위 / 계급 저장
                     saveJsonFile(guildData, guildPath);
 
-                    var out = "";
-                    out += "📈 🏅 길드 순위 🏅 📈\n\n";
-                    out += "[길드명(마크)][서버][길드장][길드레벨][종합매력합산]\n";
-                    out += '※ 길드계급표가 궁금하신가요?\n"/길드계급표"를 입력해보세요\n\n';
-
-                    var i, row;
-
-                    for (i = 0; i < rows.length; i++) {
-                        if (i === 3) {
-                            out += "⭐ 다른길드 보러가기.. 👉 (4등부터~)\n" + allsee;
-                        }
-
-                        row = rows[i];
-
-                        out += row.rank + ". " + row.name + (row.mark || "") + "[" + normalizeHoiServerLabel(row.server) + "]" + "[" + row.rankTitle + " " + row.master + "]" + "[ Lv." + row.level + "]\n";
-                        out += "[" + numberWithCommas(row.totalCharm) + "💞]\n";
-                    }
-
-                    replier.reply(out);
+                    replier.reply(buildGuildRankingMessage(rows));
                     return;
                 }
                 if (msg === "/길드보상지급") {
@@ -67050,6 +67032,29 @@ function buildGuildRankingRows(guildData, data, petData, homeData, petSkillData)
     }
 
     return rows;
+}
+
+// 길드 순위의 상위 3개 요약과 이어지는 전체 순위를 표시합니다.
+function buildGuildRankingMessage(rows) {
+    var preview = "🏅 길드 순위\n💞 종합매력 합산순\n━━━━━━━━━━━━\n";
+    var leaderGuide = "\n━━━━━━━━━━━━\n📖 길드 계급 안내 /길드계급표";
+    var medals = ["🥇", "🥈", "🥉"];
+    var blocks = [];
+    for (var i = 0; i < rows.length; i++) {
+        var row = rows[i];
+        var position = i < medals.length ? medals[i] : row.rank + "위";
+        blocks.push([
+            position + " " + row.name + (row.mark || ""),
+            "Lv." + row.level + " · 💞 " + numberWithCommas(row.totalCharm),
+            "🌐 " + normalizeHoiServerLabel(row.server),
+            "👤 길드장 · " + row.rankTitle + " " + row.master
+        ].join("\n"));
+    }
+    var divider = "\n────────────\n";
+    preview += blocks.slice(0, 3).join(divider) + leaderGuide;
+    if (blocks.length <= 3) return preview;
+    return preview + "\n\n📋 4~" + rows[rows.length - 1].rank + "위 길드 보기" +
+        allsee + "\n" + blocks.slice(3).join(divider);
 }
 
 // 길드 랭킹 보상 테이블 반환 (1등 100개 → 20등 8개)
