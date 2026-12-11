@@ -9748,7 +9748,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     // 길드 리셋 게시가 성공한 뒤 시장의 일자와 해제 번호를 한 파일에 확정한다.
                     if (new java.io.File(resolveActiveDataPath(freeMarketPath)).exists()) {
                         var resetMarket = requireFreeMarketSource(loadJsonFile(freeMarketPath));
-                        if (resetMarket.version === 2 && advanceFreeMarketPurchaseReset(resetMarket, Date.now())) saveJsonFile(resetMarket, freeMarketPath);
+                        if (resetMarket.version === 2 && advanceFreeMarketPurchaseReset(resetMarket, resetWarNow)) saveJsonFile(resetMarket, freeMarketPath);
                     }
                     if (resetMarbleResult) replier.reply("🎲 길드마블 정리: 경기 " + resetMarbleResult.closed + "개 종료 · 모집 " + resetMarbleResult.cancelled + "개 취소 · 정산 대기 " + resetMarbleResult.pending + "개");
                     if (ctx.miniGameRecoveryBlocked) replier.reply("⏸️ 미니게임 지급 확인 중이라 미니게임의 일일 초기화는 보류했어요. 기존 기록은 보존했어요.");
@@ -52940,7 +52940,7 @@ function restartFreeMarketPurchaseWait(listing, now) {
 // 완료한 리셋만 날짜별로 한 번 기록하고 조건에 맞는 매물에 새 번호를 부여한다.
 function advanceFreeMarketPurchaseReset(market, now) {
     var today = getFreeMarketDay(now), days = market.purchaseResetDays || [];
-    if ((now + 9 * 60 * 60 * 1000) % 86400000 < 60000 || days.length && days[days.length - 1] >= today) return false;
+    if (days.length && days[days.length - 1] >= today) return false;
     market.purchaseResetDays = days.concat(today).slice(-GLOBAL_CONFIG.freeMarket.purchaseWaitResets);
     var completed = market.purchaseResetDays;
     if (completed.length === GLOBAL_CONFIG.freeMarket.purchaseWaitResets) {
