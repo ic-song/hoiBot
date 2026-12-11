@@ -18122,6 +18122,10 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     return;
                 }
 
+                if (/^\/보석빼기(?:\s|$)/.test(msg)) {
+                    runAdminGemReturn(data, petData, guildData, sender, msg, request, replier);
+                    return;
+                }
                 var adventureGemRequest = getAdventureGemRequest(msg);
                 if (adventureGemRequest) {
                     runAdventureGemEntry(data, petData, guildData, sender, adventureGemRequest, request, replier);
@@ -74030,6 +74034,87 @@ function getAdventureGemReadPath(owner, initialized) {
         throw new Error("보석 계정 원본 누락");
     }
     return null;
+}
+
+// 보석 반환의 성공·빈 슬롯 응답을 승인된 형식으로 표시하는 함수
+function buildAdminGemReturnMessage(nickname, id, slot, result) {
+    var label = formatAdventureGemSlot(slot);
+    var header = "🛠 관리자 보석 반환\n[" + nickname + "] 님\nID: " + id + "\n━━━━━━━━━━━━\n";
+    if (!result) return header + label + " 이미 빈 슬롯입니다.\n반환할 보석이 없어요.";
+    var gem = result.gem, gemText = formatAdventureGem(gem);
+    if (gem.kind === "emerald") {
+        var grade = GLOBAL_CONFIG.adventureGem.grades[gem.grade].name.replace(/🌌/g, "");
+        gemText = "에메랄드💚 [" + grade + "]\n├ ⚔️ +" + numberWithCommas(gem.castle) + "\n└ 👾 +" + numberWithCommas(gem.raid);
+    }
+    var limit = GLOBAL_CONFIG.adventureGem.bagLimit;
+    return header + "✅ " + label + " 장착 보석 반환 완료\n" + gemText + "\n━━━━━━━━━━━━\n🔓 " + label + " 빈 슬롯\n" +
+        "🎒 보석가방 " + result.beforeCount + "/" + limit + " → " + (result.beforeCount + 1) + "/" + limit +
+        "\n반환된 보석: 가방 " + formatAdventureGemSlot(result.bagIndex);
+}
+
+// 계정 원본·보석 접수 기록을 함께 게시해 관리자 보석 반환을 확정하는 함수
+function runAdminGemReturn(data, petData, guildData, operator, message, request, replier) {
+    if (!(isMaster(operator) || isAdmin(operator))) { replier.reply("이 명령어는 MASTER·ADMIN만 사용할 수 있어요."); return; }
+    var match = /^\/보석빼기[ \t]+([^\s]+)[ \t]+([0-9]+)$/.exec(message);
+    var slot = match ? Number(match[2]) : 0;
+    if (!isAdventureGemInteger(slot, 1)) {
+        replier.reply("/보석빼기 아이디 장착번호\n장착번호는 대상 유저의 /보석정보에서 확인하세요.");
+        return;
+    }
+    var id = match[1], account = findServerRaidAccount(data, id);
+    var numericMember = /^[0-9]+$/.test(id) && Object.prototype.hasOwnProperty.call(data.member, id) ? id : null;
+    var target = account ? account.user : numericMember;
+    if (!target || account && numericMember && account.user !== numericMember) {
+        replier.reply("해당 아이디의 유저를 찾을 수 없어요.");
+        return;
+    }
+    var owner = getAdventureGemAccountId(data, target);
+    var path = getAdventureGemReadPath(owner, data.member[target].adventureGemInitialized);
+    var store = path ? requireAdventureGemState(loadJsonFile(path), owner) : createAdventureGemState(owner);
+    var nickname = checkRank(data, petData, guildData, target, true);
+    var header = "🛠 관리자 보석 반환\n[" + nickname + "] 님\nID: " + id + "\n━━━━━━━━━━━━\n";
+    if (slot > getAdventureGemSlots(data, target, store).total) {
+        replier.reply(header + formatAdventureGemSlot(slot) + "\n해당 장착 슬롯을 찾을 수 없거나 아직 열리지 않았어요.");
+        return;
+    }
+    if (!path) { replier.reply(buildAdminGemReturnMessage(nickname, id, slot, null)); return; }
+    var receiptName = getAdventureGemFileName(owner, true);
+    var receiptPath = resolveActiveDataPath(DATA_ROOT_PATH + receiptName);
+    var receipts = { version: 1, owner: owner, rows: [] };
+    if (new java.io.File(receiptPath).exists()) receipts = requireAdventureGemReceipts(loadJsonFile(receiptPath), owner);
+    else if (store.receiptVersion === 1) throw new Error("보석 처리 기록 원본 누락");
+    var receiptId = request.adventureGemRequestId || getServerRaidEventId(request.callbackEvent) || "request:" + String(java.util.UUID.randomUUID());
+    request.adventureGemRequestId = receiptId;
+    for (var i = 0; i < receipts.rows.length; i++) {
+        var old = receipts.rows[i];
+        if (old.id !== receiptId) continue;
+        if (old.command !== message || old.result.kind !== "adminReturn" || old.result.operator !== operator) throw new Error("보석 접수 식별값 충돌");
+        replier.reply(buildAdminGemReturnMessage(nickname, id, slot, old.result)); return;
+    }
+    var gem = store.gems.filter(function (entry) { return entry.slot === slot; })[0];
+    if (!gem) { replier.reply(buildAdminGemReturnMessage(nickname, id, slot, null)); return; }
+    var beforeCount = getAdventureGemBag(store).length;
+    gem.slot = 0;
+    var bagIndex = getAdventureGemBag(store).indexOf(gem) + 1;
+    if (!bagIndex) throw new Error("관리자 반환 보석 가방 확인 실패");
+    var result = { kind: "adminReturn", changed: true, operator: operator, targetId: id, slot: slot, gem: gem, beforeCount: beforeCount, bagIndex: bagIndex };
+    var limit = GLOBAL_CONFIG.adventureGem.receiptLimit;
+    store.receiptVersion = 1;
+    receipts.rows.push({ id: receiptId, command: message, at: Date.now(), result: result });
+    if (receipts.rows.length > limit) receipts.rows.splice(0, receipts.rows.length - limit);
+    try {
+        publishOperationalRows([
+            { name: getAdventureGemFileName(owner, false), text: JSON.stringify(requireAdventureGemState(store, owner)) },
+            { name: receiptName, text: JSON.stringify(requireAdventureGemReceipts(receipts, owner)) }
+        ]);
+    } catch (error) {
+        debuggerLog("[ERROR : 관리자 보석 반환 저장 실패] " + JSON.stringify({ operator: operator, targetId: id, slot: slot, gemId: gem.id }));
+        replier.reply("보석 반환을 완료하지 못했어요. 장착·가방 상태를 다시 확인해 주세요.");
+        return;
+    }
+    var ctx = getCurrentContext();
+    if (ctx) ctx.adventureGemSummaries = {};
+    replier.reply(buildAdminGemReturnMessage(nickname, id, slot, result));
 }
 
 // 기존 공통 제한을 통과한 명령에서 해당 계정의 원본만 읽고 변경 결과를 원자 게시하는 진입 함수
