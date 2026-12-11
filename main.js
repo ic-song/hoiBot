@@ -74346,7 +74346,8 @@ function splitPackageComposition(input, definitions) {
         var prefix = ch === "," ? readPackageRewardInput(text.substring(start, i)) : null;
         var knownPrefix = prefix && definitions && definitions.items.indexOf(prefix.text) !== -1;
         var optionPrefix = prefix && /\(\+[\d,]+(?:만)?(?:💕|💞|⚔️|👾)+\)\[[^\]]+\](?:\([^)]*\))?$/.test(prefix.text);
-        var comma = ch === "," && !numericComma && (prefix.count !== null || prefix.invalidCount || knownPrefix || optionPrefix);
+        var skillPrefix = prefix && /📙(?:\s*\[[^\]]+\])?(?:\s*[x×].*)?$/.test(prefix.text); // 수량 오류가 있는 스킬북도 한 항목으로 검토
+        var comma = ch === "," && !numericComma && (prefix.count !== null || prefix.invalidCount || knownPrefix || optionPrefix || skillPrefix);
         var line = (ch === "\n" || ch === "\r") && !/^\s*└/.test(text.substring(i + 1));
         if (comma || line) {
             var part = text.substring(start, i).trim();
@@ -74494,11 +74495,14 @@ function resolvePackageRewardInput(input, type, definitions, countOverride, cust
         var point = type === "point" ? parsePackagePositiveCount(text.replace(/^포인트\s*[x×]?\s*/, "")) || count : count;
         return point ? { reward: { type: "point", count: point } } : { error: "숫자를 확인해주세요. 예: 1000 또는 1,000" };
     }
-    var skillName = text.replace(/📙$/, "").trim(), skill = findPetSkillInfoData(skillName);
-    if (skill && isRetiredPetSkill(skill.name)) return { error: "등록할 수 없는 펫스킬북입니다.\n" + formatPetSkillName(skill.name) + "은 폐지된 스킬이에요.\n\n다른 보상으로 수정하거나 \"빼기\"를 입력해주세요." };
-    if ((!type || type === "skill") && skill && normalizePackageLookup(formatPetSkillName(skill.name)) === normalizePackageLookup(text.indexOf("📙") < 0 ? text + "📙" : text)) {
-        if (isRetiredPetSkill(skill.name)) return { error: "등록할 수 없는 펫스킬북입니다.\n" + formatPetSkillName(skill.name) + "은 폐지된 스킬이에요.\n\n다른 보상으로 수정하거나 \"빼기\"를 입력해주세요." };
-        choices.push({ type: "skill", name: skill.name });
+    var skillInput = /^(.+?)(?:\s*📙)?(?:\s*\[([^\]\r\n]+)\])?$/.exec(text);
+    if ((!type || type === "skill") && skillInput) {
+        var skillName = skillInput[1].trim(), skill = findPetSkillInfoData(skillName);
+        if (skill && normalizePackageLookup(skill.name) === normalizePackageLookup(skillName)) {
+            if (isRetiredPetSkill(skill.name)) return { error: "등록할 수 없는 펫스킬북입니다.\n" + formatPetSkillName(skill.name) + "은 폐지된 스킬이에요.\n\n다른 보상으로 수정하거나 \"빼기\"를 입력해주세요." };
+            if (skillInput[2] && skillInput[2].trim() !== skill.grade) return { error: "이 보상을 찾을 수 없어요. 이름과 옵션을 확인해주세요." };
+            choices.push({ type: "skill", name: skill.name });
+        }
     }
     if (!type || type === "item") {
         var exactItem = definitions.items.indexOf(text);
@@ -74639,7 +74643,7 @@ function buildPackageBulkReview(state) {
     return finishPackageBulkInput(state, rewards);
 }
 
-// 검증된 일괄 보상을 합치고 추가 요약과 함께 보상 선택 메뉴로 돌아가는 함수
+// 검증된 일괄 보상을 합치고 지정 스킬북이 있으면 바로 최종 미리보기를 보여주는 함수
 function finishPackageBulkInput(state, rewards) {
     var addedRewards = mergePackageActualRewards([], rewards); // 이번에 들어온 동일 보상만 합산
     state.rewards = mergePackageActualRewards(state.rewards, addedRewards);
@@ -74647,6 +74651,7 @@ function finishPackageBulkInput(state, rewards) {
     state.bulkEditing = false; state.editingBulkRaw = false; state.returnToPreview = false;
     state.resumePreviewInput = false;
     state.step = "REWARD_CHOICE";
+    if (addedRewards.some(function (row) { return row.type === "skill"; })) return openPackageAddPreview(state).message;
     return buildPackageRewardChoiceMessage(state, addedRewards);
 }
 
@@ -75277,7 +75282,7 @@ function isPackageRowPending(row) {
 
 // 개별 등록과 일괄 등록의 원문 입력 화면을 구분하는 함수
 function getPackageBulkPrompt(state) {
-    return "📦 구성품을 붙여넣어주세요.\n이름·옵션과 수량을 함께 입력하면 등록 화면으로 바로 이동해요.\n\n예: 컬렉션창조🐹(+1💞)[창조] x1, 컬렉션창세🐹(+1💞)[창세] x1\n\n이전 / 취소" + (state.bulkRaw ? "\n\n현재 입력: " + state.bulkRaw : "");
+    return "📦 구성품을 붙여넣어주세요.\n이름·옵션과 수량을 함께 입력하면 등록 화면으로 바로 이동해요.\n\n예: 컬렉션창조🐹(+1💞)[창조] x1, 컬렉션창세🐹(+1💞)[창세] x1\n\n지정 펫스킬북도 이름과 수량으로 넣을 수 있어요.\n전설의 몽둥이📙x1, 베란다 확장📙x2\n\n이전 / 취소" + (state.bulkRaw ? "\n\n현재 입력: " + state.bulkRaw : "");
 }
 
 // 보완한 한 항목을 개별 구성 또는 일괄 검토에 연결하는 함수
