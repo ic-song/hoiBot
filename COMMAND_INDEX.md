@@ -6084,6 +6084,11 @@ Status: VERIFIED
 
 Status: VERIFIED
 
+## Related Helpers
+
+- `buildTierStatusMessage`
+- `getTierRankingPoints` / `sortTierRankingUsers`
+
 ## Command Anchors
 
 - Search in `Info.js`: `/티어확인`
@@ -6095,6 +6100,7 @@ Status: VERIFIED
 ## Data Usage
 
 - `data.member[*].rank.tier`
+- `data.member[*].bag` (최고 티어 보유자 정렬용 티켓 점수)
 - `ticketTierData`
 
 ## Save Flow
@@ -6104,6 +6110,18 @@ Status: VERIFIED
 ## Related Commands
 
 - `/티어순위`
+- `/티어가이드`
+
+---
+
+# /티어가이드
+
+Status: VERIFIED
+
+- `Info.js`: `buildTierGuideMessage` · 목차 및 1~4번 상세 조회
+- `TIER_GUIDE_CHAPTERS`, `TIER_GUIDE_BENEFITS`, `ticketTierData`
+- 조회 전용
+- 관련 명령: `/티어`, `/티어적용`, `/티어확인`
 - `/내정보`
 
 ## AI Notes

@@ -284,6 +284,15 @@ var PET_INFO_GUIDE_COPY = [
     "{nickname}\n🐶 펫정보 가이드 · 6/6\n【 🎰 몬스터슬롯·피버 】[ALLSEE]\n━━━━━━━━━━━━\n몬스터슬롯은 일일퀘스트와 별개의 사냥 콘텐츠예요.\n사냥은 /슬롯으로 진행해요.\n\n일반: 하루 기본 5판\n호이패스 프리미엄: 하루 기본 6판\n\n📙 슬롯 추가판 스킬\n한 판만 더📙[A]: 장착 중 하루 기본 +1판\n아 두 판만 더📙[SS]: 장착 중 하루 기본 +2판\n※ 동일 스킬 및 두 스킬 서로 중복 장착 불가\n장착을 바꿔도 오늘 사용한 기본판은 초기화되지 않아요.\n늘어난 기본판도 피버 확률은 1판당 2%예요.\n기본판은 대전권 없이 이용해요.\n가방의 몬스터슬롯대전권🎰 1개로\n추가 사냥 1판을 진행할 수 있어요.\n━━━━━━━━━━━━\n🎰 슬롯: 기본 5판 남음 · 대전권 3개\n지금 기본판 5판과 가방 대전권 3개가 남았어요.\n\n🎰 기본 [2/7] 사용 · 대전권 3개\n프리미엄 6판에 한 판만 더 1판을 더한\n하루 기본 7판 중 2판을 사용한 예시예요.\n장착한 추가판 스킬에 맞는 한도로 표시돼요.\n피버판·대전권판은 기본판 사용 수에 더하지 않아요.\n\n🔥피버 3판 남음\n기본판과 별도로 받은 추가판이 3판 남았어요.\n피버가 없을 때는 피버 표시를 숨겨요.\n━━━━━━━━━━━━\n🔥 피버가 뜨는 조건\n실제로 실행한 기본판·대전권판마다 독립적으로 2%!\n당첨되면 피버 5판을 받아요.\n\n꽝·일반 성공·보스·잭팟 결과와 별도로 추첨해요.\n마지막 기본판과 마지막 대전권판도 동일하게 발동할 수 있어요.\n매력·사냥터·치명타로 발동률이 높아지지 않으며,\n실패가 누적돼도 확률이 오르거나 확정되지 않아요.\n\n피버판의 재발동 확률은 0%예요.\n피버판의 마지막 판에서도 재발동하지 않아요.\n━━━━━━━━━━━━\n사용 순서: 피버 → 기본 → 대전권\n피버판에서는 기본판과 대전권이 줄지 않아요.\n기본판에서는 대전권이 줄지 않아요.\n기본판이 0판이어도 남은 피버로 계속 사냥할 수 있어요.\n\n기본 0판 + 피버 5판 → 5판 더 사냥 가능!\n기본 0판 + 피버 0판 + 대전권 있음 → 대전권으로 사냥\n기본 0판 + 피버 0판 + 대전권 0개 → 오늘 횟수 소진\n\n사냥터를 옮겨도 남은 피버는 유지돼요.\n미사용 피버는 다음 일일 초기화 때 사라져요.\n가방의 미사용 대전권은 다음 날에도 남아요.\n조회·이동·가이드에서는 판수·대전권을 쓰거나 피버를 추첨하지 않아요.\n━━━━━━━━━━━━\n🧪 지정된 테스트 계정은 기본판 무제한으로 표시돼요.\n일반·프리미엄의 하루 횟수와 구분해서 봐주세요.\n━━━━━━━━━━━━\n🎰 사냥: /슬롯\n🗺️ 사냥터: /슬롯사냥터\n📖 전체 규칙: /몬스터슬롯가이드\n🔥 피버 확률 상세: /몬스터슬롯가이드 9\n📚 목차: /펫정보가이드 · 전체: /가이드"
 ];
 var petInfoReplyLock = new java.util.concurrent.locks.ReentrantLock(); // 외형과 본문의 연속 응답 순서 유지
+var TIER_GUIDE_CHAPTERS = [
+	"🏅 티어 가이드\n━━━━━━━━━━━━\n① 승급 방법 · /티어가이드 1\n② 티켓 준비 · /티어가이드 2\n③ 티어 혜택 · /티어가이드 3\n④ 전체 51단계 · /티어가이드 4\n━━━━━━━━━━━━\n🔎 내 승급 준비 /티어\n👥 전체 티어 현황 /티어확인\n원하는 항목의 명령어를 입력해주세요.",
+	"🏅 티어 가이드 ① 승급 방법\n━━━━━━━━━━━━\n① /티어\n현재·목표 티어와 부족한 재료를 확인해요.\n\n② 필요한 재료 준비\n티켓 안내는 /티어가이드 2\n\n③ /티어적용\n준비한 재료로 승급을 진행해요.\n부족한 항목이 있다면 준비한 뒤 다시 시도해요.\n━━━━━━━━━━━━\n💡 티어와 모험가 레벨은 달라요.\n티어·승급은 /티어 · 레벨·성장은 /레벨\n━━━━━━━━━━━━\n📚 목차 /티어가이드\n✨ 티어 혜택 /티어가이드 3",
+	"🎟 티어 가이드 ② 티켓 준비\n━━━━━━━━━━━━\n🔎 먼저 /티어\n다음 티어에 필요한 티켓·재료를 확인해요.\n\n고급 티어 승급티켓이 필요한 단계라면\n/고급티켓조합 수량\n으로 필요한 수량을 조합해요.\n\n💡 티켓 구매비와 다른 조합 재료 비용은\n구분해서 확인해주세요.\n━━━━━━━━━━━━\n⬆️ 승급 실행 /티어적용\n📚 목차 /티어가이드",
+	"✨ 티어 가이드 ③ 티어 혜택\n━━━━━━━━━━━━\n🧭 펫탐험 · 티어별 보너스\n✨ 경험치 · 획득할 때마다 고정 EXP 추가\n🧸 인형뽑기 · 티어 기준 성공확률 상승\n━━━━━━━━━━━━\n🔎 내 티어 /티어\n📚 목차 /티어가이드\n\n📖 혜택 적용 방식 자세히 보기",
+	"📚 티어 가이드 ④ 전체 51단계\n━━━━━━━━━━━━\n🌱 시작 · 1단계 새싹\n🌟 최상위 · 51단계 호월신\n낮은 단계부터 높은 단계 순서예요.\n━━━━━━━━━━━━\n🔎 내 승급 준비 /티어\n👥 티어별 보유 현황 /티어확인\n📚 목차 /티어가이드\n\n📋 전체 51단계 펼쳐보기"
+];
+var TIER_GUIDE_BENEFITS = "🧭 펫탐험\n티어에 따라 보너스가 적용돼요.\n────────────\n✨ 경험치\n경험치를 획득할 때마다 고정 EXP가 추가돼요.\n티어 EXP는 %가 아닌 고정 수치예요.\n────────────\n🧸 인형뽑기\n티어 기준 성공확률에는 기본 확률이 포함돼요.\n확률UP 아이템까지 모두 반영한\n최종 성공확률과는 구분해요.";
+
 var PET_INFO_GUIDE_USAGE = "번호를 확인해주세요.\n사용법: /펫정보가이드 [1~6]\n예: /펫정보가이드 4\n목차: /펫정보가이드";
 const ACCOUNT_SUSPENSION_BLOCKED_PLAIN_MESSAGES = ["ㅈㅈㅈ", "ㅍㅍㅍ", "ㅁㅁㅁ"];
 //테스트데이터
@@ -1488,16 +1497,10 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
 			for (let user in members) {
 				if (!members || !members[user]) continue;
 
-				let regular = members[user].bag["티어 승급티켓🎟"] || 0;
-				let advanced = members[user].bag["고급 티어 승급티켓🎫"] || 0;
-				let total = regular + advanced * 300;
-
-				userPoints[user] = total;
+				userPoints[user] = getTierRankingPoints(members[user]);
 			}
 
-			let sortedUsers = Object.keys(userPoints).sort(function (a, b) {
-				return userPoints[b] - userPoints[a];
-			});
+			let sortedUsers = sortTierRankingUsers(userPoints);
 
 			let rankingMsg1 = ""; // 상위 10위
 			let rankingMsg2 = ""; // 나머지
@@ -1524,47 +1527,15 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
 			replier.reply(resultMsg);
 		}
 
-		if (msg == "/티어확인") {
-			var tierInfo = {};
+		if (msg === "/티어확인") {
+			replier.reply(buildTierStatusMessage(data, guildData, sender));
+			return;
+		}
 
-			for (var user in data.member) {
-				if (!data.member || !data.member[user]) {
-					replier.reply(user + " 정보 내 데이터가 없습니다.");
-					return;
-				}
-				if (!data.member[user].rank || !data.member[user].rank.tier) {
-					replier.reply(user + "님의 정보에 티어데이터가 없습니다.");
-					return;
-				}
-
-				var userTier = data.member[user].rank.tier;
-				if (!tierInfo[userTier]) {
-					tierInfo[userTier] = [];
-				}
-				tierInfo[userTier].push(user);
-			}
-
-			var rankList = "[티어]\n현재 티어 정보:\n";
-			var tierNames = Object.keys(ticketTierData);
-			var tierCount = 0;
-
-			for (var i = tierNames.length - 1; i >= 0; i--) {
-				var tier = tierNames[i];
-				var users = tierInfo[tier] || [];
-				var emoji = ticketTierData[tier].emoji || "";
-
-				tierCount++;
-				rankList += tierCount + ". " + emoji + tier + ": ";
-				rankList += users.length > 0 ? users.join(", ") : "-";
-				rankList += "\n";
-
-				// 10번째 티어 다음 줄에 문구 추가 (단 1회만)
-				if (tierCount === 10) {
-					rankList += allsee;
-				}
-			}
-
-			replier.reply(rankList.trim());
+		if (/^\/티어가이드(?:\s|$)/.test(msg)) {
+			var tierGuideNick = data.member[sender] ? checkRank(data, null, guildData, sender) : sender;
+			replier.reply(buildTierGuideMessage(msg, tierGuideNick));
+			return;
 		}
 
 		if (msg === "/펫상태") {
@@ -3528,6 +3499,102 @@ function addsingle(number) {
 }
 
 // 회원의 저장 티어에 해당하는 최신 이모지를 반환하는 함수
+// 티어순위와 최고 티어 보유자 정렬에 쓰는 티켓 점수를 계산합니다.
+function getTierRankingPoints(member) {
+	var bag = member.bag || {};
+	return (bag["티어 승급티켓🎟"] || 0) + (bag["고급 티어 승급티켓🎫"] || 0) * 300;
+}
+
+// 티어순위의 티켓 점수 내림차순과 기존 동점 순서를 사용합니다.
+function sortTierRankingUsers(userPoints) {
+	return Object.keys(userPoints).sort(function (a, b) {
+		return userPoints[b] - userPoints[a];
+	});
+}
+
+// 기존 티어 마스터의 이름과 이모지를 함께 표시합니다.
+function formatTierStatusName(tier) {
+	return ticketTierData[tier].emoji + tier;
+}
+
+// 티어 현황의 요약 및 전체 보유 명단을 만듭니다.
+function buildTierStatusMessage(data, guildData, sender) {
+	var members = data.member;
+	var tierNames = Object.keys(ticketTierData);
+	var tierUsers = Object.create(null);
+	var userPoints = {};
+	var count = 0;
+	for (var user in members) {
+		var member = members[user];
+		if (!member) return user + " 정보 내 데이터가 없습니다.";
+		if (!member.rank || !Object.prototype.hasOwnProperty.call(ticketTierData, member.rank.tier)) {
+			return user + "님의 정보에 티어데이터가 없습니다.";
+		}
+		var tier = member.rank.tier;
+		if (!tierUsers[tier]) tierUsers[tier] = [];
+		tierUsers[tier].push(user);
+		userPoints[user] = getTierRankingPoints(member);
+		count++;
+	}
+
+	if (!members[sender]) return sender + " 정보 내 데이터가 없습니다.";
+	var myTier = members[sender].rank.tier;
+	var myIndex = tierNames.indexOf(myTier); // 내 티어의 0부터 시작하는 순서
+	var topIndex = tierNames.length - 1;
+	while (!tierUsers[tierNames[topIndex]]) topIndex--;
+	var topTier = tierNames[topIndex];
+	var topUsers = sortTierRankingUsers(userPoints).filter(function (user) {
+		return members[user].rank.tier === topTier;
+	});
+	var total = tierNames.length;
+	var summary = [
+		"[" + checkRank(data, null, guildData, sender) + "] 님",
+		"🏅 호이월드 티어 현황",
+		"━━━━━━━━━━━━",
+		"👥 명단 등록 " + numberWithCommas(count) + "명 · 전체 " + total + "단계",
+		"",
+		"📍 내 티어 · " + formatTierStatusName(myTier) + " (" + (myIndex + 1) + "/" + total + ")",
+		"⬆️ 내 위로 " + (total - myIndex - 1) + "단계",
+		myIndex + 1 === total ? "🌟 최상위 티어 달성" : "🎯 다음 티어 · " + formatTierStatusName(tierNames[myIndex + 1]),
+		"━━━━━━━━━━━━",
+		"🏆 현재 최고 보유 · " + formatTierStatusName(topTier),
+		"└ " + (topIndex + 1) + "/" + total + "단계 · " + topUsers[0],
+		"⬆️ 최고 보유 티어 위로 " + (total - topIndex - 1) + "단계",
+		topIndex + 1 === total ? "🌟 최상위 티어 보유 중" : "🎯 그다음 티어 · " + formatTierStatusName(tierNames[topIndex + 1]),
+		"━━━━━━━━━━━━",
+		"🔎 내 승급 준비 /티어",
+		"📘 티어 안내 /티어가이드",
+		"",
+		"📋 전체 " + total + "단계 · 티어별 명단"
+	];
+	var details = ["📚 전체 티어 · 높은 단계부터", "📍 내 티어 · 🏆 현재 최고 보유 티어", ""];
+	for (var index = total - 1; index >= 0; index--) {
+		var name = tierNames[index];
+		var users = index === topIndex ? topUsers : (tierUsers[name] || []);
+		var marker = (index === myIndex ? "📍 " : "") + (index === topIndex ? "🏆 " : "");
+		details.push(marker + (index + 1) + "단계 · " + formatTierStatusName(name) + " · " + users.length + "명");
+		if (index > topIndex) details.push("↗ 현재 최고 보유 티어보다 " + (index - topIndex) + "단계 위");
+		if (users.length) details.push(users.join(", "));
+		details.push("────────────");
+		if (index > 0) details.push("");
+	}
+	return summary.join("\n") + allsee + "\n" + details.join("\n");
+}
+
+// 선택한 티어 가이드 챕터와 승인된 접기 위치를 적용합니다.
+function buildTierGuideMessage(message, nickname) {
+	var match = /^\/티어가이드\s+([1-4])$/.exec(message);
+	var index = message === "/티어가이드" ? 0 : (match ? Number(match[1]) : -1);
+	if (index < 0) return "🏅 티어 가이드\n1~4 중 원하는 번호를 입력해주세요.\n예: /티어가이드 1\n📚 전체 목차 /티어가이드";
+	var text = "[" + nickname + "] 님\n" + TIER_GUIDE_CHAPTERS[index];
+	if (index === 3) return text + allsee + "\n" + TIER_GUIDE_BENEFITS;
+	if (index !== 4) return text;
+	var names = Object.keys(ticketTierData);
+	var lines = ["📚 전체 티어 · 낮은 단계부터"];
+	for (var i = 0; i < names.length; i++) lines.push((i + 1) + ". " + formatTierStatusName(names[i]));
+	return text + allsee + "\n" + lines.join("\n");
+}
+
 function getTierEmojiForMember(member) {
 	if (!member || !member.rank) return "";
 	var tierName = member.rank.tier === "벚꽃" ? "벛꽃" : member.rank.tier;
