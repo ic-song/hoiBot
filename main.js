@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "2.959"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "2.960"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -3349,6 +3349,14 @@ blockedNicknameTerms: [
     },
     petExplore: { // 펫탐험 설정
         startNoticeWaitMs: 5000, // 기존 출발 5초 전 공지와 동일한 대기 시간
+        previewUrls: {
+            "1": "https://ibb.co/pBkXhJyY?v=2",
+            "2": "https://ibb.co/rKy5GL0M",
+            "3": "https://ibb.co/cSRZVmH4",
+            "4": "https://ibb.co/Jj6K5RcW",
+            "5": "https://ibb.co/tTY3vkD3",
+            "6": "https://ibb.co/Kj9LB32G"
+        },
         rework: { mineCount: 2, commonCount: 1, regionKeys: ["1", "2", "4", "5", "8", "9"], icons: ["⭐️", "🐾", "🗿", "🐓", "💎", "📙"], historyLimit: 5, commonItem: "1억포인트상자🪙(/포인트상자오픈)" },
         boostItemNames: ["탐험확률UP🗻(50%)", "탐험확률UP🗻(40%)", "탐험확률UP🗻(30%)", "탐험확률UP🗻(20%)", "탐험확률UP🗻(10%)"], // 확률UP 아이템 후보(높은 것부터)
         experienceRewards: {
@@ -26683,7 +26691,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     petExploreData = result.petExploreData;
                     saveJsonFile(data, filePath);
                     saveJsonFile(petExploreData, petExplorePath);
-                    replier.reply(result.text);
+                    replyExploreView(replier, result.previewRegionKey, result.text);
                     return;
                 }
 
@@ -26806,7 +26814,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
 
                     if (typeof homeData === "undefined") var homeData = loadJsonFile(homeDataFile);
                     var msgLine = buildExploreBetMessage(data, petData, homeData, guildData, petSkillData, petExploreData, sender, dungeonNo, prevDungeon);
-                    replier.reply(msgLine);
+                    replyExploreView(replier, parts.length === 2 ? dungeonNo : null, msgLine);
                     return;
                 }
 
@@ -61935,6 +61943,23 @@ function getExplorePublicNumber(key) {
     var index = GLOBAL_CONFIG.petExplore.rework.regionKeys.indexOf(String(key));
     return index === -1 ? String(key) : String(index + 1);
 }
+
+// 선택한 정규 탐험지의 링크를 먼저 보내고 기존 응답을 한 번 전송하는 함수
+function replyExploreView(replier, regionKey, body) {
+    var config = GLOBAL_CONFIG.petExplore;
+    if (config.previewUrls && config.rework.regionKeys.indexOf(String(regionKey)) !== -1) {
+        var url = config.previewUrls[getExplorePublicNumber(regionKey)];
+        if (typeof url === "string" && /^https:\/\/ibb\.co\/[A-Za-z0-9]+(?:\?v=2)?$/.test(url)) {
+            try {
+                replier.reply(url);
+            } catch (previewError) {
+                debuggerLog("[펫탐험 전경 전송 실패]");
+            }
+        }
+    }
+    replier.reply(body);
+}
+
 // 사용자 입력의 신규 번호를 보상·전적이 연결된 기존 지역 식별자로 해석하는 함수
 function getExploreRegionKey(number) {
     if (!/^\d+$/.test(String(number))) return null;
@@ -66322,6 +66347,7 @@ function handleAutoExploreFixCommand(petExploreData, data, sender, msg) {
                 ")\n" +
                 ticketGuide +
                 "\n\n자동탐험권🌄(호이패스,초보패스,호이패스 프리미엄) 구독자만 이용가능합니다.",
+            previewRegionKey: n,
             petExploreData: petExploreData,
             data: data
         };
@@ -66329,6 +66355,7 @@ function handleAutoExploreFixCommand(petExploreData, data, sender, msg) {
 
     return {
         text: "✅ 자동탐험 고정 완료!\n내 자동탐험지: " + nameMap[n] + " (탐" + getExplorePublicNumber(n) + ")\n\n*탐험고정은 자동탐험권🌄이 필요하며 호이패스, 초보패스, 호이패스 프리미엄 구독자가 이용할 수 있습니다.",
+        previewRegionKey: n,
         petExploreData: petExploreData,
         data: data
     };
