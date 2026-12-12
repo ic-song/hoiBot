@@ -1257,6 +1257,141 @@ const GLOBAL_CONFIG = {
     },
     monsterSlot: {"basicLimit":5,"premiumLimit":6,"testUser":"호이 남","feverRate":0.02,"feverCount":5,"boxRate":0.01,"receiptLimit":32,"maxSafe":9007199254740991,"weights":[35,30,20,10,5],"pointStep":3,"pointScale":10,"experienceStart":100,"experienceStep":5,"experienceScale":100,"attackPercent":2,"pointMinimum":[1000000,5000000,10000000],"pointMultiplier":[0,1,3,15],"jackpotPoint":2000000000,"experience":[10,50,150,300],"directRates":[0,0,0.01,0.03,0.1],"directCounts":[0,0,1,3,5],"premiumHeader":"👑호이패스 프리미엄👑\n","items":{"box":"득템상자💎(/득템오픈)","miniStone":"미니펫 강화석💫","petStone":"펫 강화석⭐"},"boxProducts":[{"name":"미니펫 강화석💫","label":"미니펫 강화석💫","count":100,"weight":50},{"name":"펫 강화석⭐","label":"펫 강화석⭐","count":300,"weight":25},{"name":"호월신의 가호✨(/호여 숫자)","label":"호월신의 가호✨","count":1000,"weight":20},{"name":"미니펫 강화석💫","label":"미니펫 강화석💫","count":1000,"weight":4},{"name":"다이아💎","label":"다이아💎","count":300,"weight":1}],"regions":[{"name":"🌲 고블린 숲","minimum":0,"monsters":[{"emoji":"👺","name":"고블린 정찰병"},{"emoji":"🍄","name":"독버섯"},{"emoji":"🐗","name":"숲멧돼지"},{"emoji":"🐺","name":"숲늑대"},{"emoji":"👹","name":"고블린왕"}]},{"name":"⛏️ 폐광 동굴","minimum":3000000,"monsters":[{"emoji":"🦇","name":"동굴박쥐"},{"emoji":"🐀","name":"광산쥐"},{"emoji":"🕷️","name":"독거미"},{"emoji":"🪨","name":"바위골렘"},{"emoji":"🧌","name":"광산트롤"}]},{"name":"🌿 늪지 유적","minimum":5000000,"monsters":[{"emoji":"🐸","name":"독개구리"},{"emoji":"🐍","name":"늪뱀"},{"emoji":"🦎","name":"늪도마뱀"},{"emoji":"🐊","name":"늪악어"},{"emoji":"🐲","name":"늪지히드라"}]},{"name":"🏜️ 사막 왕릉","minimum":10000000,"monsters":[{"emoji":"🦂","name":"모래전갈"},{"emoji":"🪲","name":"왕릉풍뎅이"},{"emoji":"🐍","name":"사막코브라"},{"emoji":"🧟","name":"모래미라"},{"emoji":"🗿","name":"사막수호신"}]},{"name":"❄️ 얼어붙은 협곡","minimum":20000000,"monsters":[{"emoji":"🐧","name":"얼음펭귄"},{"emoji":"🦊","name":"설원여우"},{"emoji":"🐺","name":"서리늑대"},{"emoji":"🐻‍❄️","name":"북극곰"},{"emoji":"🦣","name":"빙하매머드"}]},{"name":"🌋 화산 요새","minimum":35000000,"monsters":[{"emoji":"🦎","name":"불도마뱀"},{"emoji":"🐍","name":"용암뱀"},{"emoji":"🔥","name":"화염정령"},{"emoji":"👹","name":"용암오니"},{"emoji":"🐉","name":"화산드래곤"}]},{"name":"🏚️ 망령의 성","minimum":50000000,"monsters":[{"emoji":"💀","name":"해골병사"},{"emoji":"👻","name":"유령"},{"emoji":"🧟","name":"망자기사"},{"emoji":"🧛","name":"뱀파이어"},{"emoji":"☠️","name":"리치왕"}]},{"name":"🌊 심해 신전","minimum":75000000,"monsters":[{"emoji":"🪼","name":"독해파리"},{"emoji":"🦀","name":"심해게"},{"emoji":"🐡","name":"독가시복"},{"emoji":"🦈","name":"심해상어"},{"emoji":"🐙","name":"크라켄"}]},{"name":"☁️ 천공 성채","minimum":100000000,"monsters":[{"emoji":"🦅","name":"절벽독수리"},{"emoji":"🦇","name":"폭풍박쥐"},{"emoji":"🦁","name":"날개사자"},{"emoji":"🦄","name":"천공수호수"},{"emoji":"🐲","name":"폭풍룡"}]},{"name":"🔥 마계 전초기지","minimum":150000000,"monsters":[{"emoji":"👺","name":"마계졸병"},{"emoji":"🐺","name":"지옥늑대"},{"emoji":"🐍","name":"마계독사"},{"emoji":"👹","name":"마계장군"},{"emoji":"😈","name":"마계군주"}]},{"name":"🌀 혼돈의 왕좌","minimum":300000000,"monsters":[{"emoji":"👻","name":"공허망령"},{"emoji":"🕷️","name":"혼돈거미"},{"emoji":"🪨","name":"공허골렘"},{"emoji":"🐉","name":"혼돈룡"},{"emoji":"👾","name":"픽셀마왕"}]},{"name":"⚙️ 태엽 도시","minimum":400000000,"monsters":[{"emoji":"⚙️","name":"태엽병정"},{"emoji":"🤖","name":"철갑로봇"},{"emoji":"🦂","name":"강철전갈"},{"emoji":"🦾","name":"기계기사"},{"emoji":"👑","name":"기계황제"}]},{"name":"🪞 거울 미궁","minimum":500000000,"monsters":[{"emoji":"🦋","name":"수정나비"},{"emoji":"🐈","name":"거울고양이"},{"emoji":"🦚","name":"환영공작"},{"emoji":"🪞","name":"거울분신"},{"emoji":"🎭","name":"천의얼굴"}]},{"name":"🎭 악몽 극장","minimum":1000000000,"monsters":[{"emoji":"🧸","name":"저주인형"},{"emoji":"🕯️","name":"촛불정령"},{"emoji":"🃏","name":"광대인형"},{"emoji":"🎩","name":"악몽마술사"},{"emoji":"🤡","name":"악몽단장"}]},{"name":"🌻 황금 정원","minimum":1500000000,"monsters":[{"emoji":"🌻","name":"황금해바라기"},{"emoji":"🐝","name":"황금벌"},{"emoji":"🦌","name":"황금사슴"},{"emoji":"🌳","name":"황금나무정령"},{"emoji":"🦁","name":"황금사자왕"}]},{"name":"🌙 달의 궁전","minimum":2000000000,"monsters":[{"emoji":"🐇","name":"달토끼"},{"emoji":"🦉","name":"은빛부엉이"},{"emoji":"🦊","name":"달그림자여우"},{"emoji":"🪷","name":"월화정령"},{"emoji":"🌑","name":"월식여왕"}]},{"name":"🌠 별똥별 평원","minimum":3000000000,"monsters":[{"emoji":"🐛","name":"별빛애벌레"},{"emoji":"🦎","name":"운석도마뱀"},{"emoji":"🪨","name":"별조각거인"},{"emoji":"☄️","name":"유성불사조"},{"emoji":"🪐","name":"행성포식자"}]},{"name":"⏳ 시간의 균열","minimum":4000000000,"monsters":[{"emoji":"⌛","name":"모래시계정령"},{"emoji":"🕰️","name":"시계망령"},{"emoji":"🐢","name":"시간거북"},{"emoji":"⚔️","name":"역행기사"},{"emoji":"🐍","name":"영원의뱀"}]},{"name":"⚖️ 신들의 심판장","minimum":5000000000,"monsters":[{"emoji":"🕊️","name":"성광새"},{"emoji":"🪽","name":"심판천사"},{"emoji":"🛡️","name":"신성수호자"},{"emoji":"⚡","name":"천둥거인"},{"emoji":"👑","name":"심판의신"}]}],"guides":["🎰 몬스터 슬롯 가이드\n{nickname}\n━━━━━━━━━━━━\n1. 🎮 명령어·이용 횟수\n2. 🗺️ 사냥터·직접 이동\n3. 🎯 당첨 기준·확률\n4. 🅟 포인트 보상\n5. 📊 경험치·티어 보너스\n6. ✨ 가호 적용·소비\n7. ⚔️ 공격 상세보기\n8. 🎁 드랍템·미니펫 강화석💫\n9. 🔥 피버·추가판\n10. 🎉 잭팟·전체알림\n━━━━━━━━━━━━\n📖 조회: /몬스터슬롯가이드 [번호]\n예시: /몬스터슬롯가이드 6","🎮 명령어·이용 횟수\n{nickname}\n━━━━━━━━━━━━\n사냥: /슬롯\n사냥터 목록: /슬롯사냥터\n직접 이동: /슬롯사냥터 [번호]\n득템상자💎 개봉: /득템오픈\n드랍템·개봉 확률: /몬스터슬롯가이드 8\n가이드 목차: /몬스터슬롯가이드\n\n일반 유저: 하루 기본 5판\n👑호이패스 프리미엄👑: 하루 기본 6판\n🎟️ 별도 대전권 없이 이용해요.\n\n실제로 사냥한 판만 횟수를 사용해요.\n기본판은 다음 일일 초기화 때 다시 이용해요.\n사냥터 조회·이동·가이드는 횟수를 사용하지 않아요.\n🔥 피버로 받은 추가판도 /슬롯으로 이용해요.\n━━━━━━━━━━━━\n📚 목차: /몬스터슬롯가이드","{nickname}\n【🗺️ 사냥터·직접 이동】//ALLSEE\n━━━━━━━━━━━━\n처음에는 🌲 고블린 숲 Lv.1에서 시작해요.\n총 19개 사냥터가 준비되어 있어요.\n\n👾 입장 조건은 내 레이드매력!\n조건을 달성한 사냥터를 직접 선택해요.\n입장 가능한 하위 사냥터도 선택할 수 있어요.\n\n/슬롯사냥터 → 현재 위치·목표·전체 목록\n/슬롯사냥터 10 → Lv.10으로 이동\n\n/슬롯은 선택한 사냥터에서 진행해요.\n더 높은 곳에 갈 수 있으면 이동 방법을 안내해요.\n상위 사냥터로 자동 이동하지 않아요.\n\n매력이 내려가 현재 지역 조건에 미달하면\n사냥 횟수 차감 없이 다른 지역 선택을 안내해요.\n이동에는 기본판·피버·가호가 들지 않아요.\n\n🔺 포인트: ×0.3~×5.7\n🔺 경험치: ×1.00~×1.90\n전체 조건과 몬스터: /슬롯사냥터\n━━━━━━━━━━━━\n📚 목차: /몬스터슬롯가이드","{nickname}\n【🎯 당첨 기준·확률】//ALLSEE\n━━━━━━━━━━━━\n가운데 ▶️ ◀️ 사이 가로 3칸만 판정해요.\n위아래 줄·세로·대각선은 판정하지 않아요.\n\n모두 다름 → 꽝 · 36.3%\n같은 몬스터 정확히 2개 → 일반 성공 · 55.8%\n2개가 떨어져 있어도 인정해요.\n\n⚔️ 일반 보스 토벌 · 7.8875%\n1~4번 중 같은 몬스터 3개 일치!\n예: 🦁 🦁 🦁 · BOSS WIN\n당첨 몬스터 이모지를 그대로 보여줘요.\n\n🎰 잭팟 · 0.0125%\n5번 잭팟 몬스터 3개 일치!\n🎰 🎰 🎰 · JACKPOT\n실제 몬스터 이름은 결과·공격 상세에 남아요.\n5번이 1~2개면 몬스터 이모지를 유지해요.\n정확히 2개는 일반 성공이에요.\n\n보스 토벌과 잭팟은 서로 다른 결과예요.\n추가 전투나 승패 추첨 없이 보상을 받아요.\n━━━━━━━━━━━━\n각 칸은 독립 추첨하며 목록 순서대로\n35%·30%·20%·10%·5% 확률로 나와요.\n\n같은 몬스터 3개 일치 확률\n1번 4.2875% · 2번 2.7%\n3번 0.8% · 4번 0.1%\n5번 잭팟 0.0125%\n\n사냥터·프리미엄·피버판에서도 조합 확률은 같아요.\n잭팟은 평균 8,000판당 1회이며 횟수 보장은 없어요.\n🔥 피버는 별도 기본판당 2%: /몬스터슬롯가이드 9\n━━━━━━━━━━━━\n📚 목차: /몬스터슬롯가이드","{nickname}\n【🅟 포인트 보상】//ALLSEE\n━━━━━━━━━━━━\n서버레이드대전 로직으로 계산한\n공격 데미지의 2%가 기준 포인트예요.\n기준 포인트의 소수점은 버려요.\n\n일반 성공: 기준 ×1\n보스 성공: 기준 ×3\n잭팟: 20억 + 기준 ×15\n\n꽝: 100만\n일반 최소: 500만\n보스 최소: 1,000만\n\n위 금액에 선택 사냥터의 포인트 배율을\n한 번 적용하고 소수점을 버려 지급해요.\n최소 보상도 사냥터 배율 적용 전 금액이에요.\n\n🔺 Lv.1 ×0.3 → 레벨당 +0.3\n🔺 Lv.19 ×5.7\n×0.3은 기준 금액의 30% 지급이에요.\n\n⚔️ 실제 계산: 슬롯 결과의 공격 상세보기\n━━━━━━━━━━━━\n📚 목차: /몬스터슬롯가이드","{nickname}\n【📊 경험치·티어 보너스】//ALLSEE\n━━━━━━━━━━━━\n기본 경험치\n꽝 10 · 일반 50\n보스 150 · 잭팟 300\n\n기본 경험치 + 내 티어의 고정 경험치\n→ 선택 사냥터의 경험치 배율 적용\n→ 소수점 버림 → 가호 적용\n\n티어 보너스는 모든 결과에 한 번 더해져요.\n피버판에도 같은 방식으로 적용돼요.\n포인트 보너스나 퍼센트 가산이 아니에요.\n\n🔺 Lv.1 ×1.00 → 레벨당 +0.05\n🔺 Lv.19 ×1.90\n\n예시) 😈마왕 +106 · 일반 성공 · Lv.9\n(50 + 106) ×1.40 → 218exp\n가호 적용 전 경험치예요.\n\n✨ 가호 안내: /몬스터슬롯가이드 6\n━━━━━━━━━━━━\n📚 목차: /몬스터슬롯가이드","{nickname}\n【✨ 가호 적용·소비】//ALLSEE\n━━━━━━━━━━━━\n충전된 가호가 있으면 경험치 획득 시 자동 적용돼요.\n가방 아이템은 /호여 숫자로 충전할 수 있어요.\n가호는 사냥터 배율까지 계산한 경험치에 적용돼요.\n충분하면 해당 경험치의 3배를 받아요.\n추가 경험치만큼 가호를 사용해요.\n\n예시) 적용 전 경험치 218\n가호 추가 +436 → 최종 654exp\n가호 소비: 436개\n\n보유 가호가 100개라면\n추가 +100 → 최종 318exp\n가호 소비: 100개\n\n✨ 가호 적용 완료 · 경험치 ×3\n✨ 가호 일부 적용\n▫️ 가호 미적용\n\n슬롯 첫 화면에서 실제 적용 상태를 확인해요.\n표시된 획득 경험치는 가호까지 포함한 최종값!\n사용량과 계산은 공격 상세보기에서 확인해요.\n━━━━━━━━━━━━\n📚 목차: /몬스터슬롯가이드","⚔️ 공격 상세보기\n{nickname}\n━━━━━━━━━━━━\n공격은 서버레이드대전과 같은 방식이에요.\n그 공격 결과로 슬롯 포인트를 계산해요.\n\n📖 공격 상세보기에서 확인할 수 있어요.\n• 적용된 공격 데미지\n• 이번 판 강화·치명타 정보\n• 포인트와 경험치 계산\n• 가호 적용량과 남은 가호\n• 모험가 레벨·경험치\n\n🅟 보상 안내: /몬스터슬롯가이드 4\n━━━━━━━━━━━━\n📚 목차: /몬스터슬롯가이드","{nickname}\n【🎁 드랍템·미니펫 강화석💫】//ALLSEE\n━━━━━━━━━━━━\n미니펫 강화석💫\n사냥터 몬스터 목록의 3·4·5번 기준이에요.\n\n같은 몬스터 정확히 2개 일치 후\n3번: 1% 확률로 1개\n4번: 3% 확률로 1개\n5번: 10% 확률로 1개\n\n같은 몬스터 3개 일치 후\n1·2번: 미니펫 강화석💫 없음\n3번: 1개 확정\n4번: 3개 확정\n5번 잭팟 몬스터: 5개 확정\n\n일반 보스 토벌은 당첨 몬스터에 따라 달라요.\n🎰 🎰 🎰 잭팟은 미니펫 강화석💫 5개 확정!\n━━━━━━━━━━━━\n득템상자💎\n실제 사냥 1판마다 별도로 1% 추첨해요.\n기본판·피버판 모두 같고 꽝에서도 나와요.\n보스·잭팟에서도 1%이며 미니펫 강화석💫과 함께 나와요.\n당첨되면 득템상자💎 1개를 가방에 받아요.\n\n📦 /득템오픈 → 상자 1개 개봉\n아래 상품 중 한 종류를 해당 수량만큼 받아요.\n\n미니펫 강화석💫 100개 · 50%\n펫 강화석⭐ 300개 · 25%\n호월신의 가호✨ 1,000개 · 20%\n미니펫 강화석💫 1,000개 · 4%\n다이아💎 300개 · 1%\n\n위 확률은 상자 1개를 열었을 때 기준이에요.\n다섯 상품의 확률 합계는 100%예요.\n100개·1,000개 미니펫 강화석💫은 별개 상품이에요.\n호월신의 가호✨는 가방에 지급돼요.\n사용하려면 /호여 숫자로 충전하세요.\n━━━━━━━━━━━━\n사냥터 배율로 드롭 확률·수량이 늘지 않아요.\n상자 상품 수량에도 사냥터 배율을 곱하지 않아요.\n개봉은 사냥 판수·충전 가호를 사용하지 않아요.\n획득한 아이템만 결과의 🎁 드랍템에 표시해요.\n\n🐾 현재 몬스터 목록: /슬롯사냥터\n📚 목차: /몬스터슬롯가이드","{nickname}\n【🔥 피버·추가판】//ALLSEE\n━━━━━━━━━━━━\n🎯 실제 기본판 1판마다 독립 2%!\n당첨되면 추가 5판을 받아요.\n\n꽝·일반 성공·보스 토벌·잭팟 모두 동일해요.\n슬롯 당첨 결과와 별도로 추첨하므로\n보스·잭팟과 피버가 함께 나올 수도 있어요.\n\n일반·프리미엄 모두 1판당 2%예요.\n사냥터·매력·치명타로 발동률이 오르지 않아요.\n마지막 기본판에서도 동일하게 발동해요.\n실패가 쌓여도 확률이 오르거나 확정되지는 않아요.\n\n기본판을 하루에 모두 사용하면\n일반 5판: 피버 1회 이상 약 9.6079%\n프리미엄 6판: 피버 1회 이상 약 11.4158%\n계산식: 1 − 0.98의 기본판 수 제곱\n━━━━━━━━━━━━\n🔥 피버판에서는 재발동하지 않아요 · 0%\n피버판의 마지막 판도 재발동하지 않아요.\n피버판 자체의 보스·잭팟 확률은 기본판과 같아요.\n\n기본판이 0판이어도 피버가 남으면 사냥 가능!\n피버판이 있으면 피버부터 사용해요.\n피버판을 사용할 때 기본판은 줄지 않아요.\n남은 다른 기본판에서는 다시 발동할 수 있어요.\n\n추가판도 /슬롯으로 사냥해요.\n사냥터를 옮겨도 남은 피버는 유지돼요.\n미사용 피버는 다음 일일 초기화 때 사라져요.\n조회·이동·가이드에서는 피버를 추첨하지 않아요.\n━━━━━━━━━━━━\n📚 목차: /몬스터슬롯가이드","{nickname}\n【🎉 잭팟·전체알림】//ALLSEE\n━━━━━━━━━━━━\n선택한 사냥터의 5번 잭팟 몬스터 3개가\n가운데 가로 줄에 나오면 🎰 🎰 🎰 JACKPOT!\n\n🐲 예시: ☁️ 천공 성채의 폭풍룡\n1~2개 등장 → 🐲 이모지 유지\n3개 일치 → 🎰 🎰 🎰으로 변경\n🍀 JACKPOT! 🐲 폭풍룡 등장!\n몬스터 이름은 결과와 공격 상세에 남아요.\n🎯 잭팟 확률: 0.0125% · 평균 8,000판당 1회\n1~4번 3개 일치인 보스 토벌 7.8875%와 달라요.\n잭팟에 보스 토벌 보상을 중복 지급하지 않아요.\n\n🅟 잭팟 포인트\n(20억 + 기준 포인트 ×15)\n× 선택 사냥터의 포인트 배율\n\n📊 기본 경험치 300\n티어·사냥터 경험치 배율·가호를 적용해요.\n미니펫 강화석💫 5개 확정!\n\n보상 지급 후 당첨자·사냥터·상금이\n전체알림으로 안내돼요.\n일반 보스 토벌에는 전체알림이 없어요.\n\n포인트 계산: /몬스터슬롯가이드 4\n경험치 계산: /몬스터슬롯가이드 5\n━━━━━━━━━━━━\n📚 목차: /몬스터슬롯가이드"]}, // 몬스터 슬롯 사냥터·보상·승인 가이드 원고
 
+    monsterSlotCodex: {
+        fragments: [1, 1, 3, 10, 25], stages: [10, 30, 60, 100], totalScore: 27500, charmReward: 10000,
+        pointBox: "1억포인트상자🪙(/포인트상자오픈)",
+        rewards: [ // 기존·추가 사냥터의 이동 번호순, 포인트상자와 다이아상자의 단계별 수량
+            [[18, 36, 54, 72], [3, 3, 6, 6]], // 1. 🌲 고블린 숲
+            [[18, 36, 54, 72], [3, 3, 6, 6]], // 2. ⛏️ 폐광 동굴
+            [[18, 36, 54, 72], [3, 3, 6, 6]], // 3. 🌿 늪지 유적
+            [[18, 36, 54, 72], [3, 3, 6, 6]], // 4. 🏜️ 사막 왕릉
+            [[18, 36, 54, 72], [3, 3, 6, 6]], // 5. ❄️ 얼어붙은 협곡
+            [[18, 36, 54, 72], [3, 3, 6, 6]], // 6. 🌋 화산 요새
+            [[18, 36, 54, 72], [3, 3, 6, 6]], // 7. 🏚️ 망령의 성
+            [[18, 36, 54, 72], [3, 3, 6, 6]], // 8. 🌊 심해 신전
+            [[18, 36, 54, 73], [3, 3, 6, 6]], // 9. ☁️ 천공 성채
+            [[18, 36, 54, 73], [3, 3, 6, 6]], // 10. 🔥 마계 전초기지
+            [[18, 36, 54, 73], [3, 3, 6, 6]], // 11. 🌀 혼돈의 왕좌
+            [[18, 36, 54, 73], [3, 3, 6, 6]], // 12. ⚙️ 태엽 도시
+            [[18, 36, 54, 73], [3, 3, 6, 6]], // 13. 🪞 거울 미궁
+            [[18, 36, 55, 73], [3, 3, 6, 6]], // 14. 🎭 악몽 극장
+            [[18, 37, 55, 73], [3, 3, 6, 6]], // 15. 🌻 황금 정원
+            [[18, 37, 55, 73], [3, 3, 6, 6]], // 16. 🌙 달의 궁전
+            [[19, 37, 55, 73], [3, 3, 6, 6]], // 17. 🌠 별똥별 평원
+            [[19, 37, 55, 73], [3, 3, 6, 6]], // 18. ⏳ 시간의 균열
+            [[19, 37, 55, 73], [4, 4, 7, 7]], // 19. ⚖️ 신들의 심판장
+            [[18, 36, 54, 72], [3, 3, 6, 6]], // 20. 🍄 포자 골짜기
+            [[18, 36, 54, 72], [3, 3, 6, 6]], // 21. 💎 수정 갱도
+            [[18, 36, 54, 72], [3, 3, 6, 6]], // 22. 🏞️ 메마른 협곡
+            [[18, 36, 54, 72], [3, 3, 6, 6]], // 23. 🏺 황혼 사원
+            [[18, 36, 54, 72], [3, 3, 6, 6]], // 24. 🧊 서리 동굴
+            [[18, 36, 54, 72], [3, 3, 6, 6]], // 25. 🪨 흑요석 성벽
+            [[18, 36, 54, 72], [3, 3, 6, 6]], // 26. 🕯️ 잊힌 수도원
+            [[18, 36, 54, 73], [3, 3, 6, 6]], // 27. 🪸 산호 왕궁
+            [[18, 36, 54, 73], [3, 3, 6, 6]], // 28. 🌩️ 뇌운 요새
+            [[18, 36, 54, 73], [3, 3, 6, 6]], // 29. 🚪 심연 관문
+            [[18, 36, 54, 73], [3, 3, 6, 6]], // 30. 🔩 폐기된 공장
+            [[18, 36, 54, 73], [3, 3, 6, 6]], // 31. 🧩 환영 공방
+            [[18, 36, 55, 73], [3, 3, 6, 6]], // 32. 🌒 뒤틀린 꿈길
+            [[18, 36, 55, 73], [3, 3, 6, 6]], // 33. 🌹 가시 장미궁
+            [[18, 37, 55, 73], [3, 3, 6, 6]], // 34. ✨ 별빛 호수
+            [[18, 37, 55, 73], [3, 3, 6, 6]], // 35. 🌌 은하 나루
+            [[19, 37, 55, 73], [3, 3, 6, 6]], // 36. 💫 운석 분지
+            [[19, 37, 55, 73], [3, 3, 7, 7]], // 37. 🏛️ 운명의 회랑
+            [[18, 36, 55, 73], [3, 3, 6, 6]], // 38. 🫧 유리 정원
+            [[18, 36, 55, 73], [3, 3, 6, 6]], // 39. 🪞 거울 회랑
+            [[18, 36, 55, 73], [3, 3, 6, 6]], // 40. 🌫️ 그림자 골목
+            [[18, 36, 55, 73], [3, 3, 6, 6]], // 41. 🕸️ 저주 무대
+            [[18, 36, 55, 73], [3, 3, 6, 6]], // 42. 🎟️ 가면 거리
+            [[18, 36, 55, 73], [3, 3, 6, 6]], // 43. 🕯️ 잿빛 저택
+            [[18, 36, 55, 73], [3, 3, 6, 6]], // 44. 🥀 검은 온실
+            [[18, 37, 55, 73], [3, 3, 6, 6]], // 45. 🌿 덩굴 미로
+            [[18, 37, 55, 73], [3, 3, 6, 6]], // 46. 🌾 황금 들판
+            [[18, 37, 55, 73], [3, 3, 6, 6]], // 47. ✨ 빛의 성역
+            [[18, 37, 55, 73], [3, 3, 6, 6]], // 48. 🌙 초승달 언덕
+            [[18, 37, 55, 73], [3, 3, 6, 6]], // 49. 🪷 월광 연못
+            [[18, 37, 55, 73], [3, 3, 6, 6]], // 50. 🌉 별빛 다리
+            [[19, 37, 55, 73], [3, 3, 6, 6]], // 51. 🌌 성운 관측소
+            [[19, 37, 55, 73], [3, 3, 6, 6]], // 52. ☄️ 혜성 협곡
+            [[19, 37, 55, 73], [3, 3, 6, 6]], // 53. 🕳️ 시공 동굴
+            [[19, 37, 55, 73], [3, 3, 6, 6]], // 54. 🧭 잊힌 시간탑
+            [[19, 37, 55, 73], [4, 4, 7, 7]], // 55. ⚖️ 심판의 문
+        ],
+        expansion: [ // 이동 번호 20~55의 고정 지역 데이터
+            { id: 20, name: "🍄 포자 골짜기", minimum: 1500000, pointRate: 4500, expRate: 10250,
+                monsters: [{ emoji: "🍄", name: "꼬마포자" }, { emoji: "🐌", name: "이끼달팽이" }, { emoji: "🐸", name: "버섯개구리" }, { emoji: "🌳", name: "균사나무" }, { emoji: "👑", name: "포자여왕" }] },
+            { id: 21, name: "💎 수정 갱도", minimum: 4000000, pointRate: 7500, expRate: 10750,
+                monsters: [{ emoji: "🐜", name: "수정개미" }, { emoji: "🦇", name: "석영박쥐" }, { emoji: "🦂", name: "자수정전갈" }, { emoji: "🪨", name: "수정갑옷골렘" }, { emoji: "💎", name: "보석심장거인" }] },
+            { id: 22, name: "🏞️ 메마른 협곡", minimum: 7500000, pointRate: 10500, expRate: 11250,
+                monsters: [{ emoji: "🦎", name: "자갈도마뱀" }, { emoji: "🐍", name: "먼지살모사" }, { emoji: "🦅", name: "황야독수리" }, { emoji: "🦬", name: "갈라진뿔들소" }, { emoji: "🦴", name: "백골협곡룡" }] },
+            { id: 23, name: "🏺 황혼 사원", minimum: 15000000, pointRate: 13500, expRate: 11750,
+                monsters: [{ emoji: "🪲", name: "황혼쇠똥구리" }, { emoji: "🦉", name: "사원올빼미" }, { emoji: "🏺", name: "깨어난항아리" }, { emoji: "🐈", name: "노을수호묘" }, { emoji: "🌞", name: "황혼의사제" }] },
+            { id: 24, name: "🧊 서리 동굴", minimum: 27500000, pointRate: 16500, expRate: 12250,
+                monsters: [{ emoji: "🪲", name: "얼음딱정벌레" }, { emoji: "🦇", name: "고드름박쥐" }, { emoji: "🦭", name: "빙벽물범" }, { emoji: "🧊", name: "서리심장정령" }, { emoji: "🐻‍❄️", name: "동굴백웅" }] },
+            { id: 25, name: "🪨 흑요석 성벽", minimum: 42500000, pointRate: 19500, expRate: 12750,
+                monsters: [{ emoji: "🐜", name: "재먹는개미" }, { emoji: "🦂", name: "흑요석전갈" }, { emoji: "🪨", name: "균열돌병사" }, { emoji: "🦏", name: "흑갑코뿔소" }, { emoji: "🛡️", name: "성벽파괴자" }] },
+            { id: 26, name: "🕯️ 잊힌 수도원", minimum: 62500000, pointRate: 22500, expRate: 13250,
+                monsters: [{ emoji: "🕯️", name: "떠도는촛불" }, { emoji: "🐀", name: "성당들쥐" }, { emoji: "👻", name: "기도망령" }, { emoji: "🛎️", name: "종지기악령" }, { emoji: "📜", name: "침묵의수도원장" }] },
+            { id: 27, name: "🪸 산호 왕궁", minimum: 87500000, pointRate: 25500, expRate: 13750,
+                monsters: [{ emoji: "🐚", name: "칼날조개" }, { emoji: "🐠", name: "산호비늘어" }, { emoji: "🦑", name: "진주오징어" }, { emoji: "🦞", name: "갑주바닷가재" }, { emoji: "👑", name: "산호여왕" }] },
+            { id: 28, name: "🌩️ 뇌운 요새", minimum: 125000000, pointRate: 28500, expRate: 14250,
+                monsters: [{ emoji: "☁️", name: "먹구름솜뭉치" }, { emoji: "🦆", name: "천둥물오리" }, { emoji: "⚡", name: "번개도깨비" }, { emoji: "🦅", name: "뇌운갈퀴매" }, { emoji: "🐉", name: "폭뢰비룡" }] },
+            { id: 29, name: "🚪 심연 관문", minimum: 225000000, pointRate: 31500, expRate: 14750,
+                monsters: [{ emoji: "🐛", name: "심연구더기" }, { emoji: "🕷️", name: "검은문거미" }, { emoji: "🗝️", name: "열쇠망령" }, { emoji: "🛡️", name: "관문파수꾼" }, { emoji: "👁️", name: "문너머의눈" }] },
+            { id: 30, name: "🔩 폐기된 공장", minimum: 350000000, pointRate: 34500, expRate: 15250,
+                monsters: [{ emoji: "🪛", name: "고철꼬마" }, { emoji: "🐭", name: "톱니생쥐" }, { emoji: "🤖", name: "불량자동인형" }, { emoji: "🦾", name: "폐기장집게팔" }, { emoji: "🏭", name: "용광로폭군" }] },
+            { id: 31, name: "🧩 환영 공방", minimum: 450000000, pointRate: 37500, expRate: 15750,
+                monsters: [{ emoji: "🧵", name: "실타래요정" }, { emoji: "✂️", name: "가위날벌레" }, { emoji: "🪆", name: "속빈목각병" }, { emoji: "🪡", name: "환영재봉사" }, { emoji: "🎨", name: "색을훔친화가" }] },
+            { id: 32, name: "🌒 뒤틀린 꿈길", minimum: 750000000, pointRate: 40500, expRate: 16250,
+                monsters: [{ emoji: "🦋", name: "졸음나방" }, { emoji: "🐑", name: "꿈먹는양" }, { emoji: "🛏️", name: "걸어다니는침대" }, { emoji: "👤", name: "길잃은잠귀신" }, { emoji: "🌀", name: "악몽길잡이" }] },
+            { id: 33, name: "🌹 가시 장미궁", minimum: 1250000000, pointRate: 43500, expRate: 16750,
+                monsters: [{ emoji: "🐞", name: "장미무당벌레" }, { emoji: "🐛", name: "가시애벌레" }, { emoji: "🦔", name: "장미가시고슴도치" }, { emoji: "🗡️", name: "꽃잎검사" }, { emoji: "👸", name: "핏빛장미여왕" }] },
+            { id: 34, name: "✨ 별빛 호수", minimum: 1750000000, pointRate: 46500, expRate: 17250,
+                monsters: [{ emoji: "✨", name: "반짝물방울" }, { emoji: "🐟", name: "은별송사리" }, { emoji: "🐢", name: "별등껍질거북" }, { emoji: "🦢", name: "빛깃백조" }, { emoji: "🐲", name: "호수별용" }] },
+            { id: 35, name: "🌌 은하 나루", minimum: 2500000000, pointRate: 49500, expRate: 17750,
+                monsters: [{ emoji: "🐌", name: "은하달팽이" }, { emoji: "🦀", name: "성운소라게" }, { emoji: "🛶", name: "유령나룻배" }, { emoji: "🧜", name: "별물결인어" }, { emoji: "🐋", name: "은하항로고래" }] },
+            { id: 36, name: "💫 운석 분지", minimum: 3500000000, pointRate: 52500, expRate: 18250,
+                monsters: [{ emoji: "🪲", name: "운철딱정벌레" }, { emoji: "🦔", name: "돌가시고슴도치" }, { emoji: "🦬", name: "충돌지들소" }, { emoji: "🪨", name: "분화구거신" }, { emoji: "🌋", name: "낙성분노룡" }] },
+            { id: 37, name: "🏛️ 운명의 회랑", minimum: 4500000000, pointRate: 55500, expRate: 18750,
+                monsters: [{ emoji: "🕸️", name: "운명의실거미" }, { emoji: "🎲", name: "주사위악동" }, { emoji: "🧶", name: "인연실타래" }, { emoji: "🗡️", name: "단절의검사" }, { emoji: "🔮", name: "운명직조자" }] },
+            { id: 38, name: "🫧 유리 정원", minimum: 600000000, pointRate: 39600, expRate: 16100,
+                monsters: [{ emoji: "🐌", name: "유리껍질달팽이" }, { emoji: "🦗", name: "유리잎메뚜기" }, { emoji: "🌷", name: "수정꽃정령" }, { emoji: "🦌", name: "유리뿔사슴" }, { emoji: "🦢", name: "투명날개백조" }] },
+            { id: 39, name: "🪞 거울 회랑", minimum: 700000000, pointRate: 40200, expRate: 16200,
+                monsters: [{ emoji: "🐁", name: "반짝꼬리쥐" }, { emoji: "🦇", name: "거울날개박쥐" }, { emoji: "🪞", name: "액자망령" }, { emoji: "🛡️", name: "반사갑옷기사" }, { emoji: "👑", name: "거울왕비" }] },
+            { id: 40, name: "🌫️ 그림자 골목", minimum: 800000000, pointRate: 40800, expRate: 16300,
+                monsters: [{ emoji: "🐀", name: "그을음쥐" }, { emoji: "🐈", name: "밤안개고양이" }, { emoji: "👤", name: "벽타는그림자" }, { emoji: "🗡️", name: "골목암살귀" }, { emoji: "🎩", name: "안개모자신사" }] },
+            { id: 41, name: "🕸️ 저주 무대", minimum: 900000000, pointRate: 41400, expRate: 16400,
+                monsters: [{ emoji: "🕷️", name: "막뒤거미" }, { emoji: "🩰", name: "핏빛무도화" }, { emoji: "🎻", name: "울음바이올린" }, { emoji: "🎎", name: "꼭두각시배우" }, { emoji: "🎼", name: "저주의지휘자" }] },
+            { id: 42, name: "🎟️ 가면 거리", minimum: 1100000000, pointRate: 42600, expRate: 16600,
+                monsters: [{ emoji: "🎭", name: "빈얼굴탈" }, { emoji: "🐦", name: "가면까마귀" }, { emoji: "🎪", name: "천막괴물" }, { emoji: "🕺", name: "탈춤망령" }, { emoji: "👑", name: "백면가면왕" }] },
+            { id: 43, name: "🕯️ 잿빛 저택", minimum: 1200000000, pointRate: 43200, expRate: 16700,
+                monsters: [{ emoji: "🐀", name: "잿먼지생쥐" }, { emoji: "🕯️", name: "검댕촛대" }, { emoji: "🪑", name: "움직이는흔들의자" }, { emoji: "🧹", name: "유령집사" }, { emoji: "🏚️", name: "살아있는저택" }] },
+            { id: 44, name: "🥀 검은 온실", minimum: 1300000000, pointRate: 43800, expRate: 16800,
+                monsters: [{ emoji: "🐛", name: "먹빛잎벌레" }, { emoji: "🪰", name: "독꽃파리" }, { emoji: "🌵", name: "검은가시선인장" }, { emoji: "🌺", name: "식인난초" }, { emoji: "🥀", name: "시든꽃의군주" }] },
+            { id: 45, name: "🌿 덩굴 미로", minimum: 1400000000, pointRate: 44400, expRate: 16900,
+                monsters: [{ emoji: "🪲", name: "덩굴잎벌레" }, { emoji: "🐍", name: "줄기비늘뱀" }, { emoji: "🦎", name: "담쟁이도마뱀" }, { emoji: "🌳", name: "휘감는뿌리거인" }, { emoji: "🐉", name: "덩굴미궁룡" }] },
+            { id: 46, name: "🌾 황금 들판", minimum: 1600000000, pointRate: 45600, expRate: 17100,
+                monsters: [{ emoji: "🦗", name: "금빛메뚜기" }, { emoji: "🐭", name: "이삭생쥐" }, { emoji: "🐦", name: "볏짚참새" }, { emoji: "🧑‍🌾", name: "황금허수아비" }, { emoji: "🐂", name: "풍요의황소" }] },
+            { id: 47, name: "✨ 빛의 성역", minimum: 1700000000, pointRate: 46200, expRate: 17200,
+                monsters: [{ emoji: "🪲", name: "빛가루반딧불이" }, { emoji: "🦋", name: "여명나비" }, { emoji: "🕊️", name: "광휘비둘기" }, { emoji: "🛡️", name: "성역빛기사" }, { emoji: "🦌", name: "태양뿔사슴왕" }] },
+            { id: 48, name: "🌙 초승달 언덕", minimum: 1800000000, pointRate: 46800, expRate: 17300,
+                monsters: [{ emoji: "🐁", name: "달돌생쥐" }, { emoji: "🦔", name: "초승가시고슴도치" }, { emoji: "🦉", name: "밤빛소쩍새" }, { emoji: "🐐", name: "달뿔산양" }, { emoji: "🐺", name: "초승달늑대왕" }] },
+            { id: 49, name: "🪷 월광 연못", minimum: 1900000000, pointRate: 47400, expRate: 17400,
+                monsters: [{ emoji: "🐸", name: "달빛청개구리" }, { emoji: "🪷", name: "은연꽃정령" }, { emoji: "🦦", name: "물안개수달" }, { emoji: "🐟", name: "비늘달잉어" }, { emoji: "🐉", name: "만월연못용" }] },
+            { id: 50, name: "🌉 별빛 다리", minimum: 2250000000, pointRate: 48750, expRate: 17625,
+                monsters: [{ emoji: "🕷️", name: "별실거미" }, { emoji: "🦅", name: "빛날개매" }, { emoji: "🛡️", name: "은하교량병" }, { emoji: "🦁", name: "별갈기사자" }, { emoji: "🌉", name: "별다리수호령" }] },
+            { id: 51, name: "🌌 성운 관측소", minimum: 2750000000, pointRate: 50250, expRate: 17875,
+                monsters: [{ emoji: "🦋", name: "성운나방" }, { emoji: "🔭", name: "눈달린망원경" }, { emoji: "🤖", name: "별지도기록관" }, { emoji: "🦉", name: "혜안별부엉이" }, { emoji: "🪐", name: "성운관측자" }] },
+            { id: 52, name: "☄️ 혜성 협곡", minimum: 3250000000, pointRate: 51750, expRate: 18125,
+                monsters: [{ emoji: "🐛", name: "불꼬리유충" }, { emoji: "🦎", name: "혜성비늘도마뱀" }, { emoji: "🦅", name: "유성깃독수리" }, { emoji: "🪨", name: "혜성갑옷거인" }, { emoji: "☄️", name: "꼬리별추격룡" }] },
+            { id: 53, name: "🕳️ 시공 동굴", minimum: 3750000000, pointRate: 53250, expRate: 18375,
+                monsters: [{ emoji: "🐌", name: "순간이동달팽이" }, { emoji: "🦇", name: "틈새박쥐" }, { emoji: "🦎", name: "시차도마뱀" }, { emoji: "👻", name: "분열잔상귀" }, { emoji: "🌀", name: "차원굴착자" }] },
+            { id: 54, name: "🧭 잊힌 시간탑", minimum: 4250000000, pointRate: 54750, expRate: 18625,
+                monsters: [{ emoji: "🕷️", name: "시곗바늘거미" }, { emoji: "🔔", name: "녹슨종정령" }, { emoji: "♟️", name: "멈춘시계병" }, { emoji: "🕰️", name: "망각의시계지기" }, { emoji: "🗝️", name: "마지막초의군주" }] },
+            { id: 55, name: "⚖️ 심판의 문", minimum: 4750000000, pointRate: 56250, expRate: 18875,
+                monsters: [{ emoji: "🕊️", name: "서약비둘기" }, { emoji: "⚖️", name: "저울정령" }, { emoji: "🛡️", name: "백금문지기" }, { emoji: "⚔️", name: "죄를베는기사" }, { emoji: "🪽", name: "최후의집행자" }] },
+        ]
+    },
     monsterSlotRegionViews: { // 실제 이동 번호별 사냥터 전경
         "1": "https://ibb.co/bjzQmDyG",
         "2": "https://ibb.co/B56SpNP2",
@@ -5842,7 +5977,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
             var monsterSlotPets = loadJsonFile(memberPetPath), monsterSlotGuilds = getResponseGuildData(territoryEntryGuildData, territoryEntryTransaction);
             if (!hasAttendedToday(data, sender) && !isAttendanceFreeCommand(msg, sender)) { replier.reply(buildAttendanceRequiredMessage(data, monsterSlotPets, monsterSlotGuilds, sender, true, true)); return; }
             if (monsterSlotRequest.kind !== "guide" && monsterSlotRequest.kind !== "invalid" && (!monsterSlotPets[sender] || !monsterSlotPets[sender].petname)) { createRequesterReplier(replier, checkRank(data, monsterSlotPets, monsterSlotGuilds, sender, true), sender).reply("모험 시작과 펫 생성을 완료한 뒤 참여해주세요."); return; }
-            var monsterSlotHomes = monsterSlotKind === "guide" || monsterSlotKind === "invalid" || monsterSlotKind === "open" ? null : loadJsonFile(homeDataFile);
+            var monsterSlotHomes = monsterSlotKind === "guide" || monsterSlotKind === "invalid" || monsterSlotKind === "open" || monsterSlotKind === "codex" ? null : loadJsonFile(homeDataFile);
             var monsterSlotSkills = monsterSlotHomes ? loadJsonFile(petSkillDataPath) : null;
             data.member[sender] = JSON.parse(JSON.stringify(monsterSlotOriginal)); // 계산·검증 실패는 원래 회원 객체로 복구
             if (monsterSlotSplit && monsterSlotStoredState !== undefined) data.member[sender].monsterSlot = monsterSlotStoredState;
@@ -51365,6 +51500,7 @@ function getPetModeCharmPercent(memberName, data, guildData, mode, excludeHomeBa
     var questState = member ? member.adventureQuest : null;
     var questPercentKey = mode === "castle" ? "castlePercent" : "raidPercent"; // 콘텐츠별 누적 퀘스트 보너스
     percent += questState && questState.totals ? Number(questState.totals[questPercentKey]) || 0 : 0;
+    percent += getMonsterSlotCodexCharmPercent(member);
     return percent;
 }
 
@@ -76533,14 +76669,41 @@ function getMonsterSlotRequest(msg) {
     if (msg === "/득템오픈") return { kind: "open" };
     if (msg === "/득템오픈 새상자") return { kind: "open", startNew: true };
     if (msg === "/슬롯사냥터") return { kind: "regions" };
+    if (msg === "/몬스터슬롯도감") return { kind: "codex", no: 0 };
+    var codexMatch = /^\/몬스터슬롯도감[ \t]+([1-9]\d*)$/.exec(msg);
+    if (codexMatch && codexMatch[0] === msg && Number(codexMatch[1]) <= getMonsterSlotRegionCount()) return { kind: "codex", no: Number(codexMatch[1]) };
     if (msg === "/몬스터슬롯가이드") return { kind: "guide", no: 0 };
     var match = /^\/(슬롯사냥터|몬스터슬롯가이드)[ \t]+(\d+)$/.exec(msg);
     if (match && match[0] === msg) {
-        var no = Number(match[2]), maximum = match[1] === "슬롯사냥터" ? GLOBAL_CONFIG.monsterSlot.regions.length : GLOBAL_CONFIG.monsterSlot.guides.length - 1;
+        var no = Number(match[2]), maximum = match[1] === "슬롯사냥터" ? getMonsterSlotRegionCount() : GLOBAL_CONFIG.monsterSlot.guides.length - 1;
         return { kind: no >= 1 && no <= maximum ? (match[1] === "슬롯사냥터" ? "move" : "guide") : "invalid", command: match[1], no: no };
     }
-    match = /^\/(슬롯|슬롯사냥터|몬스터슬롯가이드|득템오픈)(?:\s|$)/.exec(msg);
+    match = /^\/(슬롯|슬롯사냥터|몬스터슬롯가이드|몬스터슬롯도감|득템오픈)(?:\s|$)/.exec(msg);
     return match ? { kind: "invalid", command: match[1] } : null;
+}
+
+// 기존 사냥터와 신규 사냥터를 합친 이동 번호 범위
+function getMonsterSlotRegionCount() {
+    return GLOBAL_CONFIG.monsterSlot.regions.length + GLOBAL_CONFIG.monsterSlotCodex.expansion.length;
+}
+
+// 고정 이동 번호로 기존 또는 추가 사냥터를 반환하는 함수
+function getMonsterSlotRegion(no) {
+    var legacy = GLOBAL_CONFIG.monsterSlot.regions;
+    return no <= legacy.length ? legacy[no - 1] : GLOBAL_CONFIG.monsterSlotCodex.expansion[no - legacy.length - 1];
+}
+
+// 사냥터 이름에 기존 지역의 레벨만 표시하는 함수
+function formatMonsterSlotRegionName(no) {
+    var region = getMonsterSlotRegion(no);
+    return region.name + (region.id ? "" : " Lv." + no);
+}
+
+// 실제 사냥 보상과 안내에 쓰는 정수 배율을 반환하는 함수
+function getMonsterSlotRateNumerators(no) {
+    var cfg = GLOBAL_CONFIG.monsterSlot, region = getMonsterSlotRegion(no);
+    return region.id ? { point: region.pointRate, exp: region.expRate } :
+        { point: no * cfg.pointStep * 1000, exp: (cfg.experienceStart + (no - 1) * cfg.experienceStep) * 100 };
 }
 
 // 슬롯의 재화·횟수에 쓰는 음이 아닌 안전한 정수를 검증하는 함수
@@ -76561,7 +76724,7 @@ function getMonsterSlotState(member, day) {
     if (saved === undefined) return { version: 1, day: day, region: 1, used: 0, fever: 0, notices: [], receipts: [] };
     if (!saved || saved.version !== 1 || !Array.isArray(saved.notices) || !Array.isArray(saved.receipts)) throw new Error("몬스터 슬롯 상태 원본 확인 필요");
     requireMonsterSlotInteger(saved.day); requireMonsterSlotInteger(saved.region); requireMonsterSlotInteger(saved.used); requireMonsterSlotInteger(saved.fever);
-    if (saved.day > day || saved.region < 1 || saved.region > GLOBAL_CONFIG.monsterSlot.regions.length || saved.receipts.length > GLOBAL_CONFIG.monsterSlot.receiptLimit) throw new Error("몬스터 슬롯 날짜·사냥터 원본 확인 필요");
+    if (saved.day > day || saved.region < 1 || saved.region > getMonsterSlotRegionCount() || saved.receipts.length > GLOBAL_CONFIG.monsterSlot.receiptLimit) throw new Error("몬스터 슬롯 날짜·사냥터 원본 확인 필요");
     for (var i = 0; i < saved.notices.length; i++) if (typeof saved.notices[i] !== "string") throw new Error("몬스터 슬롯 안내 원본 확인 필요");
     for (var j = 0; j < saved.receipts.length; j++) if (typeof saved.receipts[j] !== "string" || !saved.receipts[j]) throw new Error("몬스터 슬롯 처리 기록 확인 필요");
     var state = { version: 1, day: day, region: saved.region, used: saved.day === day ? saved.used : 0, fever: saved.day === day ? saved.fever : 0,
@@ -76621,14 +76784,26 @@ function getMonsterSlotHighestRegion(raid) {
 function getMonsterSlotAccess(petSkillData, user, raid) {
     var names = getEquippedPetSkillNames(petSkillData, user), normal = getMonsterSlotHighestRegion(raid);
     var step = names.indexOf(MONSTER_SLOT_SKILLS.step) !== -1;
-    return { normal: normal, highest: Math.min(GLOBAL_CONFIG.monsterSlot.regions.length, normal + (step ? 1 : 0)), step: step,
+    var legacy = GLOBAL_CONFIG.monsterSlot.regions, highest = 1, next = 0;
+    var limit = step ? Math.max(raid, legacy[Math.min(normal, legacy.length - 1)].minimum) : raid; // 기존 H+1 지역의 입장 기준까지 허용
+    for (var no = 2; no <= getMonsterSlotRegionCount(); no++) {
+        var minimum = getMonsterSlotRegion(no).minimum;
+        if (minimum <= limit && minimum > getMonsterSlotRegion(highest).minimum) highest = no;
+        if (minimum > raid && (!next || minimum < getMonsterSlotRegion(next).minimum)) next = no;
+    }
+    if (step) next = normal + 2 <= legacy.length ? normal + 2 : 0;
+    return { highest: highest, limit: limit, next: next, step: step,
+        nextMinimum: next ? (step ? legacy[normal].minimum : getMonsterSlotRegion(next).minimum) : 0,
         bonus: names.indexOf(MONSTER_SLOT_SKILLS.two) !== -1 ? 2 : names.indexOf(MONSTER_SLOT_SKILLS.one) !== -1 ? 1 : 0 };
 }
 
 // 장착 중인 입장 스킬을 적용한 사냥터별 최소 레이드매력을 반환하는 함수
 function getMonsterSlotEntryMinimum(regionNo, access) {
-    var requiredRegion = access.step ? Math.max(1, regionNo - 1) : regionNo;
-    return GLOBAL_CONFIG.monsterSlot.regions[requiredRegion - 1].minimum;
+    var required = getMonsterSlotRegion(regionNo).minimum;
+    if (!access.step) return required;
+    var legacy = GLOBAL_CONFIG.monsterSlot.regions;
+    for (var i = 1; i < legacy.length; i++) if (required <= legacy[i].minimum) return legacy[i - 1].minimum;
+    return required;
 }
 
 // 장착 성공 시 현재 이용 한도와 추가 입장 지역을 실제 상태로 안내하는 함수
@@ -76672,6 +76847,66 @@ function grantMonsterSlotItem(data, user, item, count) {
     addItem(data, user, item, count);
 }
 
+// 수집률과 별개인 도감 단계 점수로 반올림 전 영구 매력 비율을 계산하는 함수
+function getMonsterSlotCodexCharmPercent(member) {
+    if (!member || member.monsterSlotCodex === undefined) return 0;
+    var totalScore = GLOBAL_CONFIG.monsterSlotCodex.totalScore;
+    var score = requireMonsterSlotInteger(member.monsterSlotCodex.score);
+    if (score > totalScore) throw new Error("몬스터 슬롯 도감 누적 점수 원본 확인 필요");
+    return score * 100 / totalScore;
+}
+
+// 조각 누적량에서 달성한 단계 수를 반환하는 함수
+function getMonsterSlotCodexStage(fragments) {
+    var stages = GLOBAL_CONFIG.monsterSlotCodex.stages;
+    var stage = 0;
+    while (stage < stages.length && fragments >= stages[stage]) stage++;
+    return stage;
+}
+
+// 실제 처치한 몬스터의 조각과 최초 단계 보상을 사냥 결과와 같은 회원 사본에 반영하는 함수
+function applyMonsterSlotCodexHunt(data, user, regionNo, symbol) {
+    var cfg = GLOBAL_CONFIG.monsterSlotCodex, member = data.member[user];
+    var codex = member.monsterSlotCodex;
+    if (!cfg.rewards[regionNo - 1] || !cfg.fragments[symbol]) throw new Error("몬스터 슬롯 도감 지역 또는 몬스터 확인 필요");
+    if (codex === undefined) codex = { fragments: {}, score: 0, complete: 0 };
+    if (!codex || !codex.fragments || typeof codex.fragments !== "object" || Array.isArray(codex.fragments) ||
+            requireMonsterSlotInteger(codex.score) > cfg.totalScore ||
+            requireMonsterSlotInteger(codex.complete) > cfg.rewards.length * cfg.fragments.length) {
+        throw new Error("몬스터 슬롯 도감 원본 확인 필요");
+    }
+    var key = regionNo + ":" + (symbol + 1); // 고정 이동 번호와 지역 내 몬스터 순서
+    var ceiling = cfg.stages[cfg.stages.length - 1];
+    var before = Object.prototype.hasOwnProperty.call(codex.fragments, key) ? requireMonsterSlotInteger(codex.fragments[key]) : 0;
+    if (before > ceiling) throw new Error("몬스터 슬롯 도감 조각 원본 확인 필요");
+    var after = Math.min(ceiling, before + cfg.fragments[symbol]);
+    var initial = getMonsterSlotCodexStage(before), stage = getMonsterSlotCodexStage(after);
+    var scoreChange = (stage ? cfg.stages[stage - 1] : 0) - (initial ? cfg.stages[initial - 1] : 0);
+    var reward = cfg.rewards[regionNo - 1], pointBoxes = 0, diamondBoxes = 0;
+    for (var i = initial; i < stage; i++) {
+        pointBoxes += reward[0][i];
+        diamondBoxes += reward[1][i];
+    }
+    var charmItems = (stage - initial) * cfg.charmReward;
+    if (codex.score + scoreChange > cfg.totalScore || (after === ceiling && before < ceiling && codex.complete >= cfg.rewards.length * cfg.fragments.length)) {
+        throw new Error("몬스터 슬롯 도감 누적 점수 원본 확인 필요");
+    }
+    if (charmItems) {
+        grantMonsterSlotItem(data, user, cfg.pointBox, pointBoxes);
+        grantMonsterSlotItem(data, user, GLOBAL_CONFIG.items.diamondBoxName, diamondBoxes);
+        grantMonsterSlotItem(data, user, GLOBAL_CONFIG.spiritRetirement.raidItem, charmItems);
+        grantMonsterSlotItem(data, user, GLOBAL_CONFIG.spiritRetirement.castleItem, charmItems);
+    }
+    if (after > before) {
+        codex.fragments[key] = after;
+        codex.score += scoreChange;
+        if (after === ceiling) codex.complete++;
+        member.monsterSlotCodex = codex;
+    }
+    return { acquired: after - before, fragments: after, firstStage: initial + 1, stage: stage,
+        scoreChange: scoreChange, score: codex.score, pointBoxes: pointBoxes, diamondBoxes: diamondBoxes, charmItems: charmItems };
+}
+
 // 사냥을 실행하기 전에 피버·기본판·가방 대전권 중 하나를 고르는 함수
 function getMonsterSlotRound(member, user, state, premium, basicBonus) {
     var cfg = GLOBAL_CONFIG.monsterSlot, bag = member.bag;
@@ -76695,8 +76930,9 @@ function applyMonsterSlotHunt(data, user, state, raid, damage, tier, premium, ra
     var scaledBasis = basis * cfg.pointMultiplier[match.grade]; // 사냥터 배율과 최소 보상 적용 전의 조합 보상
     var minimumApplied = (match.grade === 1 || match.grade === 2) && scaledBasis < cfg.pointMinimum[match.grade];
     var beforeScale = match.grade === 3 ? requireMonsterSlotInteger(cfg.jackpotPoint + scaledBasis) : Math.max(cfg.pointMinimum[match.grade], scaledBasis);
-    var point = scaleMonsterSlotInteger(beforeScale, state.region * cfg.pointStep, cfg.pointScale);
-    var expBeforeBooster = scaleMonsterSlotInteger(cfg.experience[match.grade] + tier, cfg.experienceStart + (state.region - 1) * cfg.experienceStep, cfg.experienceScale);
+    var rates = getMonsterSlotRateNumerators(state.region); // 표시와 보상에 공통으로 쓰는 만분율
+    var point = scaleMonsterSlotInteger(beforeScale, rates.point, 10000);
+    var expBeforeBooster = scaleMonsterSlotInteger(cfg.experience[match.grade] + tier, rates.exp, 10000);
     var nextPoint = requireMonsterSlotInteger(member.point + point), drops = [];
     if (match.grade >= 2 && cfg.directCounts[match.symbol] > 0) drops.push({ item: cfg.items.miniStone, label: cfg.items.miniStone, count: cfg.directCounts[match.symbol] });
     else if (match.grade === 1 && cfg.directRates[match.symbol] > 0 && random() < cfg.directRates[match.symbol]) drops.push({ item: cfg.items.miniStone, label: cfg.items.miniStone, count: 1 });
@@ -76712,9 +76948,10 @@ function applyMonsterSlotHunt(data, user, state, raid, damage, tier, premium, ra
     else state.used = requireMonsterSlotInteger(state.used + 1);
     if (feverTriggered) state.fever = requireMonsterSlotInteger(state.fever + cfg.feverCount);
     member.monsterSlot = state;
+    var codexResult = match.grade > 0 ? applyMonsterSlotCodexHunt(data, user, state.region, match.symbol) : null;
     return { changed: true, symbols: symbols, top: top, bottom: bottom, grade: match.grade, symbol: match.symbol, basis: basis,
         point: point, minimumApplied: minimumApplied, experience: experience, expBeforeBooster: expBeforeBooster, tier: tier, damage: damage, raid: raid,
-        drops: drops, feverTriggered: feverTriggered, feverRound: feverRound, state: state, premium: premium, unlimited: round.unlimited,
+        drops: drops, codex: codexResult, feverTriggered: feverTriggered, feverRound: feverRound, state: state, premium: premium, unlimited: round.unlimited,
         remaining: Math.max(0, round.limit - state.used), tickets: round.tickets - (ticketRound ? 1 : 0) };
 }
 
@@ -76736,8 +76973,9 @@ function applyMonsterSlotBox(data, user, random) {
 
 // 사냥터 번호로 표시용 포인트·경험치 배율을 반환하는 함수
 function getMonsterSlotRates(no) {
-    var cfg = GLOBAL_CONFIG.monsterSlot;
-    return { point: (no * cfg.pointStep / cfg.pointScale).toFixed(1), exp: ((cfg.experienceStart + (no - 1) * cfg.experienceStep) / cfg.experienceScale).toFixed(2) };
+    var rates = getMonsterSlotRateNumerators(no); // 사냥 보상을 계산하는 만분율
+    if (no <= GLOBAL_CONFIG.monsterSlot.regions.length) return { point: (rates.point / 10000).toFixed(1), exp: (rates.exp / 10000).toFixed(2) };
+    return { point: String(rates.point / 10000), exp: String(rates.exp / 10000) };
 }
 
 // 프리미엄 자격과 실제 조회자 표시를 포함한 개인 화면 머리를 만드는 함수
@@ -76747,34 +76985,37 @@ function monsterSlotHeader(nickname, premium, title) {
 
 // 선택 사냥터 조건 부족을 사냥 횟수 변화 없이 안내하는 함수
 function buildMonsterSlotLocked(nickname, premium, state, raid, access) {
-    var cfg = GLOBAL_CONFIG.monsterSlot, region = cfg.regions[state.region - 1];
+    var cfg = GLOBAL_CONFIG.monsterSlot;
     var highest = access.highest, minimum = getMonsterSlotEntryMinimum(state.region, access);
-    return (premium ? cfg.premiumHeader : "") + "🎰 몬스터 슬롯 · [" + nickname + "] 님\n━━━━━━━━━━━━\n🔒 " + region.name + " Lv." + state.region + " 입장 조건이 부족해요.\n필요 👾" + numberWithCommas(minimum) + " · 현재 👾" + numberWithCommas(raid) + "\n🧭 " + cfg.regions[highest - 1].name + " Lv." + highest + "까지 입장 가능\n👉 /슬롯사냥터 " + highest;
+    return (premium ? cfg.premiumHeader : "") + "🎰 몬스터 슬롯 · [" + nickname + "] 님\n━━━━━━━━━━━━\n🔒 " + formatMonsterSlotRegionName(state.region) + " 입장 조건이 부족해요.\n필요 👾" + numberWithCommas(minimum) + " · 현재 👾" + numberWithCommas(raid) + "\n🧭 " + formatMonsterSlotRegionName(highest) + "까지 입장 가능\n👉 /슬롯사냥터 " + highest;
 }
 
 // 현재 위치·이동 목표·몬스터를 먼저 표시하고 전체 지역만 접는 함수
 function buildMonsterSlotRegions(nickname, premium, state, raid, access) {
-    var cfg = GLOBAL_CONFIG.monsterSlot, region = cfg.regions[state.region - 1], highest = access.highest, rates = getMonsterSlotRates(state.region);
-    var stepRegion = highest > access.normal ? highest : 0;
-    var text = (premium ? cfg.premiumHeader : "") + "🗺️ 슬롯 사냥터 · [" + nickname + "] 님\n━━━━━━━━━━━━\n📍 " + region.name + " Lv." + state.region + (state.region === stepRegion ? " · 👣 한 걸음 더📙" : "") + "\n🅟×" + rates.point + "🔺 · EXP×" + rates.exp + "🔺\n━━━━━━━━━━━━\n";
-    var highRates = getMonsterSlotRates(highest), highName = cfg.regions[highest - 1].name + " Lv." + highest;
+    var cfg = GLOBAL_CONFIG.monsterSlot, region = getMonsterSlotRegion(state.region), highest = access.highest, rates = getMonsterSlotRates(state.region);
+    var highRegion = getMonsterSlotRegion(highest), stepRegion = highRegion.minimum > raid;
+    var text = (premium ? cfg.premiumHeader : "") + "🗺️ 슬롯 사냥터 · [" + nickname + "] 님\n━━━━━━━━━━━━\n📍 " + formatMonsterSlotRegionName(state.region) + (region.minimum > raid && region.minimum <= access.limit ? " · 👣 한 걸음 더📙" : "") + "\n🅟×" + rates.point + "🔺 · EXP×" + rates.exp + "🔺\n━━━━━━━━━━━━\n";
+    var highRates = getMonsterSlotRates(highest), highName = formatMonsterSlotRegionName(highest);
     var highRateText = "🅟×" + highRates.point + "🔺 · EXP×" + highRates.exp + "🔺\n";
     if (stepRegion) text += "👣 한 걸음 더📙 적용\n✅ " + highName + " 입장 가능\n" + highRateText + "👉 /슬롯사냥터 " + highest + "\n━━━━━━━━━━━━\n";
     else if (access.step) text += "👣 현재 추가로 열리는 사냥터가 없어요.\n━━━━━━━━━━━━\n";
-    else if (highest > state.region) text += "✅ " + highName + " 입장 가능\n" + highRateText + "━━━━━━━━━━━━\n";
-    if (highest < cfg.regions.length) text += "🎯 다음 목표: " + cfg.regions[highest].name + " Lv." + (highest + 1) + "\n👾" + (stepRegion ? " " : "") + numberWithCommas(getMonsterSlotEntryMinimum(highest + 1, access) - raid) + " 더 필요해요." + (stepRegion ? " · 한 걸음 더 적용 기준" : "") + "\n━━━━━━━━━━━━\n";
+    else if (highRegion.minimum > region.minimum) text += "✅ " + highName + " 입장 가능\n" + highRateText + "━━━━━━━━━━━━\n";
+    if (access.next) text += "🎯 다음 목표: " + formatMonsterSlotRegionName(access.next) + "\n👾" + (stepRegion ? " " : "") + numberWithCommas(access.nextMinimum - raid) + " 더 필요해요." + (stepRegion ? " · 한 걸음 더 적용 기준" : "") + "\n━━━━━━━━━━━━\n";
     else text += "모든 사냥터 입장 가능\n━━━━━━━━━━━━\n";
     text += "원하는 번호로 이동: /슬롯사냥터 번호\n예: /슬롯사냥터 " + highest + "\n\n🐾 현재 사냥터 몬스터\n";
     for (var m = 0; m < region.monsters.length; m++) text += (m + 1) + ". " + region.monsters[m].emoji + " " + region.monsters[m].name + (m === region.monsters.length - 1 ? " · 잭팟 몬스터" : "") + "\n";
-    text += state.region <= highest ? "🎰 사냥하기: /슬롯\n" : "🧭 " + highName + "까지 입장 가능\n👉 /슬롯사냥터 " + highest + "\n";
+    text += region.minimum <= access.limit ? "🎰 사냥하기: /슬롯\n" : "🧭 " + highName + "까지 입장 가능\n👉 /슬롯사냥터 " + highest + "\n";
     text += "━━━━━━━━━━━━\n📖 전체 사냥터" + allsee + "\n🗺️ 전체 사냥터\n[" + nickname + "] 님\n━━━━━━━━━━━━\n👾 내 레이드매력: " + numberWithCommas(raid) + "\n📍 현재 · ✅ 입장 가능" + (stepRegion ? " · 👣 스킬로 입장 가능" : "") + " · 🔒 조건 미달\n\n";
-    for (var i = 0; i < cfg.regions.length; i++) {
-        var row = cfg.regions[i], r = getMonsterSlotRates(i + 1), current = state.region === i + 1;
-        var skillEntry = i + 1 === stepRegion;
-        var status = skillEntry ? (current ? "📍👣" : "👣") : current ? (i + 1 <= highest ? "📍" : "📍🔒 현재 선택 · 입장 불가") : i + 1 <= highest ? "✅" : "🔒";
-        text += status + " " + (i + 1) + ". " + row.name + " · 필요 " + (row.minimum ? formatMonsterSlotThreshold(row.minimum) : "없음") + (skillEntry ? "\n   한 걸음 더📙로 입장 가능" : "") + "\n   🅟×" + r.point + "🔺 · EXP×" + r.exp + "🔺\n   🐾 " + row.monsters.map(function (monster) { return monster.emoji; }).join("  ") + "\n────────────\n";
+    var ordered = []; // 성장 순서로 정렬해도 이동 번호는 그대로 표시
+    for (var i = 1; i <= getMonsterSlotRegionCount(); i++) ordered.push(i);
+    ordered.sort(function (a, b) { return getMonsterSlotRegion(a).minimum - getMonsterSlotRegion(b).minimum || a - b; });
+    for (var j = 0; j < ordered.length; j++) {
+        var no = ordered[j], row = getMonsterSlotRegion(no), r = getMonsterSlotRates(no), current = state.region === no;
+        var eligible = row.minimum <= access.limit, skillEntry = eligible && row.minimum > raid;
+        var status = skillEntry ? (current ? "📍👣" : "👣") : current ? (eligible ? "📍" : "📍🔒 현재 선택 · 입장 불가") : eligible ? "✅" : "🔒";
+        text += status + " " + no + ". " + row.name + " · 필요 " + (row.minimum ? formatMonsterSlotThreshold(row.minimum) : "없음") + (skillEntry ? "\n   한 걸음 더📙로 입장 가능" : "") + "\n   🅟×" + r.point + "🔺 · EXP×" + r.exp + "🔺\n   🐾 " + row.monsters.map(function (monster) { return monster.emoji; }).join("  ") + "\n────────────\n";
     }
-    if (stepRegion) text += "👣 한 걸음 더📙 적용 사냥터\n✅ " + highName + "\n" + highRateText + "👉 /슬롯사냥터 " + highest + "\n━━━━━━━━━━━━\n" + (state.region <= highest ? "🎰 사냥: /슬롯\n" : "") + "📚 안내: /몬스터슬롯가이드 2\n";
+    if (stepRegion) text += "👣 한 걸음 더📙 적용 사냥터\n✅ " + highName + "\n" + highRateText + "👉 /슬롯사냥터 " + highest + "\n━━━━━━━━━━━━\n" + (region.minimum <= access.limit ? "🎰 사냥: /슬롯\n" : "") + "📚 안내: /몬스터슬롯가이드 2\n";
     return text.replace(/\n$/, "");
 }
 
@@ -76783,19 +77024,50 @@ function formatMonsterSlotThreshold(value) {
     return value >= 100000000 ? (value / 100000000) + "억" : numberWithCommas(value / 10000) + "만";
 }
 
+// 현재 도감 단계의 별과 다음 조각 목표를 반환하는 함수
+function formatMonsterSlotCodexProgress(stage, count) {
+    var stages = GLOBAL_CONFIG.monsterSlotCodex.stages, stars = "★★★★".slice(0, stage) + "☆☆☆☆".slice(stage);
+    return stars + " " + count + "/" + stages[Math.min(stage, stages.length - 1)] + "개";
+}
+
+// 사냥에서 새로 받은 단계별 아이템과 전체 영구 효과를 출력하는 함수
+function buildMonsterSlotCodexHuntDetail(codex, monster) {
+    var maximum = GLOBAL_CONFIG.monsterSlotCodex.totalScore;
+    var percent = (codex.score * 100 / maximum).toFixed(2);
+    var stages = []; // 같은 사냥으로 처음 달성한 단계 목록
+    for (var stage = codex.firstStage; stage <= codex.stage; stage++) stages.push(stage);
+    return [
+        "✨ 전체 도감 영구 효과",
+        "⚔️ +" + percent + "% · 👾 +" + percent + "%",
+        "이번 증가: 각각 +" + (codex.scoreChange * 100 / maximum).toFixed(2) + "%p",
+        "━━━━━━━━━━",
+        "🎁 이번 단계 보상",
+        monster.emoji + " " + monster.name + " · " + stages.join("·") + "단계",
+        "가방에 지급했어요.",
+        "1억포인트상자🪙 ×" + numberWithCommas(codex.pointBoxes),
+        "(/포인트상자오픈)",
+        "다이아상자💎 ×" + numberWithCommas(codex.diamondBoxes),
+        "(/다이아상자오픈)",
+        "레이드매력👾 ×" + numberWithCommas(codex.charmItems),
+        "(/레이드매력오픈 숫자)",
+        "캐슬매력⚔️ ×" + numberWithCommas(codex.charmItems),
+        "(/캐슬매력오픈 숫자)"
+    ].join("\n");
+}
+
 // 확정된 사냥 결과와 같은 공격·보상·가호 계산을 상세에 표시하는 함수
 function buildMonsterSlotResult(data, user, nickname, result, pet, effectiveUpgrade) {
-    var cfg = GLOBAL_CONFIG.monsterSlot, state = result.state, region = cfg.regions[state.region - 1], rates = getMonsterSlotRates(state.region);
+    var cfg = GLOBAL_CONFIG.monsterSlot, state = result.state, region = getMonsterSlotRegion(state.region), rates = getMonsterSlotRates(state.region);
     var member = data.member[user];
     var petDisplay = (pet.newimg || pet.petimg || "") + String(pet.petname || "").trim(); // 현재 외형이 없으면 기본 외형과 이름을 사용
     var text = result.premium ? cfg.premiumHeader : "";
     if (result.grade === 3) text += "🎰🎉 JACKPOT! 잭팟 당첨! 🎉🎰\n";
-    text += "🎰 몬스터 슬롯\n━━━━━━━━━━━━\n🧭 [" + nickname + "] 님 🌟 Lv." + member.lv + "\n🐾 동행 펫: " + petDisplay + "\n";
+    text += "[" + nickname + "] 의 🎰 몬스터 슬롯\n━━━━━━━━━━\n🧭 모험가 Lv." + member.lv + " · 🐾 " + petDisplay + "\n";
     var highest = result.access.highest;
-    if (highest > state.region) {
-        text += "━━━━━━━━━━━━\n🧭 " + cfg.regions[highest - 1].name + " Lv." + highest + " 입장 가능!\n👉 /슬롯사냥터 " + highest + "\n";
+    if (getMonsterSlotRegion(highest).minimum > region.minimum) {
+        text += "━━━━━━━━━━━━\n🧭 " + formatMonsterSlotRegionName(highest) + " 입장 가능!\n👉 /슬롯사냥터 " + highest + "\n";
     }
-    text += "━━━━━━━━━━━━\n📍 " + region.name + " Lv." + state.region + (state.region > result.access.normal ? " · 👣 한 걸음 더📙" : "") + "\n🅟×" + rates.point + "🔺 · EXP×" + rates.exp + "🔺\n";
+    text += "━━━━━━━━━━━━\n📍 " + formatMonsterSlotRegionName(state.region) + (region.minimum > result.raid ? " · 👣 한 걸음 더📙" : "") + "\n🅟×" + rates.point + "🔺 · EXP×" + rates.exp + "🔺\n";
     if (result.unlimited) text += "🧪 테스트 계정 · 사냥 무제한" + (state.fever ? " · 🔥 피버 " + state.fever + "판 남음" : "");
     else text += state.fever ? "🎮 기본 " + result.remaining + "판 · 🔥 피버 " + state.fever + "판 남음" : "🎮 남은 기본 " + result.remaining + "판";
     text += " · 🎰: " + numberWithCommas(result.tickets) + "개\n";
@@ -76805,9 +77077,19 @@ function buildMonsterSlotResult(data, user, nickname, result, pet, effectiveUpgr
     text += "\n▪️➖️  ➖️  ➖️▪️   ●\n▫️" + display(result.top) + "▫️   ┃\n▶️" + center + "◀️ ━━┛\n▫️" + display(result.bottom) + "▫️\n▪️➖️  ➖️  ➖️▪️\n\n";
     var monster = result.symbol >= 0 ? region.monsters[result.symbol] : null;
     if (result.grade === 0) text += "💨 아쉽게도 꽝!\n";
-    else if (result.grade === 1) text += "🟢 WIN! " + monster.emoji + " " + monster.name + " [2개] 일치!\n⚔️ " + petDisplay + " 함께 사냥에 성공했어요!\n\n";
+    else if (result.grade === 1) text += "🟢 WIN! " + monster.emoji + " " + monster.name + " 2개 일치!\n";
     else if (result.grade === 2) text += "⚔️ ━━ BOSS WIN ━━ ⚔️\n" + monster.emoji + " " + monster.name + " · 보스 토벌 성공!\n";
     else text += "🍀 JACKPOT! " + monster.emoji + " " + monster.name + " 등장!\n";
+    var codex = result.codex;
+    if (codex) {
+        text += "└ 🧩 " + (codex.acquired ? "+" + codex.acquired + "개" : "이미 완성") + " · " + formatMonsterSlotCodexProgress(codex.stage, codex.fragments) + "\n";
+        if (codex.scoreChange) {
+            var completedStages = [];
+            for (var stage = codex.firstStage; stage <= codex.stage; stage++) completedStages.push(stage);
+            var completion = codex.stage === GLOBAL_CONFIG.monsterSlotCodex.stages.length ? " 완성" : " 달성";
+            text += "🎁 " + completedStages.join("·") + "단계" + completion + " 보상 지급!\n";
+        }
+    }
     var exp = result.experience, booster = exp.boosterResult;
     text += "🅟 +" + numberWithCommas(result.point) + " · 📊 +" + numberWithCommas(exp.total) + "exp\n";
     text += booster.usedBooster === 0 ? "▫️ 가호 미적용\n" : booster.usedBooster === booster.requiredBooster ? "✨ 가호 적용 완료 · 경험치 ×3\n" : "✨ 가호 일부 적용\n";
@@ -76816,7 +77098,7 @@ function buildMonsterSlotResult(data, user, nickname, result, pet, effectiveUpgr
         text += "\n🎁 드랍템\n";
         for (var d = 0; d < result.drops.length; d++) { var drop = result.drops[d]; text += drop.label + " +" + numberWithCommas(drop.count) + "개\n"; if (drop.item === cfg.items.box) text += "👉 개봉: /득템오픈\n"; }
     }
-    text += "━━━━━━━━━━━━\n📖 공격 상세보기" + allsee + "\n⚔️ 공격 상세정보\n━━━━━━━━━━━━\n👾 레이드매력: " + numberWithCommas(result.raid) + "\n⭐ 펫강화: " + pet.upgrade + "강\n💥 치명타 " + (result.critical ? "발동" : "미발동") + " · 확률 " + getCritChance(effectiveUpgrade) + "%\n🔺 치명타 데미지: " + getCritMultiplier(effectiveUpgrade).toFixed(2) + "배\n⚔️ 적용 데미지: " + numberWithCommas(result.damage) + "\n\n";
+    text += "━━━━━━━━━━\n📖 /몬스터슬롯도감 " + state.region + "\n📋 공격 상세" + (codex && codex.scoreChange ? "·완료보상 안내" : "") + "\n" + allsee + "\n⚔️ 공격 상세정보\n━━━━━━━━━━━━\n👾 레이드매력: " + numberWithCommas(result.raid) + "\n⭐ 펫강화: " + pet.upgrade + "강\n💥 치명타 " + (result.critical ? "발동" : "미발동") + " · 확률 " + getCritChance(effectiveUpgrade) + "%\n🔺 치명타 데미지: " + getCritMultiplier(effectiveUpgrade).toFixed(2) + "배\n⚔️ 적용 데미지: " + numberWithCommas(result.damage) + "\n\n";
     if (result.grade >= 2) text += "판정: " + (result.grade === 3 ? "잭팟" : "보스 토벌") + " · " + (result.symbol + 1) + "번 " + monster.name + " 3개 일치\n";
     text += "🅟 공격 데미지의 2%: " + numberWithCommas(result.basis) + "\n";
     if (result.grade === 3) text += "잭팟 20억 + 기준 ×15 · 사냥터 ×" + rates.point + "\n";
@@ -76829,13 +77111,15 @@ function buildMonsterSlotResult(data, user, nickname, result, pet, effectiveUpgr
     }
     text += "최종 지급: " + numberWithCommas(result.point) + "\n━━━━━━━━━━━━\n📊 기본 " + cfg.experience[result.grade] + " + " + (data.member[user].rank ? data.member[user].rank.tier : "새싹") + " 티어 " + result.tier + "\n사냥터 ×" + rates.exp + " → " + numberWithCommas(result.expBeforeBooster) + "exp\n✨ 가호 추가 +" + numberWithCommas(booster.extraExperience) + "exp\n가호 소비 " + numberWithCommas(booster.usedBooster) + "개 · 남은 가호 " + numberWithCommas(data.member[user].boostercnt || 0) + "개\n최종 지급: " + numberWithCommas(exp.total) + "exp\n\n";
     var required = getLevelRequiredExperience(member.lv), percent = required > 0 ? member.exp / required * 100 : 0;
-    return text + "🌟 모험가 Lv." + member.lv + "\nEXP " + numberWithCommas(member.exp) + "/" + numberWithCommas(required) + " · " + percent.toFixed(2) + "%";
+    text += "🌟 모험가 Lv." + member.lv + "\nEXP " + numberWithCommas(member.exp) + "/" + numberWithCommas(required) + " · " + percent.toFixed(2) + "%";
+    if (codex && codex.scoreChange) text += "\n\n" + buildMonsterSlotCodexHuntDetail(codex, monster);
+    return text;
 }
 
 // 실제 잭팟 보상과 당첨 몬스터를 전체알림 원고로 만드는 함수
 function buildMonsterSlotJackpotNotice(nickname, result) {
-    var region = GLOBAL_CONFIG.monsterSlot.regions[result.state.region - 1], monster = region.monsters[result.symbol], rates = getMonsterSlotRates(result.state.region);
-    return "[🎰 전체알림] " + monster.name + " 잭팟!\n━━━━━━━━━━━━\n🎰 🎰 🎰\n🍀 JACKPOT! " + monster.emoji + " " + monster.name + " 등장!\n📍 " + region.name + " · Lv" + result.state.region + ". 🅟 포인트 ×" + rates.point + "🔺\n\n🎉 [" + nickname + "] 님이\n" + monster.name + " 잭팟을 터뜨렸습니다!\n\n💰 잭팟 상금: 🅟" + numberWithCommas(result.point) + "\n미니펫 강화석💫: +5개\n━━━━━━━━━━━━";
+    var region = getMonsterSlotRegion(result.state.region), monster = region.monsters[result.symbol], rates = getMonsterSlotRates(result.state.region);
+    return "[🎰 전체알림] " + monster.name + " 잭팟!\n━━━━━━━━━━━━\n🎰 🎰 🎰\n🍀 JACKPOT! " + monster.emoji + " " + monster.name + " 등장!\n📍 " + region.name + (region.id ? " · " : " · Lv" + result.state.region + ". ") + "🅟 포인트 ×" + rates.point + "🔺\n\n🎉 [" + nickname + "] 님이\n" + monster.name + " 잭팟을 터뜨렸습니다!\n\n💰 잭팟 상금: 🅟" + numberWithCommas(result.point) + "\n미니펫 강화석💫: +5개\n━━━━━━━━━━━━";
 }
 
 // 보상이 저장된 뒤 방별로 잭팟을 알리고 실패한 방을 기록하는 함수
@@ -76911,7 +77195,8 @@ function buildMonsterSlotGuideCopy(no, nickname) {
 
 // 잘못된 슬롯 입력에 실행 없이 필요한 사용법만 표시하는 함수
 function buildMonsterSlotUsage(command) {
-    if (command === "슬롯사냥터") return "1~19번 중 원하는 번호를 입력해주세요.\n예: /슬롯사냥터 10";
+    if (command === "슬롯사냥터") return "1~" + getMonsterSlotRegionCount() + "번 중 원하는 번호를 입력해주세요.\n예: /슬롯사냥터 10";
+    if (command === "몬스터슬롯도감") return "👉 /몬스터슬롯도감\n👉 /몬스터슬롯도감 8";
     if (command === "몬스터슬롯가이드") return "1~10번 중 원하는 번호를 입력해주세요.\n예: /몬스터슬롯가이드 6\n📚 목차: /몬스터슬롯가이드";
     if (command === "슬롯") return "사용법: /슬롯\n이전 결과를 건너뛰고 새 판 시작: /슬롯 새판";
     return "사용법: /득템오픈\n이전 결과를 건너뛰고 새 상자 개봉: /득템오픈 새상자";
@@ -76927,12 +77212,87 @@ function appendMonsterSlotRegionView(text, regionNo) {
     return text + "\n━━━━━━━━━━━━\n🖼️ 사냥터 전경\n" + url;
 }
 
+// 실제 보상표와 수집 기록을 도감 전체·지역 조회 화면에 연결하는 함수
+function buildMonsterSlotCodexMessage(member, state, nickname, premium, selected) {
+    var cfg = GLOBAL_CONFIG.monsterSlotCodex, own = member.monsterSlotCodex;
+    var fragments = own ? own.fragments : {}, effect = getMonsterSlotCodexCharmPercent(member).toFixed(2);
+    var head = monsterSlotHeader(nickname, premium, "").trim(), divider = "━━━━━━━━━━";
+    var ceiling = cfg.stages[cfg.stages.length - 1], monsterCount = cfg.fragments.length;
+    var maxPerArea = ceiling * monsterCount, areas = getMonsterSlotRegionCount();
+    var lines = [head], stageCounts = [0, 0, 0, 0, 0], total = 0, point = 0, diamond = 0, maxPoint = 0, maxDiamond = 0;
+    var summaries = [];
+    for (var regionNo = 1; regionNo <= areas; regionNo++) {
+        var row = cfg.rewards[regionNo - 1], area = { fragments: 0, complete: 0, counts: [] };
+        for (var s = 0; s < cfg.stages.length; s++) {
+            maxPoint += row[0][s] * monsterCount;
+            maxDiamond += row[1][s] * monsterCount;
+        }
+        for (var symbol = 1; symbol <= monsterCount; symbol++) {
+            var key = regionNo + ":" + symbol;
+            var amount = Object.prototype.hasOwnProperty.call(fragments, key) ? requireMonsterSlotInteger(fragments[key]) : 0;
+            if (amount > ceiling) throw new Error("몬스터 슬롯 도감 조각 원본 확인 필요");
+            var stage = getMonsterSlotCodexStage(amount);
+            area.counts.push(amount);
+            area.fragments += amount;
+            if (amount === ceiling) area.complete++;
+            stageCounts[stage]++;
+            for (var achieved = 0; achieved < stage; achieved++) {
+                point += row[0][achieved];
+                diamond += row[1][achieved];
+            }
+        }
+        total += area.fragments;
+        summaries.push(area);
+    }
+    if (selected) {
+        var target = getMonsterSlotRegion(selected), details = summaries[selected - 1], reward = cfg.rewards[selected - 1];
+        var rate = details.fragments / maxPerArea, filled = Math.floor(rate * monsterCount);
+        lines.push("📖 " + target.name + " 도감", divider, "🧩 " + "▰▰▰▰▰".slice(0, filled) + "▱▱▱▱▱".slice(filled) + " " +
+            (rate * 100).toFixed(1) + "% · 🏅 완성 " + details.complete + "/" + monsterCount, divider);
+        for (var i = 0; i < monsterCount; i++) {
+            var monster = target.monsters[i], count = details.counts[i], level = getMonsterSlotCodexStage(count);
+            var stars = "★★★★".slice(0, level) + "☆☆☆☆".slice(level);
+            var progress = level === cfg.stages.length ? "✅ 완성" : "🧩" + count + "/" + cfg.stages[level];
+            lines.push(monster.emoji + " " + monster.name, stars + " " + (level ? level + "단계" : "수집 전") + " · " + progress);
+        }
+        lines.push(divider, "★ 달성 단계 · 🧩 현재/다음 목표", "🎰 /슬롯", "🎁 단계·완료보상 안내", allsee,
+            "⭐ 수집 단계", "★ 10개 → ★★ 30개", "★★★ 60개 → ★★★★ 100개 완성", "각 단계 첫 달성마다 보상!", divider,
+            "✨ 전체 도감 영구 효과", "⚔️ +" + effect + "% · 👾 +" + effect + "%", "단계 달성으로 자동 적용되며 사냥터를 옮겨도 유지돼요.", "전체 도감: /몬스터슬롯도감", divider,
+            "🎁 단계별 첫 달성 보상", "몬스터마다 한 번씩 받아요.", "", "단계 → 포인트상자 / 다이아상자");
+        for (var j = 0; j < cfg.stages.length; j++) lines.push("★★★★".slice(0,j+1) + " " + (j+1) + "단계 → " + reward[0][j] + "개 / " + reward[1][j] + "개");
+        lines.push("", "매 단계에 함께 지급", "레이드매력👾 ×10,000", "캐슬매력⚔️ ×10,000", "1종 완성 누적: 각각 40,000개", "",
+            "아이템은 가방에 지급되며 개봉해야 사용돼요.", "/포인트상자오픈 · /다이아상자오픈", "/레이드매력오픈 숫자 · /캐슬매력오픈 숫자",
+            "단계마다 처음 한 번만 받으며 완성 후 반복 지급되지 않아요.");
+        return lines.join("\n");
+    }
+    var awardedStages = stageCounts[1] + stageCounts[2]*2 + stageCounts[3]*3 + stageCounts[4]*4;
+    var itemTotal = cfg.rewards.length * monsterCount * cfg.stages.length * cfg.charmReward;
+    lines.push("📖 몬스터슬롯 도감", divider, "🧩 조각 수집 " + (total * 100 / cfg.totalScore).toFixed(1) + "%", "🏅 도감 완성 " + stageCounts[4] + "/" + (areas * monsterCount) + "종", "",
+        "⭐ 현재 단계별 종수", "★ 1단계 " + stageCounts[1] + " · ★★ 2단계 " + stageCounts[2], "★★★ 3단계 " + stageCounts[3] + " · ★★★★ 4단계 " + stageCounts[4], divider,
+        "✨ 전체 도감 영구 효과", "⚔️ +" + effect + "% · 👾 +" + effect + "%", divider,
+        getMonsterSlotRegion(state.region).name + " 도감", "👉 /몬스터슬롯도감 " + state.region, "📖 사냥터별 수집 현황", allsee,
+        "🎁 전체 완성까지 받는 보상", "1억포인트상자🪙 ×" + numberWithCommas(maxPoint), "└ 모두 개봉하면 총 5조 포인트",
+        "다이아상자💎 ×" + numberWithCommas(maxDiamond), "레이드매력👾 ×" + numberWithCommas(itemTotal), "캐슬매력⚔️ ×" + numberWithCommas(itemTotal), "",
+        "✨ 전체 완성 시 영구 효과", "⚔️ 캐슬 +100% · 👾 레이드 +100%", "",
+        "각 몬스터의 단계별 첫 보상을 합친 총량이에요.", "아이템은 가방에서 개봉하고,", "영구 효과는 단계 달성에 따라 자동 적용돼요.",
+        "사냥터를 옮겨도 도감 기록과 영구 효과는 유지돼요.", divider, "🎒 지금까지 가방에 지급된 도감 보상",
+        "1억포인트상자🪙 ×" + numberWithCommas(point), "다이아상자💎 ×" + numberWithCommas(diamond),
+        "레이드매력👾 ×" + numberWithCommas(awardedStages * cfg.charmReward), "캐슬매력⚔️ ×" + numberWithCommas(awardedStages * cfg.charmReward),
+        "※ 사용한 아이템도 포함한 누적 지급량이에요.", "아이템 확인: /가방", divider);
+    for (var k = 0; k < summaries.length; k++) {
+        lines.push((k + 1) + ". " + getMonsterSlotRegion(k + 1).name + " · " + summaries[k].complete + "/" + monsterCount + "종 · " + summaries[k].fragments + "/" + maxPerArea + "개");
+    }
+    lines.push(divider, "⭐ 수집 단계", "★ 10개 → ★★ 30개", "★★★ 60개 → ★★★★ 100개 완성", "각 단계 첫 달성마다 보상!");
+    return lines.join("\n");
+}
+
 // 이미 로드된 자료로 슬롯 요청을 처리하고 저장할 결과만 반환하는 함수
 function executeMonsterSlotRequest(data, pets, homes, guilds, skills, user, nickname, request, now, eventId) {
     var cfg = GLOBAL_CONFIG.monsterSlot, premium = isHoiPassPremiumActive(data, user);
     if (request.kind === "invalid") return { changed: false, text: monsterSlotHeader(nickname, premium, "") + buildMonsterSlotUsage(request.command) };
     if (request.kind === "guide") return { changed: false, text: (premium ? cfg.premiumHeader : "") + buildMonsterSlotGuideCopy(request.no, nickname) };
     var state = getMonsterSlotState(data.member[user], getVaultRobberyDay(now));
+    if (request.kind === "codex") return { changed: false, text: buildMonsterSlotCodexMessage(data.member[user], state, nickname, premium, request.no) };
     if (eventId && state.receipts.indexOf(eventId) !== -1) return { changed: false, silent: true };
     var raid = request.kind === "open" ? 0 : calculateRaidExp(user, data, pets, homes, skills, false, guilds);
     requireMonsterSlotInteger(raid);
@@ -76940,15 +77300,15 @@ function executeMonsterSlotRequest(data, pets, homes, guilds, skills, user, nick
     var result, text, notice = null, pendingReply = null;
     if (request.kind === "regions") return { changed: false, text: buildMonsterSlotRegions(nickname, premium, state, raid, access) };
     if (request.kind === "move") {
-        var region = cfg.regions[request.no - 1];
-        if (request.no > access.highest) {
+        var region = getMonsterSlotRegion(request.no);
+        if (region.minimum > access.limit) {
             var requiredRaid = getMonsterSlotEntryMinimum(request.no, access);
-            return { changed: false, text: monsterSlotHeader(nickname, premium, "") + "🔒 " + region.name + " Lv." + request.no + " 입장 조건이 부족해요.\n필요 👾" + numberWithCommas(requiredRaid) + " · 👾" + numberWithCommas(requiredRaid - raid) + " 더 필요해요.\n🗺️ /슬롯사냥터" };
+            return { changed: false, text: monsterSlotHeader(nickname, premium, "") + "🔒 " + formatMonsterSlotRegionName(request.no) + " 입장 조건이 부족해요.\n필요 👾" + numberWithCommas(requiredRaid) + " · 👾" + numberWithCommas(requiredRaid - raid) + " 더 필요해요.\n🗺️ /슬롯사냥터" };
         }
         if (state.region === request.no) return { changed: false, text: monsterSlotHeader(nickname, premium, "") + "이미 이곳에 있어요. /슬롯으로 사냥하세요" };
         state.region = request.no;
         var rates = getMonsterSlotRates(state.region);
-        text = monsterSlotHeader(nickname, premium, "") + "━━━━━━━━━━━━\n🧭 Lv." + state.region + " " + region.name + "로 이동했어요.\n" + (state.region > access.normal ? "👣 한 걸음 더📙 적용\n" : "") + "\n🅟×" + rates.point + "🔺 · EXP×" + rates.exp + "🔺\n🎰 사냥하기: /슬롯";
+        text = monsterSlotHeader(nickname, premium, "") + "━━━━━━━━━━━━\n🧭 " + (region.id ? "" : "Lv." + state.region + " ") + region.name + "로 이동했어요.\n" + (region.minimum > raid ? "👣 한 걸음 더📙 적용\n" : "") + "\n🅟×" + rates.point + "🔺 · EXP×" + rates.exp + "🔺\n🎰 사냥하기: /슬롯";
         data.member[user].monsterSlot = state;
     } else if (request.kind === "open") {
         result = applyMonsterSlotBox(data, user, Math.random);
@@ -76958,7 +77318,7 @@ function executeMonsterSlotRequest(data, pets, homes, guilds, skills, user, nick
         state.pendingBoxReply = pendingReply;
         data.member[user].monsterSlot = state;
     } else {
-        if (state.region > access.highest) return { changed: false, text: buildMonsterSlotLocked(nickname, premium, state, raid, access) };
+        if (getMonsterSlotRegion(state.region).minimum > access.limit) return { changed: false, text: buildMonsterSlotLocked(nickname, premium, state, raid, access) };
         var round = getMonsterSlotRound(data.member[user], user, state, premium, access.bonus);
         if (!round.kind) return { changed: false, text: monsterSlotHeader(nickname, premium, "") + "━━━━━━━━━━━━\n오늘의 기본판과 피버를 모두 사용했어요.\n🎰 보유 대전권: 0개\n\n기본판은 다음 게임일에 초기화돼요.\n몬스터슬롯대전권🎰이 있으면\n/슬롯으로 추가 사냥할 수 있어요.\n🗺️ /슬롯사냥터" };
         var effective = calculateEffectivePetUpgradeLevel(user, data, pets), critical = {};

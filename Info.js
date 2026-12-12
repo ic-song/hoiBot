@@ -2451,6 +2451,17 @@ function getMiniPetModeCharm(user, petData) {
 	return primary + support;
 }
 
+// 회원에 저장한 몬스터슬롯 도감 단계 점수를 MAIN과 같은 영구 비율로 계산하는 함수
+function getMonsterSlotCodexCharmPercent(member) {
+	if (!member || member.monsterSlotCodex === undefined) return 0;
+	var totalScore = 27500; // 전체 275종의 마지막 단계 점수 합계
+	var score = member.monsterSlotCodex.score;
+	if (typeof score !== "number" || !isFinite(score) || score < 0 || score > totalScore || Math.floor(score) !== score) {
+		throw new Error("몬스터 슬롯 도감 누적 점수 원본 확인 필요");
+	}
+	return score * 100 / totalScore;
+}
+
 // 정보 화면의 캐슬 기본 매력과 퍼센트 보너스를 계산하는 함수
 function calculateCastleExp(memberName, data, petData, homeData, petSkillData, excludeHomeBadgeCube, guildData, commonCalculation) {
 	var commonInputs = commonCalculation ? commonCalculation.inputs : null;
@@ -2493,6 +2504,7 @@ function calculateCastleExp(memberName, data, petData, homeData, petSkillData, e
 	castleCubePercent += getAdventureStatBonus(data && data.member ? data.member[memberName] : null, 0);
 	var castleQuestState = data && data.member && data.member[memberName] ? data.member[memberName].adventureQuest : null;
 	castleCubePercent += castleQuestState && castleQuestState.totals ? Number(castleQuestState.totals.castlePercent) || 0 : 0;
+	castleCubePercent += getMonsterSlotCodexCharmPercent(data && data.member ? data.member[memberName] : null);
 	var castleResult = applyInfoPercentWithExactFloor(castleTotal, castleCubePercent);
 	if (commonCalculation && !commonInputs) commonCalculation.inputs = { mode: "castle", user: memberName, data: data, petData: petData, homeData: homeData, itemInfo: rawItemInfo, miniPetExp: miniPetExp, homeExp: commonHomeExp };
 	return castleResult;
@@ -2535,6 +2547,7 @@ function calculateRaidExp(memberName, data, petData, homeData, petSkillData, exc
 	raidCubePercent += getAdventureStatBonus(data && data.member ? data.member[memberName] : null, 1);
 	var raidQuestState = data && data.member && data.member[memberName] ? data.member[memberName].adventureQuest : null;
 	raidCubePercent += raidQuestState && raidQuestState.totals ? Number(raidQuestState.totals.raidPercent) || 0 : 0;
+	raidCubePercent += getMonsterSlotCodexCharmPercent(data && data.member ? data.member[memberName] : null);
 	var raidResult = applyInfoPercentWithExactFloor(raidTotal, raidCubePercent);
 	if (commonCalculation && !commonInputs) commonCalculation.inputs = { mode: "raid", user: memberName, data: data, petData: petData, homeData: homeData, itemInfo: rawItemInfo, miniPetExp: miniPetExp, homeExp: commonHomeExp };
 	return raidResult;
