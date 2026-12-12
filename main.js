@@ -3983,6 +3983,15 @@ blockedNicknameTerms: [
             commands: ["/스탯", "/스탯 힘 또는 /스탯 집중 또는 /스탯 교감", "/스탯 힘 1 → 확인 화면에서 1 선택"],
             goals: ["/스탯 확인", "힘·집중·교감 중 한 계열 확인", "힘에 스탯 포인트 1개 투자", "힘 100단계 달성 상태 확인"]
         },
+        gemTutorial: {
+            npcStart: "/보석정보에서 빈 슬롯을 확인하고 /보석오픈 1로 보석을 뽑아보자냥! /보석가방에서 뽑은 보석의 번호를 확인해 빈 슬롯에 장착한 뒤 확정까지 해봐.",
+            npcComplete: "보석을 뽑고 장착까지 마쳤구나! /보석정보에서 장착 위치와 효과를 확인해보라냥.",
+            fullNpcComplete: "보석을 뽑고 기존 장착 상태도 확인했구나! /보석정보에서 위치와 효과를 다시 볼 수 있다냥.",
+            record: "보석을 오픈하고 가방번호·슬롯번호를 확인해 빈 슬롯에 장착했다.",
+            fullRecord: "보석을 오픈하고 가방을 살펴본 뒤 기존 보석 장착 상태를 확인했다.",
+            commands: ["/보석정보 → /보석오픈 1", "/보석가방", "/보석장착 슬롯번호 보석가방번호", "/보석장착확인", "장착 후 효과 확인: /보석정보"],
+            goals: ["/보석정보 확인", "보석 오픈 성공", "/보석가방 확인", "뽑은 보석을 빈 슬롯에 장착 확정", "기존 보석 장착 상태 확인"]
+        },
         petStartReactions: [
             "처음 만난 너를 조심스레 올려다본다. 🐾", "티어 표식을 신기한 듯 바라본다. 🎟️", "작은 선수들을 향해 열심히 응원한다. 🐹", "캐슬대전 이야기에 당당하게 자세를 잡는다. 🏰",
             "시련의탑 설명을 듣고 네 곁에 바짝 붙는다. 🗼", "지도를 찬찬히 살펴보다가, 가고 싶은 곳을 콕 짚는다. 🗺️", "잔뜩 쌓인 먹이를 보고 눈을 반짝인다. 🍼", "펼쳐진 책 옆에서 제법 진지한 표정을 짓는다. 📙",
@@ -18831,6 +18840,8 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     var adventureQuestHomeData = adventureQuestNeedsHome ? initSweetHomeUser(loadJsonFile(homeDataFile), sender) : null;
                     var adventureQuestExploreData = adventureQuestState.currentStage === 6 ? loadJsonFile(petExplorePath) : null;
                     var adventureQuestActivityData = adventureQuestState.currentStage === 14 ? requirePetHomeActivityData(loadJsonFile(petHomeActivityFile)) : null;
+                    var adventureQuestGemSummary = getAdventureQuestGemProgress(data.member[sender]) && (msg === "/모험가퀘스트" || msg === "/퀘스트완료") ?
+                        getAdventureGemSummary(data, sender) : null;
 
                     if (prepareAdventureQuestStage(data, sender, adventureQuestHomeInfo, adventureQuestHomeData)) adventureQuestChanged = true;
 
@@ -18859,7 +18870,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                                 throw adventureQuestStartSaveError;
                             }
                         }
-                        replier.reply(buildAdventureQuestMessage(data, petData, petSkillData, guildData, adventureQuestHomeData, adventureQuestExploreData, adventureQuestActivityData, sender));
+                        replier.reply(buildAdventureQuestMessage(data, petData, petSkillData, guildData, adventureQuestHomeData, adventureQuestExploreData, adventureQuestActivityData, sender, adventureQuestGemSummary));
                         return;
                     }
                     if (msg === "/퀘스트기록") {
@@ -18908,7 +18919,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                             replier.reply("✅ [" + checkRank(data, petData, guildData, sender) + "] 님 튜토리얼 16단계를 모두 완료했어요.\n" + getAdventureQuestNextStageMessage(data, sender));
                             return;
                         }
-                        var adventureQuestCheck = getAdventureQuestCompletionCheck(data, petData, petSkillData, adventureQuestHomeData, adventureQuestExploreData, adventureQuestActivityData, sender);
+                        var adventureQuestCheck = getAdventureQuestCompletionCheck(data, petData, petSkillData, adventureQuestHomeData, adventureQuestExploreData, adventureQuestActivityData, sender, adventureQuestGemSummary);
                         if (!adventureQuestCheck.complete) {
                             if (adventureQuestChanged) saveJsonFile(data, filePath);
                             replier.reply(buildAdventureQuestIncompleteMessage(data, petData, guildData, sender, adventureQuestCheck));
@@ -60916,6 +60927,10 @@ function getAdventureQuestStageConfig(stageNumber) {
         var stat = GLOBAL_CONFIG.adventureQuest.statTutorial;
         return { number: 17, title: "나만의 성장 방향", npcStart: stat.npcStart, npcComplete: stat.npcComplete, record: stat.record };
     }
+    if (index === 17 && GLOBAL_CONFIG.adventureQuest.tutorialMaxStage >= 18) {
+        var gem = GLOBAL_CONFIG.adventureQuest.gemTutorial;
+        return { number: 18, title: "반짝이는 힘의 비밀", npcStart: gem.npcStart, npcComplete: gem.npcComplete, record: gem.record };
+    }
     return index >= 0 && index < stages.length ? stages[index] : null;
 }
 
@@ -61371,6 +61386,33 @@ function recordAdventureQuestStatView(member, action, maxStrengthCheck) {
     return changed;
 }
 
+// 열려 있는 18단계에서만 보석 조회 단계와 대상 개체를 기록하는 함수
+function getAdventureQuestGemProgress(member) {
+    var state = member && member.adventureQuest;
+    return GLOBAL_CONFIG.adventureQuest.tutorialMaxStage >= 18 && state && state.currentStage === 18 &&
+        (!Array.isArray(state.completedStages) || state.completedStages.indexOf(18) === -1) ? state.progress : null;
+}
+
+// 단계 중 실제로 뽑은 보석의 ID와 빈 슬롯 장착 성공을 저장하는 함수
+function recordAdventureQuestGemMutation(progress, result, store) {
+    if (!progress) return;
+    if (result.kind === "draw") {
+        var bagIds = Object.create(null), bag = getAdventureGemBag(store);
+        for (var j = 0; j < bag.length; j++) bagIds[bag[j].id] = true;
+        var drawn = (progress.gemDrawnIds || []).filter(function (id) { return bagIds[id]; });
+        for (var i = 0; i < result.results.length; i++) drawn.push(result.results[i].gem.id);
+        progress.gemDrawnIds = drawn;
+        progress.gemOpened = true;
+    } else if (result.kind === "equip" && progress.gemDrawnIds && progress.gemDrawnIds.indexOf(result.gem.id) !== -1) {
+        progress.gemEquipped = true;
+    }
+}
+
+// 열린 모험가 슬롯 전체에 실제 보석이 있는지 판정하는 함수
+function hasAdventureQuestFullGemSlots(slots, equipped) {
+    return slots > 0 && equipped === slots;
+}
+
 // 현재 단계에서 발생한 행동을 진행 상태에 기록하는 함수
 function recordAdventureQuestAction(data, user, stageNumber, key, amount) {
     var state = getAdventureQuestState(data, user, false);
@@ -61476,7 +61518,7 @@ function prepareAdventureQuestStage(data, user, homeInfo, homeData) {
 }
 
 // 현재 단계의 완료 조건과 남은 목표를 계산하는 함수
-function getAdventureQuestCompletionCheck(data, petData, petSkillData, homeData, petExploreData, petHomeActivityData, user) {
+function getAdventureQuestCompletionCheck(data, petData, petSkillData, homeData, petExploreData, petHomeActivityData, user, gemSummary) {
     var state = getAdventureQuestState(data, user, false);
     if (!state) return { complete: false, remaining: "먼저 /모험가퀘스트를 입력해 주세요." };
     var p = state.progress || {};
@@ -61485,6 +61527,12 @@ function getAdventureQuestCompletionCheck(data, petData, petSkillData, homeData,
         complete: !!p.statViewed && !!p.statDetailViewed && !!(p.strengthInvested || p.maxStrengthChecked),
         maxStrength: !p.strengthInvested && (!!p.maxStrengthChecked || hasAdventureQuestMaxStrength(data.member[user]))
     };
+    if (stage === 18) {
+        var gemSlots = gemSummary ? getAdventureGemSlots(data, user, gemSummary).total : 0;
+        var hasFullGemSlots = gemSummary && hasAdventureQuestFullGemSlots(gemSlots, gemSummary.count);
+        return { complete: !!p.gemInfoViewed && !!p.gemBagViewed && !!p.gemOpened && !!(p.gemEquipped || p.gemFullConfirmed),
+            fullGemSlots: !p.gemEquipped && !!(p.gemFullConfirmed || hasFullGemSlots) };
+    }
     if (stage === 1) return { complete: true, remaining: "" };
     if (stage === 2) return { complete: !!p.tierTicketApplied, remaining: "티어 승급티켓🎟 1개 이상을 보유한 상태에서 /티어적용을 입력해 주세요." };
     if (stage === 3) return { complete: (p.miniBattle || 0) >= GLOBAL_CONFIG.adventureQuest.battleResultGoal, remaining: "미니펫대전 " + Math.max(0, GLOBAL_CONFIG.adventureQuest.battleResultGoal - (p.miniBattle || 0)) + "회가 남았습니다." };
@@ -61538,7 +61586,9 @@ function completeAdventureQuestStage(data, user) {
     state.completedStages.push(stage);
     state.titles.push({ number: stage, title: config.title, obtainedAt: formatDateTime(new Date()) });
     var usedStrengthException = stage === 17 && state.progress.maxStrengthChecked && !state.progress.strengthInvested;
-    var recordText = usedStrengthException ? GLOBAL_CONFIG.adventureQuest.statTutorial.maxRecord : config.record;
+    var usedGemException = stage === 18 && state.progress.gemFullConfirmed && !state.progress.gemEquipped;
+    var recordText = usedStrengthException ? GLOBAL_CONFIG.adventureQuest.statTutorial.maxRecord :
+        usedGemException ? GLOBAL_CONFIG.adventureQuest.gemTutorial.fullRecord : config.record;
     state.records.unshift({ stage: stage, title: config.title, summary: recordText, completedAt: formatDateTime(new Date()) });
     state.totals.castlePercent = Math.round((state.totals.castlePercent + GLOBAL_CONFIG.adventureQuest.castlePercentPerStage) * 1000) / 1000;
     state.totals.raidPercent = Math.round((state.totals.raidPercent + GLOBAL_CONFIG.adventureQuest.raidPercentPerStage) * 1000) / 1000;
@@ -61547,7 +61597,7 @@ function completeAdventureQuestStage(data, user) {
     state.currentStage = stage + 1;
     state.progress = {};
     state.stageStartedAt = formatDateTime(new Date());
-    return { stage: stage, config: config, diamondBoxes: diamondBoxes, levelUps: levelUps, usedStrengthException: usedStrengthException };
+    return { stage: stage, config: config, diamondBoxes: diamondBoxes, levelUps: levelUps, usedStrengthException: usedStrengthException, usedGemException: usedGemException };
 }
 
 // 단계별 목표를 현재 행동 횟수와 완료 상태로 표시하는 함수
@@ -61559,6 +61609,14 @@ function getAdventureQuestGoalLines(state, check, onlyIncomplete) {
         var targets = [[names[0], p.statViewed], [names[1], p.statDetailViewed],
             [names[check.maxStrength ? 3 : 2], p.strengthInvested || p.maxStrengthChecked]];
         return targets.filter(function (target) { return !onlyIncomplete || !target[1]; }).map(function (target) {
+            return (target[1] ? "[✅] " : "[⬜] ") + target[0] + " · " + (target[1] ? "1" : "0") + "/1회";
+        });
+    }
+    if (stage === 18) {
+        var gemNames = GLOBAL_CONFIG.adventureQuest.gemTutorial.goals;
+        var gemTargets = [[gemNames[0], p.gemInfoViewed], [gemNames[1], p.gemOpened], [gemNames[2], p.gemBagViewed],
+            [gemNames[check.fullGemSlots ? 4 : 3], p.gemEquipped || p.gemFullConfirmed]];
+        return gemTargets.filter(function (target) { return !onlyIncomplete || !target[1]; }).map(function (target) {
             return (target[1] ? "[✅] " : "[⬜] ") + target[0] + " · " + (target[1] ? "1" : "0") + "/1회";
         });
     }
@@ -61624,12 +61682,12 @@ function appendAdventureQuestCompletionRewards(lines, diamondBoxes) {
 }
 
 // 현재 모험가 퀘스트 전체 화면을 생성하는 함수
-function buildAdventureQuestMessage(data, petData, petSkillData, guildData, homeData, exploreData, activityData, user) {
+function buildAdventureQuestMessage(data, petData, petSkillData, guildData, homeData, exploreData, activityData, user, gemSummary) {
     var state = getAdventureQuestState(data, user, false);
     var config = state ? getAdventureQuestStageConfig(state.currentStage) : null;
     var rank = checkRank(data, petData, guildData, user);
     if (!config) return "🧭 모험가 퀘스트 · 튜토리얼\n[" + rank + "]님의 진행 중인 퀘스트\n━━━━━━━━━━━━\n✅ 튜토리얼 16단계를 모두 완료했습니다.\n진행도 · 16/100단계 완료 (16.00%)\n" + getAdventureQuestNextStageMessage(data, user) + "\n👉 전체 기록 /퀘스트기록";
-    var check = getAdventureQuestCompletionCheck(data, petData, petSkillData, homeData, exploreData, activityData, user);
+    var check = getAdventureQuestCompletionCheck(data, petData, petSkillData, homeData, exploreData, activityData, user, gemSummary);
     if (config.number === 17) {
         var statLines = ["🧭 모험가 퀘스트 · 튜토리얼", "[" + rank + "]의 진행 중인 퀘스트", "━━━━━━━━━━━━", "📍 호월킹덤 광장", "",
             "【17단계 · NPC 호식이😺】", "📜 " + config.title, ""];
@@ -61644,6 +61702,18 @@ function buildAdventureQuestMessage(data, petData, petSkillData, guildData, home
         appendAdventureQuestStatStageCommands(statLines, state.progress, check.maxStrength, check.maxStrength);
         appendAdventureQuestCompletionRewards(statLines, config.number * 5);
         return statLines.join("\n");
+    }
+    if (config.number === 18) {
+        var gemLines = ["🧭 모험가 퀘스트 · 튜토리얼", "[" + rank + "]의 진행 중인 퀘스트", "━━━━━━━━━━━━", "📍 호월킹덤 광장", "",
+            "【18단계 · NPC 호식이😺】", "📜 " + config.title, ""];
+        if (!check.fullGemSlots) gemLines.push("“" + config.npcStart + "”", "");
+        gemLines.push("나의 펫 [" + getAdventureQuestPetLabel(petData, user) + "]", "반짝이는 보석 그림을 들여다본다. 💎", "━━━━━━━━━━━━", "🎯 퀘스트 목표");
+        gemLines = gemLines.concat(getAdventureQuestGoalLines(state, check), [""]);
+        if (!check.fullGemSlots) gemLines.push("🪎 모험가 보석뽑기 1개 · 열린 빈 슬롯 필요", "📌 장착 시 귀속 · 기존 보석이 있는 칸은 교체 주의");
+        gemLines.push("━━━━━━━━━━━━");
+        appendAdventureQuestGemStageCommands(gemLines, state.progress, check.fullGemSlots, false);
+        appendAdventureQuestCompletionRewards(gemLines, config.number * 5);
+        return gemLines.join("\n");
     }
     var lines = ["🧭 모험가 퀘스트 · 튜토리얼", "[" + rank + "]님의 진행 중인 퀘스트", "━━━━━━━━━━━━", "📍 호월킹덤 광장", "", "【" + config.number + "단계 · NPC 호식이😺】", "📜 " + config.title, "", "“" + config.npcStart + "”", "", "나의 펫 [" + getAdventureQuestPetLabel(petData, user) + "]", GLOBAL_CONFIG.adventureQuest.petStartReactions[config.number - 1], "━━━━━━━━━━━━"];
     lines = lines.concat(getAdventureQuestPreparationLines(state));
@@ -61667,6 +61737,20 @@ function appendAdventureQuestStatStageCommands(lines, progress, maxStrength, onl
     lines.push("👉 목표 달성 후 /퀘스트완료");
 }
 
+// 보석 튜토리얼의 일반 장착과 장착 상태 확인에 맞는 명령을 표시하는 함수
+function appendAdventureQuestGemStageCommands(lines, progress, fullGemSlots, onlyIncomplete) {
+    var commands = GLOBAL_CONFIG.adventureQuest.gemTutorial.commands;
+    if (!onlyIncomplete && !fullGemSlots) {
+        for (var i = 0; i < commands.length; i++) lines.push("👉 " + commands[i]);
+    } else {
+        if (!progress.gemInfoViewed || fullGemSlots && !progress.gemFullConfirmed && !progress.gemEquipped) lines.push("👉 /보석정보");
+        if (!progress.gemOpened) lines.push("👉 /보석오픈 1");
+        if (!progress.gemBagViewed) lines.push("👉 /보석가방");
+        if (!fullGemSlots && !progress.gemEquipped) lines.push("👉 빈 슬롯 선택: " + commands[2] + " → " + commands[3]);
+    }
+    lines.push("👉 목표 달성 후 /퀘스트완료");
+}
+
 // 미완료 목표와 다음 실행 명령만 실패 화면에 표시하는 함수
 function buildAdventureQuestIncompleteMessage(data, petData, guildData, user, check) {
     var state = getAdventureQuestState(data, user, false);
@@ -61677,6 +61761,10 @@ function buildAdventureQuestIncompleteMessage(data, petData, guildData, user, ch
     lines.push("━━━━━━━━━━━━");
     if (state.currentStage === 17) {
         appendAdventureQuestStatStageCommands(lines, state.progress, check.maxStrength, true);
+        return lines.join("\n");
+    }
+    if (state.currentStage === 18) {
+        appendAdventureQuestGemStageCommands(lines, state.progress, check.fullGemSlots, true);
         return lines.join("\n");
     }
     var commands = config.commands.split(" → ");
@@ -61697,6 +61785,14 @@ function buildAdventureQuestCompleteMessage(data, petData, guildData, user, resu
             "나의 펫 [" + getAdventureQuestPetLabel(petData, user) + "]", "함께 성장할 날을 기대하며 네 곁에 다가온다. 🐾", "━━━━━━━━━━━━", "👉 다음 단계 확인 /모험가퀘스트"];
         appendAdventureQuestCompletionRewards(statCompleteLines, result.diamondBoxes);
         return statCompleteLines.join("\n");
+    }
+    if (result.stage === 18) {
+        var gemCopy = GLOBAL_CONFIG.adventureQuest.gemTutorial;
+        var gemCompleteLines = ["✅ [" + checkRank(data, petData, guildData, user) + "] 님 18단계 퀘스트 완료!", "━━━━━━━━━━━━", "【18단계 · NPC 호식이😺】",
+            "📜 " + result.config.title, "", "“" + (result.usedGemException ? gemCopy.fullNpcComplete : gemCopy.npcComplete) + "”", "",
+            "나의 펫 [" + getAdventureQuestPetLabel(petData, user) + "]", "보석과 네 얼굴을 번갈아 바라본다. 💎", "━━━━━━━━━━━━", "👉 다음 단계 확인 /모험가퀘스트"];
+        appendAdventureQuestCompletionRewards(gemCompleteLines, result.diamondBoxes);
+        return gemCompleteLines.join("\n");
     }
     var lines = ["✅ [" + checkRank(data, petData, guildData, user) + "] 님 " + result.stage + "단계 퀘스트 완료!", "━━━━━━━━━━━━", "【" + result.stage + "단계 · NPC 호식이😺】", "📜 " + result.config.title, "", "“" + result.config.npcComplete + "”", "", "나의 펫 [" + getAdventureQuestPetLabel(petData, user) + "]", GLOBAL_CONFIG.adventureQuest.petCompleteReactions[result.stage - 1], "━━━━━━━━━━━━"];
     if (autoCompletedStage9) lines.push("🏠 최대 평수 보유로 자동 완료했어요.");
@@ -74656,13 +74752,17 @@ function buildAdventureGemPity(pity) {
 // 에메랄드 두 줄을 나누지 않고 기존 전송 한도 안에서 화면 블록을 이어 보내는 함수
 function replyAdventureGemBlocks(replier, blocks) {
     if (blocks.some(function (block) { return typeof block === "object" && block.slotRows; })) { replyAdventureGemSlotStream(replier, blocks); return; }
-    var text = "", limit = GLOBAL_CONFIG.adventureGem.messageLimit;
+    var text = "", limit = GLOBAL_CONFIG.adventureGem.messageLimit, failed = false;
     for (var i = 0; i < blocks.length; i++) {
         var next = String(blocks[i]);
-        if (text && text.length + next.length + 1 > limit) { replier.reply(text); text = ""; }
+        if (text && text.length + next.length + 1 > limit) {
+            if (replier.reply(text) === false) failed = true;
+            text = "";
+        }
         text += (text ? "\n" : "") + next;
     }
-    if (text) replier.reply(text);
+    if (text && replier.reply(text) === false) failed = true;
+    return !failed;
 }
 
 // 개봉 결과와 디버깅 확률표를 한 응답으로 보내고 다른 결과의 전송 정책은 유지하는 함수
@@ -75726,10 +75826,37 @@ function runAdventureGemEntry(data, petData, guildData, user, action, request, r
     var accountPath = getAdventureGemReadPath(owner, member.adventureGemInitialized);
     var store = accountPath ? requireAdventureGemState(loadJsonFile(accountPath), owner) : createAdventureGemState(owner);
     var nickname = checkRank(data, petData, guildData, user), key = getAdventureGemSessionKey(owner, user), pending = userState[key], now = Date.now();
+    var questGemProgress = getAdventureQuestGemProgress(member);
     var expired = pending && now > pending.expiresAt;
     if (expired) { delete userState[key]; pending = null; }
-    if (action.kind === "bag") { replyAdventureGemBlocks(replier, buildAdventureGemBagBlocks(data, user, store, nickname)); return; }
-    if (action.kind === "info") { replyAdventureGemBlocks(replier, buildAdventureGemInfoBlocks(data, user, store, nickname)); return; }
+    if (action.kind === "bag") {
+        var bagReplied = replyAdventureGemBlocks(replier, buildAdventureGemBagBlocks(data, user, store, nickname));
+        if (questGemProgress && !questGemProgress.gemBagViewed && bagReplied !== false) {
+            questGemProgress.gemBagViewed = true;
+            saveJsonFile(data, filePath);
+        }
+        return;
+    }
+    if (action.kind === "info") {
+        var infoReplied = replyAdventureGemBlocks(replier, buildAdventureGemInfoBlocks(data, user, store, nickname));
+        if (questGemProgress && action.action === "/보석정보" && infoReplied !== false) {
+            var slotsTotal = getAdventureGemSlots(data, user, store).total;
+            var newFullConfirmation = !questGemProgress.gemFullConfirmed && !questGemProgress.gemEquipped &&
+                hasAdventureQuestFullGemSlots(slotsTotal, summarizeAdventureGems(store).count);
+            if (newFullConfirmation) {
+                var gemConfirmation = replier.reply("✅ [" + nickname + "] 님 보석 장착 상태 확인!\n열린 슬롯이 모두 차 있어 장착 목표를 인정했어요.\n[✅] 기존 보석 장착 상태 확인 · 1/1회\n👉 나머지 목표 달성 후 /퀘스트완료");
+                if (gemConfirmation === false) return;
+                questGemProgress.gemFullConfirmed = true;
+            } else if (!slotsTotal) {
+                replier.reply("❌ [" + nickname + "] 님 열린 보석 슬롯이 없어요.\n장착 목표는 아직 완료되지 않았어요.\n👉 /보석정보에서 슬롯 해금 조건을 확인해 주세요.");
+            }
+            if (!questGemProgress.gemInfoViewed || newFullConfirmation) {
+                questGemProgress.gemInfoViewed = true;
+                saveJsonFile(data, filePath);
+            }
+        }
+        return;
+    }
     if (action.kind === "probability") { replyAdventureGemBlocks(replier, buildAdventureGemProbabilityBlocks(store, nickname)); return; }
     if (action.kind === "guide") {
         if (action.page !== undefined && (!isAdventureGemInteger(action.page, 1) || action.page > 6)) replyAdventureGemBlocks(replier, buildAdventureGemError({ error: "guide" }, action, data, user, store, nickname));
@@ -75858,6 +75985,12 @@ function runAdventureGemEntry(data, petData, guildData, user, action, request, r
     else if (action.kind === "slot") result = applyAdventureGemSlotExpansion(data, user, store, action.count);
     else if (action.kind === "sale" || action.kind === "saleRange") result = applyAdventureGemSale(data, user, store, action.start, action.end, action.kind === "saleRange");
     if (!result || result.error) {
+        if (questGemProgress && action.kind === "draw" && result && (result.error === "ticket" || result.error === "full")) {
+            var questGemFailure = result.error === "ticket" ? "모험가 보석뽑기 1개가 필요해요.\n👉 준비 후 /보석오픈 1" :
+                "보석가방이 가득 차 지금은 오픈할 수 없어요.\n👉 /보석가방을 확인해 주세요.";
+            replier.reply("❌ [" + nickname + "] 님 보석 오픈 목표가 남아 있어요.\n" + questGemFailure);
+            return;
+        }
         if (action.kind === "convertConfirm") replier.reply(buildAdventureGemConversionError(result || { error: "request" }, nickname));
         else replyAdventureGemBlocks(replier, buildAdventureGemError(result || { error: "request" }, action, data, user, store, nickname));
         return;
@@ -75867,6 +76000,7 @@ function runAdventureGemEntry(data, petData, guildData, user, action, request, r
         owner = member.serverRaidAccount.id; store.owner = owner; receipts.owner = owner;
         getCurrentContext().adventureGemReplyKey = getAdventureGemSessionKey(owner, user);
     }
+    recordAdventureQuestGemMutation(questGemProgress, result, store);
     member.adventureGemInitialized = true; store.receiptVersion = 1;
     receipts.rows.push({ id: request.adventureGemRequestId, command: command, at: now, result: result });
     if (receipts.rows.length > config.receiptLimit) receipts.rows.splice(0, receipts.rows.length - config.receiptLimit);
