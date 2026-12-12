@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "2.966"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "2.967"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -1551,6 +1551,7 @@ const GLOBAL_CONFIG = {
         }
     },
     diagnostics: {
+        homePerformanceDevEnabled: true,
         fileName: "mainDiagnostics.jsonl", previousFileName: "mainDiagnostics.previous.jsonl", maxBytes: 262144, slowQueueMs: 5000, slowWorkMs: 1000, noticeIntervalMs: 30000, noticeKeys: 64, maxErrorChars: 1800, maxWriteStates: 8, maxNotices: 32, maxDebugRows: 4, noticeMaxChars: 3000,
         kinds: {
             SLOW: { name: "지연", summary: "대기 또는 처리 시간이 기준을 넘었습니다." },
@@ -4756,6 +4757,8 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
         petExploreTick: capturePetExploreTick(msg, sender), // 접수 당시의 내부 예약만 고정해 다른 채팅의 정산 실행을 방지
         callbackEvent: callbackEvent, // 실제 콜백의 확장 정보만 접수 시 보존
         gameId: getMiniGameObservedVaultId(isDevCommandMessage(msg)) };
+    var homePerformanceCommand = GLOBAL_CONFIG.diagnostics.homePerformanceDevEnabled && isDevCommandMessage(msg) ? getPetHomePerformanceCommand(msg) : null;
+    if (homePerformanceCommand) request.homePerformance = { command: homePerformanceCommand, startedAtNanos: Number(java.lang.System.nanoTime()), replyCalls: 0, replyFailures: 0, outputChars: 0 };
     if (responseQueueThread.get()) { executeResponseRequest(request); return; }
     var privateCoupon = isGroupChat === false && getSupportCouponRequest(getServerRaidAdmissionCommand(msg)) !== null;
     if (privateCoupon) {
@@ -25268,22 +25271,34 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     return;
                 }
                 if (msg === "/홈알림" || msg === "ㅎㄹ") {
+                    var homeProfile = request.homePerformance;
                     if (!hasActiveHoiPassAccess(data, sender)) {
+                        if (homeProfile) homeProfile.outcome = "PASS_REQUIRED";
                         replier.reply("홈알림🔔은 호이패스·초보패스 이용자만\n확인할 수 있습니다.");
                         return;
                     }
+                    var homeReadStart = homeProfile ? getPetHomePerformanceElapsed(homeProfile) : 0;
                     var petHomeActivityDataForAlert = requirePetHomeActivityData(loadJsonFile(petHomeActivityFile));
                     var homeDataForAlert = loadJsonFile(homeDataFile);
                     var homeAlertSocialSnapshot = snapshotPetHomeSocialUser(petHomeActivityDataForAlert, sender);
                     var homeAlertListSnapshot = snapshotPetHomeAlertLists(petHomeActivityDataForAlert, [sender]);
                     var previousHomeAlertOpenCnt = data.member[sender].homeAlertOpenCnt;
-                    var homeAlertMessage = buildPetHomeActivityMessage(data, petData, petSkillData, guildData, sender, petHomeActivityDataForAlert, homeDataForAlert);
-                    markPetHomeAlertsRead(petHomeActivityDataForAlert, sender);
+                    var displayedHomeAlerts = getPetHomeAlertList(petHomeActivityDataForAlert, sender).slice();
+                    var homeRenderStart = homeProfile ? getPetHomePerformanceElapsed(homeProfile) : 0;
+                    var homeAlertMessage = buildPetHomeActivityMessage(data, petData, petSkillData, guildData, sender, petHomeActivityDataForAlert, homeDataForAlert, displayedHomeAlerts);
+                    if (homeProfile) {
+                        homeProfile.alertCount = displayedHomeAlerts.length;
+                        homeProfile.stages = [{ label: "조회·검증", ms: homeRenderStart - homeReadStart },
+                            { label: "본문 생성", ms: getPetHomePerformanceElapsed(homeProfile) - homeRenderStart }];
+                    }
+                    var homeSaveStart = homeProfile ? getPetHomePerformanceElapsed(homeProfile) : 0;
+                    markPetHomeAlertsRead(displayedHomeAlerts);
                     data.member[sender].homeAlertOpenCnt = Math.min((parseInt(data.member[sender].homeAlertOpenCnt, 10) || 0) + 1, GLOBAL_CONFIG.daily.passHomeAlertOpenMax);
                     try {
                         saveJsonFile(petHomeActivityDataForAlert, petHomeActivityFile);
                         saveJsonFile(data, filePath);
                     } catch (homeAlertSaveError) {
+                        if (homeProfile) homeProfile.outcome = "SAVE_FAILED";
                         restorePetHomeSocialUser(petHomeActivityDataForAlert, sender, homeAlertSocialSnapshot);
                         restorePetHomeAlertLists(petHomeActivityDataForAlert, homeAlertListSnapshot);
                         if (previousHomeAlertOpenCnt === undefined) delete data.member[sender].homeAlertOpenCnt;
@@ -25296,6 +25311,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         }
                         throw homeAlertSaveError;
                     }
+                    if (homeProfile) homeProfile.stages.push({ label: "읽음·일일 횟수 저장", ms: getPetHomePerformanceElapsed(homeProfile) - homeSaveStart });
                     replier.reply(homeAlertMessage);
                     return;
                 }
@@ -32570,8 +32586,20 @@ function createContextReplier(replier, ctx) {
             message = normalizeGuildAttackTicketName(normalizeGuildCombatName(message));
             var output = ctx.header(formatHalloweenMessage(formatNicknameRankMessage(message), ctx));
             var startedAt = ctx.diagnosticRequest ? Date.now() : null;
-            try { return replier.reply(output); }
-            finally { recordMainRequestDuration(ctx.diagnosticRequest, "replyMs", startedAt); }
+            var profile = ctx.diagnosticRequest && ctx.diagnosticRequest.homePerformance;
+            var sent;
+            try { sent = replier.reply(output); return sent; }
+            catch (sendError) { if (profile) profile.replyFailures++; throw sendError; }
+            finally {
+                if (profile) {
+                    profile.replyCalls++;
+                    if (sent === false) profile.replyFailures++;
+                    profile.outputChars += output.length;
+                    profile.lastReplyApiReturnedMs = getPetHomePerformanceElapsed(profile);
+                    if (profile.firstReplyApiReturnedMs === undefined) profile.firstReplyApiReturnedMs = profile.lastReplyApiReturnedMs;
+                }
+                recordMainRequestDuration(ctx.diagnosticRequest, "replyMs", startedAt);
+            }
         }
     };
 }
@@ -34607,9 +34635,42 @@ function recordMainRequestDuration(request, field, startedAt) {
     if (request && startedAt !== null) request[field] = (request[field] || 0) + Math.max(0, Date.now() - startedAt);
 }
 
+// DEV 펫홈 응답을 운영자용 제한 로그에서 측정하는 명령 구분 함수
+function getPetHomePerformanceCommand(message) {
+    var command = getServerRaidAdmissionCommand(message);
+    if (command === "ㅎㄹ") return "/홈알림";
+    var match = /^(\/(?:마음|사랑해|귀여워|멋져요|응원해|팔로우|언팔로우|홈알림|홈뱃지|홈뱃지큐브|펫홈|내마음|팔로워|팔로잉|홈뱃지정보|홈뱃지장착|홈뱃지해제|홈뱃지승계))(?:[ \t]|$)/.exec(command);
+    return match ? match[1] : null;
+}
+
+// 경과 시간은 단조 증가 시간원을 사용하며 유저 수신 시간과 구분하는 함수
+function getPetHomePerformanceElapsed(profile) {
+    return Math.max(0, (Number(java.lang.System.nanoTime()) - profile.startedAtNanos) / 1000000);
+}
+
+// 기존 제한 JSONL에 DEV 펫홈 측정 결과를 남기는 함수
+function writePetHomePerformanceDiagnostic(request, ctx) {
+    var profile = request.homePerformance;
+    if (!profile) return;
+    var elapsed = getPetHomePerformanceElapsed(profile);
+    emitMainDiagnostic(ctx, {
+        kind: "HOME_PERFORMANCE", id: request.diagnosticId, command: profile.command,
+        elapsedMs: elapsed, firstReplyApiReturnedMs: profile.firstReplyApiReturnedMs,
+        lastReplyApiReturnedMs: profile.lastReplyApiReturnedMs, replyCalls: profile.replyCalls,
+        replyFailures: profile.replyFailures, outputChars: profile.outputChars,
+        outcome: profile.replyFailures ? "SEND_FAILED" : profile.outcome || (request.diagnosticError ? "ERROR" : profile.replyCalls ? "REPLIED" : "NO_REPLY"),
+        alertCount: profile.alertCount,
+        measuredStages: profile.stages || [],
+        timing: request.responseTimingRows || [], writes: (request.diagnosticWrites || []).length,
+        verifiedWriteMs: request.verifiedWriteMs, replyApiMs: request.replyMs,
+        flowLockHeldMs: request.flowLockHeldMs, dataLockHeldMs: request.dataLockHeldMs
+    });
+}
+
 // 잠금을 해제한 요청 중 오류·복구·지연만 기록하는 함수
 function finishMainDiagnostic(request, ctx, flowStartedAt) {
     try {
+        writePetHomePerformanceDiagnostic(request, ctx);
         var now = Date.now(), config = GLOBAL_CONFIG.diagnostics;
         var queueMs = request.queueStartedAt ? Math.max(0, request.queueStartedAt - request.receivedAt) : 0;
         var workMs = Math.max(0, now - (request.queueStartedAt || flowStartedAt)); // 실제 실행·잠금 대기를 포함하고 MQ 대기는 제외
@@ -34662,7 +34723,7 @@ function emitMainDiagnostic(ctx, row) {
             row.persisted = true;
         } catch (diagnosticWriteError) { row.persisted = false; }
         finally { if (output) { try { output.close(); } catch (closeError) {} } }
-        if (row.kind === "SLOW") return; // 지연은 07 확인용 기록만 유지하고 별도 알림은 보내지 않음
+        if (row.kind === "SLOW" || row.kind === "HOME_PERFORMANCE") return; // 지연은 07 확인용 기록만 유지하고 별도 알림은 보내지 않음
         var key = row.environment + "|" + row.kind + "|" + String(row.error || row.command || (row.writes && row.writes[0] ? row.writes[0].path : "")).substring(0, config.maxErrorChars);
         if (!mainDiagnosticNotices[key] && Object.keys(mainDiagnosticNotices).length >= config.noticeKeys) mainDiagnosticNotices = {};
         var prior = mainDiagnosticNotices[key], now = Date.now();
@@ -58681,18 +58742,29 @@ function isPetHomeActorActivityAlert(alert) {
 }
 
 // 홈알림 작성자의 현재 대표 뱃지를 알림용 형식으로 반환하는 함수
-function getPetHomeAlertActorBadgeText(activityData, alert) {
+function getPetHomeAlertActorBadgeText(activityData, alert, badgeTexts) {
     if (!isPetHomeActorActivityAlert(alert) || !alert.actorId || !activityData.petHomeSocial.hasOwnProperty(alert.actorId)) return "없음";
-    var social = activityData.petHomeSocial[alert.actorId];
+    var actorId = alert.actorId;
+    if (badgeTexts && badgeTexts[actorId] !== undefined) return badgeTexts[actorId];
+    var social = activityData.petHomeSocial[actorId];
     var badge = getPetHomeBadgeById(social.equippedBadgeId);
-    if (!badge || !petHomeStringListContains(social.badges, badge.id) || petHomeStringListContains(social.deletedBadgeIds, badge.id)) return "없음";
-    return badge.emoji + " " + badge.name;
+    var visible = badge && petHomeStringListContains(social.badges, badge.id) && !petHomeStringListContains(social.deletedBadgeIds, badge.id);
+    var text = visible ? badge.emoji + " " + badge.name : "없음";
+    if (badgeTexts) badgeTexts[actorId] = text;
+    return text;
 }
 
 // 저장된 활동 유형을 홈알림 표시 문구로 변환하는 함수
-function formatPetHomeActivityAlert(data, petData, guildData, alert) {
+function formatPetHomeActivityAlert(data, petData, guildData, alert, rankedNames) {
     var actorId = alert && alert.actorId ? alert.actorId : "알 수 없는 유저";
-    var actorName = data.member && data.member[actorId] ? checkRank(data, petData, guildData, actorId) : (alert.actorName || actorId);
+    var actorName = alert.actorName || actorId;
+    if (data.member && data.member[actorId]) {
+        if (rankedNames && rankedNames[actorId] !== undefined) actorName = rankedNames[actorId];
+        else {
+            actorName = checkRank(data, petData, guildData, actorId);
+            if (rankedNames) rankedNames[actorId] = actorName;
+        }
+    }
     if (alert.type === "comment") return actorName + "님이 댓글을 남겼습니다.";
     if (alert.type === "home_like") return actorName + "님이 좋아홈💌을 눌렀습니다.";
     if (alert.type === "follow") return actorName + "님이 회원님을 팔로우했습니다." + (alert.mutual ? "\n🤝 서로 팔로우 중인 맞팔 유저입니다.\n💞 맞팔 마음표현 추가 사용 가능 +1회" : "");
@@ -58711,9 +58783,21 @@ function formatPetHomeActivityAlert(data, petData, guildData, alert) {
     return actorName + "님의 펫홈 활동이 있습니다.";
 }
 
+// 최신 알림에서 반복 작성자가 확인된 경우에만 응답별 표시 캐시를 쓰는 함수
+function shouldCachePetHomeAlertActors(alerts) {
+    var sampleSize = 10; // 최신 열 건에서 반복 작성자 유무를 확인
+    var authors = Object.create(null);
+    for (var i = alerts.length - 1; i >= Math.max(0, alerts.length - sampleSize); i--) {
+        var actor = alerts[i] && alerts[i].actorId;
+        if (!actor) continue;
+        if (authors[actor]) return true;
+        authors[actor] = true;
+    }
+    return false;
+}
+
 // 홈알림·누적 방문·방문 뱃지와 받은 마음 정보를 생성하는 함수
-function buildPetHomeActivityMessage(data, petData, petSkillData, guildData, sender, activityData, homeData) {
-    var alerts = getPetHomeAlertList(activityData, sender);
+function buildPetHomeActivityMessage(data, petData, petSkillData, guildData, sender, activityData, homeData, alerts) {
     var visitors = getPetHomeRecentVisitorList(activityData, sender);
     var social = getPetHomeSocialUser(activityData, sender);
     var mutualCount = getPetHomeMutualUsers(activityData, sender).length; // 현재 보존된 맞팔 관계 수
@@ -58740,13 +58824,15 @@ function buildPetHomeActivityMessage(data, petData, petSkillData, guildData, sen
     if (alerts.length === 0) {
         out += "등록된 활동 알림이 없습니다.\n";
     } else {
+        var cacheActors = shouldCachePetHomeAlertActors(alerts);
+        var rankedNames = cacheActors ? Object.create(null) : null, badgeTexts = cacheActors ? Object.create(null) : null;
         for (var alertIndex = alerts.length - 1, alertNo = 1; alertIndex >= 0; alertIndex--, alertNo++) {
             var alert = alerts[alertIndex];
             if (isPetHomeActorActivityAlert(alert)) {
-                out += "[" + alertNo + "] 대표 뱃지: [" + getPetHomeAlertActorBadgeText(activityData, alert) + "]\n";
-                out += formatPetHomeActivityAlert(data, petData, guildData, alert) + "\n";
+                out += "[" + alertNo + "] 대표 뱃지: [" + getPetHomeAlertActorBadgeText(activityData, alert, badgeTexts) + "]\n";
+                out += formatPetHomeActivityAlert(data, petData, guildData, alert, rankedNames) + "\n";
             } else {
-                out += "[" + alertNo + "] " + formatPetHomeActivityAlert(data, petData, guildData, alert) + "\n";
+                out += "[" + alertNo + "] " + formatPetHomeActivityAlert(data, petData, guildData, alert, rankedNames) + "\n";
             }
             if (alert.type === "comment" && alert.commentPreview) out += "💬 “" + alert.commentPreview + "”\n";
             out += "└ " + (alert.createdAt || "시간 정보 없음") + "\n\n";
@@ -58770,9 +58856,8 @@ function buildPetHomeActivityMessage(data, petData, petSkillData, guildData, sen
     return out.trim();
 }
 
-// 현재 보관된 펫홈 활동 알림을 모두 읽음 처리하는 함수
-function markPetHomeAlertsRead(activityData, user) {
-    var alerts = getPetHomeAlertList(activityData, user);
+// 이번 화면에 포함된 펫홈 활동 알림만 읽음 처리하는 함수
+function markPetHomeAlertsRead(alerts) {
     for (var i = 0; i < alerts.length; i++) {
         if (alerts[i]) alerts[i].read = true;
     }
