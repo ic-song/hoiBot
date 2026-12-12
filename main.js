@@ -66356,6 +66356,7 @@ function buildItemCombinationCatalogMessage(message, data, petData, user, rank, 
         var title = recipe[1] + " [" + rank + "] 님 · " + recipe[2];
         if (detail[2] === "획득처" || detail[3]) return ["📍 [" + rank + "] 님 · " + recipe[2], recipe[7],
             divider, "↩️ 다시 확인 /아이템조합 " + recipe[0] + " " + count].join("\n");
+        if (recipe[8] && count > 1) return [title, "조건 확인", "🔎 상세 /아이템조합 " + recipe[0], "↩️ 목록 /아이템조합"].join("\n");
         var quote = getItemCombinationCatalogQuote(recipe, data, petData, user, count, siegeActive);
         if (!quote) return [title, "조건 확인", "👉 " + recipe[5], "↩️ 목록 /아이템조합"].join("\n");
         var lines = [title + " " + numberWithCommas(count) + "개"];
