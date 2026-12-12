@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "2.969"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "2.970"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -3059,6 +3059,7 @@ const GLOBAL_CONFIG = {
         rewards: { attendance: 10000000000, quarter: 10000000000, semi: 20000000000, final: 30000000000, champion: 100000000000 }
     },
     guildWar: {
+        kingdomCards: { view: "https://ibb.co/yFzcw7nR", capture: "https://ibb.co/n8P6hNDJ" },
     "earthName": "지구방위대",
     "map": { "version": 1, "regionKeys": ["gold-east", "gold-central", "gold-west", "gold-north", "skill-mine", "diamond-mine", "stone-mine", "fortress", "kingdom"] },
     "regions": ["동부 금광🪙", "중앙 금광🪙", "서부 금광🪙", "북부 금광🪙", "펫스킬 광산📕", "다이아 광산💎", "미강석 광산💫", "루미에르 요새🛡️", "호월킹덤🏰"],
@@ -19254,7 +19255,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         castleInfo += "세금 수익💸: 🅟" + numberWithCommas(data.HoiCastle.earnings) + "";
                         //   castleInfo += '방어 성공횟수: ' + data.HoiCastle.defenseCount + '회';
 
-                        replier.reply(castleInfo);
+                        replier.reply(appendPublicNoticeCard(castleInfo, GLOBAL_CONFIG.guildWar.kingdomCards.view));
                     } else {
                         replier.reply("호월킹덤 정보가 존재하지 않습니다.");
                     }
@@ -75063,6 +75064,7 @@ function occupyGuildWarTerritory(data, guildData, war, now, skills) {
     if (legacy) { legacy.ownerGuildId = war.attackId; legacy.ownerUser = data.HoiCastle.lord; }
     var rooms = getNoticeTargetRooms(getCurrentContext());
     var text = "[🏰전체알림]\n━━━━━━━━━━━━\n👑 호월킹덤에 새로운 영주 탄생!\n\n🎯 " + war.attackName + " 길드가\n🏰 호월킹덤 점령에 성공했습니다!\n\n👑 새로운 호월킹덤 영주\n[" + war.attack[2].display + "]\n━━━━━━━━━━━━\n⚔️ 길드전쟁 현황: /길드전쟁";
+    text = appendPublicNoticeCard(text, GLOBAL_CONFIG.guildWar.kingdomCards.capture);
     for (var r = 0; r < rooms.length; r++) state.notices.push({ room: rooms[r], text: text, attempts: 0, gid: null });
 }
 
@@ -81325,6 +81327,14 @@ function replyMonsterSlotSafely(replier, message, label) {
         debuggerLog("[ERROR : 몬스터 슬롯 " + label + " 전송 실패] " + error);
     }
     return false;
+}
+
+// 기존 답장 끝에 검증된 공개 카드 주소를 한 번만 붙이는 함수
+function appendPublicNoticeCard(text, url) {
+    if (typeof url !== "string" || !/^https:\/\/ibb\.co\/[A-Za-z0-9]+(?:\?v=[1-9][0-9]*)?$/.test(url)) return text;
+    var lines = text.replace(/[\r\n]+$/, "");
+    if (lines.split(/\r?\n/).indexOf(url) !== -1) return text;
+    return lines + "\n" + url;
 }
 
 // 미전송 응답만 순서대로 보내고 진행 상태를 회원 파일과 별도로 확정하는 함수
