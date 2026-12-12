@@ -1579,7 +1579,7 @@ Status: VERIFIED
 - `/특별뱃지지급` and `/특별뱃지회수` are Admin/Master-only, accept an optional comma after the target plus `S01`, `[S01]`, the exact name, or the `[ID] emoji name` list label, save an audit log and activity alert, and automatically unequip a revoked representative badge.
 - `/펫홈소셜뱃지마이그레이션` is Admin/Master-only and one-time; it validates or creates an activity-file backup, initializes existing comment/like/reaction/visit totals without mass alerts, saves, and reload-verifies the migration marker.
 - `/펫홈피드마이그레이션` is Admin/Master-only and one-time; it validates or creates a home-data backup, converts all legacy one-line reviews to the first feed, saves `homeDataFile`, and reload-verifies every user migration marker.
-- `/홈알림` and `ㅎㄹ`: keep pass access, 100 activity alerts, read handling and daily completion with existing rollback. The top shows current follows/mutuals/heart allowance, the sum and compact counts of all five received-heart types, unread/stored alert counts and recent-visitor counts. Existing alerts, follow lists and restored recent visitors appear below `allsee`, followed by cumulative visits and visit-badge progress/ownership. Visitor storage and badge progression remain.
+- `/홈알림` and `ㅎㄹ`: keep pass access, 100 activity alerts, read handling and daily completion with existing rollback. The top shows current follows/mutuals/heart allowance, the sum and compact counts of all five received-heart types, unread/stored alert counts and recent-visitor counts. Only the displayed alerts are marked as read. Existing alerts, follow lists and restored recent visitors appear below `allsee`, followed by cumulative visits and visit-badge progress/ownership. Visitor storage and badge progression remain.
 - `/피드 [내용]`: runs under the response data write lock; active hoi/newbie pass users write a free feed of up to 100 characters, keep the latest 10 entries in `homeDataFile`, add the same feed alert to the writer and each valid follower, record one KST feed activity date per day, award feed activity badges, and complete the pass `피드 글 작성` daily condition only after home/activity/member saves succeed; all three files use rollback handling. Stored feeds are not included in `/펫홈` output.
 - `/피드삭제 [번호]` and `/피드전체삭제`: active hoi/newbie pass users remove their own stored feeds and save `homeDataFile`.
 - `/팔로워순위`, `/마음순위`, and `/뱃지순위`: read current member, home, and social data without saving, exclude zero scores, sort by score then original user ID, and show up to 100 users; `/팔로워순위`는 실제 팔로워에 `인플루언서📙` 1,000명과 `셀럽📙` 2,000명을 합산하고, `/마음순위`는 각 유저의 귀여워·멋져요·응원해·사랑해 받은 수를 표시한다.
@@ -2453,6 +2453,17 @@ Status: VERIFIED
 
 - Canonical shop display for guild-only consumables and permissions items
 - Nearby purchase branch mutates both guild and member state, and uses `applyTax` so the non-guild tax share is reflected in the Happy Foundation ledger
+
+---
+
+# /펫챌린지가이드
+
+Status: PARTIAL
+
+- `main.js`: 목차, 1~6번 상세, 잘못된 번호의 노션 원고를 출력한다. 가이드는 접기를 사용하지 않으며, 별도 `/펫도전도움말`에만 상세 규칙을 접어 표시한다.
+- `/펫도전`은 계정별 최초 안내·길드·하루 2회·15초 판정·포인트 지급을, `/펫도전순위`는 공동 등수를 처리한다. 최초 안내·출제·지급·순위는 회원 저장 파일에서 일관되게 확정한다.
+- 문제 은행은 운영 데이터 경로의 `petChallengeBanks/`에 별도로 배치한다. 문제의 정답과 내부 ID는 응답에 포함하지 않는다.
+- 내부 응답 큐에서 제한 시간과 00:01 정산을 처리한다. `Info.js`의 `/내정보`·`/펫정보`는 같은 저장 원본을 읽는다. 최종 공지, `/내정보 전체`, 튜토리얼 연동 검증 전까지 Main과 Info 기본 설정을 끈다.
 
 ---
 
@@ -7797,6 +7808,10 @@ Status: VERIFIED
 ---
 
 # /모험가퀘스트 · /퀘스트완료 · /퀘스트기록 · /퀘스트타이틀
+
+- 진행·완료 화면의 보상이 있는 경우 `appendAdventureQuestCompletionRewards`로 행동 안내 뒤에 보상 세 줄을 접는다. 미완료·종료 조회에는 이 영역을 붙이지 않는다.
+- 단계 확장 작업에서 17단계는 스탯 조회·실제 힘 투자와 최대 성장 확인, 18단계는 보석 개체 ID와 기존 슬롯 확인, 20단계는 자유시장 가이드·정상 조회·검색 응답을 기록한다.
+- 19단계는 슬롯사냥터·정상 사냥·전체 도감 조회, 21단계는 인형 가이드·뽑기·도감, 22단계는 펫정보·펫정보가이드 5, 23단계는 가방·가호 적용, 24단계는 통합 가이드·일정·타이틀을 확인한다. 25단계는 기믹 은행 8개가 준비된 환경에서 펫 챌린지 가이드·길드 소속·정상 도전 결과를 확인한다.
 
 Status: VERIFIED
 

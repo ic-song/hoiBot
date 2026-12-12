@@ -7,6 +7,7 @@ const room92 = "서버관리자";
 const BASE_CRIT_DAMAGE_MULTIPLIER = 1.7; // 크리티컬 데미지
 const PET_SKILL_MAX_EQUIP_SLOT = 30;
 const GLOBAL_CONFIG = {
+    petChallenge: { enabled: true, closeOffsetMs: 60000, weekdays: ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"] },
     monsterSlot: {"regions":[{"name":"🌲 고블린 숲","minimum":0},{"name":"⛏️ 폐광 동굴","minimum":3000000},{"name":"🌿 늪지 유적","minimum":5000000},{"name":"🏜️ 사막 왕릉","minimum":10000000},{"name":"❄️ 얼어붙은 협곡","minimum":20000000},{"name":"🌋 화산 요새","minimum":35000000},{"name":"🏚️ 망령의 성","minimum":50000000},{"name":"🌊 심해 신전","minimum":75000000},{"name":"☁️ 천공 성채","minimum":100000000},{"name":"🔥 마계 전초기지","minimum":150000000},{"name":"🌀 혼돈의 왕좌","minimum":300000000},{"name":"⚙️ 태엽 도시","minimum":400000000},{"name":"🪞 거울 미궁","minimum":500000000},{"name":"🎭 악몽 극장","minimum":1000000000},{"name":"🌻 황금 정원","minimum":1500000000},{"name":"🌙 달의 궁전","minimum":2000000000},{"name":"🌠 별똥별 평원","minimum":3000000000},{"name":"⏳ 시간의 균열","minimum":4000000000},{"name":"⚖️ 신들의 심판장","minimum":5000000000}],"pointStep":3,"pointScale":10,"experienceStart":100,"experienceStep":5,"experienceScale":100,"premiumHeader":"👑호이패스 프리미엄👑\n"}, // Main과 같은 슬롯 입장·배율 표시 기준
 
     adventureGem: { // Main과 같은 보석 원본·집계 캐시 검증 설정
@@ -110,7 +111,7 @@ const GLOBAL_CONFIG = {
     messageFilter: { sharedPrefix: "hoibot.messageFilter." }, // Main과 같은 환경별 필터 메모리 공유 키
     doll: { paths: { catalog: "dollCatalog.json", index: "dollIndex.json", shardPrefix: "dollRecords_" }, shardCount: 16, specialMultiplier: 2,
         charm: [2500,5000,15000,30000,125000,250000,650000,1250000,2500000,10000000], boxes: { itemNames: ["일반인형상자⚪(/인형상자오픈일반 숫자)", "고급인형상자🟢(/인형상자오픈고급 숫자)", "희귀인형상자🔵(/인형상자오픈희귀 숫자)", "영웅인형상자🟣(/인형상자오픈영웅 숫자)", "전설인형상자🟡(/인형상자오픈전설 숫자)", "신화인형상자🔴(/인형상자오픈신화 숫자)", "초월인형상자🌌(/인형상자오픈초월 숫자)", "창세인형상자🌠(/인형상자오픈창세 숫자)", "창조인형상자👑(/인형상자오픈창조 숫자)", "엘리트인형상자✡️(/인형상자오픈엘리트 숫자)"] } }, // MAIN과 동일한 인형상자 아이템명·사용법
-    adventureQuest: { historyPendingName: "adventureQuestHistoryPending.json" },
+    adventureQuest: { historyPendingName: "adventureQuestHistoryPending.json", infoReceiptDir: "adventureQuestInfoReceipts/" },
     serverRaid: { commands: { additionalExact: ["/정보", "/포인트", "ㅍㅍㅍ", "/펫정보"] } }, // Info에서 처리하는 추가 허용 명령
 	pointShop: { vacantTaxRate: 5, limits: { maxPurchaseQuantity: 9999 } }, // 포인트 상점 기본 세율·1회 구매 한도
 	permissions: { // 서버관리자방과 동일한 권한을 허용할 추가 운영방
@@ -526,7 +527,7 @@ function buildAdventureStatProgress(state) {
 function buildInfoLevelMessage(data, petData, guildData, user) {
 	var member = data.member[user];
 	var quest = member.adventureQuest && typeof member.adventureQuest === "object" ? member.adventureQuest : null;
-	var questCompleted = quest && quest.completedStages instanceof Array ? Math.min(16, quest.completedStages.length) : 0;
+	var questCompleted = quest && quest.completedStages instanceof Array ? quest.completedStages.length : 0;
 	var questTitle = "";
 	if (quest && quest.equippedTitle && typeof quest.equippedTitleName === "string") questTitle = quest.equippedTitleName;
 	if (quest && quest.equippedTitle && quest.titles instanceof Array) {
@@ -553,7 +554,7 @@ function buildInfoLevelMessage(data, petData, guildData, user) {
 	var promotionCount = Math.floor(level / 10); // 대승급을 포함한 전체 10레벨 단위 승급 차수
 	var nextPromotion = (Math.floor(level / 10) + 1) * 10;
 	var nextMajor = (Math.floor(level / 100) + 1) * 100;
-	var questStatus = questCompleted >= 16 ? (level < 17 ? "🔒 다음 퀘스트: 17단계 · Lv.17부터 진행 가능 (본편 공개 대기)" : "🔒 다음 퀘스트: 17단계 · 본편 공개 대기") : "📜 진행 중: " + (questCompleted + 1) + "단계 · NPC 호식이😺";
+	var questStatus = questCompleted >= 25 ? "✅ 튜토리얼 25/25단계 완료!" : "📜 진행 중: " + (quest && quest.currentStage || questCompleted + 1) + "단계 · NPC 호식이😺";
 	return (questTitle ? "🏅 " + questTitle + "\n" : "") + "[" + checkRank(data, petData, guildData, user) + "]님의 모험가 정보 🧭\n" +
 		getInfoAdventureLevelTitle(level) + " · " + numberWithCommas(promotionCount) + "차 승급\n" +
 		"━━━━━━━━━━━━\n" +
@@ -1475,7 +1476,8 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
 
 		if (/^\/펫정보가이드(?:\s|$)/.test(msg)) {
 			var petGuideNick = data.member[sender] ? checkRank(data, null, guildData, sender) : sender;
-			replier.reply(buildPetInfoGuideMessage(msg, petGuideNick));
+			var petGuideSent = replier.reply(buildPetInfoGuideMessage(msg, petGuideNick));
+			if (/^\/펫정보가이드[ \t]+5$/.test(msg) && petGuideSent !== false) writeAdventureQuestPetInfoReceipt(data.member[sender], "petInfoGuideViewed");
 			return;
 		}
 
@@ -1586,7 +1588,9 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
 			resultMsg += "🐶 [" + nick + "] 님의\n━━━ ✦ 펫정보 ✦ ━━━\n";
 			resultMsg += "📝 이름: " + displayPetName + " · ♻️ " + petInfo.pettype + "\n😶 성격: " + petInfo.pettitle + "\n";
 			resultMsg += "🐾 친밀도: Lv." + numberWithCommas(getUserIntimacyInfo(data, sender).level) + "\n";
-			resultMsg += "👑 종합 " + (memberRank > 0 ? memberRank + "등" : "순위없음") + " · 🍼 친밀도 " + (intimacyRank > 0 ? intimacyRank + "등" : "순위없음") + "\n\n";
+			resultMsg += "👑 종합 " + (memberRank > 0 ? memberRank + "등" : "순위없음") + " · 🍼 친밀도 " + (intimacyRank > 0 ? intimacyRank + "등" : "순위없음");
+			if (GLOBAL_CONFIG.petChallenge.enabled && data.petChallenge) resultMsg += "\n" + buildInfoPetChallengeRankLine(data, sender, Date.now());
+			resultMsg += "\n\n";
 			resultMsg += "━━━ ✦ 종합 스탯 ✦ ━━━\n👑 종합매력: " + formatKoreanShort(totalExpNum) + "💞\n└ ⚔️캐슬 " + castleShort + " · 👾레이드 " + raidShort + "\n";
 			resultMsg += "⭐ 펫강화: " + effectivePetUpgrade + "강 · 💥" + Number(critChance).toFixed(2) + "% · " + critMul + "배\n📙 펫스킬: " + skillStore.equipped.length + "/" + skillSlot + " 장착\n\n";
 			resultMsg += "━━━ ✦ 일일·주간 현황 ✦ ━━━\n[😈" + getC(towerUsed >= towerMax) + "][🏆" + getC(castleUsed >= castleMax) + "][🐹" + getC(miniUsed >= miniMax) + "][⛰️" + getC(exploreCount >= GLOBAL_CONFIG.daily.petExploreMax) + "]\n" + passDailyIconMsg;
@@ -1610,7 +1614,8 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
 			try {
 				if (petInfo.petimg) replier.reply(petInfo.petimg);
 				ctx.halloweenScreen = true;
-				replier.reply(resultMsg + "\n📚 펫정보 가이드: /펫정보가이드");
+				var petInfoSent = replier.reply(resultMsg + "\n📚 펫정보 가이드: /펫정보가이드");
+				if (msg === "/펫정보" && petInfoSent !== false) writeAdventureQuestPetInfoReceipt(data.member[sender], "petInfoViewed");
 			} finally { petInfoReplyLock.unlock(); }
 			return;
 		}
@@ -2436,7 +2441,8 @@ function calculateCastleExp(memberName, data, petData, homeData, petSkillData, e
 	castleCubePercent += getAdventureStatBonus(data && data.member ? data.member[memberName] : null, 0);
 	var castleQuestState = data && data.member && data.member[memberName] ? data.member[memberName].adventureQuest : null;
 	castleCubePercent += castleQuestState && castleQuestState.totals ? Number(castleQuestState.totals.castlePercent) || 0 : 0;
-	recordSelfInfoCharmBreakdown(commonCalculation, "castle", castleTotal, miniPetExp, skillExp, royalSkillExp, commonHomeExp + homeCharm.floor, homeExp - commonHomeExp - homeCharm.floor, dollCharm / 2, badgePercent, guildPercent);	var castleResult = applyInfoPercentWithExactFloor(castleTotal, castleCubePercent, getMonsterSlotCodexScore(data && data.member ? data.member[memberName] : null));
+	recordSelfInfoCharmBreakdown(commonCalculation, "castle", castleTotal, miniPetExp, skillExp, royalSkillExp, commonHomeExp + homeCharm.floor, homeExp - commonHomeExp - homeCharm.floor, dollCharm / 2, badgePercent, guildPercent);
+	var castleResult = applyInfoPercentWithExactFloor(castleTotal, castleCubePercent, getMonsterSlotCodexScore(data && data.member ? data.member[memberName] : null));
 	if (commonCalculation && !commonInputs) commonCalculation.inputs = { mode: "castle", user: memberName, data: data, petData: petData, homeData: homeData, itemInfo: rawItemInfo, miniPetExp: miniPetExp, homeExp: commonHomeExp };
 	return castleResult;
 }
@@ -2481,7 +2487,8 @@ function calculateRaidExp(memberName, data, petData, homeData, petSkillData, exc
 	raidCubePercent += getAdventureStatBonus(data && data.member ? data.member[memberName] : null, 1);
 	var raidQuestState = data && data.member && data.member[memberName] ? data.member[memberName].adventureQuest : null;
 	raidCubePercent += raidQuestState && raidQuestState.totals ? Number(raidQuestState.totals.raidPercent) || 0 : 0;
-	recordSelfInfoCharmBreakdown(commonCalculation, "raid", raidTotal, miniPetExp, skillExp, royalSkillExp, commonHomeExp + homeCharm.floor, homeExp - commonHomeExp - homeCharm.floor, dollCharm / 2, badgePercent, guildPercent);	var raidResult = applyInfoPercentWithExactFloor(raidTotal, raidCubePercent, getMonsterSlotCodexScore(data && data.member ? data.member[memberName] : null));
+	recordSelfInfoCharmBreakdown(commonCalculation, "raid", raidTotal, miniPetExp, skillExp, royalSkillExp, commonHomeExp + homeCharm.floor, homeExp - commonHomeExp - homeCharm.floor, dollCharm / 2, badgePercent, guildPercent);
+	var raidResult = applyInfoPercentWithExactFloor(raidTotal, raidCubePercent, getMonsterSlotCodexScore(data && data.member ? data.member[memberName] : null));
 	if (commonCalculation && !commonInputs) commonCalculation.inputs = { mode: "raid", user: memberName, data: data, petData: petData, homeData: homeData, itemInfo: rawItemInfo, miniPetExp: miniPetExp, homeExp: commonHomeExp };
 	return raidResult;
 }
@@ -3079,6 +3086,31 @@ function formatSelfInfoCharmPair(castle, raid, percent, added) {
 	return "└ ⚔️ " + plus + formatSelfInfoCharmValue(castle, percent) + suffix + " · 👾 " + plus + formatSelfInfoCharmValue(raid, percent) + suffix;
 }
 
+// 회원의 안정 계정 ID를 펫 챌린지 저장 키와 같은 형태로 읽는 함수
+function getInfoPetChallengeAccountKey(data, sender) {
+	var account = data.member[sender].serverRaidAccount;
+	return account && typeof account.id === "string" && account.id ? "$" + account.id : "";
+}
+
+// 지난 날짜의 순위를 표시하지 않고 현재 등수와 동점 여부만 조회하는 함수
+function buildInfoPetChallengeRankLine(data, sender, now) {
+	var config = GLOBAL_CONFIG.petChallenge;
+	var day = Math.floor((now + 32400000 - config.closeOffsetMs) / 86400000);
+	var weekday = config.weekdays[new Date(day * 86400000).getUTCDay()];
+	var key = getInfoPetChallengeAccountKey(data, sender), game = data.petChallenge;
+	var records = game && game.day === day ? game.records : null;
+	var current = records && key ? records[key] : null;
+	var prefix = "👾 " + weekday + " 펫 챌린지 · ";
+	if (!current) return prefix + "미참여";
+	var rank = 1, tied = false;
+	Object.keys(records).forEach(function (id) {
+		if (id === key) return;
+		if (records[id].attack > current.attack) rank++;
+		else if (records[id].attack === current.attack) tied = true;
+	});
+	return prefix + "현재 " + (tied ? "공동 " : "") + rank + "등";
+}
+
 // 승인된 내정보 요약에 기존 레벨·매력·활동 계산 결과를 표시하는 함수
 function buildSelfInfoSummary(data, petData, guildData, homeData, petSkillData, titleInfo, petTitleData, sender, educationInfoCount) {
 	var member = data.member[sender];
@@ -3093,7 +3125,8 @@ function buildSelfInfoSummary(data, petData, guildData, homeData, petSkillData, 
 	var raid = pet ? calculateRaidExp(sender, data, petData, homeData, petSkillData, false, guildData, common) || 0 : 0;
 	var total = parseInt(castle + raid + (pet ? calculatePetUpgradeCharm(sender, data, petData) : 0), 10) || 0;
 	var guildInfo = getMyGuildInfo(data, guildData, sender);
-	var guildLabel = guildInfo && guildInfo.guild && !guildInfo.error ? guildInfo.guild.name + "(" + (guildInfo.guild.mark || "") + ")" : "없음";
+	var challenge = GLOBAL_CONFIG.petChallenge && GLOBAL_CONFIG.petChallenge.enabled;
+	var guildLabel = guildInfo && guildInfo.guild && !guildInfo.error ? guildInfo.guild.name + "(" + (guildInfo.guild.mark || "") + ")" : (challenge ? "미가입" : "없음");
 	var chapterCount = getGmEducationChapterCount();
 	var education = educationInfoCount === chapterCount ? "🎓 호월 교육 수료자 · " + educationInfoCount + "/" + chapterCount :
 		"📘 호월 교육 " + educationInfoCount + "/" + chapterCount + " · 다음 " + (educationInfoCount + 1) + "챕터";
@@ -3117,6 +3150,11 @@ function buildSelfInfoSummary(data, petData, guildData, homeData, petSkillData, 
 		"━━━━━━━━━━━━",
 		"📖 내정보 카테고리\n⚔️ 매력·성장: /내정보 매력\n💟 장비·스킬: /내정보 장비\n🎯 성공확률: /내정보 확률\n👑 이용 혜택: /내정보 혜택\n📚 전체 정보: /내정보 전체\n━━━━━━━━━━━━\n📖 활동 현황"
 	];
+	if (challenge) {
+		var key = getInfoPetChallengeAccountKey(data, sender);
+		var player = key && data.petChallenge && data.petChallenge.players ? data.petChallenge.players[key] : null;
+		body.splice(1, 0, "🏆 펫 챌린지 · 누적 우승 " + numberWithCommas(player ? player.wins : 0) + "회");
+	}
 	var likes = member.like || 0;
 	var activities = [
 		"좋아홈💌 ×" + (home.likeCnt || 0) + " · 순위 " + getHomeLikeRank(sender, homeData) + "위",
@@ -5278,6 +5316,18 @@ function getAdventureGemSummary(data, user) {
     }
     local[path] = { revision: revision, summary: summary };
     return summary;
+}
+
+// 정상 전송된 펫정보 확인만 기록하고 회원 파일은 수정하지 않는 함수
+function writeAdventureQuestPetInfoReceipt(member, goal) {
+    var quest = member && member.adventureQuest;
+    if (!quest || quest.currentStage !== 22 || quest.progress && quest.progress[goal]) return;
+    var token = quest.petInfoReceiptToken;
+    if (typeof token !== "string" || !/^[a-f0-9-]{36}$/.test(token)) return;
+    var path = resolveActiveDataPath(DATA_ROOT_PATH + GLOBAL_CONFIG.adventureQuest.infoReceiptDir + token + "." + goal);
+    var receipt = new java.io.File(path), directory = receipt.getParentFile();
+    if (!directory.isDirectory() && !directory.mkdirs() && !directory.isDirectory()) throw new Error("모험가퀘스트 펫정보 기록 경로 오류");
+    receipt.createNewFile();
 }
 
 // 펫정보 가이드 목차 또는 하나의 유효한 챕터를 반환하는 함수
