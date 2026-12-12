@@ -3985,6 +3985,10 @@ blockedNicknameTerms: [
         pointCost: 5000000000,
         rewardName: "레이드타격대인장👑(+600👾)"
     },
+    itemCombination: {
+        petFoodBox: { material: "잡템☠️", units: 300, points: 25000000 },
+        countUsage: "1 이상의 정수로 입력해 주세요. 예) /아이템조합 1 2"
+    },
     stoneBox: { // 대량 돌멩이 구매·개봉 설정
         stoneItemName: "돌멩이🪨",
         maxOpenQuantity: 9999,
@@ -17669,6 +17673,10 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     }
                 }
 
+                if (ctx.isDev && /^\/아이템조합[ \t]+[13](?:[ \t]|$)/.test(msg) && data.member && data.member[sender]) {
+                    var combinationPreview = buildItemCombinationPreview(msg, data.member[sender], checkRank(data, petData, guildData, sender, true), castleSiegeFlag);
+                    if (combinationPreview) { replier.reply(combinationPreview); return; }
+                }
                 if (msg === "/펫이름조합") {
                     if (!castleSiegeFlag) {
                         if (data.member[sender].bag["잡템☠️"]) {
@@ -17749,8 +17757,8 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         if (cArgs.length > 1) {
                             numToCraft = Math.max(1, parseInt(cArgs[1])); // 최소 1개 이상
                         }
-                        var requiredMaterials = 300 * numToCraft; // 잡템☠️ 200개
-                        var requiredCurrency = 25000000 * numToCraft; // 포인트 1500만
+                        var requiredMaterials = GLOBAL_CONFIG.itemCombination.petFoodBox.units * numToCraft; // 필요한 잡템 수
+                        var requiredCurrency = GLOBAL_CONFIG.itemCombination.petFoodBox.points * numToCraft; // 필요한 포인트
                         if (data.member[sender].bag["잡템☠️"] && data.member[sender].bag["잡템☠️"] >= requiredMaterials) {
                             if (data.member[sender].point && data.member[sender].point >= requiredCurrency) {
                                 // 재료 차감
@@ -65767,6 +65775,70 @@ function runSealedVaultOpenWithReceipt(sender, data, petData, guildData, msg, ev
         member.sealedVault.openReceipts = receipts.length > limit ? receipts.slice(-limit) : receipts;
     }
     return result;
+}
+
+// 필요한 재료와 보유분으로 요청 수량 및 최대로 만들 수 있는 수량을 계산하는 함수
+function getItemCombinationMaterialProjection(held, unit, count) {
+    var required = unit * count;
+    if (!isPointShopSafeCount(held) || !isPointShopSafeCount(required) || count < 1) return null;
+    return { held: held, required: required, shortage: Math.max(0, required - held), max: Math.floor(held / unit) };
+}
+
+// 억·만 단위를 사용하더라도 미리보기의 포인트 수량을 반올림하지 않는 함수
+function formatItemCombinationPreviewPoints(points) {
+    var displayUnit = points >= 100000000 ? 10000000 : 10000;
+    return points % displayUnit === 0 ? formatKoreanShort(points) : numberWithCommas(points);
+}
+
+// 해방의 열쇠와 펫먹이상자 조회의 승인 문구에 현재 보유량과 수량을 채우는 함수
+function buildItemCombinationPreview(message, member, rank, siegeActive) {
+    var match = /^\/아이템조합[ \t]+([13])(?:[ \t]+([^ \t\r\n]+))?(?:[ \t]+(획득처))?$/.exec(message);
+    if (!match || match[2] === "획득처" && match[3]) return null;
+    var obtain = match[2] === "획득처" || !!match[3];
+    var count = !match[2] || match[2] === "획득처" ? 1 : /^\d+$/.test(match[2]) ? Number(match[2]) : NaN;
+    if (!isPointShopSafeCount(count) || count < 1) return GLOBAL_CONFIG.itemCombination.countUsage;
+    var bag = member.bag || {}, divider = "━━━━━━━━━━━━";
+    if (match[1] === "1") {
+        var vault = GLOBAL_CONFIG.sealedVault;
+        var projected = getItemCombinationMaterialProjection(normalizeSealedVaultCount(bag[vault.vaultItemName]), vault.keyCombineVaultCost, count);
+        if (!projected) return GLOBAL_CONFIG.itemCombination.countUsage;
+        var stock = normalizeSealedVaultCount(bag[vault.keyItemName]);
+        var maximum = Math.min(projected.max, Math.max(0, 9007199254740991 - stock));
+        if (obtain) return "📍 [" + rank + "] 님 · 봉인금고\n일일퀘스트 목표를 채우고 /일퀘완료로 당일 최초 보상 수령\n" + divider + "\n↩️ 다시 확인 /아이템조합 1 " + count;
+        if (!match[2]) {
+            var summary = ["🗝️ [" + rank + "] 님 · 해방의 열쇠", "봉인금고 " + numberWithCommas(vault.keyCombineVaultCost) + "개 → 열쇠 1개",
+                "🎒 보유 " + numberWithCommas(projected.held) + "개 · 최대 " + numberWithCommas(maximum) + "개"];
+            if (maximum >= 2) summary.push("🔎 2개 미리보기 /아이템조합 1 2");
+            summary.push("📍 획득처 /아이템조합 1 획득처");
+            if (maximum >= 1) summary.push("⚠️ 바로 1개 제작 /해방열쇠조합 1");
+            return summary.join("\n");
+        }
+        if (projected.shortage || count > maximum) return ["🗝️ [" + rank + "] 님 · 열쇠 " + numberWithCommas(count) + "개 미리보기",
+            projected.shortage ? "❌ 봉인금고 " + numberWithCommas(projected.held) + " / " + numberWithCommas(projected.required) + "개 · " + numberWithCommas(projected.shortage) + "개 부족" : "❌ 보유 가능한 열쇠 수량을 초과합니다.",
+            divider, "📍 재료 찾기 /아이템조합 1 " + count + " 획득처", "↩️ 목록 /아이템조합"].join("\n");
+        return ["🗝️ [" + rank + "] 님 · 열쇠 " + numberWithCommas(count) + "개 미리보기",
+            "봉인금고 " + numberWithCommas(projected.held) + "개 중 " + numberWithCommas(projected.required) + "개 사용",
+            "📦 조합 후 " + numberWithCommas(projected.held - projected.required) + "개 남아요.", divider,
+            "⚠️ 입력하면 바로 " + numberWithCommas(count) + "개를 만들어요.", "👉 /해방열쇠조합 " + count, "↩️ 목록 /아이템조합"].join("\n");
+    }
+    var food = GLOBAL_CONFIG.itemCombination.petFoodBox;
+    var materials = getItemCombinationMaterialProjection(normalizeSealedVaultCount(bag[food.material]), food.units, count);
+    var points = getItemCombinationMaterialProjection(Math.max(0, Number(member.point) || 0), food.points, count);
+    if (!materials || !points) return GLOBAL_CONFIG.itemCombination.countUsage;
+    if (siegeActive) return null;
+    if (obtain) return ["📍 [" + rank + "] 님 · 잡템" + (materials.shortage ? " " + numberWithCommas(materials.shortage) + "개 부족" : ""),
+        "🎁 잡템상자가 있다면 /잡템오픈 1", "└ 상자 1개 소모 · 잡템 5~10개", "🐹 미니펫대전 무작위 보상으로도 나와요.",
+        divider, "↩️ 다시 확인 /아이템조합 3 " + count].join("\n");
+    var out = ["📦 [" + rank + "] 님 · 펫먹이상자 " + numberWithCommas(count) + "개",
+        (materials.shortage ? "❌ " : "✅ ") + "잡템 " + numberWithCommas(materials.held) + " / " + numberWithCommas(materials.required) + "개" +
+            (materials.shortage ? " · " + numberWithCommas(materials.shortage) + "개 부족" : ""),
+        (points.shortage ? "❌ " : "✅ ") + "포인트 " + formatItemCombinationPreviewPoints(points.held) + " / " + formatItemCombinationPreviewPoints(points.required) +
+            (points.shortage ? " · " + formatItemCombinationPreviewPoints(points.shortage) + " 부족" : ""), divider];
+    if (materials.shortage || points.shortage) {
+        out.push("📍 재료 찾기 /아이템조합 3 " + count + " 획득처");
+        if (count > 1) out.push("🔎 1개 미리보기 /아이템조합 3 1");
+    } else out.push("⚠️ 바로 " + numberWithCommas(count) + "개 제작", "👉 /펫먹이조합 " + count);
+    return out.join("\n");
 }
 
 // 봉인금고 사용자·관리자 명령을 실행하는 함수

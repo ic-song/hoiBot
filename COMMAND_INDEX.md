@@ -7081,6 +7081,8 @@ Status: VERIFIED
 
 # /봉인금고
 
+- DEV의 `/아이템조합 1`은 해방의 열쇠 제작에 필요한 봉인금고와 가능한 수량을 조회한다. `/아이템조합 3`은 펫먹이상자의 재료·포인트 부족분을 보여준다. 두 조회는 `buildItemCombinationPreview`에서 처리하며 차감·지급·예약을 실행하지 않는다.
+
 Status: VERIFIED
 
 ## Command Anchors
