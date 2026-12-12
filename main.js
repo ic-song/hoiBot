@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "2.955"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "2.956"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -2658,6 +2658,7 @@ const GLOBAL_CONFIG = {
         dailyQuestVaultReward: 1, // 일일퀘스트 완료 보상 수량
         boosterCycle: 23,
         platinumPityCount: 149,
+        openReceiptLimit: 8,
         guideTop: "🔒 봉인금고 가이드\n━━━━━━━━━━━━\n해방의 열쇠🗝️로 금고를 열고 보상을 받아요.\n\n🎒 보유량·진행도·이달의 보상\n/봉인금고\n\n🗝️ 열쇠 조합\n/해방열쇠조합 수량\n\n🔓 금고 열기 · 한 번에 1~{maxOpenCount}회\n/봉인금고오픈 횟수\n\n🎲 보상별 당첨 확률\n/봉인금고확률\n━━━━━━━━━━━━\n📖 이용 방법·보상 상세보기",
         guideDetail: "🎒 개봉 준비\n호이의 봉인금고🔒와 해방의 열쇠🗝️가 필요해요.\n먼저 /봉인금고에서 금고·열쇠 보유량을 확인해요.\n개봉 1회당 해방의 열쇠🗝️ 1개를 사용해요.\n열쇠 조합 안내: /해방열쇠조합\n열쇠 조합 실행: /해방열쇠조합 [수량]\n\n🔓 금고 열기\n/봉인금고오픈 [횟수]\n예: /봉인금고오픈 1\n한 번에 1~{maxOpenCount}회까지 개봉할 수 있어요.\n열쇠가 부족하면 요청한 수량을 개봉하지 않아요.\n숫자 생략·범위 초과·잘못된 입력은 사용법을 안내해요.\n\n🎁 보상 확인\n일반 보상 또는 플래티넘·초대형 보상을 받아요.\n플래티넘 당첨 시 해당 보상 목록에서 1종을 받아요.\n초대형 당첨 시 이달에 설정된 모든 품목을 받아요.\n이달의 실제 구성·수량: /봉인금고\n보상별 당첨 확률: /봉인금고확률\n\n🔥 2배 부스터\n부스터 게이지가 {boosterGauge}으로 가득 차는 그 개봉에서 보상이 2배가 돼요.\n플래티넘·초대형도 같은 회차에 부스터가 발동하면 적용돼요.\n초대형은 구성품 모두 각각 2배로 받아요.\n보상 옆의 🔥2배는 이미 2배가 반영된 최종 수량이에요.\n\n💎 플래티넘 확정\n플래티넘 게이지가 {platinumGauge}로 가득 차는 그 개봉에서 확정 보상을 받아요.\n자연 당첨·확정 당첨 모두 미등장 횟수가 초기화돼요.\n초대형 당첨만으로 플래티넘 진행도가 초기화되지는 않아요.\n남은 횟수·부스터 진행도: /봉인금고\n\n📌 알아두세요\n월이 바뀌어도 누적 개봉·부스터·플래티넘 진행도는 유지돼요.\n해방의 열쇠는 판매·개인 거래·이용자 간 이체가 불가능해요.\n이달의 보상이 설정되지 않았다면 개봉하지 않고 운영자 문의를 안내해요.\n실패한 요청에서는 열쇠와 누적 진행도가 바뀌지 않아요.\n\n📚 전체 가이드: /가이드",
         maxAdminItemCount: 1000000000,
@@ -26106,7 +26107,8 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         var sealedVaultItems = loadJsonFile(itemListPath), sealedVaultPackages = requirePackageInfoData(loadJsonFile(packageInfoPath));
                         sealedVaultItemNames = getDiamondShopItemNames(data, sealedVaultItems, sealedVaultPackages);
                     }
-                    var sealedVaultResult = runSealedVaultCommand(sender, data, petData, guildData, msg, sealedVaultItemNames);
+                    var sealedVaultEventId = /^\/봉인금고오픈\s+\d+$/.test(msg) ? getServerRaidEventId(request.callbackEvent) : null;
+                    var sealedVaultResult = runSealedVaultCommand(sender, data, petData, guildData, msg, sealedVaultItemNames, sealedVaultEventId);
                     if (sealedVaultResult.changed) saveJsonFile(data, filePath);
                     replier.reply(sealedVaultResult.message);
                     for (var sealedVaultNoticeIndex = 0; sealedVaultNoticeIndex < sealedVaultResult.noticeMessages.length; sealedVaultNoticeIndex++) {
@@ -65189,15 +65191,40 @@ function runSealedVaultKeyCombine(sender, data, petData, guildData, msg) {
     );
 }
 
+// 콜백이 같은 개봉을 다시 전달하면 보상·차감·전체알림 없이 확정 결과를 돌려주는 함수
+function runSealedVaultOpenWithReceipt(sender, data, petData, guildData, msg, eventId, randomFn) {
+    var member = data && data.member && data.member[sender];
+    if (!eventId || !member) return runSealedVaultOpen(sender, data, petData, guildData, msg, randomFn);
+    var saved = member.sealedVault && member.sealedVault.openReceipts;
+    var receipts = saved === undefined ? [] : saved;
+    if (!Array.isArray(receipts)) throw new Error("봉인금고 개봉 기록 확인 필요");
+    var limit = GLOBAL_CONFIG.sealedVault.openReceiptLimit;
+    for (var i = 0; i < receipts.length; i++) {
+        var receipt = receipts[i];
+        if (!receipt || typeof receipt.id !== "string" || typeof receipt.command !== "string" || typeof receipt.message !== "string") {
+            throw new Error("봉인금고 개봉 기록 항목 확인 필요");
+        }
+        if (receipt.id !== eventId) continue;
+        if (receipt.command !== msg) throw new Error("봉인금고 개봉 접수 식별값 충돌");
+        return createSealedVaultCommandResult(receipt.message, false);
+    }
+    var result = runSealedVaultOpen(sender, data, petData, guildData, msg, randomFn);
+    if (result.changed) {
+        receipts.push({ id: eventId, command: msg, message: result.message });
+        member.sealedVault.openReceipts = receipts.length > limit ? receipts.slice(-limit) : receipts;
+    }
+    return result;
+}
+
 // 봉인금고 사용자·관리자 명령을 실행하는 함수
-function runSealedVaultCommand(sender, data, petData, guildData, msg, itemNames) {
+function runSealedVaultCommand(sender, data, petData, guildData, msg, itemNames, eventId) {
     if (msg === "/봉인금고명령어") return createSealedVaultCommandResult(isMaster(sender) ? GLOBAL_CONFIG.sealedVault.commandGuide : "❌ MASTER 전용 명령어입니다.", false);
     if (msg === "해방열쇠조합" || msg === "/해방열쇠조합" || /^\/해방열쇠조합\s+\d+$/.test(msg)) return runSealedVaultKeyCombine(sender, data, petData, guildData, msg);
     var config = GLOBAL_CONFIG.sealedVault;
     if (msg === "/봉인금고") return createSealedVaultCommandResult(buildSealedVaultStatusMessage(data, petData, guildData, sender), false);
     if (msg === "/봉인금고확률") return createSealedVaultCommandResult(buildSealedVaultProbabilityMessage(), false);
     if (msg === "/봉인금고가이드") return createSealedVaultCommandResult(buildSealedVaultGuideMessage(checkRank(data, petData, guildData, sender, true)), false);
-    if (/^\/봉인금고오픈(?:\s+.*)?$/.test(msg)) return runSealedVaultOpen(sender, data, petData, guildData, msg);
+    if (/^\/봉인금고오픈(?:\s+.*)?$/.test(msg)) return runSealedVaultOpenWithReceipt(sender, data, petData, guildData, msg, eventId);
 
     if (!isSealedVaultAdmin(sender)) return createSealedVaultCommandResult("❌ 해당 명령어를 사용할 권한이 없습니다.", false);
     if (msg === "/봉인금고보상설정" || /^\/봉인금고보상설정\s/.test(msg)) {
