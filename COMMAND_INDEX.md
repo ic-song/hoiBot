@@ -9245,6 +9245,8 @@ Status: VERIFIED
 
 # /슬롯 · /슬롯사냥터 · /득템오픈 · /몬스터슬롯가이드
 
+- `/슬롯사냥터 번호`로 다른 사냥터 이동이 저장되면 `appendMonsterSlotRegionView`가 완료 응답 끝에 전경 주소를 붙인다.
+
 Status: VERIFIED
 
 ## Files
