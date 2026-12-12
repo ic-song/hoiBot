@@ -3992,6 +3992,7 @@ blockedNicknameTerms: [
         retryMs: 1000,
         weekdays: ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"],
         bosses: ["👑 왕관안줘 호월이", "🐥 입구컷 삐약이", "🐰 토끼지마 깡총이", "🐻 간식압수 곰탱이", "🦊 집사조련사 꼬리", "🦥 낮잠사수 늘보", "🦝 핑계대장 너굴"],
+        jointAttacks: ["왕관 아래 빈틈을 노려 협공!", "삐약이의 앞뒤를 막아 협공!", "깡총이의 도망길을 막아 협공!", "곰탱이의 가드를 뚫고 협공!", "꼬리의 양옆을 파고들어 협공!", "늘보가 하품하는 틈에 협공!", "너굴이 핑계를 고르는 틈에 협공!"],
         banks: ["sun-cipher", "mon-spacing", "tue-reverse", "wed-snack", "thu-position", "fri-count", "sat-truth"],
         sundayFinalBank: "sun-dodge"
     },
@@ -60097,13 +60098,26 @@ function finishPetChallengeAttempt(game, player, key, member, status) {
     return { active: active, status: status, reward: reward, record: record };
 }
 
-// 상세 협공 연출과 별도로 검증된 기록·횟수·보상 문구를 정리하는 함수
+// 표시용 장식을 제외하고 한글 이름의 마지막 음절에 받침이 있는지 판단하는 함수
+function hasPetChallengeNameFinalConsonant(name) {
+    var plain = String(name || "").replace(/[^가-힣0-9A-Za-z]/g, "");
+    var last = plain.charCodeAt(plain.length - 1);
+    return last >= 0xAC00 && last <= 0xD7A3 && (last - 0xAC00) % 28 !== 0;
+}
+
+// 승인된 협공 결과에 실제 기믹·공격 판정과 기록을 표시하는 함수
 function buildPetChallengeResult(result) {
     var active = result.active, best = result.record.highest, before = result.record.previous;
-    var sunday = getPetChallengeCalendar(active.day).weekday === 0, config = GLOBAL_CONFIG.petChallenge;
+    var calendar = getPetChallengeCalendar(active.day), config = GLOBAL_CONFIG.petChallenge;
+    var sunday = calendar.weekday === 0;
     var place = (best.tied ? "공동 " : "") + best.rank + "등";
-    var lines = ["[" + active.rank + "]와 " + active.pet + "의 도전 결과", getPetChallengeCalendar(active.day).boss + " 협공!", "━━━━━━━━━━━━",
-        active.critical ? "💥 치명타! 두 공격이 동시에 적중!" : "💥 두 공격이 동시에 적중!", "👾 이번 공격 " + numberWithCommas(active.attack), "━━━━━━━━━━━━"];
+    var actors = "[" + active.rank + "]" + (hasPetChallengeNameFinalConsonant(active.userName || active.rank) ? "과 " : "와 ") + active.pet;
+    var lines = [actors + "의 도전 결과", calendar.boss + " 협공!", "━━━━━━━━━━━━━━"];
+    if (sunday && active.stage === 2) {
+        lines.push(result.status === "success" ? "💨 궁극기를 피해 반격!" : "💥 궁극기에 맞았지만 다시 일어나 반격!");
+    }
+    lines.push("🧭 " + actors + (hasPetChallengeNameFinalConsonant(active.petName || active.pet) ? "이 " : "가 ") + config.jointAttacks[calendar.weekday],
+        active.critical ? "💥 치명타! 두 공격이 동시에 적중!" : "💥 두 공격이 동시에 적중!", "👾 이번 공격 " + numberWithCommas(active.attack), "━━━━━━━━━━━━━━");
     if (result.reward) lines.push("✅ 기믹 성공" + (sunday ? " · 2/2단계" : ""), "🅟 +" + numberWithCommas(result.reward) + " 지급");
     else lines.push((result.status === "timeout" ? "⌛ 제한 시간 종료" : "💨 기믹 실패") + (sunday ? " · " + active.stage + "/2단계" : ""), "기믹 보상 없음");
     lines.push("🏆 오늘 최고 " + numberWithCommas(best.record.attack));
@@ -60222,7 +60236,7 @@ function applyPetChallengeRequest(data, args, deps) {
         player.used++;
         player.active = { day: game.day, stage: 1, attempt: player.used, bank: firstBank.key, question: questionId, room: args.room,
             openedAt: args.now, deadline: args.now + config.stageMs, attack: attack.value, critical: attack.critical,
-            rank: args.rank, guild: args.guild, pet: args.pet };
+            rank: args.rank, guild: args.guild, pet: args.pet, userName: args.user, petName: args.petName };
         text = buildPetChallengeQuestion(player.active, firstBank.byId["$" + questionId], args.now, false);
     }
     if (args.eventId) {
@@ -60348,7 +60362,7 @@ function runPetChallengeEntry(data, pets, guilds, skills, user, room, msg, reque
     var guild = getMyGuildInfo(data, guilds, user, true), pet = pets[user] || {};
     var petName = (pet.newimg || pet.petimg || "") + (pet.petname || "");
     var result = applyPetChallengeRequest(data, { user: user, account: account, rank: rank, room: room, now: now, receivedAt: request.receivedAt || now,
-        command: command, answer: String(request.msg || msg), guild: guild && guild.guild ? formatGuildDisplay(guild.guild) : "", pet: petName,
+        command: command, answer: String(request.msg || msg), guild: guild && guild.guild ? formatGuildDisplay(guild.guild) : "", pet: petName, petName: pet.petname,
         eventId: getServerRaidEventId(request.callbackEvent) }, {
         bank: loadPetChallengeBank, random: getPetChallengeRandomIndex, answer: normalizePetChallengeAnswer,
         attack: function () {
