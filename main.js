@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "2.972"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "2.973"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -59699,9 +59699,11 @@ function getPetHomeHeartUsageStatus(data, petSkillData, activityData, homeData, 
 function getOwnedPetHomeBadges(activityData, user) {
     var social = getPetHomeSocialUser(activityData, user);
     var allBadges = getAllPetHomeBadges();
-    var owned = [];
+    var owned = [], ids = social.badges;
+    var ownedIds = ids instanceof Array && ids.length >= 32 ? new Set(ids) : null; // 다량 보유 시 목록마다 반복 검색하지 않음
     for (var i = 0; i < allBadges.length; i++) {
-        if (petHomeStringListContains(social.badges, allBadges[i].id)) owned.push(allBadges[i]);
+        var badge = allBadges[i];
+        if (ownedIds ? ownedIds.has(badge.id) : petHomeStringListContains(ids, badge.id)) owned.push(badge);
     }
     return owned;
 }
