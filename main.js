@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "2.963"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "2.964"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -18465,6 +18465,35 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     return;
                 }
 
+                if (msg === "/내정보 전체") {
+                    if (data.member && data.member[sender]) runSelfFullEntry(data, petData, guildData, petSkillData, sender, ctx, replier);
+                    return;
+                }
+                if (msg === "/내정보 혜택") {
+                    if (!data.member || !data.member[sender]) return;
+                    var benefitHome = loadJsonFile(homeDataFile);
+                    var benefitActivity = requirePetHomeActivityData(loadJsonFile(petHomeActivityFile));
+                    var benefitTitles = loadJsonFile(memberTitlePath);
+                    var benefitPlaced = getSelfPlacedFurniture(benefitHome, sender);
+                    var benefitDiamond = loadSelfBenefitDiamond(data, petSkillData, sender, ctx);
+                    replyAdventureGemBlocks(replier, buildSelfBenefitBlocks(data, petData, petSkillData, guildData, benefitHome, benefitActivity, benefitTitles, benefitPlaced, sender, benefitDiamond));
+                    return;
+                }
+                if (msg === "/내정보 확률") {
+                    if (!data.member || !data.member[sender]) return;
+                    var probabilityHome = loadJsonFile(homeDataFile);
+                    var probabilityTitles = loadJsonFile(memberTitlePath);
+                    replyAdventureGemBlocks(replier, buildSelfProbabilityBlocks(data, petData, probabilityHome, petSkillData, guildData, probabilityTitles, sender));
+                    return;
+                }
+                if (msg === "/내정보 장비") {
+                    if (data.member && data.member[sender]) runSelfEquipmentEntry(data, petData, guildData, petSkillData, sender, replier);
+                    return;
+                }
+                if (/^\/내정보[ \t]+[^\r\n]+$/.test(msg) && msg !== "/내정보 매력") {
+                    if (data.member && data.member[sender]) replier.reply("[" + checkRank(data, petData, guildData, sender, true) + "] 님\n❗ 확인할 항목을 입력해주세요.\n━━━━━━━━━━━━\n/내정보 매력\n/내정보 장비\n/내정보 확률\n/내정보 혜택\n/내정보 전체");
+                    return;
+                }
                 if (/^\/보석빼기(?:\s|$)/.test(msg)) {
                     runAdminGemReturn(data, petData, guildData, sender, msg, request, replier);
                     return;
@@ -20416,18 +20445,10 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     var transferAmount = transferAmountResult.amount;
                     var happyFoundationTransfer = ensureHappyFoundationData(data);
                     var transferFeeRate = happyFoundationTransfer.feeRate;
-                    var isDiscounted = false; // 호이행복재단 회원권으로 할인 적용 여부
-                    var isPremiumDiscounted = false; // 호이패스 프리미엄 추가 감면 적용 여부
-                    var discountedFeeRate = transferFeeRate; // 할인된 수수료율 초기값은 원래 수수료율로 설정
-
-                    if (hasPetSkill(petSkillData, sender, "호이행복재단 회원권")) {
-                        discountedFeeRate = Math.floor((transferFeeRate / 2) * 10) / 10;
-                        isDiscounted = true;
-                    }
-                    if (isHoiPassPremiumActive(data, sender)) {
-                        discountedFeeRate = Math.max(0, discountedFeeRate - GLOBAL_CONFIG.supportPass.premium.transferDiscountPercent);
-                        isPremiumDiscounted = true;
-                    }
+                    var transferFeeDetails = getPointTransferFeeDetails(data, petSkillData, sender, transferFeeRate);
+                    var isDiscounted = transferFeeDetails.memberSkill;
+                    var isPremiumDiscounted = transferFeeDetails.premium;
+                    var discountedFeeRate = transferFeeDetails.finalRate;
                     var transferFee = calculateTransferFee(transferAmount, discountedFeeRate);
 
                     var totalRequiredPoint = roundToTwo(transferAmount + transferFee);
@@ -45730,6 +45751,24 @@ function getActiveSupportPassUsers(data, passKey) {
     return users;
 }
 
+// 일일 지급과 혜택 조회가 같은 패스별 보상품을 사용하도록 하는 함수
+function getSupportPassDailyRewardItems(passKey) {
+    var config = GLOBAL_CONFIG.supportPass;
+    switch (passKey) {
+        case "premium": return config.premium.dailyRewards;
+        case "hoi": return config.hoiDailyRewards;
+        case "newbie": return config.newbieDailyRewards;
+        case "contribution": return config.contributionDailyRewards;
+        case "diamond": return [{ name: GLOBAL_CONFIG.items.diamondBoxName, count: config.diamondBoxCount }];
+        case "territory": return config.territoryDailyRewards;
+        case "doll":
+            var doll = GLOBAL_CONFIG.doll, up = doll.probabilityUp;
+            return [{ name: doll.ticketName, count: doll.dailyPassTickets },
+                { name: up.itemPrefix + "(" + up.dailyPassPercent + "%)", count: up.dailyPassCount }];
+        default: return [];
+    }
+}
+
 // 지정 후원패스의 일일 보상을 계정당 하루 한 번 지급하는 함수
 function grantSupportPassDailyRewards(data, passKey, rewards) {
     var result = { grantedUserCount: 0, skippedUserCount: 0, grantedUsers: [], skippedUsers: [] };
@@ -45755,8 +45794,8 @@ function grantSupportPassDailyRewards(data, passKey, rewards) {
 
 // 인형패스 지급 예정 수량을 검사한 뒤 기존 일일 지급 흐름으로 지급하는 함수
 function grantDollPassDailyRewards(data) {
-    var up = GLOBAL_CONFIG.doll.probabilityUp;
-    var upName = up.itemPrefix + "(" + up.dailyPassPercent + "%)";
+    var rewards = getSupportPassDailyRewardItems("doll");
+    var upName = rewards[1].name;
     var users = getActiveSupportPassUsers(data, "doll");
     var today = String(getTodaySupportPassDateValue());
     for (var i = 0; i < users.length; i++) {
@@ -45766,9 +45805,9 @@ function grantDollPassDailyRewards(data) {
         var count = member.bag && member.bag[GLOBAL_CONFIG.doll.ticketName] !== undefined ? member.bag[GLOBAL_CONFIG.doll.ticketName] : 0;
         if (!isSearchAuthenticationCount(count) || !isSearchAuthenticationCount(count + GLOBAL_CONFIG.doll.dailyPassTickets)) throw new Error("인형패스 이용권 수량 오류");
         var upCount = member.bag && member.bag[upName] !== undefined ? member.bag[upName] : 0;
-        if (!isSearchAuthenticationCount(upCount) || !isSearchAuthenticationCount(upCount + up.dailyPassCount)) throw new Error("인형패스 확률UP 수량 오류");
+        if (!isSearchAuthenticationCount(upCount) || !isSearchAuthenticationCount(upCount + rewards[1].count)) throw new Error("인형패스 확률UP 수량 오류");
     }
-    return grantSupportPassDailyRewards(data, "doll", [{ name: GLOBAL_CONFIG.doll.ticketName, count: GLOBAL_CONFIG.doll.dailyPassTickets }, { name: upName, count: up.dailyPassCount }]);
+    return grantSupportPassDailyRewards(data, "doll", rewards);
 }
 // 영지기습패스 일일 지급 결과를 최근 운영 로그에 기록하는 함수
 function appendTerritoryPassPayoutLogs(data, result, operator) {
@@ -45809,18 +45848,17 @@ function appendTerritoryPassPayoutLogs(data, result, operator) {
 
 // 모든 구독패스의 일일 보상을 순서대로 지급하고 패스별 처리 수를 반환하는 함수
 function grantAllSupportPassDailyRewards(data, operator) {
-    var config = GLOBAL_CONFIG.supportPass;
     var rows = [];
     rows.push({ label: "호프", result: grantHoiPassPremiumDailyRewards(data) });
     rows.push({ label: "인형뽑기패스", result: grantDollPassDailyRewards(data) });
-    rows.push({ label: "호이패스", result: grantSupportPassDailyRewards(data, "hoi", config.hoiDailyRewards) });
-    rows.push({ label: "초보패스", result: grantSupportPassDailyRewards(data, "newbie", config.newbieDailyRewards) });
-    rows.push({ label: "공헌패스", result: grantSupportPassDailyRewards(data, "contribution", config.contributionDailyRewards) });
+    rows.push({ label: "호이패스", result: grantSupportPassDailyRewards(data, "hoi", getSupportPassDailyRewardItems("hoi")) });
+    rows.push({ label: "초보패스", result: grantSupportPassDailyRewards(data, "newbie", getSupportPassDailyRewardItems("newbie")) });
+    rows.push({ label: "공헌패스", result: grantSupportPassDailyRewards(data, "contribution", getSupportPassDailyRewardItems("contribution")) });
     rows.push({
         label: "다이아패스",
-        result: grantSupportPassDailyRewards(data, "diamond", [{ name: GLOBAL_CONFIG.items.diamondBoxName, count: config.diamondBoxCount }])
+        result: grantSupportPassDailyRewards(data, "diamond", getSupportPassDailyRewardItems("diamond"))
     });
-    var territoryResult = grantSupportPassDailyRewards(data, "territory", config.territoryDailyRewards);
+    var territoryResult = grantSupportPassDailyRewards(data, "territory", getSupportPassDailyRewardItems("territory"));
     rows.push({ label: "영지기습패스", result: territoryResult });
     appendTerritoryPassPayoutLogs(data, territoryResult, operator);
     var totalGrantedCount = 0; // 패스별 실제 지급 건수 합계
@@ -45855,7 +45893,7 @@ function grantHoiPassPremiumDailyRewards(data) {
     var result = { grantedUserCount: 0, skippedUserCount: 0, grantedUsers: [], skippedUsers: [] };
     var users = getActiveSupportPassUsers(data, "premium");
     var today = String(getTodaySupportPassDateValue());
-    var rewards = GLOBAL_CONFIG.supportPass.premium.dailyRewards;
+    var rewards = getSupportPassDailyRewardItems("premium");
     for (var i = 0; i < users.length; i++) {
         var user = users[i];
         var pass = data.member[user].pass.premium;
@@ -47048,6 +47086,51 @@ function processUserIDCommand(msg, data, operator) {
 //////////////////////////////////////////////////////////////////////
 // 이 아래는 info.js와 같은 함수를 사용하므로 수정 시 싱크맞춰야합니다.//
 //////////////////////////////////////////////////////////////////////
+// 실행과 확률 조회가 같은 펫 강화 기본값·특성·자동 확률UP을 읽도록 구성하는 함수
+function getPetUpgradeChanceParts(upgradeLevel, bag, traitApplied, includeItems) {
+    var base = upgradeLevel < 100 ? 0.55 - upgradeLevel * 0.005 : 0.05;
+    var trait = traitApplied ? 0.05 : 0;
+    var best = null, items = [];
+    var re = /^펫강화확률UP🌟\((\d+(?:\.\d+)?)%\)$/;
+    Object.keys(bag || {}).forEach(function (name) {
+        var match = re.exec(name), quantity = bag[name];
+        if (!match || !(quantity > 0)) return;
+        var pct = Number(match[1]);
+        var item = { name: name, addPct: pct, count: quantity };
+        if (includeItems) items.push(item);
+        if (pct > 0 && (!best || pct > best.addPct)) best = item;
+    });
+    if (base + trait >= 1) best = null;
+    return { base: base, trait: trait, boost: best, items: items, total: Math.min(1, base + (best ? best.addPct / 100 : 0) + trait) };
+}
+
+// 대표·보조의 실제 강화 다음 단계 확률을 현재 가방과 특성으로 계산하는 함수
+function getMiniUpgradeChanceParts(targetLevel, bag, traitApplied, includeItems) {
+    var base = MINI_PROB[targetLevel];
+    var trait = traitApplied ? MINI_PET_UPGRADE_TRAIT_PERCENT / 100 : 0;
+    var boost = base + trait < 1 ? findBestMiniBoostItem(bag) : null;
+    var items = includeItems ? Object.keys(bag).filter(function (name) {
+        return /^미니펫강화확률UP🐷\(\d+(?:\.\d+)?%\)$/.test(name) && bag[name] > 0;
+    }).map(function (name) { return { name: name, count: bag[name] }; }) : [];
+    return { base: base, trait: trait, boost: boost, items: items, total: Math.min(1, base + trait + (boost ? boost.addPct / 100 : 0)) };
+}
+
+// 티어별 인형 확률과 자동 적용되는 확률UP 한 개를 쓰기 없이 결정하는 함수
+function getDollDrawChanceParts(member) {
+    var up = GLOBAL_CONFIG.doll.probabilityUp, bag = member.bag || {};
+    var tier = member.rank ? member.rank.tier : "새싹";
+    var base = getDollSuccessPercent(tier);
+    var items = [];
+    for (var i = 0; i < up.percents.length; i++) {
+        var name = up.itemPrefix + "(" + up.percents[i] + "%)", count = bag[name] === undefined ? 0 : bag[name];
+        if (!isSearchAuthenticationCount(count)) throw new Error("인형뽑기 확률UP 수량 오류");
+        if (count) items.push({ name: name, addPct: up.percents[i], count: count });
+    }
+    var boost = items[0] || null;
+    return { tier: tier, base: base, boost: boost, items: items, total: Math.min(up.maxSuccessPercent, base + (boost ? boost.addPct : 0)) };
+}
+
+// 펫 강화 1회를 처리하고 기존 재화·시도 결과를 저장 흐름에 반환하는 함수
 function runPetUpgradeOnce(sender, data, petData, guildData, petSkillData) {
     var user = data.member[sender];
     if (!petData[sender]) {
@@ -47074,40 +47157,11 @@ function runPetUpgradeOnce(sender, data, petData, guildData, petSkillData) {
         };
     }
 
-    function findBestPetBoostItem(bag) {
-        var best = null,
-            bestPct = 0;
-        var re = /^펫강화확률UP🌟\((\d+(?:\.\d+)?)%\)$/;
-        for (var k in bag) {
-            if (!bag.hasOwnProperty(k)) continue;
-            if (!bag[k] || bag[k] <= 0) continue;
-            var m = k.match(re);
-            if (m) {
-                var pct = parseFloat(m[1]);
-                if (!isNaN(pct) && pct > bestPct) {
-                    bestPct = pct;
-                    best = k;
-                }
-            }
-        }
-        return best
-            ? {
-                name: best,
-                addPct: bestPct
-            }
-            : null;
-    }
-
     var traitApplied = hasPetSkill(petSkillData, sender, "대머리 대장장이");
-    var traitBonus = traitApplied ? 0.05 : 0.0;
-    var baseProbNow = upgradeLevel < 100 ? 0.55 - upgradeLevel * 0.005 : 0.05;
-    var boostEligible = baseProbNow + traitBonus < 1.0;
-    var chosenBoost = boostEligible ? findBestPetBoostItem(user.bag) : null;
-    var boostApplied = !!chosenBoost;
-    var boostBonus = boostApplied ? chosenBoost.addPct / 100 : 0.0;
-
-    var currentProb = baseProbNow + boostBonus + traitBonus;
-    if (currentProb > 1) currentProb = 1;
+    var rates = getPetUpgradeChanceParts(upgradeLevel, user.bag, traitApplied);
+    var traitBonus = rates.trait, baseProbNow = rates.base, chosenBoost = rates.boost;
+    var boostApplied = !!chosenBoost, boostBonus = boostApplied ? chosenBoost.addPct / 100 : 0;
+    var currentProb = rates.total;
 
     var bonusLines = [];
     if (boostApplied) {
@@ -47404,14 +47458,10 @@ function runMiniPetUpgradeOnce(sender, data, petData, guildData, petSkillData, i
         };
     }
 
-    var baseProb = MINI_PROB[targetLv];
-    var traitPct = hasPetSkill(petSkillData, sender, "개통령") ? MINI_PET_UPGRADE_TRAIT_PERCENT : 0;
-    var traitAdd = traitPct / 100;
-    var boostEligible = baseProb + traitAdd < 1.0;
-    var boost = boostEligible ? findBestMiniBoostItem(user.bag) : null;
-    var boostAdd = boost ? boost.addPct / 100 : 0.0;
-    var currentProb = baseProb + traitAdd + boostAdd;
-    if (currentProb > 1) currentProb = 1.0;
+    var miniRates = getMiniUpgradeChanceParts(targetLv, user.bag, hasPetSkill(petSkillData, sender, "개통령"));
+    var baseProb = miniRates.base, traitAdd = miniRates.trait, traitPct = traitAdd * 100, boost = miniRates.boost;
+    var boostAdd = boost ? boost.addPct / 100 : 0;
+    var currentProb = miniRates.total;
     var success = Math.random() < currentProb;
 
     addPoint(data, sender, -costPoint);
@@ -47742,18 +47792,29 @@ function formatPointValue(value) {
 function formatTransferFeeRate(value) {
     return roundToTwo(value).toFixed(1);
 }
+// 재단 저장값 없이도 실제 이체에 적용하는 기본 수수료율을 조회하는 함수
+function getHappyFoundationTransferFeeRate(foundation) {
+    var rate = foundation ? foundation.feeRate : null;
+    if (typeof rate !== "number" || isNaN(rate)) return 1.5;
+    rate = roundToTwo(rate);
+    return rate < GLOBAL_CONFIG.happyFoundation.transferFeeMin || rate > GLOBAL_CONFIG.happyFoundation.transferFeeMax ? 1.5 : rate;
+}
+
+// 실제 이체와 내정보 혜택에서 같은 순서로 후원·스킬 이체 수수료를 반영하는 함수
+function getPointTransferFeeDetails(data, petSkillData, user, baseRate) {
+    var memberSkill = hasPetSkill(petSkillData, user, "호이행복재단 회원권");
+    var premium = isHoiPassPremiumActive(data, user);
+    var rate = memberSkill ? Math.floor((baseRate / 2) * 10) / 10 : baseRate;
+    if (premium) rate = Math.max(0, rate - GLOBAL_CONFIG.supportPass.premium.transferDiscountPercent);
+    return { memberSkill: memberSkill, premium: premium, finalRate: rate };
+}
+
 // 호이 해피 재단 데이터 보정 및 초기화 함수
 function ensureHappyFoundationData(data) {
     if (!data.hoiHappyFoundation || typeof data.hoiHappyFoundation !== "object") {
         data.hoiHappyFoundation = {};
     }
-    if (typeof data.hoiHappyFoundation.feeRate !== "number" || isNaN(data.hoiHappyFoundation.feeRate)) {
-        data.hoiHappyFoundation.feeRate = 1.5;
-    }
-    data.hoiHappyFoundation.feeRate = roundToTwo(data.hoiHappyFoundation.feeRate);
-    if (data.hoiHappyFoundation.feeRate < GLOBAL_CONFIG.happyFoundation.transferFeeMin || data.hoiHappyFoundation.feeRate > GLOBAL_CONFIG.happyFoundation.transferFeeMax) {
-        data.hoiHappyFoundation.feeRate = 1.5;
-    }
+    data.hoiHappyFoundation.feeRate = getHappyFoundationTransferFeeRate(data.hoiHappyFoundation);
     if (typeof data.hoiHappyFoundation.captain !== "string") {
         data.hoiHappyFoundation.captain = "";
     }
@@ -50282,13 +50343,10 @@ function buildUserPackageBagMessage(data, petData, petSkillData, guildData, send
     for (var p = 0; p < passLines.length; p++) {
         lines.push(passLines[p]);
     }
-    var member = data.member[sender];
-    var premiumActive = isHoiPassPremiumActive(data, sender); // 프리미엄 자동기능 이용 가능 여부
-    var premiumAutomation = member.premiumAutomation && typeof member.premiumAutomation === "object" ? member.premiumAutomation : {};
-    var territoryValidation = validateGuildTerritoryAutoAttack(data, guildData, petSkillData, sender); // 영지패스와 현재 길드 직책을 함께 확인한 결과
-    var territoryStatus = territoryValidation.ok ? (member.guildTerritoryAutoAttackEnabled === true ? "ON [✅]" : "OFF [❌]") : "이용 불가 [🔒]";
-    var musouStatus = premiumActive ? (premiumAutomation.petMusouAutoReady === true ? "ON [✅]" : "OFF [❌]") : "이용 불가 [🔒]";
-    var attendanceStatus = premiumActive ? (premiumAutomation.autoAttendance === true ? "ON [✅]" : "OFF [❌]") : "이용 불가 [🔒]";
+    var automation = getMemberAutomationStatus(data, guildData, petSkillData, sender);
+    var territoryStatus = formatPackageAutomationStatus(automation.territory);
+    var musouStatus = formatPackageAutomationStatus(automation.musou);
+    var attendanceStatus = formatPackageAutomationStatus(automation.attendance);
     lines.push("");
     lines.push("━━━━━━━━━━━");
     lines.push("⚙️ 자동기능 설정");
@@ -51425,7 +51483,8 @@ function calculateCastleExp(memberName, data, petData, homeData, petSkillData, e
     if (commonCalculation) commonCalculation.inputs = null; // 같은 계산 구간의 반대 모드 입력을 한 번만 사용
     if (commonInputs && (commonInputs.mode !== "raid" || commonInputs.user !== memberName || commonInputs.data !== data || commonInputs.petData !== petData || commonInputs.homeData !== homeData)) commonInputs = null;
     let castleItem = calculateCastleItem(memberName, data) || 0;
-    var rawItemInfo = commonInputs ? commonInputs.itemInfo : calculateItemInfoAll(memberName, data, petData);
+    var breakdown = commonCalculation && commonCalculation.breakdown;
+    var rawItemInfo = commonInputs ? commonInputs.itemInfo : calculateItemInfoAll(memberName, data, petData, breakdown);
     let itemInfo = rawItemInfo || { castleExp: 0 };
     let petExp = (petData[memberName] && petData[memberName].petexp) || 0;
     let miniPetExp = commonInputs ? commonInputs.miniPetExp : getMiniPetModeCharm(memberName, petData);
@@ -51445,17 +51504,21 @@ function calculateCastleExp(memberName, data, petData, homeData, petSkillData, e
 
     // 펫 스킬
     var skillExp = getEquippedNonTierPetSkillExp(petSkillData, petData, homeData, memberName, "castleExp", equippedSkillNames);
+    var royalSkillExp = 0;
     if (equippedSkillNames.indexOf("로열 하우스") !== -1) {
         var royalLumiereCount = getPlacedFurnitureCountByGrade(homeData, memberName, "로열 루미에르");
         if (royalLumiereCount >= 10) {
-            skillExp += 150000;
+            royalSkillExp = 150000;
+            skillExp += royalSkillExp;
         }
     }
     skillExp += getEquippedTierPetSkillExp(petSkillData, memberName, "castleExp", equippedSkillNames);
     var dollCharm = petData && petData[memberName] && petData[memberName].dollCharm !== undefined ? petData[memberName].dollCharm : 0; // 별도 도감의 누적 종합매력 요약
     if (typeof dollCharm !== "number" || !isFinite(dollCharm) || dollCharm < 0 || Math.floor(dollCharm) !== dollCharm || dollCharm > 9007199254740991) throw new Error("인형 매력 값 오류");
     var castleTotal = castleItem + itemInfo.castleExp + petExp + miniPetExp + homeExp + intimacyExp + skillExp + dollCharm / 2; // 큐브 적용 전 캐슬 매력 합계
-    var castleCubePercent = getPetModeCharmPercent(memberName, data, guildData, "castle", excludeHomeBadgeCube);
+    var detail = breakdown ? (breakdown.castle = { total: castleTotal, mini: miniPetExp, skills: skillExp, royal: royalSkillExp,
+        home: homeExp, homeSkill: homeExp - commonHomeExp - homeCharm.floor, doll: dollCharm / 2 }) : null;
+    var castleCubePercent = getPetModeCharmPercent(memberName, data, guildData, "castle", excludeHomeBadgeCube, detail);
     var castleResult = applyPercentWithExactFloor(castleTotal, castleCubePercent, getMonsterSlotCodexScore(data.member[memberName]));
     if (commonCalculation && !commonInputs) commonCalculation.inputs = { mode: "castle", user: memberName, data: data, petData: petData, homeData: homeData, itemInfo: rawItemInfo, miniPetExp: miniPetExp, homeExp: commonHomeExp };
     return castleResult;
@@ -51465,7 +51528,8 @@ function calculateRaidExp(memberName, data, petData, homeData, petSkillData, exc
     var commonInputs = commonCalculation ? commonCalculation.inputs : null;
     if (commonCalculation) commonCalculation.inputs = null; // 같은 계산 구간의 반대 모드 입력을 한 번만 사용
     if (commonInputs && (commonInputs.mode !== "castle" || commonInputs.user !== memberName || commonInputs.data !== data || commonInputs.petData !== petData || commonInputs.homeData !== homeData)) commonInputs = null;
-    var rawItemInfo = commonInputs ? commonInputs.itemInfo : calculateItemInfoAll(memberName, data, petData);
+    var breakdown = commonCalculation && commonCalculation.breakdown;
+    var rawItemInfo = commonInputs ? commonInputs.itemInfo : calculateItemInfoAll(memberName, data, petData, breakdown);
     let itemInfo = rawItemInfo || { raidExp: 0 }; // `null` 또는 `undefined` 방지
     let petExp = (petData[memberName] && petData[memberName].petexp) || 0; // `petData` 값이 없을 때 `0` 반환
     let miniPetExp = commonInputs ? commonInputs.miniPetExp : getMiniPetModeCharm(memberName, petData); // 대표·보조 미니펫 레이드 매력
@@ -51482,27 +51546,33 @@ function calculateRaidExp(memberName, data, petData, homeData, petSkillData, exc
 
     // 펫스킬
     let skillExp = getEquippedNonTierPetSkillExp(petSkillData, petData, homeData, memberName, "raidExp", equippedSkillNames);
+    var royalSkillExp = 0;
     if (equippedSkillNames.indexOf("로열 하우스") !== -1) {
         var royalLumiereCount = getPlacedFurnitureCountByGrade(homeData, memberName, "로열 루미에르");
         if (royalLumiereCount >= 10) {
-            skillExp += 150000;
+            royalSkillExp = 150000;
+            skillExp += royalSkillExp;
         }
     }
     skillExp += getEquippedTierPetSkillExp(petSkillData, memberName, "raidExp", equippedSkillNames);
     var dollCharm = petData && petData[memberName] && petData[memberName].dollCharm !== undefined ? petData[memberName].dollCharm : 0; // 별도 도감의 누적 종합매력 요약
     if (typeof dollCharm !== "number" || !isFinite(dollCharm) || dollCharm < 0 || Math.floor(dollCharm) !== dollCharm || dollCharm > 9007199254740991) throw new Error("인형 매력 값 오류");
     var raidTotal = itemInfo.raidExp + petExp + miniPetExp + homeExp + skillExp + dollCharm / 2; // 큐브 적용 전 레이드 매력 합계
-    var raidCubePercent = getPetModeCharmPercent(memberName, data, guildData, "raid", excludeHomeBadgeCube);
+    var detail = breakdown ? (breakdown.raid = { total: raidTotal, mini: miniPetExp, skills: skillExp, royal: royalSkillExp,
+        home: homeExp, homeSkill: homeExp - commonHomeExp - homeCharm.floor, doll: dollCharm / 2 }) : null;
+    var raidCubePercent = getPetModeCharmPercent(memberName, data, guildData, "raid", excludeHomeBadgeCube, detail);
     var raidResult = applyPercentWithExactFloor(raidTotal, raidCubePercent, getMonsterSlotCodexScore(data.member[memberName]));
     if (commonCalculation && !commonInputs) commonCalculation.inputs = { mode: "raid", user: memberName, data: data, petData: petData, homeData: homeData, itemInfo: rawItemInfo, miniPetExp: miniPetExp, homeExp: commonHomeExp };
     return raidResult;
 }
 
 // 실전과 진단에서 같은 홈뱃지·길드·레벨·퀘스트 매력 비율을 합산하는 함수
-function getPetModeCharmPercent(memberName, data, guildData, mode, excludeHomeBadgeCube) {
+function getPetModeCharmPercent(memberName, data, guildData, mode, excludeHomeBadgeCube, detail) {
     var member = data && data.member ? data.member[memberName] : null;
     var percent = excludeHomeBadgeCube === true ? 0 : getHomeBadgeCubeActiveOptionPercent(data, memberName, mode);
-    percent += getGuildContributionCubeMemberPercent(data, guildData, memberName, mode);
+    var guild = getGuildContributionCubeMemberPercent(data, guildData, memberName, mode);
+    if (detail) { detail.badge = percent; detail.guild = guild; }
+    percent += guild;
     percent += getAdventureLevelCharmPercent(member ? member.lv : 1);
     percent += getAdventureStatBonus(member, mode === "castle" ? 0 : 1);
     var questState = member ? member.adventureQuest : null;
@@ -51551,7 +51621,7 @@ function getSpiritOpenedCharm(member) {
     return { battleExp: 0, raidExp: requireSpiritRetirementCount(charm.raidExp), castleExp: requireSpiritRetirementCount(charm.castleExp) };
 }
 
-function calculateItemInfoAll(memberName, data, petData) {
+function calculateItemInfoAll(memberName, data, petData, breakdown) {
     let returnObj = {
         battleExp: 0,
         raidExp: 0,
@@ -51566,6 +51636,11 @@ function calculateItemInfoAll(memberName, data, petData) {
     returnObj.castleExp = elementalInfo.castleExp + ringInfo.castleExp + pendantInfo.castleExp + bagInfo.castleExp;
     var gemInfo = getAdventureGemSummary(data, memberName);
     returnObj.castleExp += gemInfo.castle; returnObj.raidExp += gemInfo.raid;
+    if (breakdown) {
+        var pendant = petData[memberName] && petData[memberName].pendant;
+        var stats = calculatePendantStats(pendant);
+        breakdown.equipment = { pendant: pendantInfo, pendantCastle: stats.gemCastle, pendantRaid: stats.gemRaid, gem: gemInfo };
+    }
     return returnObj;
 }
 function calculateItemInfo(type, memberName, data, petData) {
@@ -58969,22 +59044,20 @@ function getVerandaFurnitureSlotBonus(skillName) {
     return 0;
 }
 
-// 평수와 장착 효과를 합산해 가구 배치 가능 수를 계산하는 함수
-function getFurnitureMaxSlots(data, petData, userName, floor, petSkillData) {
+// 평수에 따른 기본 가구 장착 칸을 반환하는 함수
+function getFurnitureBaseSlots(floor) {
     floor = parseInt(floor, 10);
     if (isNaN(floor) || floor < 0) floor = 0;
+    var config = GLOBAL_CONFIG.sweetHome.furniture;
+    if (floor < config.baseFloor) return Math.floor(floor / config.initialFloorStep) + 1;
+    var baseAt100 = Math.floor(config.baseFloor / config.initialFloorStep) + 1; // 100평 기준 장착 수
+    var extra = Math.floor((floor - config.baseFloor) / config.additionalFloorStep); // 기준 평수 초과분의 추가 장착 수
+    return baseAt100 + extra;
+}
 
-    var slotSize;
-
-    if (floor < GLOBAL_CONFIG.sweetHome.furniture.baseFloor) {
-        // 0~99평: 5평마다 1개 추가
-        slotSize = Math.floor(floor / GLOBAL_CONFIG.sweetHome.furniture.initialFloorStep) + 1;
-    } else {
-        // 100평 이상: 5평마다 1개 추가
-        var baseAt100 = Math.floor(GLOBAL_CONFIG.sweetHome.furniture.baseFloor / GLOBAL_CONFIG.sweetHome.furniture.initialFloorStep) + 1; // 100평 기준 장착 수
-        var extra = Math.floor((floor - GLOBAL_CONFIG.sweetHome.furniture.baseFloor) / GLOBAL_CONFIG.sweetHome.furniture.additionalFloorStep); // 기준 평수 초과분의 추가 장착 수
-        slotSize = baseAt100 + extra;
-    }
+// 평수와 장착 효과를 합산해 가구 배치 가능 수를 계산하는 함수
+function getFurnitureMaxSlots(data, petData, userName, floor, petSkillData) {
+    var slotSize = getFurnitureBaseSlots(floor);
 
     // 펫 특성 보너스
     if (petData[userName]) {
@@ -68708,18 +68781,12 @@ function getDollDrawTicketCount(data, petData, user) {
 function applyDollDraw(data,petData,catalog,store,index,user,id,today,randomValue) {
     var config=GLOBAL_CONFIG.doll, member=data.member[user], pet=petData[user];
     if (isDollAcquisitionReplay(store.users[user], id)) return { ok:false, duplicate:true };
-    var tickets=getDollDrawTicketCount(data,petData,user), bag=member.bag;
+    var tickets=getDollDrawTicketCount(data,petData,user);
     if (tickets < 1) return { ok:false, lack:true };
     var random=randomValue || Math.random;
-    var drawTier=member.rank ? member.rank.tier : "새싹";
-    var probability=getDollSuccessPercent(drawTier);
-    var baseProbability=probability, up=config.probabilityUp, upName=null, upPercent=0, upBefore=0; // 티어 확률과 자동 선택한 한 종류의 추가 확률·사용 전 수량
-    for(var u=0;u<up.percents.length;u++) {
-        var candidate=up.itemPrefix+"("+up.percents[u]+"%)", quantity=bag[candidate]===undefined ? 0 : bag[candidate];
-        if(!isSearchAuthenticationCount(quantity)) throw new Error("인형뽑기 확률UP 수량 오류");
-        if(!upName && quantity>0){upName=candidate;upPercent=up.percents[u];upBefore=quantity;}
-    }
-    probability=Math.min(up.maxSuccessPercent,baseProbability+upPercent);
+    var rates = getDollDrawChanceParts(member);
+    var drawTier = rates.tier, baseProbability = rates.base, probability = rates.total, up = config.probabilityUp;
+    var upName = rates.boost ? rates.boost.name : null, upPercent = rates.boost ? rates.boost.addPct : 0, upBefore = rates.boost ? rates.boost.count : 0;
     var successRandom=random(), successRoll=successRandom*100; // 판정에 실제 사용한 난수를 재추첨 없이 보관
     var success=successRoll < probability;
     var previous=Object.prototype.hasOwnProperty.call(store.users,user) ? store.users[user] : undefined;
@@ -74795,6 +74862,606 @@ function getAdventureGemReadPath(owner, initialized) {
         throw new Error("보석 계정 원본 누락");
     }
     return null;
+}
+
+// 실제 장착 타이틀을 읽어 내정보 상세 머리말에 넣는 함수
+function getSelfEquipmentTitle(titleData, user) {
+    var record = titleData && titleData.member && titleData.member[user];
+    var title = record && record.title;
+    var active = title && title.list && title.list[title.num - 1];
+    return active ? active.name : "";
+}
+
+// 내정보 장비 화면에서 하나의 매력 출처와 두 모드의 실제 수치를 표시하는 함수
+function formatSelfEquipmentCharm(castle, raid, plus) {
+    return "└ ⚔️ " + plus + numberWithCommas(castle) + " · 👾 " + plus + numberWithCommas(raid);
+}
+
+// 내정보의 보유 뱃지 표시명과 ID별 기본·최종 옵션을 만드는 함수
+function buildSelfEquipmentBadge(data, sender, id, slot) {
+    var label = slot === 0 ? "대표" : "보조";
+    var badge = id ? getPetHomeBadgeById(id) : null;
+    if (!badge) return "💟 " + label + " 홈뱃지 미장착";
+    var record = getHomeBadgeCubeRecord(data, sender, id, false);
+    var keys = GLOBAL_CONFIG.petHomeActivity.cube.optionKeys;
+    var icons = ["⚔️", "👾", "🐾", "⛰️"];
+    var total = keys.reduce(function (sum, key) { return sum + (record ? Number(record[key]) || 0 : 0); }, 0);
+    var premium = isHoiPassPremiumActive(data, sender) ? GLOBAL_CONFIG.supportPass.premium.cubeOptionBonusPercent : 0;
+    var lines = [label + " " + badge.emoji + " " + badge.name,
+        "├ 기본 옵션 합계 " + formatHomeBadgeCubeCardPercent(total),
+        "├ 합계 버프 " + (isHomeBadgeCubeTotalBuffActive(record) ? "적용" : "미충족"),
+        "├ 프리미엄 추가 " + (premium ? "+" + premium + "%p" : "미적용")];
+    for (var i = 0; i < keys.length; i++) {
+        var base = record ? Number(record[keys[i]]) || 0 : 0;
+        var end = slot === 1 && i > 1 ? " · 보조에서는 미적용" :
+            " → 적용 " + formatHomeBadgeCubeCardPercent(getHomeBadgeCubeSlotOptionPercent(data, sender, slot, keys[i]));
+        lines.push((i === keys.length - 1 ? "└ " : "├ ") + icons[i] + " 기본 " + formatHomeBadgeCubeCardPercent(base) + end);
+    }
+    return lines.join("\n");
+}
+
+// Main 쪽 내정보 상세 화면이 같은 승인 순서로 머리말을 표시하는 함수
+function buildSelfMainHeader(data, pets, guilds, titles, sender, heading) {
+    var member = data.member[sender], title = getSelfEquipmentTitle(titles, sender), lines = [];
+    if (title) lines.push(title);
+    if (isHoiPassPremiumActive(data, sender)) lines.push("👑호이패스 프리미엄👑");
+    lines.push("[" + checkRank(data, pets, guilds, sender, true) + "] 님의 " + heading);
+    if (member.server) lines.push(formatServerRaidServer(data, member.server));
+    if (member.firstSponsor === true) lines.push("🐹호이월드 후원자🐹");
+    return lines;
+}
+
+// 강화 대상의 다음 한 단계와 기존 규칙상 적용되는 보유 확률UP을 표시하는 함수
+function buildSelfUpgradeChance(label, object, max, chance, traitName) {
+    if (!object) return { summary: label + (label === "🐹 대표" || label === "🐹 보조" ? " 미니펫 미장착" : " 미장착"), details: null };
+    var current = Number(object.upgrade) || 0;
+    if (current >= max) return { summary: label + " 최대 강화", details: null };
+    var next = current + 1, values = chance(next);
+    var result = formatPercent1(values.total * 100) + "%";
+    var details = ["대상 " + label, "강화 " + current + " → " + next, "기본 성공률 " + formatPercent1(values.base * 100) + "%"];
+    if (values.trait) details.push("스킬 " + traitName + " +" + formatPercent1(values.trait * 100) + "%p");
+    if (values.items.length) details.push("🎒 관련 확률UP " + values.items.map(function (row) { return row.name + " " + numberWithCommas(row.count) + "개"; }).join(" · "));
+    if (values.boost) details.push("└ 사용 시 반영 " + values.boost.name + " · +" + values.boost.addPct + "%p · 1개");
+    details.push("✅ 예상 성공률 " + result);
+    return { summary: label + " " + current + " → " + next + " · " + result, details: details.join("\n") };
+}
+
+// 사용자 조회에서 광산·던전·미궁의 입장 조건을 읽고 실행과 같은 탐험 공식으로 확률을 표시하는 함수
+function buildSelfExploreChance(data, pets, homes, skills, guilds, sender) {
+    var config = GLOBAL_CONFIG.petExplore;
+    var groups = [
+        { name: "광산", key: config.slots.mineMin, eligible: true },
+        { name: "던전", key: config.slots.dungeonMin, eligible: hasItem(data, sender, "펫던전 입장권🌋", 1) },
+        { name: "미궁", key: config.slots.mazeMin, eligible: hasItem(data, sender, config.maze.ticketItemName, 1) }
+    ];
+    var baseline = calcExploreSuccessPercent(data, pets, homes, skills, sender, groups[0].key, guilds);
+    var fields = ["⛰️ 펫탐험", "기본 성공률 " + formatPercent1(baseline.baseP) + "%", "티어 보너스 +" + formatPercent1(baseline.tierP) + "%p",
+        "매력 효과 +" + formatPercent1(baseline.expP) + "%p", "펜던트 +" + formatPercent1(baseline.pendantP) + "%p",
+        "홈뱃지 +" + formatPercent1(baseline.homeBadgeP) + "%p", "프리미엄 +" + formatPercent1(baseline.premiumP) + "%p"];
+    var bag = data.member[sender].bag || {};
+    var boosts = config.boostItemNames.filter(function (name) { return bag[name] > 0; });
+    if (boosts.length) fields.push("🎒 관련 확률UP " + boosts.map(function (name) { return name + " " + numberWithCommas(bag[name]) + "개"; }).join(" · "),
+        "└ 사용 시 반영 " + boosts[0] + " · +" + baseline.itemP + "%p · 1개");
+    var summary = [];
+    groups.forEach(function (group) {
+        if (!group.eligible) {
+            summary.push(group.name + " 입장 조건 미충족");
+            fields.push(group.name + " 입장 조건 미충족");
+            return;
+        }
+        var values = group === groups[0] ? baseline : calcExploreSuccessPercent(data, pets, homes, skills, sender, group.key, guilds);
+        var finalRate = formatPercent1(values.totalP) + "%";
+        summary.push(group.name + " " + finalRate);
+        if (values.traitP) fields.push("유효 스킬 " + (group === groups[0] ? "광산탐험가" : "던전탐험가") + " +" + values.traitP + "%p · " + group.name);
+        fields.push(group.name + " 보정 " + formatPercent1(-values.penaltyP) + "%p → 예상 " + finalRate);
+    });
+    return { summary: [summary.slice(0, 2).join(" · "), summary[2]], details: fields.join("\n") };
+}
+
+// 내정보 확률에서 실제 다음 강화·인형뽑기·탐험·치명타 값을 조회하는 함수
+function buildSelfProbabilityBlocks(data, pets, homes, skills, guilds, titles, sender) {
+    var pet = pets[sender];
+    var bag = data.member[sender].bag || {};
+    var header = buildSelfMainHeader(data, pets, guilds, titles, sender, "확률 정보");
+    var explore = buildSelfExploreChance(data, pets, homes, skills, guilds, sender);
+    var doll = getDollDrawChanceParts(data.member[sender]);
+    var petTrait = hasPetSkill(skills, sender, "대머리 대장장이"), miniTrait = hasPetSkill(skills, sender, "개통령");
+    var primary = pet && pet.miniPet, support = pet && pet.miniPetSupport, pendant = pet && pet.pendant;
+    var upgrades = [
+        buildSelfUpgradeChance("🐶 펫", pet, Infinity, function (next) { return getPetUpgradeChanceParts(next - 1, bag, petTrait, true); }, "대머리 대장장이"),
+        buildSelfUpgradeChance("🐹 대표", primary, primary ? getMiniPetUpgradeMaxLevel(primary) : 0, function (next) { return getMiniUpgradeChanceParts(next, bag, miniTrait, true); }, "개통령"),
+        buildSelfUpgradeChance("🐹 보조", support, support ? getMiniPetUpgradeMaxLevel(support) : 0, function (next) { return getMiniUpgradeChanceParts(next, bag, miniTrait, true); }, "개통령"),
+        buildSelfUpgradeChance("📿 펜던트", pendant, GLOBAL_CONFIG.pendant.upgrade.maxLevel, function (next) {
+            var base = PENDANT_UPGRADE_TABLE[next].rate / 100, trait = getPendantUpgradePetSkillBonusRate(skills, sender) / 100;
+            return { base: base, trait: trait, total: Math.min(1, base + trait), items: [], boost: null };
+        }, "결혼못한 대장장이")
+    ];
+    var effective = calculateEffectivePetUpgradeLevel(sender, data, pets);
+    var crit = getCritChance(effective), multiplier = getCritMultiplier(effective);
+    header.push("━━━━━━━━━━━━", "⛰️ 탐험 예상 성공률", explore.summary[0], explore.summary[1], "🧸 인형뽑기 " + formatPercent1(doll.total) + "%",
+        "🌟 다음 1단계 강화");
+    upgrades.forEach(function (item) { header.push(item.summary); });
+    header.push("💥 치명타 " + crit + "% · 데미지 ×" + multiplier, "━━━━━━━━━━━━", "📖 조회 시점 기준·아이템 상세" + allsee);
+    var blocks = [header.join("\n"), explore.details, "━━━━━━━━━━━━\n🧸 인형뽑기\n티어 기준 성공률 " + doll.base + "%"];
+    if (doll.boost) {
+        blocks.push("🎒 보유 확률UP " + doll.items.map(function (row) { return row.name + " " + numberWithCommas(row.count) + "개"; }).join(" · ") +
+            "\n└ 다음 적용 예상 " + doll.boost.name + " 1개\n✨ 추가 효과 +" + doll.boost.addPct + "%p");
+    } else blocks.push("🎒 인형뽑기 확률UP 없음");
+    blocks.push("✅ 예상 성공률 " + formatPercent1(doll.total) + "%", "━━━━━━━━━━━━\n🌟 강화 성공확률");
+    upgrades.forEach(function (item) { blocks.push(item.details || item.summary); });
+    blocks.push("━━━━━━━━━━━━\n💥 펫 치명타\n발동확률 " + crit + "%\n데미지 배율 ×" + multiplier,
+        "━━━━━━━━━━━━\n📌 조회만으로 아이템이 사용되지 않아요.\n실행 시 보유량·적용 조건에 따라 달라질 수 있어요.\n━━━━━━━━━━━━\n📖 목차로: /내정보");
+    return blocks;
+}
+
+// 패키지가방과 내정보가 동일한 자동 기능 자격과 설정 상태를 읽도록 하는 함수
+function getMemberAutomationStatus(data, guildData, skills, user) {
+    var member = data.member[user], settings = member.premiumAutomation || {};
+    var premium = isHoiPassPremiumActive(data, user);
+    var territory = validateGuildTerritoryAutoAttack(data, guildData, skills, user);
+    return {
+        territory: { label: "⚔️ 길드영지 자동공격", passKey: "territory", available: territory.ok, enabled: member.guildTerritoryAutoAttackEnabled === true },
+        musou: { label: "🐹 펫무쌍 자동준비", passKey: "premium", available: premium, enabled: settings.petMusouAutoReady === true },
+        attendance: { label: "📅 자동 출석체크", passKey: "premium", available: premium, enabled: settings.autoAttendance === true }
+    };
+}
+
+// 패키지가방의 기존 자동 기능 표시를 유지하는 함수
+function formatPackageAutomationStatus(status) {
+    return status.available ? (status.enabled ? "ON [✅]" : "OFF [❌]") : "이용 불가 [🔒]";
+}
+
+// 만료 정리로 enabled가 꺼진 패스도 기간 만료와 미이용을 구분하는 함수
+function isSelfPassExpired(pass, today) {
+    var expiry = pass && pass.permanent !== true ? getSupportPassDateValue(pass.endDate) : null;
+    return expiry !== null && expiry < today;
+}
+
+// 혜택 화면에 자동 기능 사용·이용 가능 개수와 상태를 표시하는 함수
+function buildSelfAutomationSummary(data, guilds, skills, sender, passes, today) {
+    var statuses = getMemberAutomationStatus(data, guilds, skills, sender);
+    var rows = [statuses.territory, statuses.musou, statuses.attendance];
+    var enabled = 0, available = 0, details = [];
+    for (var i = 0; i < rows.length; i++) {
+        var row = rows[i], pass = passes[row.passKey], expired = !row.available && isSelfPassExpired(pass, today);
+        if (!row.available && !expired) continue;
+        if (row.available) {
+            available++;
+            if (row.enabled) enabled++;
+        }
+        details.push(row.label, "├ " + (expired ? "기간 만료" : row.enabled ? "ON" : "OFF"));
+        if (pass && (pass.permanent === true || pass.endDate)) {
+            details.push("└ 이용 기간 " + (pass.permanent === true ? "영구권" : pass.endDate));
+        }
+    }
+    return { count: enabled + "/" + available, details: details };
+}
+
+// 지급을 실행하지 않고 활성 패스의 보상품과 실제 당일 지급 여부를 보여주는 함수
+function buildSelfPassDailyRewardLines(data, user, passes, today) {
+    var lines = [], configs = getSupportPassConfigs();
+    for (var i = 0; i < configs.length; i++) {
+        var config = configs[i], pass = passes[config.key];
+        if (!pass || !isSupportPassActive(data, user, config.key)) continue;
+        var items = getSupportPassDailyRewardItems(config.key);
+        if (!items.length) continue;
+        lines.push(config.label + " " + items.map(function (item) {
+            return item.name + " ×" + numberWithCommas(item.count) + "개";
+        }).join(" · "), "└ 오늘 " + (pass.dailyRewardLastDate === String(today) ? "지급 완료" : "미지급"));
+    }
+    return lines;
+}
+
+// 혜택 화면에서 현재 적용 중인 패스의 종료일 또는 기존 영구권 상태를 반환하는 함수
+function getSelfPassTerm(pass) {
+    return !pass || pass.permanent === true || !String(pass.endDate || "").trim() ? "영구권" : pass.endDate + "까지";
+}
+
+// 기존 슬롯과 동일한 레이드매력·입장·추가판 규칙으로 혜택을 표시하는 함수
+function buildSelfMonsterSlotBenefit(data, pets, skills, guilds, homes, user, premium) {
+    if (!pets[user] || !pets[user].petname) return "";
+    var raid = calculateRaidExp(user, data, pets, homes, skills, false, guilds);
+    var access = getMonsterSlotAccess(skills, user, raid), config = GLOBAL_CONFIG.monsterSlot;
+    var region = getMonsterSlotRegion(access.highest);
+    var highest = (region.id ? "" : "Lv." + access.highest + " ") + region.name;
+    var lines = ["━━━━━━━━━━━━", "🎰 몬스터슬롯", "입장 가능 " + highest];
+    if (access.step && region.minimum > raid) {
+        lines.push("이동 효과 " + MONSTER_SLOT_SKILLS.step + "📙 · " + highest + " 입장 가능");
+    }
+    if (user === config.testUser) {
+        lines.push("🧪 테스트 계정 · 사냥 무제한");
+    } else {
+        lines.push("기본 이용 " + (premium ? config.premiumLimit : config.basicLimit) + "회");
+    }
+    lines.push("스킬 추가 +" + access.bonus + "회");
+    return lines.join("\n");
+}
+
+// 보유 상태와 현재 시세에서 다이아 조합 단가를 조회하는 함수
+function getSelfBenefitDiamondPrice(data, skills, user, receipt, market, ctx, now) {
+    verifyDiamondLiveReceipt(data, receipt);
+    var state = requireDiamondLiveState(data);
+    var snapshot = getDiamondLiveSnapshot(data, market, userState, ctx.rootPath, now, ctx.diamondLiveMemberText);
+    var marketPrice = calculateDiamondLivePrice(state.baseline, snapshot, GLOBAL_CONFIG.diamondLive.correctionPercent);
+    return getDiamondLiveConversionPrice(marketPrice, skills, user);
+}
+
+// 다이아 시세 자료가 준비된 계정에 적용 단가를 반환하는 함수
+function loadSelfBenefitDiamond(data, skills, sender, ctx) {
+    if (!data.diamondLiveMarket || data.diamondLiveMarket.pointBasisVersion !== 2) return null;
+    var receipt = loadJsonFile(DATA_ROOT_PATH + GLOBAL_CONFIG.diamondLive.baselineFile);
+    var market = requireFreeMarketSource(loadJsonFile(freeMarketPath));
+    return getSelfBenefitDiamondPrice(data, skills, sender, receipt, market, ctx, Date.now());
+}
+
+// 기존 사용 규칙을 적용해 패스·가호·공간·일일 한도·수수료를 조회하는 함수
+function buildSelfBenefitBlocks(data, pets, skills, guilds, homes, activity, titles, placed, sender, diamondPrice) {
+    var member = data.member[sender], pet = pets[sender] || {}, home = homes[sender] || {};
+    var passes = member.pass || {}, premium = isHoiPassPremiumActive(data, sender);
+    var hoi = isSupportPassActive(data, sender, "hoi"), storedPremium = passes.premium;
+    var today = getTodaySupportPassDateValue();
+    var premiumExpired = !premium && isSelfPassExpired(storedPremium, today);
+    var automation = buildSelfAutomationSummary(data, guilds, skills, sender, passes, today);
+    var premiumState = premium ? getSelfPassTerm(storedPremium) : (premiumExpired ? "기간 만료" : "미이용");
+    var boosterCount = Math.max(0, parseInt(member.boostercnt, 10) || 0);
+    var booster = numberWithCommas(boosterCount);
+    var storedBooster = numberWithCommas(Math.max(0, Number((member.bag || {})[GLOBAL_CONFIG.level.boosterItemName]) || 0));
+    var tier = normalizeTicketTierName(member.rank ? member.rank.tier : "새싹");
+    var tierExp = numberWithCommas(getTierExperienceBonus(data, sender));
+    var header = buildSelfMainHeader(data, pets, guilds, titles, sender, "혜택 정보");
+    header.push("━━━━━━━━━━━━", "👑 프리미엄 " + premiumState);
+    if (premiumExpired) header.push("└ 만료일 " + storedPremium.endDate);
+    header.push("✨ 적용된 가호 " + booster + "개", "🎒 가방에 남은 가호 " + storedBooster + "개");
+    if (!boosterCount) header.push("└ 적용 중인 가호가 없어요.");
+    header.push("📊 티어 EXP +" + tierExp, "🤖 자동기능 " + automation.count + "개",
+        "━━━━━━━━━━━━", "📖 혜택·이용 기간 상세" + allsee);
+    var passLines = ["━━━━━━━━━━━━", "👑 호패·프리미엄",
+        "일반 호패 " + (hoi ? getSelfPassTerm(passes.hoi) : "미사용"), "프리미엄 " + premiumState];
+    if (premium) {
+        var badgeKeys = GLOBAL_CONFIG.petHomeActivity.cube.optionKeys, badgeIcons = ["⚔️", "👾", "🐾", "⛰️"];
+        var badgeBonuses = badgeKeys.map(function (key, index) {
+            var bonus = getHomeBadgeCubeOptionDebugDetail(data, sender, key).premiumBonusPercent;
+            return bonus > 0 ? badgeIcons[index] + " +" + formatPercent1(bonus) + "%p" : "";
+        }).filter(function (label) { return label !== ""; });
+        if (badgeBonuses.length) passLines.push("홈뱃지 추가 " + badgeBonuses.join(" · "), "└ 홈뱃지 최종 효과에 포함됨");
+        passLines.push("탐험 추가 +" + formatPercent1(GLOBAL_CONFIG.supportPass.premium.exploreBonusPercent) + "%p",
+            "└ 탐험 최종 확률에 포함됨");
+    }
+    var slots = getPetSkillSlotDetails(data, skills, sender);
+    var furnitureSlots = getFurnitureMaxSlots(data, pets, sender, home.floor || 0, skills);
+    var furnitureBase = getFurnitureBaseSlots(home.floor || 0);
+    var heart = activity ? getPetHomeHeartUsageStatus(data, skills, activity, homes, sender) : null;
+    passLines.push("📙 펫스킬 슬롯 " + getEquippedPetSkillNames(skills, sender).length + "/" + slots.total + "칸",
+        "└ 기본 " + slots.base + "칸 · 스킬 " + slots.intro + "칸 · 패스 " + slots.premium + "칸 · 추가권 " + slots.extra + "칸",
+        "🪑 가구 장착 " + placed.length + "/" + furnitureSlots + "칸",
+        "└ 기본 " + furnitureBase + "칸 · 추가 " + (furnitureSlots - furnitureBase) + "칸",
+        "🎒 가구 보관 " + (home.furnitureBag || []).length + "/" + getFurnitureBagLimit(data, sender) + "칸",
+        "🐹 미니펫 보관 " + (pet.miniPetBag || []).length + "/" + getMiniPetBagLimit(data, sender) + "칸");
+    if (heart) passLines.push("💕 일일 마음 " + (heart.unlimited ? "무제한" : heart.remaining + "/" + heart.limit + "회"));
+    if (heart && !heart.unlimited && !heart.mutualBonus) {
+        passLines.push("└ 기본 " + heart.base + "회 · 패스·스킬 추가 " + (heart.premiumBonus + heart.skillBonus) + "회");
+    }
+    if (premium) {
+        var noticeTotal = GLOBAL_CONFIG.supportPass.premium.freeNoticeDailyCount;
+        var noticesUsed = typeof member.noticePremiumCount === "number" ? member.noticePremiumCount : 0;
+        passLines.push("📢 무료 알림 " + Math.max(0, noticeTotal - noticesUsed) + "/" + noticeTotal + "회");
+    }
+    passLines.push("💬 나만의 멘트 " + (getActivePremiumMent(data, sender) ? "ON [✅]" : premium ? "OFF [❌]" : "이용 불가 [🔒]"));
+    var transfer = getPointTransferFeeDetails(data, skills, sender, getHappyFoundationTransferFeeRate(data.hoiHappyFoundation));
+    var tradeLines = ["━━━━━━━━━━━━", "💸 거래·생활 혜택"];
+    if (member.rank && isTierKing(member.rank.tier)) {
+        tradeLines.push("포인트 이체 수수료 " + formatTransferFeeRate(transfer.finalRate) + "%");
+        var discounts = [];
+        if (transfer.memberSkill) discounts.push("호이행복재단 회원권");
+        if (transfer.premium) discounts.push("호이패스 프리미엄");
+        if (discounts.length) tradeLines.push("└ " + discounts.join(" · "));
+    }
+    tradeLines.push("자유시장 수수료 " + Number(formatTransferFeeRate(getFreeMarketTradeFeeRate(data, sender, skills) * 100)) + "%");
+    if (diamondPrice) {
+        tradeLines.push("다이아 조합" + (diamondPrice.skillApplied ? " 반짝반짝 적용 중" : ""),
+            "└ 현재 적용 단가 🅟" + numberWithCommas(diamondPrice.price));
+    }
+    var boosterLines = ["✨ 경험치·가호", tier + " · 기본 EXP에 +" + tierExp, "적용된 가호 잔여량 " + booster + "개",
+        "가방에 남은 가호 " + storedBooster + "개"];
+    if (boosterCount) boosterLines.push("충분하면 경험치 3배", "└ 추가 EXP만큼 소모, 부족하면 잔량만큼 추가");
+    var blocks = [header.join("\n"), boosterLines.join("\n"),
+        passLines.join("\n"), tradeLines.join("\n"),
+        ["━━━━━━━━━━━━", "🤖 자동기능", "사용 중 " + automation.count + "개"].concat(automation.details).join("\n")];
+    var dailyRewards = buildSelfPassDailyRewardLines(data, sender, passes, today);
+    if (dailyRewards.length) blocks.push(["━━━━━━━━━━━━", "🎁 지급·추가 보상"].concat(dailyRewards).join("\n"));
+    var monsterSlot = buildSelfMonsterSlotBenefit(data, pets, skills, guilds, homes, sender, premium);
+    if (monsterSlot) blocks.push(monsterSlot);
+    blocks.push("━━━━━━━━━━━━\n📖 목차로: /내정보");
+    return blocks;
+}
+
+// 이전 출처에서 계산한 현재 장착 상태를 승인된 장비 화면의 블록으로 정리하는 함수
+function buildSelfEquipmentBlocks(data, pets, guilds, skills, home, badges, placed, gems, titleData, petTitleData, sender) {
+    var pet = pets[sender] || {}, house = home[sender] || {};
+    var badgeIds = badges ? getPetHomeEquippedBadgeIds(badges, sender) : [];
+    var primaryBadge = getPetHomeBadgeById(badgeIds[0]), supportBadge = getPetHomeBadgeById(badgeIds[1]);
+    var primaryMini = pet.miniPet, supportMini = pet.miniPetSupport, pendant = pet.pendant;
+    var homeCharm = getPetHomeFurnitureCharm(home, skills, sender);
+    var gearSlots = getFurnitureMaxSlots(data, pets, sender, house.floor || 0, skills);
+    var skillSlots = getPetSkillSlotDetails(data, skills, sender).total;
+    var equippedSkills = getEquippedPetSkillNames(skills, sender);
+    var gemSlots = getAdventureGemSlots(data, sender, gems);
+    var gemSummary = summarizeAdventureGems(gems);
+    var homeName = house.houseName || "서울역 4번출구🚉";
+    var petName = pet.petname ? (pet.newimg || pet.petimg || "") + pet.petname : "미장착";
+    var petTitle = getSelfEquipmentTitle(petTitleData, sender);
+    var heading = buildSelfMainHeader(data, pets, guilds, titleData, sender, "장착 정보");
+    heading.push("━━━━━━━━━━━━", "🐶 펫 " + petName,
+        "🐹 미니펫 대표 " + (primaryMini ? primaryMini.name : "미장착") + " · 보조 " + (supportMini ? supportMini.name : "미장착"),
+        badges ? "💟 홈뱃지 대표 " + (primaryBadge ? primaryBadge.name : "미장착") + " · 보조 " + (supportBadge ? supportBadge.name : "미장착") :
+            "💟 홈뱃지 효과 조회 불가\n└ 잠시 후 다시 확인해주세요.",
+        "📿 펜던트 " + (pendant ? formatPendantDisplay(pendant) : "미장착"),
+        "🪽 모험가 보석 " + gemSummary.count + "/" + gemSlots.total + "칸",
+        "🏡 " + homeName + " · " + (house.floor || 0) + "평",
+        "🪑 가구 " + placed.length + "/" + gearSlots + "칸",
+        "📙 펫스킬 " + equippedSkills.length + "/" + skillSlots + "칸",
+        "━━━━━━━━━━━━", "📖 장착 아이템별 효과" + allsee);
+    var blocks = [heading.join("\n")];
+    blocks.push(["🐶 펫", petName + (pet.petname ? " 💕" + numberWithCommas(pet.petexp || 0) : ""),
+        "🏷️ 펫타이틀 " + (petTitle || "미장착"),
+        "🐾 실제 펫강화 " + numberWithCommas(Number(pet.upgrade) || 0) + "강"].concat(badges ? [
+            "✨ 홈뱃지 펫강화 효과 +" + formatHomeBadgeCubeCardPercent(getHomeBadgeCubeActiveOptionPercent(data, sender, "petUpgrade")),
+            "└ 강화 성공확률과는 별도 효과예요."] : []).join("\n"));
+    if (badges) blocks.push(["━━━━━━━━━━━━", "💟 홈뱃지 최종 효과",
+        "⚔️ 캐슬 +" + formatHomeBadgeCubeCardPercent(getHomeBadgeCubeActiveOptionPercent(data, sender, "castle")),
+        "👾 레이드 +" + formatHomeBadgeCubeCardPercent(getHomeBadgeCubeActiveOptionPercent(data, sender, "raid")),
+        "🐾 펫강화 +" + formatHomeBadgeCubeCardPercent(getHomeBadgeCubeActiveOptionPercent(data, sender, "petUpgrade")),
+        "⛰️ 펫탐험 +" + formatHomeBadgeCubeCardPercent(getHomeBadgeCubeActiveOptionPercent(data, sender, "explore")),
+        buildSelfEquipmentBadge(data, sender, badgeIds[0], 0), buildSelfEquipmentBadge(data, sender, badgeIds[1], 1)].join("\n"));
+    blocks.push("━━━━━━━━━━━━\n🐹 미니펫");
+    [primaryMini, supportMini].forEach(function (mini, i) {
+        var label = i === 0 ? "대표" : "보조";
+        if (!mini) { blocks.push("🐹 " + label + " 미니펫 미장착"); return; }
+        var amount = Math.floor((Number(mini.battleExp) || 0) * (i === 0 ? 1 : 0.5));
+        blocks.push(label + " " + formatPetInfo(mini) + " +" + (mini.upgrade || 0) + "강\n├ 적용 비율 " + (i === 0 ? 100 : 50) + "%\n" +
+            formatSelfEquipmentCharm(amount, amount, "+"));
+    });
+    blocks.push("━━━━━━━━━━━━\n📿 펜던트");
+    if (!pendant) blocks.push("📿 펜던트 미장착");
+    else {
+        var stats = calculatePendantStats(pendant);
+        var body = stats.baseCharm + stats.upgradeCharm + stats.promotionCharm;
+        var bodyRaid = Math.floor(body / 2);
+        var emeralds = getPendantEmeralds(pendant);
+        blocks.push([formatPendantDisplay(pendant), "⚔️ 본체 적용 +" + numberWithCommas(body - bodyRaid),
+            "👾 본체 적용 +" + numberWithCommas(bodyRaid),
+            "└ 기본 " + numberWithCommas(stats.baseCharm) + " · 강화 " + numberWithCommas(stats.upgradeCharm) + " · 승급 " + numberWithCommas(stats.promotionCharm),
+            "⛰️ 탐험 +" + stats.explore + "%", "└ 등급 +" + stats.baseExplore + "%p · 강화 +" + stats.upgradeExplore + "%p",
+            "💚 장착 보석 " + emeralds.length + "/" + getPendantGemSlots(pendant.upgrade) + "칸"].join("\n"));
+        emeralds.forEach(function (gem) {
+            blocks.push(formatAdventureGemSlot(gem.slot) + " 에메랄드💚 [" + GLOBAL_CONFIG.adventureGem.grades[gem.grade].name + "]\n" +
+                formatSelfEquipmentCharm(gem.castle, gem.raid, "+"));
+        });
+    }
+    blocks.push(["━━━━━━━━━━━━", "🪽 모험가 보석", "⚔️ 장착 합계 +" + numberWithCommas(gemSummary.castle),
+        "👾 장착 합계 +" + numberWithCommas(gemSummary.raid), "슬롯 " + gemSummary.count + "/" + gemSlots.total + "칸",
+        "└ 레벨 개방 " + gemSlots.base + "칸 · 추가 개방 " + gemSlots.extra + "칸"].join("\n"));
+    gems.gems.filter(function (gem) { return gem.slot > 0; }).sort(function (a, b) { return a.slot - b.slot; }).forEach(function (gem) {
+        blocks.push(formatAdventureGemSlot(gem.slot) + " " + formatAdventureGem(gem).split("\n")[0] + "\n" +
+            formatSelfEquipmentCharm(gem.castle, gem.raid, "+"));
+    });
+    blocks.push(["━━━━━━━━━━━━", "🏡 펫홈·가구", homeName + "(+" + numberWithCommas(Number(house.exp) || 0) + "💕)[+" + (house.floor || 0) + "평]",
+        "📐 평수 적용", formatSelfEquipmentCharm(homeCharm.floor, homeCharm.floor, "+"), "🪑 가구 " + placed.length + "/" + gearSlots + "칸"].join("\n"));
+    placed.forEach(function (item) { blocks.push(item.name + "\n" + formatSelfEquipmentCharm(item.exp, item.exp, "+")); });
+    var village = GLOBAL_CONFIG.petHomeVillage;
+    blocks.push(["🏘️ 별채", "그랑 Lv." + homeCharm.state.grand.level + " · +" + homeCharm.state.grand.level * village.grandPercent + "%",
+        "로열 Lv." + homeCharm.state.royal.level + " · +" + homeCharm.state.royal.level * village.royalPercent + "%",
+        "아르카나 Lv." + homeCharm.state.arcana.level + " · +" + homeCharm.state.arcana.level * village.arcanaPercent + "%",
+        "별채 적용 대상 매력", formatSelfEquipmentCharm(homeCharm.base, homeCharm.base, ""),
+        "별채로 추가된 매력", formatSelfEquipmentCharm(homeCharm.villageBonus, homeCharm.villageBonus, "+"),
+        "━━━━━━━━━━━━", "📙 장착 펫스킬", "장착 " + equippedSkills.length + "/" + skillSlots + "칸"].join("\n"));
+    equippedSkills.forEach(function (name) {
+        var skill = getPetSkillData(name);
+        if (!skill) { blocks.push(formatPetSkillName(name)); return; }
+        var effect = skill.effect || skill.equipComment || "";
+        var lines = [formatPetSkillName(name)];
+        if (effect) lines.push("├ 효과 " + effect);
+        if (skill.charmCondition) lines.push("└ " + (isPetSkillCharmConditionActive(skill, pets, home, sender) ? "적용 중" : "조건 충족 시 적용"));
+        blocks.push(lines.join("\n"));
+    });
+    blocks.push("━━━━━━━━━━━━\n📖 목차로: /내정보");
+    return blocks;
+}
+
+// 현재 환경에서 내정보 두 화면에 공통으로 사용하는 장착 가구를 읽는 함수
+function getSelfPlacedFurniture(home, sender) {
+    var placedPath = resolveActiveDataPath(petHomePlacedFurniturePath);
+    var placedData = new java.io.File(placedPath).exists() ? requirePlacedFurnitureDataMap(loadJsonFile(placedPath)) : null;
+    if (!placedData && !canCreatePlacedFurnitureData(home)) throw new Error("장착 가구 상세 파일 확인 필요");
+    return getPlacedFurnitureList(home, placedData, sender);
+}
+
+// 계정의 장비 원본을 현재 환경에서 읽고 기존 보석 분할 전송 경로로 표시하는 함수
+function runSelfEquipmentEntry(data, petData, guildData, petSkillData, sender, replier) {
+    var home = loadJsonFile(homeDataFile);
+    var activity = requirePetHomeActivityData(loadJsonFile(petHomeActivityFile));
+    var placed = getSelfPlacedFurniture(home, sender);
+    var owner = getAdventureGemAccountId(data, sender);
+    var gemPath = getAdventureGemReadPath(owner, data.member[sender].adventureGemInitialized);
+    var gems = gemPath ? requireAdventureGemState(loadJsonFile(gemPath), owner) : createAdventureGemState(owner);
+    var titles = loadJsonFile(memberTitlePath), petTitles = loadJsonFile(petTitlePath);
+    replyAdventureGemBlocks(replier, buildSelfEquipmentBlocks(data, petData, guildData, petSkillData, home, activity, placed, gems, titles, petTitles, sender));
+}
+
+// 전체 조회의 좋아홈 순위를 기존 점수·닉네임 순서로 계산하는 함수
+function getSelfFullHomeRank(homes, sender) {
+    var users = Object.keys(homes);
+    if (users.indexOf(sender) === -1) users.push(sender);
+    users.sort(function (a, b) {
+        var left = homes[a] && homes[a].likeCnt || 0, right = homes[b] && homes[b].likeCnt || 0;
+        return right - left || a.localeCompare(b, "ko");
+    });
+    return users.indexOf(sender) + 1;
+}
+
+// 인형 원본과 반영된 종합매력이 맞을 때만 실제 수집 소계를 추가하는 함수
+function buildSelfFullDollLines(catalog, shard, sender, expected) {
+    if (!catalog || !shard) return [];
+    var record = Object.prototype.hasOwnProperty.call(shard.users, sender) ? shard.users[sender] : null;
+    var catches = record ? record.catches : {}, ids = Object.keys(catches);
+    var first = 0, duplicate = 0;
+    for (var i = 0; i < ids.length; i++) {
+        var id = ids[i], doll = catalog.dolls[Number(id.substring(1)) - 1];
+        if (!doll || doll.id !== id) throw new Error("인형도감 획득 기록 오류");
+        var base = getDollBaseCharm(doll);
+        first += base;
+        duplicate += getDollRecordCharm(doll, catches[id]) - base;
+    }
+    if (first + duplicate !== expected) return [];
+    var special = catalog.dolls.filter(function (doll) { return doll.special === true; }).length;
+    return ["📚 수집 " + numberWithCommas(ids.length) + "/" + numberWithCommas(catalog.dolls.length) + "종",
+        "🌟 스페셜 " + numberWithCommas(getDollSpecialCount(catalog, record)) + "/" + numberWithCommas(special) + "종",
+        "최초 수집 매력 +" + numberWithCommas(first), "중복 수집 매력 +" + numberWithCommas(duplicate)];
+}
+
+// 전체 정보에서 공통 매력 공식이 이미 사용한 값을 화면 순서로 정리하는 함수
+function buildSelfFullCharm(data, pets, guilds, homes, skills, sender, sources) {
+    var member = data.member[sender], pet = pets[sender], detail = {}, common = { breakdown: detail };
+    var castle = pet ? calculateCastleExp(sender, data, pets, homes, skills, false, guilds, common) : 0;
+    var raid = pet ? calculateRaidExp(sender, data, pets, homes, skills, false, guilds, common) : 0;
+    var level = Math.max(1, parseInt(member.lv, 10) || 1), stats = getAdventureStatState(member);
+    var upgrade = pet ? calculateEffectivePetUpgradeLevel(sender, data, pets) : 0;
+    var upgradeCharm = upgrade * GLOBAL_CONFIG.pet.totalCharmPerUpgrade;
+    var total = castle + raid + upgradeCharm;
+    var quest = member.adventureQuest && member.adventureQuest.totals || {};
+    var levelBonus = (level - 1) * GLOBAL_CONFIG.level.baseCharmPercent;
+    var promotion = getAdventureLevelCharmPercent(level) - levelBonus;
+    function percent(a, b) { return "└ ⚔️ +" + formatSelfFullRatio(a) + "% · 👾 +" + formatSelfFullRatio(b) + "%"; }
+    var parts = [
+        ["━━━━━━━━━━━━", "⚔️ 매력·성장", "━━━━━━━━━━━━", "💞 종합매력 " + numberWithCommas(total), "⚔️ 캐슬 " + numberWithCommas(castle),
+            "👾 레이드 " + numberWithCommas(raid), "🐾 펫강화 기여 +" + numberWithCommas(upgradeCharm)].join("\n"),
+        ["📈 레벨·스탯·퀘스트", "레벨업 누적", percent(levelBonus, levelBonus), "일반 승급·대승급 누적", percent(promotion, promotion),
+            "💪 힘 " + stats.strength[0], "└ ⚔️ +" + formatSelfFullRatio(getAdventureStatBonus(member, 0)) + "%",
+            "🎯 집중 " + stats.focus[0], "└ 👾 +" + formatSelfFullRatio(getAdventureStatBonus(member, 1)) + "%",
+            "🤝 교감 " + stats.bond[0], "└ 펫강화 +" + numberWithCommas(getAdventureStatBonus(member, 2)) + "강 · 현재 강화에 포함",
+            "📜 퀘스트 완료 효과", "└ ⚔️ +" + formatSelfFullRatio(quest.castlePercent) + "% · 👾 +" + formatSelfFullRatio(quest.raidPercent) + "%",
+            "📌 미사용 스탯 " + numberWithCommas(stats.points) + "개"].join("\n")
+    ];
+    if (detail.castle && detail.raid) {
+        var c = detail.castle, r = detail.raid, e = detail.equipment;
+        var fixed = [
+            ["기본 매력", c.total - c.mini - c.skills - c.home - c.doll - e.pendant.castleExp - e.gem.castle,
+                r.total - r.mini - r.skills - r.home - r.doll - e.pendant.raidExp - e.gem.raid, ""],
+            ["🐹 미니펫", c.mini, r.mini, "+"], ["📙 장착 펫스킬", c.skills - c.royal, r.skills - r.royal, "+"],
+            ["📿 펜던트 본체", e.pendant.castleExp - e.pendantCastle, e.pendant.raidExp - e.pendantRaid, "+"],
+            ["💚 펜던트 보석", e.pendantCastle, e.pendantRaid, "+"], ["🪽 모험가 보석", e.gem.castle, e.gem.raid, "+"],
+            ["🏡 펫홈·평수·가구", c.home - c.homeSkill, r.home - r.homeSkill, "+"],
+            ["🏘️ 별채·가구 스킬", c.homeSkill + c.royal, r.homeSkill + r.royal, "+"]
+        ];
+        parts.push(["━━━━━━━━━━━━", "💟 적용 중인 매력 버프", "홈뱃지 대표·보조 합계", percent(c.badge, r.badge),
+            "🏰 길드공헌 큐브", percent(c.guild, r.guild)].join("\n"), "━━━━━━━━━━━━\n🧩 매력의 구성");
+        fixed.forEach(function (row) { parts.push(row[0] + "\n" + formatSelfEquipmentCharm(row[1], row[2], row[3])); });
+        var dolls = buildSelfFullDollLines(sources.catalog, sources.dolls, sender, c.doll + r.doll);
+        parts.push(["━━━━━━━━━━━━", "🧸 인형도감"].concat(dolls, formatSelfEquipmentCharm(c.doll, r.doll, "+")).join("\n"));
+    }
+    var codexPercent = getMonsterSlotCodexCharmPercent(member).toFixed(2);
+    var complete = member.monsterSlotCodex ? member.monsterSlotCodex.complete : 0;
+    parts.push(["━━━━━━━━━━━━", "📖 몬스터슬롯 도감", "🏅 완성 " + complete + "/275종",
+        "⚔️ 캐슬 +" + codexPercent + "%", "👾 레이드 +" + codexPercent + "%", "└ 영구 적용", "👉 /몬스터슬롯도감"].join("\n"));
+    parts.push(["━━━━━━━━━━━━", "📊 종합매력 계산", "캐슬 " + numberWithCommas(castle), "+ 레이드 " + numberWithCommas(raid),
+        "+ 펫강화 " + numberWithCommas(upgrade) + "강 × " + numberWithCommas(GLOBAL_CONFIG.pet.totalCharmPerUpgrade), "= 💞 " + numberWithCommas(total),
+        "📌 기본 수치·증가율·적용 결과는 계산 단계가 달라요.", "최종 매력에 이미 반영된 내역이며 다시 더하지 않아요."].join("\n"));
+    return { castle: castle, raid: raid, total: total, parts: parts };
+}
+
+// 퀘스트처럼 세 자리 소수까지 사용하는 매력 백분율을 그대로 표시하는 함수
+function formatSelfFullRatio(value) {
+    return String(Math.round((Number(value) || 0) * 1000) / 1000);
+}
+
+// 개별 조회의 헤더·목차를 제외하고 요약값과 상세 블록을 전체 조회에 연결하는 함수
+function getSelfFullSection(title, blocks, headerLength) {
+    var header = blocks[0].split("\n").slice(headerLength + 1, -2);
+    var parts = blocks.slice(1);
+    if (parts.length) {
+        var last = parts.length - 1;
+        parts[last] = parts[last].replace(/(?:\n|^)━━━━━━━━━━━━\n📖 목차로: \/내정보$/, "");
+        if (!parts[last]) parts.pop();
+    }
+    return ["━━━━━━━━━━━━\n" + title + "\n━━━━━━━━━━━━\n" + header.join("\n")].concat(parts);
+}
+
+// 하나의 읽기 시점으로 수집한 원본에서 전체 조회 각 구역을 만드는 함수
+function buildSelfFullBlocks(data, pets, guilds, skills, sender, sources) {
+    var member = data.member[sender], pet = pets[sender], home = sources.home[sender] || {};
+    var level = member.lv || 1, exp = member.exp || 0, next = getLevelRequiredExperience(level);
+    var charm = buildSelfFullCharm(data, pets, guilds, sources.home, skills, sender, sources);
+    var guild = getMyGuildInfo(data, guilds, sender, true), joined = member.join ? String(member.join) : "";
+    var count = getGmEducationChapterCount(), completed = sources.education;
+    var titles = sources.titles.member[sender], petTitles = sources.petTitles.member[sender];
+    var header = buildSelfMainHeader(data, pets, guilds, sources.titles, sender, "전체 정보"), headerLength = header.join("\n").split("\n").length;
+    header.push("━━━━━━━━━━━━");
+    header.push("🧭 " + getAdventureLevelTitle(level) + " · Lv." + level, "🐾 동행펫 · " + (pet && pet.petname || "없음"),
+        "📊 EXP " + formatAdventureExperience(exp) + " / " + formatAdventureExperience(next) + " (" + (next > 0 ? Math.floor(exp / next * 100) : 0) + "%)",
+        "💞 종합매력 " + numberWithCommas(charm.total), "⚔️ 캐슬 " + numberWithCommas(charm.castle), "👾 레이드 " + numberWithCommas(charm.raid),
+        "━━━━━━━━━━━━", "💎 다이아 " + numberWithCommas(member.diamond || 0) + "개", "🅟 " + numberWithCommas(member.point || 0),
+        "🏰 길드 " + (guild && guild.guild ? guild.guild.name + "(" + (guild.guild.mark || "") + ")" : "없음"),
+        "📅 가입일 " + (joined ? joined.slice(0, 4) + "년 " + joined.slice(4, 6) + "월 " + joined.slice(6, 8) + "일" : "-"),
+        "✅ 총 출석 " + (member.cnt || 0) + "일",
+        completed === count ? "🎓 호월 교육 수료자 · " + completed + "/" + count : "📘 호월 교육 " + completed + "/" + count + " · 다음 " + (completed + 1) + "챕터",
+        "━━━━━━━━━━━━", "📚 전체 적용 내역" + allsee);
+    var likes = member.like || 0, titleCount = titles && titles.title && titles.title.list ? titles.title.list.length : 0;
+    var petTitleCount = petTitles && petTitles.title && petTitles.title.list ? petTitles.title.list.length : 0;
+    var activity = ["좋아홈💌 ×" + (home.likeCnt || 0) + " · 순위 " + getSelfFullHomeRank(sources.home, sender) + "위",
+        "좋아요💕 ×" + likes + " · 누적 " + (likes + (member.like0 || 0)), "🏷️ 타이틀 " + titleCount + "개 · 펫타이틀 " + petTitleCount + "개"].join("\n");
+    var gear = buildSelfEquipmentBlocks(data, pets, guilds, skills, sources.home, sources.activity, sources.placed, sources.gems, sources.titles, sources.petTitles, sender);
+    var probability = buildSelfProbabilityBlocks(data, pets, sources.home, skills, guilds, sources.titles, sender);
+    var benefits = buildSelfBenefitBlocks(data, pets, skills, guilds, sources.home, sources.activity, sources.titles, sources.placed, sender, sources.diamond);
+    return [header.join("\n"), activity].concat(charm.parts, getSelfFullSection("💟 장비·스킬", gear, headerLength),
+        getSelfFullSection("🎯 성공확률·조건", probability, headerLength), getSelfFullSection("👑 혜택·이용 기간", benefits, headerLength),
+        "━━━━━━━━━━━━\n📖 요약으로: /내정보");
+}
+
+// 기존 전송 한도를 넘어설 때만 구역 단위로 나누고 전체 내역의 순서를 붙이는 함수
+function replySelfFullBlocks(replier, blocks) {
+    var limit = GLOBAL_CONFIG.adventureGem.messageLimit;
+    var full = blocks.join("\n");
+    if (full.length <= limit) { replier.reply(full); return; }
+    var pages = [], text = "", capacity = limit - 32;
+    blocks.forEach(function (block) {
+        var parts = block.length <= capacity ? [block] : block.split("\n");
+        parts.forEach(function (part) {
+            while (part.length > capacity) {
+                if (text) { pages.push(text); text = ""; }
+                var cut = capacity;
+                var last = part.charCodeAt(cut - 1);
+                if (last >= 0xD800 && last <= 0xDBFF) cut--;
+                pages.push(part.slice(0, cut));
+                part = part.slice(cut);
+            }
+            if (text && text.length + part.length + 1 > capacity) { pages.push(text); text = ""; }
+            text += (text ? "\n" : "") + part;
+        });
+    });
+    if (text) pages.push(text);
+    for (var i = 0; i < pages.length; i++) replier.reply("📚 전체 내역 " + (i + 1) + "/" + pages.length + "\n" + pages[i]);
+}
+
+// 기존 계정·펫홈·보석·교육 데이터를 읽어 전체 조회를 한 경로에서 전송하는 함수
+function runSelfFullEntry(data, pets, guilds, skills, sender, ctx, replier) {
+    var home = loadJsonFile(homeDataFile);
+    var activity = null;
+    try { activity = requirePetHomeActivityData(loadJsonFile(petHomeActivityFile)); }
+    catch (error) { debuggerLog("[내정보 전체 펫홈 활동 조회 실패] " + error); } // 장비 화면에 승인된 조회 실패를 표시하고 나머지 출처는 유지
+    var owner = getAdventureGemAccountId(data, sender);
+    var gemPath = getAdventureGemReadPath(owner, data.member[sender].adventureGemInitialized);
+    var educationPath = DATA_ROOT_PATH + GLOBAL_CONFIG.gmEducation.fileName;
+    var education = new java.io.File(resolveActiveDataPath(educationPath)).exists() ? requireGmEducationStore(loadJsonFile(educationPath)) : { version: 1, users: {} };
+    var pending = new java.io.File(resolveActiveDataPath(DATA_ROOT_PATH + GLOBAL_CONFIG.gmEducation.pendingName)).exists();
+    var sources = { home: home, activity: activity, placed: getSelfPlacedFurniture(home, sender),
+        gems: gemPath ? requireAdventureGemState(loadJsonFile(gemPath), owner) : createAdventureGemState(owner),
+        titles: loadJsonFile(memberTitlePath), petTitles: loadJsonFile(petTitlePath),
+        education: getGmEducationProgress(education, data.member[sender], pending), diamond: loadSelfBenefitDiamond(data, skills, sender, ctx) };
+    if (new java.io.File(resolveActiveDataPath(DATA_ROOT_PATH + "dollIndex.json")).exists()) {
+        sources.catalog = validateDollCatalog(loadJsonFile(DATA_ROOT_PATH + "dollCatalog.json"));
+        sources.dolls = requireDollStore(loadJsonFile(DATA_ROOT_PATH + "dollRecords_" + getDollShard(sender) + ".json"));
+    }
+    replySelfFullBlocks(replier, buildSelfFullBlocks(data, pets, guilds, skills, sender, sources));
 }
 
 // 보석 반환의 성공·빈 슬롯 응답을 승인된 형식으로 표시하는 함수
