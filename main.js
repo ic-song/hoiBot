@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "2.957"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "2.958"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -971,6 +971,110 @@ const MONSTER_SLOT_TICKET = "몬스터슬롯대전권🎰(/슬롯)";
 const MEDIUM_DIAMOND_BOX_ITEM = "다이아상자💎(중)";
 const MONSTER_SLOT_SKILLS = { step: "한 걸음 더", one: "한 판만 더", two: "아 두 판만 더" };
 const HOI_GUIDE_COPY = {
+    adminGuideMenu: "🛠 관리자 명령어\n━━━━━━━━━━━━\n1. 👤 계정·서버·권한\n2. 🔎 유저 조회·점검\n3. 💎 재화·상점·거래\n4. 📦 패키지·패스·후원\n5. 🐾 장비·펫·보석\n6. 🏰 길드·전쟁\n7. 🎮 콘텐츠·이벤트\n8. 🏆 순위·보상·정산\n9. 📚 교육·소식·기록\n10. 🧹 정리·초기화\n━━━━━━━━━━━━\n📖 /관리자명령어 번호\n🔎 /관리자명령어 검색 단어\n📋 /관리자명령어 전체",
+    adminGuideGroups: ["👤 계정·서버·권한","🔎 유저 조회·점검","💎 재화·상점·거래","📦 패키지·패스·후원","🐾 장비·펫·보석","🏰 길드·전쟁","🎮 콘텐츠·이벤트","🏆 순위·보상·정산","📚 교육·소식·기록","🧹 정리·초기화"],
+    adminGuideRows: [
+        [1,"masterIdentity","/인증초기화\n└ 미인증 유저를 사유 ‘기타’로 일괄 인증 완료 처리\n🔑 MASTER"],
+        [3,"master","/다이아명령어\n└ 다이아상점 운영·통계·기준값 설정 도움말\n🔑 MASTER"],
+        [3,"master","/다이아상점추가 상품명 상품갯수 다이아갯수 [하루구매갯수]\n└ 판매 상품과 선택적 계정별 일일 구매한도 등록\n🔑 MASTER"],
+        [3,"master","/다이아상점삭제 번호\n└ 상품과 활성 운영 시세·횟수 삭제\n🔑 MASTER"],
+        [3,"master","/다이아시세설정 번호 켜기 기준판매량\n/다이아시세설정 번호 끄기\n└ 개별 상품 시세 활성·비활성과 기준 판매량 설정\n🔑 MASTER"],
+        [3,"master","/다이아상점관리\n/다이아상점관리 점검 YYYY-MM-DD\n/다이아상점관리 정상 YYYY-MM-DD\n└ 상품별 시세·판매 현황 조회 및 오늘 이후 운영일의 점검·정상 상태 지정\n🔑 MASTER"],
+        [3,"master","/다이아상점판매기록 [YYYY-MM-DD [페이지]]\n└ 최근 또는 날짜별 과거 판매기록 조회\n🔑 MASTER"],
+        [3,"master","/포인트다이아통계\n└ 재화 총량과 다이아 조합 시세 통계 조회\n🔑 MASTER"],
+        [3,"master","/포인트통계다이아\n└ 포인트다이아통계의 동일 권한·화면 별칭\n🔑 MASTER"],
+        [3,"master","/포인트기준설정 금액\n└ 다이아 조합 시세의 포인트 기준 총량 변경\n🔑 MASTER"],
+        [3,"master","/다이아기준설정 개수\n└ 다이아 조합 시세의 다이아 기준 총량 변경\n🔑 MASTER"],
+        [3,"shared","/거래소강제취소 [거래번호]\n└ 판매 중인 거래글 강제 취소 후 원 소유자에게 물품 반환\n🔑 MASTER · ADMIN"],
+        [4,"shared","/패키지추가시작\n└ 이름·설명·보상을 입력하는 패키지 작성 시작\n🔑 MASTER · ADMIN"],
+        [4,"shared","/패키지추가취소\n└ 작성 중 패키지 취소\n🔑 MASTER · ADMIN"],
+        [4,"shared","/패키지리스트\n└ 지급 가능한 전체 패키지 목록 조회\n🔑 MASTER · ADMIN"],
+        [4,"education","/패키지실적\n/패키지실적 YYYY-MM\n/패키지실적 전체\n/패키지실적 전체 YYYY-MM\n/패키지실적 GM아이디\n/패키지실적 GM아이디 YYYY-MM\n└ 본인·담당자·전체의 월별 패키지 지급 실적 조회\n🔑 MASTER"],
+        [4,"shared","/패스목록\n└ 전체 유저 패스·종료일·영구권 현황 조회\n🔑 MASTER · ADMIN"],
+        [6,"master","/길드해산 [길드명]\n└ 지정 길드 데이터·버프 삭제 및 전체 길드원 소속 해제\n🔑 MASTER"],
+        [7,"master","/봉인금고명령어\n└ 금고 이용자·운영 명령 전체 도움말 조회\n🔑 MASTER"],
+        [7,"shared","/해방열쇠지급 [아이디] [숫자]\n└ 회원에게 해방의 열쇠 지급\n🔑 MASTER · ADMIN"],
+        [7,"shared","/해방열쇠회수 [아이디] [숫자]\n└ 회원의 해방의 열쇠 회수\n🔑 MASTER · ADMIN"],
+        [7,"shared","/봉인금고상태 [아이디]\n└ 열쇠·개봉·부스터·천장 진행 조회\n🔑 MASTER · ADMIN"],
+        [7,"shared","/봉인금고부스터설정 [아이디] [0~{boosterMax}]\n└ 대상 부스터 누적 횟수 조정\n🔑 MASTER · ADMIN"],
+        [7,"shared","/봉인금고천장설정 [아이디] [0~{pityMax}]\n└ 대상 플래티넘 미등장 횟수 조정\n🔑 MASTER · ADMIN"],
+        [7,"shared","/봉인금고보상설정\n/봉인금고보상설정 YYYY-MM\n/봉인금고보상설정 [YYYY-MM] 아이템명 수량, 아이템명 수량\n└ 무인자 이번 달 조회·월만 지정 조회·품목 지정 시 해당 월 전체 보상 교체\n🔑 MASTER · ADMIN"],
+        [7,"admin","/산타시작\n└ 산타 상자 일퀘 지급·개봉 활성화\n🔑 ADMIN"],
+        [7,"admin","/산타종료\n└ 지급·개봉 중단 후 전체 미개봉 산타 상자 회수\n🔑 ADMIN"],
+        [9,"education","/교육\n/교육 아이디\n/교육 숫자\n└ 교육 사용법·대상 유저 진행도·1~12챕터 매뉴얼 조회\n🔑 MASTER"],
+        [9,"education","/교육완료 아이디 숫자\n└ 다음 미완료 챕터 완료·기존 보상·담당 GM 실적 반영\n🔑 MASTER"],
+        [9,"education","/교육실적\n/교육실적 GM아이디\n/교육실적 전체\n/교육실적 YYYY-MM\n/교육실적 GM아이디 YYYY-MM\n/교육실적 전체 YYYY-MM\n└ 본인·지정 GM·전체의 현재 월 또는 지정 월 교육 실적 조회\n🔑 MASTER"],
+        [10,"masterIdentity","/관리자순위초기화\n└ 관리자 인증 실적 순위 데이터 초기화\n🔑 MASTER"],
+        [2,"shared","/서버확인 서버명\n└ 서버의 전체 유저 조회\n🔑 MASTER · ADMIN"],
+        [2,"identity","/정보 아이디\n└ 대상 유저의 정보 조회\n🔑 MASTER · ADMIN"],
+        [2,"identity","/미정 아이디\n└ 같은 이름의 가입·미가입 정보 확인\n🔑 MASTER · ADMIN\n※ 성별을 빼고 이름 입력"],
+        [2,"master","/휴면계정리스트\n└ 휴면 보호 계정 목록 조회\n🔑 MASTER"],
+        [2,"master","/미니펫가방 아이디\n└ 대상 유저의 미니펫 가방 조회\n🔑 MASTER"],
+        [5,"shared","/보석빼기 아이디 장착번호\n└ 장착 보석을 보석가방으로 반환\n🔑 MASTER · ADMIN\n※ /보석정보의 장착 번호 입력"],
+        [8,"master","/최종순위보상지급\n└ 현재 지급 대상인 순위보상의 미지급 건을 통합 처리\n🔑 MASTER"],
+        [9,"education","/교육명령어\n└ 교육 명령과 사용 안내\n🔑 MASTER"],
+        [2,"shared","/미니펫정보 닉네임\n└ 대상 유저의 미니펫 장착·가방 정보 조회\n🔑 MASTER · ADMIN"],
+        [4,"master","/구독패스지급\n└ 현재 활성 구독자의 패스별 아이템 일괄 지급 / 기존 구독 패스와 영지패스 일괄 지급\n🔑 MASTER · 운영 오픈채팅봇"],
+        [6,"master","/길드서버이동 길드명 서버\n└ 지정 길드의 서버만 변경\n🔑 MASTER"],
+        [7,"masterIdentity","/서버대전시작\n└ 서버 레이드대전 시작 및 타이머 가동\n🔑 MASTER · 등록 운영 오픈채팅봇"],
+        [7,"masterIdentity","/서버대전종료\n└ 대전 즉시 마감·정산 및 타이머 취소\n🔑 MASTER · 등록 운영 오픈채팅봇"],
+        [7,"master","/할로윈시작\n└ 할로윈 이벤트 활성화\n🔑 MASTER"],
+        [7,"master","/할로윈종료\n└ 이벤트 종료 및 규정에 따른 사탕·장식 정리\n🔑 MASTER"],
+        [7,"masterIdentity","/주사위탈락 아이디\n└ 지정 참가자 탈락 처리\n🔑 MASTER"],
+        [7,"masterIdentity","/주사위중단\n└ 대회 일시 정지\n🔑 MASTER"],
+        [7,"masterIdentity","/주사위재개\n└ 보존된 상태로 대회 재개\n🔑 MASTER"],
+        [7,"masterIdentity","/주사위명령어\n└ 전체 명령 권한·기능·예시 도움말\n🔑 MASTER"],
+        [7,"masterIdentity","/주사위종료\n└ 대회 강제 종료 및 참가명단·대진표 등 기록 초기화\n🔑 MASTER"],
+        [10,"masterIdentity","/서버대전전체초기화\n└ 전체 서버 레이드 기록·우승·진행 상태 초기화\n🔑 MASTER"],
+        [10,"master","/할로윈횟수초기화 닉네임\n└ 지정 계정의 오늘 귀신의 집 기본 사용 횟수 초기화\n🔑 MASTER"],
+        [4,"shared","/패키지지급 이름 리스트번호 갯수\n└ 지정 유저에게 목록의 패키지 지급\n🔑 MASTER · ADMIN"],
+        [4,"shared","/패키지추가방법\n└ 패키지 개별·일괄 등록 방법 조회\n🔑 MASTER · ADMIN"],
+        [4,"shared","/패키지제거 리스트번호\n└ 기존 패키지 제거 기능\n🔑 MASTER · ADMIN"],
+        [4,"shared","/패키지리스트제거 리스트번호\n└ 기존 패키지 목록 제거 기능\n🔑 MASTER · ADMIN"],
+        [4,"shared","/패키지활성 리스트번호\n└ 기존 패키지 활성 기능\n🔑 MASTER · ADMIN"],
+        [9,"identity","/기록 [서버][닉네임][지역][나이][연생][띠]\n└ 서버·유저 기록 저장\n🔑 MASTER · ADMIN"],
+        [9,"shared","/빌런 [호이월드 기록실 숫자] [내용]\n└ 기록실 번호에 해당하는 유저의 빌런 표시와 사유 저장\n🔑 MASTER · ADMIN"],
+        [9,"shared","/소식작성\n└ 새 소식을 제목·내용·안내 링크 순서로 작성\n🔑 MASTER · ADMIN"],
+        [9,"shared","/소식관리\n└ 보관 중인 소식과 고유 글번호 조회\n🔑 MASTER · ADMIN"],
+        [9,"shared","/소식삭제 [번호]\n└ 고유 글번호의 소식 삭제\n🔑 MASTER · ADMIN"],
+        [9,"shared","/소식수정 [번호]\n└ 기존 소식을 단계별로 수정\n🔑 MASTER · ADMIN"],
+        [9,"shared","/소식등록\n└ 미리보기 완료 상태에서 작성 또는 수정 확정\n🔑 MASTER · ADMIN"],
+        [9,"shared","/소식취소\n└ 진행 중인 작성 또는 수정 취소\n🔑 MASTER · ADMIN"],
+        [9,"shared","/소식픽 [소식관리숫자] [소식관리숫자] [소식관리숫자]\n└ 서로 다른 소식 글번호 3개를 무작위 노출 대상으로 지정\n🔑 MASTER · ADMIN"],
+        [9,"shared","/소식픽해제\n└ 픽 설정 해제 후 최신 소식 노출로 복귀\n🔑 MASTER · ADMIN"],
+        [1,"registeredAdmin","/관리자감추기\n└ 본인 관리자 타이틀을 숨기거나 다시 표시\n🔑 등록된 관리자"],
+        [1,"adminIdentity","/인증 아이디 사유\n└ 신규 유저의 유입 검색 내용 또는 지인소개를 등록하고 인증 완료 처리\n🔑 ADMIN"],
+        [4,"passOperator","/호패프리미엄추가 아이디 YY.MM.DD\n└ 지정 종료일로 프리미엄 추가\n🔑 MASTER · 호이 남 · 주문기록방 오픈채팅봇"],
+        [4,"passOperator","/호패프리미엄삭제, 아이디\n└ 프리미엄 삭제 및 전용 혜택 해제\n🔑 MASTER · 호이 남 · 주문기록방 오픈채팅봇"],
+        [4,"passOperator","/호이패스추가, 아이디 YY.MM.DD\n/호이패스추가, 아이디 영구권\n└ 일반 호이패스의 종료일 또는 영구권 등록\n🔑 MASTER · 호이 남 · 주문기록방 오픈채팅봇"],
+        [4,"passOperator","/호이패스삭제, 아이디\n└ 일반 호이패스 삭제\n🔑 MASTER · 호이 남 · 주문기록방 오픈채팅봇"],
+        [4,"musouOperator","/영지패스추가, 아이디 YY.MM.DD\n/영지패스추가, 아이디 영구권\n└ 영지기습방어패스 종료일 또는 영구권 등록\n🔑 MASTER · ADMIN · 오픈채팅봇"],
+        [4,"musouOperator","/영지패스삭제, 아이디\n└ 영지기습방어패스 삭제\n🔑 MASTER · ADMIN · 오픈채팅봇"],
+        [4,"passOperator","/인형패스추가, 아이디 종료일\n/인형패스추가, 아이디 영구권\n└ 인형뽑기패스의 종료일 또는 영구권 등록\n🔑 MASTER · 호이 남 · 주문기록방 오픈채팅봇"],
+        [4,"passOperator","/인형패스삭제, 아이디\n└ 대상 유저의 인형뽑기패스 삭제\n🔑 MASTER · 호이 남 · 주문기록방 오픈채팅봇"],
+        [4,"giftOperator","/선물전달 아이템이름/갯수\n└ 전체 가입 유저에게 지정 아이템·수량 지급\n🔑 호이 남 · 주문기록방 오픈채팅봇"],
+        [4,"giftOperator","/프리미엄전달 아이템이름/갯수\n└ 실행 시 활성 호이패스 프리미엄 유저에게 지정 아이템·수량 지급\n🔑 호이 남 · 주문기록방 오픈채팅봇"],
+        [5,"musouOperator","/가구제거 닉네임 가구가방번호\n/가구제거 [닉네임] [가구가방번호]\n└ 지정 유저 가구가방의 번호 대상 가구 제거 / 대상 가구가방의 표시 번호 1개 삭제\n🔑 MASTER · ADMIN · 오픈채팅봇"],
+        [5,"shared","/특별뱃지지급 [닉네임] [뱃지이름]\n└ 대상에게 운영자 특별 홈뱃지 지급\n🔑 MASTER · ADMIN"],
+        [5,"shared","/특별뱃지회수 [닉네임] [뱃지이름]\n└ 대상의 특별 홈뱃지 회수; 대표 장착 중이면 해제\n🔑 MASTER · ADMIN"],
+        [6,"groupMaster","/전쟁톡확인 길드명\n└ MASTER가 외부에서 지정 길드 등록방 조회\n🔑 MASTER"],
+        [6,"groupMaster","/전쟁톡해제 길드명\n└ MASTER가 외부에서 지정 길드 등록방 해제\n🔑 MASTER"],
+        [6,"master","/길드강제제명 닉네임\n└ 대상 길드원을 강제 제명; 길드마스터는 제외\n🔑 MASTER"],
+        [7,"diceStart","/주사위시작\n└ 참가 확정 및 주사위 대회 시작\n🔑 MASTER"],
+        [7,"musouStartOperator","/펫무쌍시작\n└ 참가 확정 후 펫무쌍 수동 시작\n🔑 MASTER · 서버관리자방 ADMIN · 오픈채팅봇"],
+        [7,"musouOperator","/펫무쌍종료\n└ 현재 대회 강제 종료\n🔑 MASTER · ADMIN · 오픈채팅봇"],
+        [7,"musouOperator","/티켓이벤트시작\n└ 펫무쌍 티켓쿠폰 드랍 이벤트 시작\n🔑 MASTER · ADMIN · 오픈채팅봇"],
+        [7,"musouOperator","/티켓이벤트종료\n└ 신규 쿠폰 드랍·이벤트 UI 중단\n🔑 MASTER · ADMIN · 오픈채팅봇"],
+        [8,"dailyAdmin","/관리자일당\n└ 현재 관리자명단 대상 일당 일괄 지급\n🔑 호이 남 · 오픈채팅봇"],
+        [8,"bonusOperator","/부방상여 아이템이름/갯수\n└ 현재 관리자명단 대상 상여 지급\n🔑 호이 남"],
+        [10,"textCleanup","/글자수전체정리\n└ 기존 전체정리 대상의 초과분을 정리·저장하고 콘텐츠별 결과 표시\n🔑 MASTER · GM 관리자방 ADMIN·오픈채팅봇"],
+        [10,"musouOperator","/펫무쌍전체초기화\n└ 펫무쌍 진행·칭호·전체 유저 누적 횟수 및 우승 기록 초기화\n🔑 MASTER · ADMIN · 오픈채팅봇"],
+        [10,"musouOperator","/티켓전체회수\n└ 전체 유저 가방의 해당 이벤트 쿠폰 회수\n🔑 MASTER · ADMIN · 오픈채팅봇"],
+        [5,"shared","/인형도감추가, 닉네임 인형도감이름 cm 형태 개수\n└ 정식 도감의 인형을 대상 수집 기록·매력에 수동 반영\n🔑 MASTER · ADMIN"],
+        [6,"warRegister","/전쟁톡등록\n└ 현재 이름이 일치하는 길드 채팅방 등록\n🔑 MASTER · 길드장 · 부길드장"],
+        [10,"warReset","/길드전쟁공격초기화\n└ 현재 등록 길드톡 해당 길드의 공격권 5개 사용 기록 초기화\n🔑 MASTER"],
+        [10,"manualReset","/초기화\n└ 운영 초기화 메뉴·확인 절차\n🔑 운영 권한"]
+    ],
     guildGuideTop: "🏰 길드 가이드\n━━━━━━━━━━━━\n길드원과 함께 성장해요!\n\n👥 길드 찾기·가입\n/길드목록 → /길드가입 길드번호\n\n📋 내 길드와 상점\n/길드정보 · /길드상점\n\n🎁 창고·기부\n/길드창고 · /길드기부 번호 수량\n\n⚔️ 전쟁 준비·참여\n/길드전쟁가이드\n━━━━━━━━━━━━\n📖 가입 · 기부 · 보급 · 탈퇴 안내",
     guildGuideDetail: "👥 길드 찾기·가입\n/길드목록에서 길드번호를 확인해요.\n/길드가입 길드번호\n가입 가능 여부와 조건은 명령 안내를 따라 확인해요.\n────────────\n📋 길드 정보·상점\n/길드정보에서 길드원·공헌도·길드자금을 확인해요.\n/길드상점에서 상품과 구매 조건을 확인해요.\n────────────\n🎁 길드창고·기부\n/길드창고\n/길드기부 번호 수량\n번호는 개인 가방 번호가 아닌 길드창고 번호예요.\n기부에는 개인 보유 아이템을 사용하며, 기부한 아이템은 길드에 귀속돼요.\n────────────\n🌾 전쟁 대신 보급 지원\n/길드보급\n전쟁 역할에 편성되지 않은 보급대원은 하루 1회 지원할 수 있어요.\n역할을 해제한 당일에는 지원할 수 없어요.\n자세한 조건: /길드전쟁가이드 12\n────────────\n⚔️ 길드전쟁\n/길드전쟁가이드\n준비·역할·전투 방법은 전쟁가이드에서 확인해요.\n────────────\n👋 길드 탈퇴\n/길드탈퇴\n탈퇴권은 /길드상점과 /가방에서 확인해요.\n실행 전에 탈퇴 조건과 안내를 확인해 주세요.",
     portal: "💛 후원사이트\nhttps://hoi-world.netlify.app\n━━━━━━━━━━━━\n📚 호이월드 통합 가이드\n📢 가이드는 지속적으로 업데이트 중이에요.\n━━━━━━━━━━━━\n📅 일정·순위\n🗓️ 콘텐츠 일정: /스케줄\n🏆 순위 안내: /순위가이드\n⌨️ 단축키: /단축키가이드\n\n🐾 펫·성장\n🐶 펫정보: /펫정보가이드\n📙 펫스킬: /펫스킬가이드\n🐹 미니펫: /미니펫가이드\n\n💎 장비·펫홈\n📿 펜던트: /펜던트가이드\n🏡 가구·펫홈: /가구가이드\n💟 홈뱃지·큐브: /홈뱃지큐브가이드\n🪽 보석: /보석가이드\n\n🎮 사냥·놀이\n🎰 몬스터슬롯: /몬스터슬롯가이드\n🧸 인형뽑기: /인형가이드\n🎲 길드마블: /마블가이드\n\n🏰 길드·거래\n⚔️ 길드전쟁: /길드전쟁가이드\n🏪 자유시장 판매: /자유시장판매가이드\n━━━━━━━━━━━━\n궁금한 항목의 명령어를 입력해주세요.\n번호형 가이드는 목차에서 원하는 번호를 골라요.\n예: /미니펫가이드 5",
@@ -5595,6 +5699,13 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
         var guildWarCommandStart = Date.now(); // 길드전 진입부터 저장·전송까지의 실행 시간
         if (runGuildWarEntry(ctx, sender, room, msg, replier, guildWarCommandStart, data, request.callbackEvent, territoryEntryGuildData, territoryEntryTransaction)) {
             addResponseTiming("명령 실행", guildWarCommandStart);
+            return;
+        }
+        if (/^\/관리자명령어(?:\s|$)/.test(msg)) {
+            var adminGuideMessages = buildAdminGuideMessages(msg, sender, room, data, isGroupChat, ctx.isDev, function () {
+                return getResponseGuildData(territoryEntryGuildData, territoryEntryTransaction);
+            });
+            for (var guideIndex = 0; guideIndex < adminGuideMessages.length; guideIndex++) replier.reply(adminGuideMessages[guideIndex]);
             return;
         }
         if (msg === "/가이드") { replier.reply(HOI_GUIDE_COPY.portal); return; }
@@ -59440,6 +59551,126 @@ function buildMasterMiniPetGrowthLines() {
         first = range.max + 1;
         return line;
     }).join("\n");
+}
+
+// 검증된 관리자 명령만 실제 권한 규격에 맞춰 도움말에 표시하는 함수
+function getAdminGuideRows(sender, room, data, isGroupChat, isDev, readGuilds) {
+    var master = isMaster(sender), admin = isAdmin(sender);
+    var masterIdentity = isMasterIdentity(sender);
+    var identity = masterIdentity || isAdminIdentity(sender);
+    var education = isGmEducationOperator(sender, room);
+    var guilds = null;
+    return HOI_GUIDE_COPY.adminGuideRows.filter(function (row) {
+        if (row[1] === "education") return education;
+        if (row[1] === "master") return master;
+        if (row[1] === "identity") return identity;
+        if (row[1] === "masterIdentity") return masterIdentity;
+        if (row[1] === "admin") return admin;
+        if (row[1] === "adminIdentity") return isAdminIdentity(sender);
+        if (row[1] === "registeredAdmin") return !!(data && data.admin && Object.prototype.hasOwnProperty.call(data.admin, sender));
+        if (row[1] === "passOperator") return sender === "호이 남" || master || isOrderLogRoomBot(sender);
+        if (row[1] === "giftOperator") return sender === "호이 남" || isOrderLogRoomBot(sender);
+        if (row[1] === "bonusOperator") return sender === "호이 남";
+        if (row[1] === "musouOperator") return isPetMusouOperator(sender);
+        if (row[1] === "musouStartOperator") return isPetMusouStartOperator(sender);
+        if (row[1] === "groupMaster") return masterIdentity && isGroupChat === true;
+        if (row[1] === "diceStart") return masterIdentity && isGroupChat === true && room === (isDev ? testRoom : GLOBAL_CONFIG.diceTournament.publicRoom);
+        if (row[1] === "dailyAdmin") return sender === "호이 남" || sender === "오픈채팅봇";
+        if (row[1] === "textCleanup") return master || room === room90 && (admin || sender === "오픈채팅봇");
+        if (row[1] === "warRegister" || row[1] === "warReset") {
+            if (isGroupChat !== true || !data || !readGuilds || row[1] === "warReset" && !masterIdentity) return false;
+            if (!guilds) guilds = readGuilds();
+            var gid = masterIdentity ? findGuildIdByNameSafe(guilds, room) : getMyGuildId(data, sender);
+            var guild = getGuildByIdSafe(guilds, gid);
+            if (!guild || guild.name !== room) return false;
+            if (row[1] === "warReset") return !!(guilds.war24 && isGuildWarRoomValid(guilds.war24, guilds, gid));
+            return masterIdentity || !!(guild.members && guild.members[sender] && isGuildLeader(guild, sender));
+        }
+        if (row[1] === "manualReset") {
+            if (!data || !readGuilds || !isManualResetRoom(room)) return false;
+            if (!guilds) guilds = readGuilds();
+            return GLOBAL_CONFIG.manualReset.entries.some(function (entry) {
+                return !entry.personal && isManualResetEntryAllowed(entry, sender, data, guilds);
+            });
+        }
+        return master || admin;
+    }).map(function (row) {
+        var vault = GLOBAL_CONFIG.sealedVault;
+        var text = row[2].replace("{boosterMax}", vault.boosterCycle - 1).replace("{pityMax}", vault.platinumPityCount - 1);
+        return [row[0], row[1], text];
+    });
+}
+
+// 채팅 길이 제한에 맞춰 명령 블록을 통째로 나누는 함수
+function splitAdminGuideBlocks(blocks, budget) {
+    var parts = [], current = "";
+    for (var i = 0; i < blocks.length; i++) {
+        if (current && current.length + blocks[i].length + 2 > budget) {
+            parts.push(current);
+            current = "";
+        }
+        current += (current ? "\n\n" : "") + blocks[i];
+    }
+    if (current) parts.push(current);
+    return parts;
+}
+
+// 명령어 설명이 잘리지 않게 전체보기 메시지를 현재 채팅 길이 제한에서 나누는 함수
+function buildAdminGuideFullMessages(rows) {
+    var groups = HOI_GUIDE_COPY.adminGuideGroups;
+    var limit = GLOBAL_CONFIG.adventureGem.messageLimit;
+    var divider = "\n━━━━━━━━━━━━\n";
+    var header = "🛠 관리자 명령어 전체" + divider + "10개 분야 · 내 권한 명령 " + rows.length + "개\n📋 분야별 입력법 전체보기";
+    var blocks = [];
+    for (var i = 0; i < groups.length; i++) {
+        var group = groups[i].replace(" ", " " + (i + 1) + ". ");
+        var commands = rows.filter(function (row) { return row[0] === i + 1; });
+        if (!commands.length) blocks.push(group + divider + "📋 이 분야에 사용 가능한 명령어가 없습니다.");
+        else for (var k = 0; k < commands.length; k++) blocks.push((k ? "" : group + divider) + commands[k][2]);
+    }
+    var footer = divider + "🔎 /관리자명령어 검색 단어";
+    var message = header + allsee + "\n\n" + blocks.join("\n\n") + footer;
+    if (message.length <= limit) return [message];
+    var budget = limit - (header.length + allsee.length + footer.length + 32); // 분할 번호와 앞뒤 안내를 제외한 본문 길이
+    var parts = splitAdminGuideBlocks(blocks, budget);
+    return parts.map(function (part, index) {
+        return header.replace("🛠 관리자 명령어 전체", "🛠 관리자 명령어 전체 " + (index + 1) + "/" + parts.length) +
+            allsee + "\n\n" + part + footer;
+    });
+}
+
+// 목차·분야·검색·전체보기의 원문 응답을 생성하는 순수 조회 함수
+function buildAdminGuideMessages(message, sender, room, data, isGroupChat, isDev, readGuilds) {
+    if (!(isMaster(sender) || isAdmin(sender))) return ["🔒 관리자 전용 명령어입니다."];
+    if (message === "/관리자명령어") return [HOI_GUIDE_COPY.adminGuideMenu];
+    var rows = getAdminGuideRows(sender, room, data, isGroupChat, isDev, readGuilds);
+    if (message === "/관리자명령어 전체") return buildAdminGuideFullMessages(rows);
+    var divider = "\n━━━━━━━━━━━━\n", footer = divider + "🛠 /관리자명령어";
+    var search = /^\/관리자명령어[ \t]+검색(?:[ \t]+([^\r\n]+))?$/.exec(message);
+    if (search) {
+        var keyword = (search[1] || "").trim().replace(/^\//, "");
+        if (!keyword) return ["🔎 검색할 단어를 입력해주세요.\n예: /관리자명령어 검색 패스"];
+        var term = keyword.toLowerCase();
+        var matches = rows.filter(function (row) { return row[2].toLowerCase().indexOf(term) !== -1; });
+        if (!matches.length) return ["🔎 ‘" + keyword + "’ 검색 결과가 없습니다.\n🛠 /관리자명령어"];
+        var items = matches.map(function (row) { return row[2]; });
+        var top = "🔎 ‘" + keyword + "’ 검색 · " + items.length + "개" + divider;
+        if (items.length <= 3) return [top + items.join("\n\n") + footer];
+        var folded = "📋 검색 결과 전체보기" + allsee + "\n\n";
+        var preview = top + items.slice(0, 3).join("\n\n") + "\n\n";
+        var searchBudget = GLOBAL_CONFIG.adventureGem.messageLimit - preview.length - folded.length - footer.length; // 첫 메시지의 검색 결과 본문 여유
+        return splitAdminGuideBlocks(items.slice(3), searchBudget).map(function (part, partIndex) {
+            return (partIndex === 0 ? preview : top) + folded + part + footer;
+        });
+    }
+    var index = /^\/관리자명령어[ \t]+([1-9]|10)$/.exec(message);
+    if (!index) return ["🛠 분야 번호는 1~10입니다.\n예: /관리자명령어 5"];
+    var number = Number(index[1]);
+    var selected = rows.filter(function (row) { return row[0] === number; });
+    if (!selected.length) return ["📋 이 분야에 사용 가능한 명령어가 없습니다.\n🛠 /관리자명령어"];
+    var heading = HOI_GUIDE_COPY.adminGuideGroups[number - 1] + divider + "내 권한 명령 " + selected.length + "개";
+    if (selected.length > 3) heading += "\n📋 입력법·설명 전체보기" + allsee;
+    return [heading + "\n\n" + selected.map(function (row) { return row[2]; }).join("\n\n") + footer];
 }
 
 // 가이드 목차 또는 선택한 미니펫 상세 원고를 출력한다.

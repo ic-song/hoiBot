@@ -2451,6 +2451,16 @@ Status: VERIFIED
 
 ---
 
+# /관리자명령어
+
+Status: PARTIAL
+
+- `main.js`: `buildAdminGuideMessages`, `getAdminGuideRows`, `buildAdminGuideFullMessages`.
+- 10개 분야 목차, 분야·검색·전체보기와 명령별 권한 필터를 제공한다. 현재 실행 권한과 입력을 대조한 명령 100개를 등록한다. 길드 강제제명은 닉네임으로 안내하며 펫무쌍 시작·종료는 각각 기존 실행 권한으로 표시한다. 봉인금고 설정 범위는 실제 검증에 쓰는 설정에서 계산한다.
+- 조회 전용.
+
+---
+
 # /홈뱃지승계
 
 Status: VERIFIED
