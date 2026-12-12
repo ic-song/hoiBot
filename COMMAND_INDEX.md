@@ -8326,7 +8326,7 @@ Status: VERIFIED
 
 Status: VERIFIED
 
-- /경매등록·입찰 갱신·마감 연장·/경매마감·/호이상점 정산은 공통 broadcastAuctionNotice를 사용한다. 운영 발송 대상에 호이서버7(room16)을 포함하며 DEV에서는 기존 DEV 공지방으로 보낸다.
+- /경매등록·입찰 갱신·마감 연장·/경매마감·/호이상점 정산은 공통 broadcastAuctionNotice를 사용한다. 운영 발송 대상에 호이서버6(room15)과 호이서버7(room16)을 포함하며 DEV에서는 기존 DEV 공지방으로 보낸다.
 
 ## Command Anchors
 
