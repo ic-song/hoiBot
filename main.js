@@ -67590,8 +67590,7 @@ function buildItemCombinationPendantPreview(owner, genesis, rank) {
     var bag = owner && Array.isArray(owner.pendantBag) ? sortPendantBagByGrade(owner.pendantBag.slice()) : [];
     var rows = [];
     for (var i = 0; i < bag.length; i++) {
-        var pendant = bag[i];
-        if (pendant && pendant.grade === grade && !getPendantEmeralds(pendant).length) rows.push("[" + (i + 1) + "] " + formatPendantDisplay(pendant));
+        if (isItemCombinationPendantMaterial(bag[i], grade)) rows.push("[" + (i + 1) + "] " + formatPendantDisplay(bag[i]));
     }
     var lines = ["📿 [" + rank + "] 님 · " + output + " 펜던트", grade + " 펜던트 " + needed + "개 · 100%", "━━━━━━━━━━━━"];
     if (rows.length < needed) lines.push(grade + " 펜던트 " + (needed - rows.length) + "개 부족");
@@ -67647,10 +67646,45 @@ function getItemCombinationCatalog() {
     ];
 }
 
+// 직접 조합과 같은 등급·장착 보석 조건의 펜던트만 사용하는 함수
+function isItemCombinationPendantMaterial(pendant, grade) {
+    return !!pendant && pendant.grade === grade && !getPendantEmeralds(pendant).length;
+}
+
+// 직접 선택형 조합의 실제 가방 재료와 포인트 보유량을 확인하는 함수
+function getItemCombinationSelectionQuote(number, member, owner) {
+    var count = 0, needed = 0, point = 0;
+    if (number >= 7 && number <= 9) {
+        var pets = owner && Array.isArray(owner.miniPetBag) ? owner.miniPetBag : [];
+        if (number === 7) {
+            var grades = Object.create(null);
+            pets.forEach(function (pet) {
+                if (pet && getMiniPetCombinationConfigByGrades(pet.grade, pet.grade)) grades[pet.grade] = (grades[pet.grade] || 0) + 1;
+            });
+            var pairs = Object.keys(grades).reduce(function (sum, grade) { return sum + Math.floor(grades[grade] / 2); }, 0);
+            return { max: pairs, ratio: 0, resources: [], limited: false, direct: false, units: "회" };
+        }
+        var elite = number === 8, config = GLOBAL_CONFIG.miniPetCombination[elite ? "elite" : "master"];
+        needed = elite ? 2 : 5;
+        count = pets.filter(elite ? isEliteMiniPetCombinationMaterial : isMasterMiniPetCombinationMaterial).length;
+        point = config.cost;
+    } else if (number === 17 || number === 18) {
+        var genesis = number === 17, grade = genesis ? "초월" : "창세";
+        var pendants = owner && Array.isArray(owner.pendantBag) ? owner.pendantBag : [];
+        needed = genesis ? 6 : 3;
+        count = pendants.filter(function (row) { return isItemCombinationPendantMaterial(row, grade); }).length;
+    } else return null;
+    var pointsHeld = Math.max(0, Number(member.point) || 0);
+    var pointRatio = point ? pointsHeld / point : 1;
+    var available = count >= needed && pointRatio >= 1;
+    return { max: available ? 1 : 0, ratio: Math.min(count / needed, pointRatio), limited: false,
+        direct: true, resources: [{ short: Math.max(0, needed - count) }, { short: Math.max(0, point - pointsHeld) }] };
+}
+
 // 보존량과 보유 제한을 반영한 수량형 조합의 부족분·최대치를 읽는 함수
 function getItemCombinationCatalogQuote(recipe, data, petData, user, count, siegeActive) {
-    if (!recipe[3]) return null;
     var no = recipe[0], member = data.member[user], bag = member.bag || {};
+    if (!recipe[3]) return count === 1 ? getItemCombinationSelectionQuote(no, member, petData[user]) : null;
     var max = recipe[8] ? 1 : 9007199254740991, ratio = 1, resources = [];
     for (var i = 0; i < recipe[3].length; i++) {
         var item = recipe[3][i], held = normalizeSealedVaultCount(bag[item[0]]), cost = item[1] * count + (item[2] || 0);
@@ -67687,7 +67721,7 @@ function buildItemCombinationCatalogMessage(message, data, petData, user, rank, 
             divider, "↩️ 다시 확인 /아이템조합 " + recipe[0] + " " + count].join("\n");
         if (recipe[8] && count > 1) return [title, "조건 확인", "🔎 상세 /아이템조합 " + recipe[0], "↩️ 목록 /아이템조합"].join("\n");
         var quote = getItemCombinationCatalogQuote(recipe, data, petData, user, count, siegeActive);
-        if (!quote) return [title, "조건 확인", "👉 " + recipe[5], "↩️ 목록 /아이템조합"].join("\n");
+        if (!quote || !recipe[3]) return [title, "조건 확인", "👉 " + recipe[5], "↩️ 목록 /아이템조합"].join("\n");
         var lines = [title + " " + numberWithCommas(count) + "개"];
         for (var i = 0; i < quote.resources.length; i++) {
             var item = quote.resources[i], cash = item.name === "포인트", fmt = cash ? formatItemCombinationPreviewPoints : numberWithCommas;
@@ -67709,7 +67743,8 @@ function buildItemCombinationCatalogMessage(message, data, petData, user, rank, 
         var lacking = summary && !summary.limited && summary.resources.some(function (item) { return item.short > 0; });
         if (filter === "전체" || filter === "가능" && craftable || filter === "부족" && lacking || filter === "임박" && lacking && summary.ratio >= 0.8 ||
             !filterOnly && (entry[2] + " " + entry[6]).replace(/[ \t]+/g, "").indexOf(term) !== -1) {
-            var suffix = craftable ? "최대 " + numberWithCommas(summary.max) + "개" : !summary ? "조건 확인" : summary.limited ? "이용 제한" : "부족";
+            var suffix = craftable ? summary.direct ? "직접 선택" : "최대 " + numberWithCommas(summary.max) + (summary.units || "개") :
+                !summary ? "조건 확인" : summary.limited ? "이용 제한" : "부족";
             selected.push({ id: entry[0], label: entry[0] + ". " + entry[1] + " " + entry[2] + " · " + suffix });
         }
     }
