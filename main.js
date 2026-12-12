@@ -4004,6 +4004,13 @@ blockedNicknameTerms: [
             commands: ["/보석정보 → /보석오픈 1", "/보석가방", "/보석장착 슬롯번호 보석가방번호", "/보석장착확인", "장착 후 효과 확인: /보석정보"],
             goals: ["/보석정보 확인", "보석 오픈 성공", "/보석가방 확인", "뽑은 보석을 빈 슬롯에 장착 확정", "기존 보석 장착 상태 확인"]
         },
+        marketTutorial: {
+            npcStart: "/자유시장판매가이드로 이용법을 읽고 /자유시장도 둘러보자냥! /자유시장검색 아이템이름으로 궁금한 물건을 찾아봐.",
+            npcComplete: "시장 조회와 검색을 해봤구나! 거래할 때는 물건 이름·수량·가격·수수료를 확인하라냥.",
+            record: "자유시장 이용법을 읽고 시장과 아이템 검색 결과를 확인했다.",
+            commands: ["/자유시장판매가이드", "/자유시장", "/자유시장검색 아이템이름"],
+            goals: ["/자유시장판매가이드 확인", "/자유시장 확인", "아이템 검색 결과 확인"]
+        },
         petStartReactions: [
             "처음 만난 너를 조심스레 올려다본다. 🐾", "티어 표식을 신기한 듯 바라본다. 🎟️", "작은 선수들을 향해 열심히 응원한다. 🐹", "캐슬대전 이야기에 당당하게 자세를 잡는다. 🏰",
             "시련의탑 설명을 듣고 네 곁에 바짝 붙는다. 🗼", "지도를 찬찬히 살펴보다가, 가고 싶은 곳을 콕 짚는다. 🗺️", "잔뜩 쌓인 먹이를 보고 눈을 반짝인다. 🍼", "펼쳐진 책 옆에서 제법 진지한 표정을 짓는다. 📙",
@@ -9230,7 +9237,8 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
 
 
                 if (msg === "/자유시장판매가이드" || msg === "자유시장 판매가이드") {
-                    replier.reply(buildFreeMarketV2Guide(data, sender, petSkillData));
+                    var marketGuideSent = replier.reply(buildFreeMarketV2Guide(data, sender, petSkillData));
+                    if (msg === "/자유시장판매가이드" && marketGuideSent !== false && recordAdventureQuestMarketView(data.member[sender], "marketGuide")) saveJsonFile(data, filePath);
                     return;
                 }
                 var marketRegistration = null, marketCancelSelection = null;
@@ -9271,13 +9279,15 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     }
                     if (msg === "/자유시장검색") { replier.reply("[" + checkRank(data, petData, guildData, sender) + "] 님\n" + buildFreeMarketSearchGuide()); return; }
                     if (msg === "/자유시장" || msg === "ㅈㅈ" || msg === "/내판매상품") {
-                        replyFreeMarketV2(replier, buildFreeMarketHomeMessage(data, petData, guildData, marketV2, sender, petSkillData, msg === "/내판매상품", Date.now()));
+                        var marketHomeSent = replyFreeMarketV2(replier, buildFreeMarketHomeMessage(data, petData, guildData, marketV2, sender, petSkillData, msg === "/내판매상품", Date.now()));
+                        if (msg === "/자유시장" && marketHomeSent !== false && recordAdventureQuestMarketView(data.member[sender], "marketHome")) saveJsonFile(data, filePath);
                         return;
                     }
                     if (/^\/자유시장검색\s+.+$/.test(msg)) {
                         var marketSearch = msg.substring("/자유시장검색".length).trim();
                         var marketRows = searchFreeMarketV2(marketV2, marketSearch, false);
-                        replyFreeMarketV2(replier, buildFreeMarketV2List(data, petData, guildData, marketV2, sender, marketRows, "호월 자유시장", marketSearch, petSkillData));
+                        var marketSearchSent = replyFreeMarketV2(replier, buildFreeMarketV2List(data, petData, guildData, marketV2, sender, marketRows, "호월 자유시장", marketSearch, petSkillData));
+                        if (marketSearch && marketSearchSent !== false && recordAdventureQuestMarketView(data.member[sender], "marketSearch")) saveJsonFile(data, filePath);
                         return;
                     }
                     if (msg === "/내판매기록") { replyFreeMarketV2(replier, buildFreeMarketHistoryMessage(data, petData, guildData, marketV2, sender, petSkillData, sender)); return; }
@@ -53772,12 +53782,16 @@ function searchFreeMarketV2(market, query, recentFirst) {
 }
 // 사용자 추가 입력 없이 기존 전체보기와 자동 이어보내기로 목록을 표시하는 함수
 function replyFreeMarketV2(replier, message) {
-    var limit = Math.max(1, GLOBAL_CONFIG.freeMarket.messageChars - (replier.requesterHeaderLength || 0)), lines = String(message).split("\n"), chunk = "";
+    var limit = Math.max(1, GLOBAL_CONFIG.freeMarket.messageChars - (replier.requesterHeaderLength || 0)), lines = String(message).split("\n"), chunk = "", failed = false;
     for (var i = 0; i < lines.length; i++) {
-        if (chunk.length && chunk.length + lines[i].length + 1 > limit) { replier.reply(chunk); chunk = ""; }
+        if (chunk.length && chunk.length + lines[i].length + 1 > limit) {
+            if (replier.reply(chunk) === false) failed = true;
+            chunk = "";
+        }
         chunk += (chunk ? "\n" : "") + lines[i];
     }
-    if (chunk) replier.reply(chunk);
+    if (chunk && replier.reply(chunk) === false) failed = true;
+    return !failed;
 }
 // 공개 매물의 구매번호와 소유자 화면의 등록 정보를 각각 표시한다.
 function formatFreeMarketListingBlock(market, row, own, now) {
@@ -60947,6 +60961,10 @@ function getAdventureQuestStageConfig(stageNumber) {
         var slot = GLOBAL_CONFIG.adventureQuest.slotTutorial;
         return { number: 19, title: slot.title, npcStart: slot.npcStart, npcComplete: slot.npcComplete, record: slot.record };
     }
+    if (index === 19 && GLOBAL_CONFIG.adventureQuest.tutorialMaxStage >= 20) {
+        var market = GLOBAL_CONFIG.adventureQuest.marketTutorial;
+        return { number: 20, title: "자유시장 구경하기", npcStart: market.npcStart, npcComplete: market.npcComplete, record: market.record };
+    }
     return index >= 0 && index < stages.length ? stages[index] : null;
 }
 
@@ -61429,6 +61447,15 @@ function hasAdventureQuestFullGemSlots(slots, equipped) {
     return slots > 0 && equipped === slots;
 }
 
+// 현재 열린 튜토리얼의 정상 시장 조회만 한 번 기록하는 함수
+function recordAdventureQuestMarketView(member, goal) {
+    var state = member && member.adventureQuest;
+    if (GLOBAL_CONFIG.adventureQuest.tutorialMaxStage < 20 || !state || state.currentStage !== 20 || !state.progress ||
+        state.progress[goal] || Array.isArray(state.completedStages) && state.completedStages.indexOf(20) !== -1) return false;
+    state.progress[goal] = "normal";
+    return true;
+}
+
 // 현재 단계에서 발생한 행동을 진행 상태에 기록하는 함수
 function recordAdventureQuestAction(data, user, stageNumber, key, amount) {
     var state = getAdventureQuestState(data, user, false);
@@ -61550,6 +61577,7 @@ function getAdventureQuestCompletionCheck(data, petData, petSkillData, homeData,
             fullGemSlots: !p.gemEquipped && !!(p.gemFullConfirmed || hasFullGemSlots) };
     }
     if (stage === 19) return { complete: GLOBAL_CONFIG.adventureQuest.slotTutorial.goals.every(function (goal) { return !!p[goal[0]]; }) };
+    if (stage === 20) return { complete: p.marketGuide === "normal" && p.marketHome === "normal" && p.marketSearch === "normal" };
     if (stage === 1) return { complete: true, remaining: "" };
     if (stage === 2) return { complete: !!p.tierTicketApplied, remaining: "티어 승급티켓🎟 1개 이상을 보유한 상태에서 /티어적용을 입력해 주세요." };
     if (stage === 3) return { complete: (p.miniBattle || 0) >= GLOBAL_CONFIG.adventureQuest.battleResultGoal, remaining: "미니펫대전 " + Math.max(0, GLOBAL_CONFIG.adventureQuest.battleResultGoal - (p.miniBattle || 0)) + "회가 남았습니다." };
@@ -61643,6 +61671,14 @@ function getAdventureQuestGoalLines(state, check, onlyIncomplete) {
         }).map(function (goal) {
             return (p[goal[0]] ? "[✅] " : "[⬜] ") + goal[1] + " · " + (p[goal[0]] ? "1" : "0") + "/1회";
         });
+    }
+    if (stage === 20) {
+        var marketNames = GLOBAL_CONFIG.adventureQuest.marketTutorial.goals;
+        var marketTargets = [p.marketGuide, p.marketHome, p.marketSearch];
+        return marketNames.map(function (label, index) {
+            var complete = marketTargets[index] === "normal";
+            return (complete ? "[✅] " : "[⬜] ") + label + " · " + (complete ? "1" : "0") + "/1회";
+        }).filter(function (line) { return !onlyIncomplete || line.indexOf("[⬜]") === 0; });
     }
     if (stage === 2) {
         var tierLine = (p.tierTicketApplied ? "[✅] " : "[⬜] ") + "티어 승급티켓🎟 보유 후 /티어적용 입력";
@@ -61739,6 +61775,15 @@ function buildAdventureQuestMessage(data, petData, petSkillData, guildData, home
         appendAdventureQuestCompletionRewards(gemLines, config.number * 5);
         return gemLines.join("\n");
     }
+    if (config.number === 20) {
+        var marketLines = ["🧭 모험가 퀘스트 · 튜토리얼", "[" + rank + "]의 진행 중인 퀘스트", "━━━━━━━━━━━━", "📍 호월킹덤 광장", "",
+            "【20단계 · NPC 호식이😺】", "📜 " + config.title, "", "“" + config.npcStart + "”", "",
+            "나의 펫 [" + getAdventureQuestPetLabel(petData, user) + "]", "여러 물건이 놓인 시장을 기웃거린다. 🛍️", "━━━━━━━━━━━━", "🎯 퀘스트 목표"];
+        marketLines = marketLines.concat(getAdventureQuestGoalLines(state, check), ["", "🔎 정상 검색 결과가 없어도 체험 완료 · 구매는 선택", "━━━━━━━━━━━━"]);
+        appendAdventureQuestMarketCommands(marketLines, state.progress, false);
+        appendAdventureQuestCompletionRewards(marketLines, config.number * 5);
+        return marketLines.join("\n");
+    }
     var lines = ["🧭 모험가 퀘스트 · 튜토리얼", "[" + rank + (config.number === 19 ? "]의" : "]님의") + " 진행 중인 퀘스트", "━━━━━━━━━━━━", "📍 호월킹덤 광장", "", "【" + config.number + "단계 · NPC 호식이😺】", "📜 " + config.title, "", "“" + config.npcStart + "”", "", "나의 펫 [" + getAdventureQuestPetLabel(petData, user) + "]", config.number === 19 ? "사냥터 안내를 유심히 살펴본다. 🎰" : GLOBAL_CONFIG.adventureQuest.petStartReactions[config.number - 1], "━━━━━━━━━━━━"];
     if (config.number === 19) {
         lines.push("🎯 퀘스트 목표");
@@ -61784,6 +61829,15 @@ function appendAdventureQuestGemStageCommands(lines, progress, fullGemSlots, onl
     lines.push("👉 목표 달성 후 /퀘스트완료");
 }
 
+// 일반 시장 조회와 검색 목표에 해당하는 다음 명령을 표시하는 함수
+function appendAdventureQuestMarketCommands(lines, progress, onlyIncomplete) {
+    var commands = GLOBAL_CONFIG.adventureQuest.marketTutorial.commands;
+    var completed = [progress.marketGuide, progress.marketHome, progress.marketSearch];
+    for (var i = 0; i < commands.length; i++) if (!onlyIncomplete || completed[i] !== "normal") lines.push("👉 " + commands[i]);
+    if (!onlyIncomplete) lines.push("👉 검색 예시: /자유시장검색 펜던트 강화석");
+    lines.push("👉 목표 달성 후 /퀘스트완료");
+}
+
 // 미완료 목표와 다음 실행 명령만 실패 화면에 표시하는 함수
 function buildAdventureQuestIncompleteMessage(data, petData, guildData, user, check) {
     var state = getAdventureQuestState(data, user, false);
@@ -61806,6 +61860,10 @@ function buildAdventureQuestIncompleteMessage(data, petData, guildData, user, ch
             if (!slotProgress[goal[0]]) lines.push("👉 " + goal[2]);
         });
         lines.push("👉 목표 달성 후 /퀘스트완료");
+        return lines.join("\n");
+    }
+    if (state.currentStage === 20) {
+        appendAdventureQuestMarketCommands(lines, state.progress, true);
         return lines.join("\n");
     }
     var commands = config.commands.split(" → ");
@@ -61842,6 +61900,13 @@ function buildAdventureQuestCompleteMessage(data, petData, guildData, user, resu
             "도전 결과를 너와 함께 확인한다. 🎰", "━━━━━━━━━━━━", "👉 다음 단계 확인 /모험가퀘스트"];
         appendAdventureQuestCompletionRewards(slotLines, result.diamondBoxes);
         return slotLines.join("\n");
+    }
+    if (result.stage === 20) {
+        var marketCompleteLines = ["✅ [" + checkRank(data, petData, guildData, user) + "] 님 20단계 퀘스트 완료!", "━━━━━━━━━━━━", "【20단계 · NPC 호식이😺】",
+            "📜 " + result.config.title, "", "“" + result.config.npcComplete + "”", "", "나의 펫 [" + getAdventureQuestPetLabel(petData, user) + "]",
+            "마음에 드는 물건 앞에서 잠시 멈춰 선다. 🛍️", "━━━━━━━━━━━━", "👉 다음 단계 확인 /모험가퀘스트"];
+        appendAdventureQuestCompletionRewards(marketCompleteLines, result.diamondBoxes);
+        return marketCompleteLines.join("\n");
     }
     var lines = ["✅ [" + checkRank(data, petData, guildData, user) + "] 님 " + result.stage + "단계 퀘스트 완료!", "━━━━━━━━━━━━", "【" + result.stage + "단계 · NPC 호식이😺】", "📜 " + result.config.title, "", "“" + result.config.npcComplete + "”", "", "나의 펫 [" + getAdventureQuestPetLabel(petData, user) + "]", GLOBAL_CONFIG.adventureQuest.petCompleteReactions[result.stage - 1], "━━━━━━━━━━━━"];
     if (autoCompletedStage9) lines.push("🏠 최대 평수 보유로 자동 완료했어요.");
