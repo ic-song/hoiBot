@@ -61891,6 +61891,14 @@ function runMiniPetAutoCombination(ctx, request, action, data, petData, guildDat
     if (pending && pending.room !== room && !viewing) return;
     if (pending && !viewing && request.receivedAt <= pending.sentAt) return;
     var rank = checkRank(data, petData, guildData, sender, true);
+    var receipt = owner.miniPetAutoReceipt;
+    var resume = receipt && receipt.plan;
+    if (resume && !viewing) {
+        if (action.type !== "confirm" || resume.room !== room || resume.identity !== identity ||
+            request.receivedAt <= resume.confirmedAt || resume.confirmEventId && resume.confirmEventId === getServerRaidEventId(request.callbackEvent)) return;
+        applyMiniPetAutoAttempts(petData, owner, sender, getMiniPetCombinationConfig(resume.goal), resume, rank, replier);
+        return;
+    }
     var batchLimit = Math.floor(getMiniPetBagLimit(data, sender) / 2); // 정상 가방 정원에서 한 번에 만들 수 있는 최대 쌍
     if (action.type === "cancel") {
         if (!pending) return;
@@ -61927,6 +61935,8 @@ function runMiniPetAutoCombination(ctx, request, action, data, petData, guildDat
             replier.reply(buildMiniPetAutoInterruptedMessage(rank, pending.count, 0, goal));
             return;
         }
+        pending.confirmedAt = request.receivedAt;
+        pending.confirmEventId = getServerRaidEventId(request.callbackEvent) || "";
         applyMiniPetAutoAttempts(petData, owner, sender, config, pending, rank, replier);
         return;
     }
@@ -61981,13 +61991,50 @@ function runMiniPetAutoCombination(ctx, request, action, data, petData, guildDat
     miniPetAutoCombinationPreviews[key] = state;
 }
 
-// 매 시도 전에 개체를 재확인하고 차감·보상·완료 기록을 한 파일에 저장하는 함수
+// 차감·보상과 같은 파일에 확정된 배치의 다음 처리 위치를 저장하는 함수
+function saveMiniPetAutoProgress(petData, owner, receipt) {
+    var prior = owner.miniPetAutoReceipt;
+    owner.miniPetAutoReceipt = receipt;
+    try { saveJsonFile(petData, memberPetPath); }
+    catch (error) {
+        if (prior === undefined) delete owner.miniPetAutoReceipt;
+        else owner.miniPetAutoReceipt = prior;
+        throw error;
+    }
+    endDataSaveTransaction(); beginDataSaveTransaction();
+}
+
+// 실패가 확인된 결과만 다시 보내고, 발송 여부 불명 상태에서는 진행을 멈추는 함수
+function replyMiniPetAutoSavedResult(petData, owner, receipt, replier) {
+    if (!receipt.text) return true;
+    if (receipt.delivery !== "pending") return false;
+    var sending = { id: receipt.id, completed: receipt.completed, won: receipt.won,
+        plan: receipt.plan, text: receipt.text, delivery: "sending" };
+    saveMiniPetAutoProgress(petData, owner, sending);
+    var sent = replier.reply(receipt.text);
+    if (sent === false) {
+        saveMiniPetAutoProgress(petData, owner, receipt);
+        return false;
+    }
+    if (sent !== true) return false;
+    var finished = receipt.completed === receipt.plan.count;
+    saveMiniPetAutoProgress(petData, owner, { id: receipt.id, completed: receipt.completed, won: receipt.won,
+        plan: finished ? null : receipt.plan });
+    return true;
+}
+
+// 처리하지 않은 재료만 다시 검증하고 이미 저장한 결과부터 이어가는 함수
 function applyMiniPetAutoAttempts(petData, owner, sender, config, plan, rank, replier) {
-    for (var i = 0; i < plan.count; i++) {
+    var receipt = owner.miniPetAutoReceipt;
+    var samePlan = receipt && receipt.id === plan.id; // 같은 배치의 예전 처리 내역만 이어서 사용
+    var completed = samePlan ? receipt.completed : 0;
+    if (samePlan && !replyMiniPetAutoSavedResult(petData, owner, receipt, replier)) return;
+    for (var i = completed; i < plan.count; i++) {
         var view = getMiniPetAutoBagView(owner.miniPetBag, miniPetData.gradeTable);
         var valid = getMiniPetAutoCandidates(view, config, plan.excluded);
         var first = plan.materials[i * 2], second = plan.materials[i * 2 + 1];
         if (!valid.some(function (row) { return row.key === first; }) || !valid.some(function (row) { return row.key === second; })) {
+            if (i > 0) saveMiniPetAutoProgress(petData, owner, { id: plan.id, completed: i });
             replier.reply(buildMiniPetAutoInterruptedMessage(rank, plan.count, i, plan.goal));
             return;
         }
@@ -61997,22 +62044,16 @@ function applyMiniPetAutoAttempts(petData, owner, sender, config, plan, rank, re
             replier.reply("❌ 조합 보상 데이터를 불러오지 못했습니다.");
             return;
         }
-        var priorBag = owner.miniPetBag, priorReceipt = owner.miniPetAutoReceipt;
+        var priorBag = owner.miniPetBag;
         owner.miniPetBag = JSON.parse(JSON.stringify(view.rows.filter(function (row) { return row.key !== first && row.key !== second; })
             .map(function (row) { return row.pet; })));
         if (reward) owner.miniPetBag.push(reward);
         refreshMiniPetSortIndex(petData, sender, miniPetData.gradeTable);
-        owner.miniPetAutoReceipt = { id: plan.id, completed: i + 1, won: won };
-        try {
-            saveJsonFile(petData, memberPetPath);
-        } catch (error) {
-            owner.miniPetBag = priorBag;
-            if (priorReceipt === undefined) delete owner.miniPetAutoReceipt;
-            else owner.miniPetAutoReceipt = priorReceipt;
-            throw error;
-        }
-        endDataSaveTransaction(); beginDataSaveTransaction();
-        if (replier.reply(buildMiniPetCombinationResultMessage(rank, config, reward)) === false) return;
+        var next = { id: plan.id, completed: i + 1, won: won, plan: plan,
+            text: buildMiniPetCombinationResultMessage(rank, config, reward), delivery: "pending" };
+        try { saveMiniPetAutoProgress(petData, owner, next); }
+        catch (error) { owner.miniPetBag = priorBag; throw error; }
+        if (!replyMiniPetAutoSavedResult(petData, owner, next, replier)) return;
     }
 }
 
