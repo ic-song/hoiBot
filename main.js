@@ -3974,6 +3974,15 @@ blockedNicknameTerms: [
             10: "가구 장착 매력과 평수 보너스는 따로 확인해봐. 가방번호와 장착번호를 구분하고 /가구정보에서 배치 상태를 살펴보라냥.",
             13: "상품번호·가격·구매 한도를 확인하라냥. 구매 묶음 수와 실제 받는 아이템 개수는 다를 수 있어."
         },
+        statTutorial: {
+            npcStart: "/스탯과 관심 있는 계열을 살펴보자냥! /스탯 힘 1을 입력하고 확인 화면에서 1을 선택해 실제로 한 번 찍어봐.",
+            npcComplete: "힘에 스탯 포인트를 투자했구나! 힘·집중·교감은 함께 키울 수 있으니 원하는 성장 방향을 정해보라냥.",
+            maxNpcComplete: "힘 100단계 달성을 확인했구나! 원하는 다음 성장 방향도 살펴보라냥.",
+            record: "스탯과 계열 효과를 확인하고 힘에 1포인트를 실제 투자했다.",
+            maxRecord: "스탯과 계열 효과를 살펴보고 힘 100단계 달성 상태를 확인했다.",
+            commands: ["/스탯", "/스탯 힘 또는 /스탯 집중 또는 /스탯 교감", "/스탯 힘 1 → 확인 화면에서 1 선택"],
+            goals: ["/스탯 확인", "힘·집중·교감 중 한 계열 확인", "힘에 스탯 포인트 1개 투자", "힘 100단계 달성 상태 확인"]
+        },
         petStartReactions: [
             "처음 만난 너를 조심스레 올려다본다. 🐾", "티어 표식을 신기한 듯 바라본다. 🎟️", "작은 선수들을 향해 열심히 응원한다. 🐹", "캐슬대전 이야기에 당당하게 자세를 잡는다. 🏰",
             "시련의탑 설명을 듣고 네 곁에 바짝 붙는다. 🗼", "지도를 찬찬히 살펴보다가, 가고 싶은 곳을 콕 짚는다. 🗺️", "잔뜩 쌓인 먹이를 보고 눈을 반짝인다. 🍼", "펼쳐진 책 옆에서 제법 진지한 표정을 짓는다. 📙",
@@ -8237,8 +8246,15 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
             var statNick = "[" + checkRank(data, petData, guildData, sender) + "] 님";
             var statRequest = parseAdventureStatRequest(msg), statMember = data.member[sender];
             if (!statRequest) { replier.reply(buildAdventureStatError(statNick, { error: /^\/스탯포인트(?:[ \t]|$)/.test(msg) ? "itemInput" : "input" })); return; }
-            if (statRequest.action === "main") { replier.reply(buildAdventureStatMain(statNick, statMember)); return; }
-            if (statRequest.action === "detail") { replier.reply(buildAdventureStatDetail(statNick, statMember, statRequest.tree)); return; }
+            if (statRequest.action === "main" || statRequest.action === "detail") {
+                var statTutorial = isAdventureQuestStatStageActive(statMember);
+                var maxStrengthCheck = statTutorial && statRequest.action === "detail" && statRequest.tree === 0 && hasAdventureQuestMaxStrength(statMember);
+                var statOutput = statRequest.action === "main" ? buildAdventureStatMain(statNick, statMember) : buildAdventureStatDetail(statNick, statMember, statRequest.tree);
+                if (maxStrengthCheck) statOutput += "\n\n✅ " + statNick + " 힘 만렙 확인!\n[✅] 힘 100단계 달성 상태 확인 · 1/1회\n추가 스탯 포인트는 사용하지 않아요.\n👉 나머지 목표 달성 후 /퀘스트완료";
+                var statResponse = replier.reply(statOutput);
+                if (statTutorial && statResponse !== false && recordAdventureQuestStatView(statMember, statRequest.action, maxStrengthCheck)) saveJsonFile(data, filePath);
+                return;
+            }
             if (adventureStatAnswer) {
                 var statQuote = adventureStatAnswer.quote;
                 if (Date.now() >= statQuote.expiresAt || statQuote.identity !== getAdventureStatIdentity(statMember)) { replier.reply(statNick + "\n❌ 스탯 투자 확인이 만료되었거나 계정이 변경되었습니다.\n포인트는 소모되지 않았습니다.\n👉 스탯트리 정보: /스탯"); return; }
@@ -8246,12 +8262,20 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                 if (statQuote.state !== JSON.stringify(getAdventureStatState(statMember))) { replier.reply(statNick + "\n❌ 스탯 잔고 또는 진행도가 바뀌어 이전 확인을 취소했습니다.\n포인트는 소모되지 않았습니다.\n👉 스탯트리 정보: /스탯"); return; }
             }
             var statPlan = statRequest.action === "item" ? prepareAdventureStatItem(statMember, statRequest.count) : prepareAdventureStatInvestment(statMember, petData[sender], statRequest.tree, statRequest.count);
-            if (statPlan.error) { replier.reply(buildAdventureStatError(statNick, statPlan)); return; }
+            if (statPlan.error) {
+                if (statPlan.error === "points" && statRequest.tree === 0 && statRequest.count === 1 && isAdventureQuestStatStageActive(statMember)) {
+                    replier.reply("❌ " + statNick + " 스탯 포인트가 부족해요.\n레벨업으로 스탯 포인트를 얻은 뒤 진행해 주세요.\n👉 /스탯");
+                } else replier.reply(buildAdventureStatError(statNick, statPlan));
+                return;
+            }
             if (statRequest.action === "invest" && !adventureStatAnswer) {
                 adventureStatSessions[adventureStatKey] = { command: msg, identity: getAdventureStatIdentity(statMember), state: JSON.stringify(getAdventureStatState(statMember)), expiresAt: Date.now() + GLOBAL_CONFIG.adventureStats.confirmationMs, isGroupChat: isGroupChat };
                 replier.reply(buildAdventureStatConfirmation(statNick, statPlan)); return;
             }
             statMember.adventureStats = statPlan.state;
+            if (statRequest.action === "invest" && statRequest.tree === 0 && statRequest.count === 1 && isAdventureQuestStatStageActive(statMember)) {
+                statMember.adventureQuest.progress.strengthInvested = true;
+            }
             if (statRequest.action === "item") removeItem(data, sender, GLOBAL_CONFIG.adventureStats.itemName, statPlan.count);
             else if (statPlan.upgrade !== null) petData[sender].upgrade = statPlan.upgrade;
             try {
@@ -60888,6 +60912,10 @@ function getAdventureQuestState(data, user, createIfMissing) {
 function getAdventureQuestStageConfig(stageNumber) {
     var index = parseInt(stageNumber, 10) - 1;
     var stages = GLOBAL_CONFIG.adventureQuest.stages;
+    if (index === 16 && GLOBAL_CONFIG.adventureQuest.tutorialMaxStage >= 17) {
+        var stat = GLOBAL_CONFIG.adventureQuest.statTutorial;
+        return { number: 17, title: "나만의 성장 방향", npcStart: stat.npcStart, npcComplete: stat.npcComplete, record: stat.record };
+    }
     return index >= 0 && index < stages.length ? stages[index] : null;
 }
 
@@ -61319,6 +61347,30 @@ function isAdventureQuestHomeBadgeProduct(itemName) {
     return name.indexOf(GLOBAL_CONFIG.petHomeActivity.shopAliases.gachaPrefix) === 0;
 }
 
+// 열려 있는 17단계에서만 스탯 확인과 투자를 기록하는 함수
+function isAdventureQuestStatStageActive(member) {
+    var state = member && member.adventureQuest;
+    return GLOBAL_CONFIG.adventureQuest.tutorialMaxStage >= 17 && state && state.currentStage === 17 && state.progress &&
+        (!Array.isArray(state.completedStages) || state.completedStages.indexOf(17) === -1);
+}
+
+// 스탯 원본에서 힘의 최대 성장 여부를 확인하는 함수
+function hasAdventureQuestMaxStrength(member) {
+    return getAdventureStatState(member).strength[0] === GLOBAL_CONFIG.adventureStats.maxStage;
+}
+
+// 성공한 스탯 조회에서 일반 확인과 최대 성장 확인을 구분해 저장할 상태를 만드는 함수
+function recordAdventureQuestStatView(member, action, maxStrengthCheck) {
+    var progress = member.adventureQuest.progress;
+    var key = action === "main" ? "statViewed" : "statDetailViewed";
+    var changed = !progress[key] || (maxStrengthCheck && !progress.strengthInvested && !progress.maxStrengthChecked);
+    if (changed) {
+        progress[key] = true;
+        if (maxStrengthCheck && !progress.strengthInvested) progress.maxStrengthChecked = true;
+    }
+    return changed;
+}
+
 // 현재 단계에서 발생한 행동을 진행 상태에 기록하는 함수
 function recordAdventureQuestAction(data, user, stageNumber, key, amount) {
     var state = getAdventureQuestState(data, user, false);
@@ -61429,6 +61481,10 @@ function getAdventureQuestCompletionCheck(data, petData, petSkillData, homeData,
     if (!state) return { complete: false, remaining: "먼저 /모험가퀘스트를 입력해 주세요." };
     var p = state.progress || {};
     var stage = state.currentStage;
+    if (stage === 17) return {
+        complete: !!p.statViewed && !!p.statDetailViewed && !!(p.strengthInvested || p.maxStrengthChecked),
+        maxStrength: !p.strengthInvested && (!!p.maxStrengthChecked || hasAdventureQuestMaxStrength(data.member[user]))
+    };
     if (stage === 1) return { complete: true, remaining: "" };
     if (stage === 2) return { complete: !!p.tierTicketApplied, remaining: "티어 승급티켓🎟 1개 이상을 보유한 상태에서 /티어적용을 입력해 주세요." };
     if (stage === 3) return { complete: (p.miniBattle || 0) >= GLOBAL_CONFIG.adventureQuest.battleResultGoal, remaining: "미니펫대전 " + Math.max(0, GLOBAL_CONFIG.adventureQuest.battleResultGoal - (p.miniBattle || 0)) + "회가 남았습니다." };
@@ -61481,7 +61537,9 @@ function completeAdventureQuestStage(data, user) {
     addItem(data, user, GLOBAL_CONFIG.items.diamondBoxName, diamondBoxes);
     state.completedStages.push(stage);
     state.titles.push({ number: stage, title: config.title, obtainedAt: formatDateTime(new Date()) });
-    state.records.unshift({ stage: stage, title: config.title, summary: config.record, completedAt: formatDateTime(new Date()) });
+    var usedStrengthException = stage === 17 && state.progress.maxStrengthChecked && !state.progress.strengthInvested;
+    var recordText = usedStrengthException ? GLOBAL_CONFIG.adventureQuest.statTutorial.maxRecord : config.record;
+    state.records.unshift({ stage: stage, title: config.title, summary: recordText, completedAt: formatDateTime(new Date()) });
     state.totals.castlePercent = Math.round((state.totals.castlePercent + GLOBAL_CONFIG.adventureQuest.castlePercentPerStage) * 1000) / 1000;
     state.totals.raidPercent = Math.round((state.totals.raidPercent + GLOBAL_CONFIG.adventureQuest.raidPercentPerStage) * 1000) / 1000;
     state.totals.diamondBoxes += diamondBoxes;
@@ -61489,13 +61547,21 @@ function completeAdventureQuestStage(data, user) {
     state.currentStage = stage + 1;
     state.progress = {};
     state.stageStartedAt = formatDateTime(new Date());
-    return { stage: stage, config: config, diamondBoxes: diamondBoxes, levelUps: levelUps };
+    return { stage: stage, config: config, diamondBoxes: diamondBoxes, levelUps: levelUps, usedStrengthException: usedStrengthException };
 }
 
 // 단계별 목표를 현재 행동 횟수와 완료 상태로 표시하는 함수
 function getAdventureQuestGoalLines(state, check, onlyIncomplete) {
     var stage = state.currentStage;
     var p = state.progress || {};
+    if (stage === 17) {
+        var names = GLOBAL_CONFIG.adventureQuest.statTutorial.goals;
+        var targets = [[names[0], p.statViewed], [names[1], p.statDetailViewed],
+            [names[check.maxStrength ? 3 : 2], p.strengthInvested || p.maxStrengthChecked]];
+        return targets.filter(function (target) { return !onlyIncomplete || !target[1]; }).map(function (target) {
+            return (target[1] ? "[✅] " : "[⬜] ") + target[0] + " · " + (target[1] ? "1" : "0") + "/1회";
+        });
+    }
     if (stage === 2) {
         var tierLine = (p.tierTicketApplied ? "[✅] " : "[⬜] ") + "티어 승급티켓🎟 보유 후 /티어적용 입력";
         return onlyIncomplete && p.tierTicketApplied ? [] : [tierLine];
@@ -61564,6 +61630,21 @@ function buildAdventureQuestMessage(data, petData, petSkillData, guildData, home
     var rank = checkRank(data, petData, guildData, user);
     if (!config) return "🧭 모험가 퀘스트 · 튜토리얼\n[" + rank + "]님의 진행 중인 퀘스트\n━━━━━━━━━━━━\n✅ 튜토리얼 16단계를 모두 완료했습니다.\n진행도 · 16/100단계 완료 (16.00%)\n" + getAdventureQuestNextStageMessage(data, user) + "\n👉 전체 기록 /퀘스트기록";
     var check = getAdventureQuestCompletionCheck(data, petData, petSkillData, homeData, exploreData, activityData, user);
+    if (config.number === 17) {
+        var statLines = ["🧭 모험가 퀘스트 · 튜토리얼", "[" + rank + "]의 진행 중인 퀘스트", "━━━━━━━━━━━━", "📍 호월킹덤 광장", "",
+            "【17단계 · NPC 호식이😺】", "📜 " + config.title, ""];
+        if (check.maxStrength) {
+            statLines.push("🧭 [" + rank + "] 님 · 17단계", "이미 힘 100단계를 달성했어요.");
+            if (!state.progress.maxStrengthChecked) statLines.push("👉 /스탯 힘으로 성장 상태를 확인해 주세요.");
+        } else statLines.push("“" + config.npcStart + "”");
+        statLines.push("", "나의 펫 [" + getAdventureQuestPetLabel(petData, user) + "]", "네가 살펴보는 능력을 궁금해한다. 🐾", "━━━━━━━━━━━━", "🎯 퀘스트 목표");
+        statLines = statLines.concat(getAdventureQuestGoalLines(state, check), [""]);
+        if (!check.maxStrength) statLines.push("🌱 모험가 레벨이 오를 때마다 스탯 포인트 1개 획득", "🆙 스탯 포인트 1개 필요 · 투자 후 초기화 불가");
+        statLines.push("━━━━━━━━━━━━");
+        appendAdventureQuestStatStageCommands(statLines, state.progress, check.maxStrength, check.maxStrength);
+        appendAdventureQuestCompletionRewards(statLines, config.number * 5);
+        return statLines.join("\n");
+    }
     var lines = ["🧭 모험가 퀘스트 · 튜토리얼", "[" + rank + "]님의 진행 중인 퀘스트", "━━━━━━━━━━━━", "📍 호월킹덤 광장", "", "【" + config.number + "단계 · NPC 호식이😺】", "📜 " + config.title, "", "“" + config.npcStart + "”", "", "나의 펫 [" + getAdventureQuestPetLabel(petData, user) + "]", GLOBAL_CONFIG.adventureQuest.petStartReactions[config.number - 1], "━━━━━━━━━━━━"];
     lines = lines.concat(getAdventureQuestPreparationLines(state));
     lines.push("🎯 퀘스트 목표");
@@ -61577,6 +61658,15 @@ function buildAdventureQuestMessage(data, petData, petSkillData, guildData, home
     return lines.join("\n");
 }
 
+// 스탯 튜토리얼에서 표시할 실제 다음 행동을 출력하는 함수
+function appendAdventureQuestStatStageCommands(lines, progress, maxStrength, onlyIncomplete) {
+    var commands = GLOBAL_CONFIG.adventureQuest.statTutorial.commands;
+    if (!onlyIncomplete || !progress.statViewed) lines.push("👉 " + commands[0]);
+    if ((!onlyIncomplete || !progress.statDetailViewed) && (!maxStrength || progress.maxStrengthChecked)) lines.push("👉 " + commands[1]);
+    if (!onlyIncomplete || !(progress.strengthInvested || progress.maxStrengthChecked)) lines.push("👉 " + (maxStrength ? "/스탯 힘" : commands[2]));
+    lines.push("👉 목표 달성 후 /퀘스트완료");
+}
+
 // 미완료 목표와 다음 실행 명령만 실패 화면에 표시하는 함수
 function buildAdventureQuestIncompleteMessage(data, petData, guildData, user, check) {
     var state = getAdventureQuestState(data, user, false);
@@ -61585,6 +61675,10 @@ function buildAdventureQuestIncompleteMessage(data, petData, guildData, user, ch
     var lines = ["❌ [" + checkRank(data, petData, guildData, user) + "] 님 아직 달성하지 않은 목표가 있어요.", "【" + state.currentStage + "단계 · NPC 호식이😺】", "━━━━━━━━━━━━", "🎯 미완료 목표"];
     lines = lines.concat(getAdventureQuestGoalLines(state, check, true));
     lines.push("━━━━━━━━━━━━");
+    if (state.currentStage === 17) {
+        appendAdventureQuestStatStageCommands(lines, state.progress, check.maxStrength, true);
+        return lines.join("\n");
+    }
     var commands = config.commands.split(" → ");
     var p = state.progress || {};
     if (state.currentStage === 8 && p.skillBookOpened) commands = ["/펫스킬장착 [번호]", "/퀘스트완료"];
@@ -61596,6 +61690,14 @@ function buildAdventureQuestIncompleteMessage(data, petData, guildData, user, ch
 
 // 모험가 퀘스트 완료 성공 화면을 생성하는 함수
 function buildAdventureQuestCompleteMessage(data, petData, guildData, user, result, autoCompletedStage9) {
+    if (result.stage === 17) {
+        var statCopy = GLOBAL_CONFIG.adventureQuest.statTutorial;
+        var statCompleteLines = ["✅ [" + checkRank(data, petData, guildData, user) + "] 님 17단계 퀘스트 완료!", "━━━━━━━━━━━━", "【17단계 · NPC 호식이😺】",
+            "📜 " + result.config.title, "", "“" + (result.usedStrengthException ? statCopy.maxNpcComplete : statCopy.npcComplete) + "”", "",
+            "나의 펫 [" + getAdventureQuestPetLabel(petData, user) + "]", "함께 성장할 날을 기대하며 네 곁에 다가온다. 🐾", "━━━━━━━━━━━━", "👉 다음 단계 확인 /모험가퀘스트"];
+        appendAdventureQuestCompletionRewards(statCompleteLines, result.diamondBoxes);
+        return statCompleteLines.join("\n");
+    }
     var lines = ["✅ [" + checkRank(data, petData, guildData, user) + "] 님 " + result.stage + "단계 퀘스트 완료!", "━━━━━━━━━━━━", "【" + result.stage + "단계 · NPC 호식이😺】", "📜 " + result.config.title, "", "“" + result.config.npcComplete + "”", "", "나의 펫 [" + getAdventureQuestPetLabel(petData, user) + "]", GLOBAL_CONFIG.adventureQuest.petCompleteReactions[result.stage - 1], "━━━━━━━━━━━━"];
     if (autoCompletedStage9) lines.push("🏠 최대 평수 보유로 자동 완료했어요.");
     lines.push(result.stage === 16 ? getAdventureQuestNextStageMessage(data, user) : "👉 다음 퀘스트 /모험가퀘스트");
