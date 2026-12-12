@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "2.965"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "2.966"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -3977,10 +3977,12 @@ blockedNicknameTerms: [
         visibleRankCount: 10
     },
     petChallenge: {
-        enabled: false, // 자동 마감·퀘스트 연동까지 검증한 뒤 가이드와 함께 공개
+        enabled: true, // 문제은행이 설치된 경로에서 가이드·도전·25단계를 함께 공개
         bankDir: "petChallengeBanks/",
         bankSize: 500,
         stageMs: 15000,
+        deliveryMs: 10000,
+        settlementMarginMs: 5000,
         closeOffsetMs: 60000,
         dailyLimit: 2,
         weekdayReward: 300000000,
@@ -3994,12 +3996,14 @@ blockedNicknameTerms: [
         bosses: ["👑 왕관안줘 호월이", "🐥 입구컷 삐약이", "🐰 토끼지마 깡총이", "🐻 간식압수 곰탱이", "🦊 집사조련사 꼬리", "🦥 낮잠사수 늘보", "🦝 핑계대장 너굴"],
         jointAttacks: ["왕관 아래 빈틈을 노려 협공!", "삐약이의 앞뒤를 막아 협공!", "깡총이의 도망길을 막아 협공!", "곰탱이의 가드를 뚫고 협공!", "꼬리의 양옆을 파고들어 협공!", "늘보가 하품하는 틈에 협공!", "너굴이 핑계를 고르는 틈에 협공!"],
         banks: ["sun-cipher", "mon-spacing", "tue-reverse", "wed-snack", "thu-position", "fri-count", "sat-truth"],
-        sundayFinalBank: "sun-dodge"
+        sundayFinalBank: "sun-dodge",
+        educationLinks: ["👾 펫과 첫 도전 준비: /펫챌린지가이드","👾 레이드매력으로 겨루는 도전: /펫챌린지가이드","🧭 모험가 25단계의 펫 챌린지 알아보기: /펫챌린지가이드","🐾 펫과 함께 협공하는 방법: /펫챌린지가이드","👾 현재 레이드매력으로 참여하는 도전: /펫챌린지가이드","👾 적용된 레이드매력으로 도전하기: /펫챌린지가이드","👾 장착 효과를 확인한 뒤 도전하기: /펫챌린지가이드","🐾 펫과 요일별 보스에 도전하기: /펫챌린지가이드","🏰 길드 가입 후 개인 기록 도전: /펫챌린지가이드\n펫 챌린지는 길드 가입자만 참여하는 개인 기록 경쟁이에요.\n길드가 없다면 /길드가이드 → /길드목록에서 함께할 길드를 찾아봐요.","🎁 별도 구매 없이 참여 조건 확인: /펫챌린지가이드","👾 레이드매력과 최고 기록 알아보기: /펫챌린지가이드","🐾 후원 여부와 별개인 펫 챌린지: /펫챌린지가이드"]
     },
     adventureQuest: { // 모험가 퀘스트 튜토리얼 설정
         history: { fileName: "adventureQuestHistory.json", pendingName: "adventureQuestHistoryPending.json", snapshotSuffix: ".quest-rollback", backupName: "adventureQuestHistory_legacy.json", markerKey: "adventureQuestHistorySplit20261014", schemaVersion: 1 },
         seasonMaxStage: 100,
-        tutorialMaxStage: 16,
+        tutorialMaxStage: 25,
+        infoReceiptDir: "adventureQuestInfoReceipts/",
         battleResultGoal: 5,
         castlePercentPerStage: 0.005,
         raidPercentPerStage: 0.005,
@@ -4048,6 +4052,18 @@ blockedNicknameTerms: [
             record: "자유시장 이용법을 읽고 시장과 아이템 검색 결과를 확인했다.",
             commands: ["/자유시장판매가이드", "/자유시장", "/자유시장검색 아이템이름"],
             goals: ["/자유시장판매가이드 확인", "/자유시장 확인", "아이템 검색 결과 확인"]
+        },
+        petChallengeTutorial: {
+            npcStart: "이제 길드 동료도 만나볼까냥? 길드에 가입하고 펫과 함께 보스에 도전해봐!",
+            npcComplete: "좋았어냥! 길드 동료들과 정보를 나누고 펫과 더 높은 기록에 도전해봐!",
+            record: "길드 가입 조건을 확인하고 펫과 함께 첫 챌린지 결과를 받았다.",
+            goals: ["/펫챌린지가이드 확인", "길드 가입 상태 확인", "펫 챌린지 결과 받기"]
+        },
+        activityTutorials: {
+            21: {"number":21,"title":"작은 인형의 큰 매력","npcStart":"/인형가이드에서 이용권 사용법을 확인하고 한 번 뽑아보자냥! 결과를 받은 뒤에는 /인형도감도 펼쳐봐.","npcComplete":"인형뽑기와 도감을 확인했구나! 모은 인형과 매력이 어떻게 쌓이는지 도감에서 살펴보라냥.","record":"인형뽑기를 체험하고 도감을 확인했다.","petStart":"뽑기 기계 안의 인형을 바라본다. 🧸","petComplete":"네 옆에서 도감을 함께 들여다본다. 🧸","notes":["📌 뽑기 전 /인형가이드에서 이용권·보유 확률UP 소모를 확인해봐.","🧸 최초 수집과 중복 누적 매력을 /인형도감에서 확인해봐."],"completeFooter":["👉 다음 단계 확인 /모험가퀘스트"],"goals":[["dollGuide","/인형가이드 확인","/인형가이드"],["dollDraw","인형뽑기 결과 받기","/인형뽑기"],["dollCollection","/인형도감 확인","/인형도감"]]},
+            22: {"number":22,"title":"매일 쌓이는 모험","npcStart":"매일 하는 모험에는 챙길 보상도 있다냥. /펫정보와 /펫정보가이드 5에서 일일·주간 진행을 확인해보자!","npcComplete":"오늘 남은 목표와 주간 진행을 읽을 줄 알게 됐구나! 목표를 채웠다면 보상 수령도 확인하라냥.","record":"일일·주간퀘스트의 진행과 보상 확인 방법을 배웠다.","petStart":"아직 채우지 않은 목표를 살펴본다. 📜","petComplete":"다음에 할 일을 찾은 듯 신나게 움직인다. 📜","notes":["📌 일일·주간 목표 달성과 보상 수령을 따로 확인해봐.","💡 여기서 /퀘스트완료는 모험가퀘스트 완료 명령이야."],"completeFooter":["👉 다음 단계 확인 /모험가퀘스트"],"goals":[["petInfoViewed","/펫정보 확인","/펫정보"],["petInfoGuideViewed","/펫정보가이드 5 확인","/펫정보가이드 5"]]},
+            23: {"number":23,"title":"호월신의 가호와 함께","npcStart":"가방에 있는 가호는 사용해야 적용된다냥. /가방에서 수량을 확인하고 /호여 1로 하나 적용해보자!","npcComplete":"가호를 적용했구나! 가방에 남은 가호와 이미 적용된 가호를 구분해서 확인하라냥.","record":"가호를 적용하고 보유 수량과 적용 잔여량의 차이를 배웠다.","petStart":"작은 빛을 신기하게 바라본다. ✨","petComplete":"반짝이는 기운을 따라 네 곁을 맴돈다. ✨","notes":["✨ 적용된 가호 잔여량: 사용 후 적용되어 남아 있는 수량","🎒 가방에 남은 가호: 아직 적용하지 않은 아이템 수량"],"completeFooter":["👉 다음 단계 확인 /모험가퀘스트"],"goals":[["bagViewed","/가방 확인","/가방"],["blessingApplied","가호 1개 이상 적용","/호여 1"]]},
+            24: {"number":24,"title":"이제 혼자서도 척척","npcStart":"사용법은 /가이드, 일정은 /스케줄에서 찾을 수 있다냥! 마지막으로 /퀘스트타이틀에서 지금까지 얻은 타이틀도 확인해봐.","npcComplete":"이제 필요한 정보를 스스로 찾을 수 있겠구나! 펫과 함께 다음 모험도 즐겨보라냥.","record":"가이드·일정·보유 타이틀을 확인하고 펫 챌린지 추가 튜토리얼을 준비했다.","petStart":"지금까지의 모험을 떠올리듯 네 곁에 앉는다. 🧭","petComplete":"다음 모험을 기다리며 앞장선다. 🧭","notes":["🏷️ 타이틀 장착은 선택이야. /퀘스트타이틀의 장착 안내를 따라 해봐.","💡 장착한 타이틀은 /레벨에서 확인할 수 있어."],"completeFooter":["✅ 튜토리얼 24/25단계 완료!","👉 다음 단계 확인 /모험가퀘스트","👉 모험 기록 확인 /퀘스트기록"],"goals":[["portalViewed","/가이드 확인","/가이드"],["scheduleViewed","/스케줄 확인","/스케줄"],["titlesViewed","/퀘스트타이틀 확인","/퀘스트타이틀"]]}
         },
         petStartReactions: [
             "처음 만난 너를 조심스레 올려다본다. 🐾", "티어 표식을 신기한 듯 바라본다. 🎟️", "작은 선수들을 향해 열심히 응원한다. 🐹", "캐슬대전 이야기에 당당하게 자세를 잡는다. 🏰",
@@ -6018,12 +6034,14 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
             }
         }
 
-        if (GLOBAL_CONFIG.petChallenge.enabled && (msg === "/펫도전도움말" || isPetChallengeGuideRequest(msg))) {
+        if ((msg === "/펫도전도움말" || isPetChallengeGuideRequest(msg)) && arePetChallengeBanksInstalled()) {
             if (data.member && data.member[sender]) {
                 var petGuideGuildData = getResponseGuildData(territoryEntryGuildData, territoryEntryTransaction);
                 var petGuidePets = loadJsonFile(memberPetPath);
                 var petGuideRank = checkRank(data, petGuidePets, petGuideGuildData, sender);
-                replier.reply(msg === "/펫도전도움말" ? buildPetChallengeHelpMessage(petGuideRank) : buildPetChallengeGuideMessage(msg, petGuideRank));
+                var petGuideSent = replier.reply(msg === "/펫도전도움말" ? buildPetChallengeHelpMessage(petGuideRank) : buildPetChallengeGuideMessage(msg, petGuideRank));
+                if (petGuideSent !== false && /^\/펫챌린지가이드(?:[ \t]+[1-6])?$/.test(msg) &&
+                    recordAdventureQuestPetChallengeGoal(data.member[sender], "petChallengeGuide")) saveJsonFile(data, filePath);
             }
             return;
         }
@@ -6045,7 +6063,11 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
             for (var guideIndex = 0; guideIndex < adminGuideMessages.length; guideIndex++) replier.reply(adminGuideMessages[guideIndex]);
             return;
         }
-        if (/^\/가이드(?:\s|$)/.test(msg)) { replier.reply(buildHoiGuidePortal(msg)); return; }
+        if (/^\/가이드(?:\s|$)/.test(msg)) {
+            var portalReply = replier.reply(buildHoiGuidePortal(msg));
+            if (msg === "/가이드" && portalReply !== false && recordAdventureQuestActivity(data, sender, 24, "portalViewed")) saveJsonFile(data, filePath);
+            return;
+        }
         if (/^\/펫성장가이드(?:\s|$)/.test(msg)) { replier.reply(buildPetGrowthGuideMessage(msg)); return; }
         if (msg === "/길드가이드") {
             var guildGuideNick = data.member[sender] ? checkRank(data, null, territoryEntryGuildData, sender, true) : sender;
@@ -6915,7 +6937,8 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
             return;
         }
         if (msg === "/스케줄") {
-            replier.reply(buildDailyScheduleMessage(data, petData, guildData, sender));
+            var scheduleReply = replier.reply(buildDailyScheduleMessage(data, petData, guildData, sender));
+            if (scheduleReply !== false && recordAdventureQuestActivity(data, sender, 24, "scheduleViewed")) saveJsonFile(data, filePath);
             return;
         }
         var passDurationRequest = parsePassDurationRequest(msg);
@@ -7310,7 +7333,8 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                 return;
             }
             if (dollRequest.kind === "guide") {
-                replier.reply((isHoiPassPremiumActive(data, sender) ? "[👑호이패스 프리미엄👑]\n" : "") + buildDollGuideMessage(msg));
+                var dollGuideReply = replier.reply((isHoiPassPremiumActive(data, sender) ? "[👑호이패스 프리미엄👑]\n" : "") + buildDollGuideMessage(msg));
+                if (msg === "/인형가이드" && dollGuideReply !== false && recordAdventureQuestActivity(data, sender, 21, "dollGuide")) saveJsonFile(data, filePath);
                 return;
             }
             // 이용권이 없으면 추첨·복구 자료를 읽지 않고 기존 부족 안내를 반환한다.
@@ -7334,7 +7358,8 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
             dollStepStartedAt = recordDollTiming(dollTimingRows, "개인 인형 기록 읽기", dollStepStartedAt);
             if (dollRequest.kind === "collection") {
                 var dollUserRecord = Object.prototype.hasOwnProperty.call(dollStore.users, sender) ? dollStore.users[sender] : undefined;
-                replier.reply(buildDollCollectionMessage(data, petData, guildData, dollCatalogCache, dollUserRecord, sender, dollRequest));
+                var dollCollectionReply = replier.reply(buildDollCollectionMessage(data, petData, guildData, dollCatalogCache, dollUserRecord, sender, dollRequest));
+                if (msg === "/인형도감" && dollCollectionReply !== false && recordAdventureQuestActivity(data, sender, 21, "dollCollection")) saveJsonFile(data, filePath);
                 return;
             }
             var dollIndexBefore = JSON.stringify(dollIndex.users[sender]); // 대표 인형이 그대로면 순위 파일 저장을 생략
@@ -7357,6 +7382,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                 replier.reply(dollRequest.kind === "box" ? buildDollBoxErrorMessage(data, petData, guildData, sender, dollResult) : buildDollDrawMessage(data, petData, guildData, dollCatalogCache, sender, dollResult));
                 return;
             }
+            if (msg === "/인형뽑기" && dollRequest.kind === "draw") recordAdventureQuestActivity(data, sender, 21, "dollDraw");
             // 추첨은 메모리에서만 계산하며, 게시 전 변경할 파일의 디스크 원문을 기존 형식으로 보존한다.
             var dollIndexChanged = JSON.stringify(dollIndex.users[sender]) !== dollIndexBefore; // 대표 순위가 바뀐 요청만 저장·복구
             var dollRecordChanged = dollRequest.kind === "box" || dollResult.eventRecorded; // 실패 추첨의 중복 방지 표식도 변경 기록에 포함
@@ -10260,7 +10286,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         var petResetSnapshot = JSON.stringify(data.petChallenge);
                         try {
                             var petResetRooms = getNoticeTargetRooms(ctx).filter(function (name) { return !isRetiredHoiRoom(name); });
-                            if (advancePetChallengeGame(data.petChallenge, getPetChallengeDay(resetWarNow), petResetRooms)) {
+                            if (advancePetChallengeGame(data.petChallenge, getPetChallengeDay(resetWarNow), petResetRooms, data)) {
                                 saveJsonFile(data, filePath);
                                 endDataSaveTransaction(); beginDataSaveTransaction();
                             }
@@ -11257,6 +11283,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     }
                     removeItem(data, sender, GLOBAL_CONFIG.level.boosterItemName, blessingCount);
                     data.member[sender].boostercnt = Math.max(0, parseInt(data.member[sender].boostercnt, 10) || 0) + blessingCount;
+                    recordAdventureQuestActivity(data, sender, 23, "blessingApplied");
                     saveJsonFile(data, filePath);
                     replier.reply(
                         "[" + checkRank(data, petData, guildData, sender) + "] 님에게\n" +
@@ -18938,6 +18965,10 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         getAdventureGemSummary(data, sender) : null;
 
                     if (prepareAdventureQuestStage(data, sender, adventureQuestHomeInfo, adventureQuestHomeData)) adventureQuestChanged = true;
+                    if ((msg === "/모험가퀘스트" || msg === "/퀘스트완료") && adventureQuestState.currentStage === 22 &&
+                        readAdventureQuestPetInfoReceipts(data, sender, adventureQuestState)) adventureQuestChanged = true;
+                    if ((msg === "/모험가퀘스트" || msg === "/퀘스트완료") && adventureQuestState.currentStage === 25 &&
+                        refreshAdventureQuestPetChallengeGoals(data, guildData, sender)) adventureQuestChanged = true;
 
                     if (adventureQuestState.currentStage === 9 && adventureQuestState.progress.maxFloorAtEntry === true) {
                         var automaticHomeStageResult = completeAdventureQuestStage(data, sender);
@@ -18974,7 +19005,8 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     }
                     if (msg === "/퀘스트타이틀") {
                         if (adventureQuestChanged) saveJsonFile(data, filePath);
-                        replier.reply(buildAdventureQuestTitleMessage(data, petData, guildData, sender));
+                        var questTitleReply = replier.reply(buildAdventureQuestTitleMessage(data, petData, guildData, sender));
+                        if (questTitleReply !== false && recordAdventureQuestActivity(data, sender, 24, "titlesViewed")) saveJsonFile(data, filePath);
                         return;
                     }
                     if (msg === "/퀘스트타이틀제거") {
@@ -19008,9 +19040,12 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         return;
                     }
                     if (msg === "/퀘스트완료") {
-                        if (adventureQuestState.currentStage > GLOBAL_CONFIG.adventureQuest.tutorialMaxStage) {
+                        if (!getAdventureQuestStageConfig(adventureQuestState.currentStage)) {
                             if (adventureQuestChanged) saveJsonFile(data, filePath);
-                            replier.reply("✅ [" + checkRank(data, petData, guildData, sender) + "] 님 튜토리얼 16단계를 모두 완료했어요.\n" + getAdventureQuestNextStageMessage(data, sender));
+                            var questCompleteRank = checkRank(data, petData, guildData, sender);
+                            replier.reply(adventureQuestState.completedStages.indexOf(25) !== -1 ? buildAdventureQuestTutorialFinished(questCompleteRank) :
+                                buildAdventureQuestMessage(data, petData, petSkillData, guildData, adventureQuestHomeData,
+                                    adventureQuestExploreData, adventureQuestActivityData, sender, adventureQuestGemSummary));
                             return;
                         }
                         var adventureQuestCheck = getAdventureQuestCompletionCheck(data, petData, petSkillData, adventureQuestHomeData, adventureQuestExploreData, adventureQuestActivityData, sender, adventureQuestGemSummary);
@@ -19019,10 +19054,12 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                             replier.reply(buildAdventureQuestIncompleteMessage(data, petData, guildData, sender, adventureQuestCheck));
                             return;
                         }
+                        var questInfoReceiptToken = adventureQuestState.currentStage === 22 ? adventureQuestState.petInfoReceiptToken : null;
                         var adventureQuestResult = completeAdventureQuestStage(data, sender);
                         if (!adventureQuestResult) {
                             if (adventureQuestChanged) saveJsonFile(data, filePath);
-                            replier.reply("✅ 튜토리얼 16단계를 모두 완료했습니다.");
+                            replier.reply(buildAdventureQuestMessage(data, petData, petSkillData, guildData, adventureQuestHomeData,
+                                adventureQuestExploreData, adventureQuestActivityData, sender, adventureQuestGemSummary));
                             return;
                         }
                         prepareAdventureQuestStage(data, sender, adventureQuestHomeInfo, adventureQuestHomeData);
@@ -19037,6 +19074,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                             data.member[sender] = adventureQuestMemberSnapshot;
                             throw adventureQuestCompleteSaveError;
                         }
+                        if (questInfoReceiptToken) removeAdventureQuestPetInfoReceipts(questInfoReceiptToken);
                         var adventureQuestSuccessMessage = buildAdventureQuestCompleteMessage(data, petData, guildData, sender, adventureQuestResult, false);
                         if (automaticStage9Result) adventureQuestSuccessMessage += "\n\n" + buildAdventureQuestCompleteMessage(data, petData, guildData, sender, automaticStage9Result, true);
                         replier.reply(adventureQuestSuccessMessage);
@@ -20139,7 +20177,8 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                             let sortedItemList = bagInfo.sortedItemList;
                             if (premiumBagActive) {
                                 var premiumBagExploreData = initPetExploreData(loadJsonFile(petExplorePath));
-                                replier.reply(buildHoiPassPremiumBagMessage(data, petData, guildData, premiumBagExploreData, sender, bagInfo));
+                                var premiumBagReply = replier.reply(buildHoiPassPremiumBagMessage(data, petData, guildData, premiumBagExploreData, sender, bagInfo));
+                                if (msg === "/가방" && premiumBagReply !== false && recordAdventureQuestActivity(data, sender, 23, "bagViewed")) saveJsonFile(data, filePath);
                                 return;
                             }
                             if (bagOutput) {
@@ -20151,10 +20190,11 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                                 }
                                 responseMessage = responseMessage.replace("\n", "\n" + getHalloweenCandyLine(ctx, false));
                                 responseMessage += bagOutput;
-                                replier.reply(responseMessage);
+                                var bagReply = replier.reply(responseMessage);
                             } else {
-                                replier.reply(getHalloweenCandyLine(ctx, false) + "가방이 비어 있습니다.");
+                                bagReply = replier.reply(getHalloweenCandyLine(ctx, false) + "가방이 비어 있습니다.");
                             }
+                            if (msg === "/가방" && bagReply !== false && recordAdventureQuestActivity(data, sender, 23, "bagViewed")) saveJsonFile(data, filePath);
                         }
                     }
                 }
@@ -36388,6 +36428,7 @@ function buildGmEducationStatus(store, data, user, context) {
 function buildGmEducationManual(chapter) {
     var row = GLOBAL_CONFIG.gmEducation.chapters[chapter - 1];
     var growth = HOI_GUIDE_COPY.educationGrowth[chapter - 1]; // 교육 챕터별 성장 팁과 바로가기
+    if (arePetChallengeBanksInstalled()) growth += "\n" + GLOBAL_CONFIG.petChallenge.educationLinks[chapter - 1];
     if (row.manualTop) {
         var body = row.manualBody;
         var start = body.search(/📖 (?:배울 내용|대전 기본 안내|공식 후원 안내)|🏅 홈뱃지 확인·장착/);
@@ -60072,6 +60113,18 @@ function indexPetChallengeBank(key, source) {
     return { key: key, ids: ids, byId: byId };
 }
 
+// 문제 파일 8개가 있는 환경에서만 도전과 관련 안내를 공개하는 함수
+function arePetChallengeBanksInstalled() {
+    var config = GLOBAL_CONFIG.petChallenge;
+    if (!config.enabled) return false;
+    var banks = config.banks.concat(config.sundayFinalBank);
+    if (!banks.every(function (bank) {
+        return new java.io.File(resolveActiveDataPath(DATA_ROOT_PATH + config.bankDir + bank + ".json")).isFile();
+    })) return false;
+    banks.forEach(loadPetChallengeBank);
+    return true;
+}
+
 // 문제 파일은 현재 환경의 서버 전용 저장 경로에서 읽고 재사용하는 함수
 function loadPetChallengeBank(key) {
     var config = GLOBAL_CONFIG.petChallenge;
@@ -60172,7 +60225,10 @@ function finishPetChallengeAttempt(game, player, key, member, status) {
     if (reward) member.point = Number(member.point) + reward;
     player.lastResult = { day: active.day, attempt: active.attempt, attack: active.attack, status: status, reward: reward };
     player.active = null;
-    return { active: active, status: status, reward: reward, record: record };
+    if (member) recordAdventureQuestPetChallengeGoal(member, "petChallengeResult");
+    var result = { active: active, status: status, reward: reward, record: record };
+    player.pendingResult = { room: active.room, text: buildPetChallengeResult(result) };
+    return result;
 }
 
 // 표시용 장식을 제외하고 한글 이름의 마지막 음절에 받침이 있는지 판단하는 함수
@@ -60224,7 +60280,7 @@ function buildPetChallengeRanking(game, rank, day) {
 
 // 확정 결과의 우승자 호명과 등수를 기본 전체알림 문구로 만드는 함수
 function buildPetChallengeFinalNotice(final) {
-    var closed = getPetChallengeCalendar(final.day), next = getPetChallengeCalendar(final.day + 1);
+    var closed = getPetChallengeCalendar(final.day), next = getPetChallengeCalendar(final.nextDay || final.day + 1);
     if (!final.rows.length) return ["🏆 펫 챌린지 결과 안내", closed.name + " 기록", "🕛 " + next.name + " 00:01 마감", "━━━━━━━━━━━━",
         "참여 기록이 없어 오늘의 우승자가 없어요.", "🔄 " + next.name + " 도전이 열렸어요."].join("\n");
     var winners = final.rows.filter(function (row) { return row.rank === 1; });
@@ -60242,12 +60298,12 @@ function buildPetChallengeFinalNotice(final) {
 }
 
 // 기존 리셋에서 회차·우승을 확정하고 그 결과와 방별 발송 대기를 함께 보존하는 함수
-function advancePetChallengeGame(game, day, rooms) {
+function advancePetChallengeGame(game, day, rooms, data) {
     if (day <= game.day) return false;
     var ids = Object.keys(game.players);
     for (var i = 0; i < ids.length; i++) {
         var key = ids[i], player = game.players[key];
-        if (player.active && player.active.day === game.day) finishPetChallengeAttempt(game, player, key, null, "timeout");
+        if (player.active && !player.delivery && player.active.day === game.day) finishPetChallengeAttempt(game, player, key, getPetChallengeTutorialMember(data, key, player.active), "timeout");
         player.used = 0;
     }
     var finalRows = rankPetChallengeRecords(game.records);
@@ -60257,7 +60313,7 @@ function advancePetChallengeGame(game, day, rooms) {
         winner.winDays.push(game.day);
         winner.wins++;
     }
-    game.lastFinal = { day: game.day, rows: finalRows };
+    game.lastFinal = { day: game.day, nextDay: day, rows: finalRows };
     if (rooms.length) {
         var deliveries = rooms.filter(function (room, index) { return rooms.indexOf(room) === index; }).map(function (room) {
             return { room: room, status: "pending" };
@@ -60295,13 +60351,12 @@ function applyPetChallengeRequest(data, args, deps) {
     if (args.eventId && player.events.indexOf(args.eventId) !== -1 ||
         args.command === "start" && !args.eventId && player.firstAt && args.room === player.firstRoom &&
             args.receivedAt - player.firstAt < config.legacyDuplicateMs) return { changed: changed };
+    if (player.delivery) return { changed: changed };
     var active = player.active;
     if (active && args.receivedAt < active.openedAt) return { changed: changed };
     var text = "", member = data.member[args.user];
     if (args.command === "start" && !player.announced) {
-        player.announced = true;
-        player.firstAt = args.receivedAt;
-        player.firstRoom = args.room;
+        player.delivery = { kind: "intro", day: day, room: args.room, requestedAt: args.now, receivedAt: args.receivedAt };
         text = renderPetChallengeCopy(HOI_GUIDE_COPY.petChallengeFirst, args.rank);
     } else if (active && active.room !== args.room) {
         return { changed: changed, text: renderPetChallengeCopy(HOI_GUIDE_COPY.petChallengeDifferentRoom, args.rank) };
@@ -60314,12 +60369,16 @@ function applyPetChallengeRequest(data, args, deps) {
         if (active.stage === 2 && /^\d{4}$/.test(args.answer.trim())) return { changed: changed };
         var valid = question.answers.indexOf(deps.answer(active.bank, args.answer)) !== -1;
         if (valid && active.bank === config.banks[0]) {
+            if (!canSendPetChallengeQuestion(game.day, args.now)) {
+                player.used--;
+                player.active = null;
+                return { changed: true, text: buildPetChallengeDeliveryCancelled(args.rank) };
+            }
             var next = deps.bank(config.sundayFinalBank);
             active.question = drawPetChallengeQuestion(player, game.rooms, active.room, next, deps.random);
             active.bank = next.key;
             active.stage = 2;
-            active.openedAt = args.now;
-            active.deadline = args.now + config.stageMs;
+            player.delivery = { kind: "followUp", day: day, room: args.room, requestedAt: args.now };
             text = buildPetChallengeQuestion(active, next.byId["$" + active.question], args.now, false);
         } else {
             text = buildPetChallengeResult(finishPetChallengeAttempt(game, player, key, member, valid ? "success" : "wrong"));
@@ -60330,15 +60389,15 @@ function applyPetChallengeRequest(data, args, deps) {
         return { changed: changed, text: renderPetChallengeCopy(HOI_GUIDE_COPY.petChallengeLimit, args.rank) };
     } else {
         var calendar = getPetChallengeCalendar(game.day);
-        if (calendar.closesAt - args.now <= config.closeOffsetMs) {
+        if (calendar.closesAt - args.now <= config.closeOffsetMs || !canSendPetChallengeQuestion(game.day, args.now)) {
             return { changed: changed, text: renderPetChallengeCopy(HOI_GUIDE_COPY.petChallengeClosing, args.rank) };
         }
         var firstBank = deps.bank(calendar.bank), attack = deps.attack();
         if (!isPointShopSafeCount(attack.value)) throw new Error("펫 챌린지 공격값 범위 오류");
         var questionId = drawPetChallengeQuestion(player, game.rooms, args.room, firstBank, deps.random);
-        player.used++;
-        player.active = { day: game.day, stage: 1, attempt: player.used, bank: firstBank.key, question: questionId, room: args.room,
-            openedAt: args.now, deadline: args.now + config.stageMs, attack: attack.value, critical: attack.critical,
+        player.delivery = { kind: "firstQuestion", day: day, room: args.room, requestedAt: args.now };
+        player.active = { day: game.day, stage: 1, attempt: player.used + 1, bank: firstBank.key, question: questionId, room: args.room,
+            attack: attack.value, critical: attack.critical,
             rank: args.rank, guild: args.guild, pet: args.pet, userName: args.user, petName: args.petName };
         text = buildPetChallengeQuestion(player.active, firstBank.byId["$" + questionId], args.now, false);
     }
@@ -60346,7 +60405,46 @@ function applyPetChallengeRequest(data, args, deps) {
         player.events.push(args.eventId);
         if (player.events.length > config.requestHistory) player.events.shift();
     }
-    return { changed: true, text: text };
+    return { changed: true, text: text, delivery: player.delivery || null, player: player };
+}
+
+// 문제 전송, 응답 및 정산에 필요한 시간이 남았는지 확인하는 함수
+function canSendPetChallengeQuestion(day, now) {
+    var config = GLOBAL_CONFIG.petChallenge;
+    return now + config.deliveryMs + config.stageMs < getPetChallengeCalendar(day).closesAt - config.settlementMarginMs;
+}
+
+// 전송 실패가 확정된 도전의 취소 화면을 표시하는 함수
+function buildPetChallengeDeliveryCancelled(rank) {
+    return "[" + rank + "] 님\n⚠️ 문제 전송 오류로 도전이 취소됐어요.\n도전 횟수는 사용되지 않았어요.\n👉 /펫도전";
+}
+
+// 전송이 확인된 시점에만 안내·사용 횟수·기믹 제한 시간을 확정하는 함수
+function finishPetChallengeDelivery(game, player, outcome, sentAt) {
+    var delivery = player.delivery;
+    if (!delivery) return false;
+    var config = GLOBAL_CONFIG.petChallenge;
+    if (outcome === "sent" && sentAt - delivery.requestedAt > config.deliveryMs) outcome = "uncertain";
+    if (outcome === "uncertain") {
+        delivery.status = "uncertain";
+        return false;
+    }
+    delete player.delivery;
+    if (outcome === "cancelled") {
+        if (delivery.kind === "followUp" && game.day === delivery.day) player.used--;
+        if (delivery.kind !== "intro") player.active = null;
+        return delivery.kind !== "intro";
+    }
+    if (delivery.kind === "intro") {
+        player.announced = true;
+        player.firstAt = delivery.receivedAt;
+        player.firstRoom = delivery.room;
+        return false;
+    }
+    if (delivery.kind === "firstQuestion") player.used++;
+    player.active.openedAt = sentAt;
+    player.active.deadline = sentAt + config.stageMs;
+    return false;
 }
 
 // 저장된 도전 만료 또는 확정 공지 발송의 다음 시각을 반환하는 함수
@@ -60359,7 +60457,7 @@ function getPetChallengeWorkAt(game) {
     var keys = Object.keys(game.players);
     for (var i = 0; i < keys.length; i++) {
         var active = game.players[keys[i]].active;
-        if (active && (!at || active.deadline < at)) at = active.deadline;
+        if (active && !game.players[keys[i]].delivery && (!at || active.deadline < at)) at = active.deadline;
     }
     return at;
 }
@@ -60392,13 +60490,13 @@ function schedulePetChallengeWork(ctx, game, retry) {
 }
 
 // 제한 시간이 지났고 아직 결과가 없는 도전을 확정하는 함수
-function settlePetChallengeDue(game, now) {
+function settlePetChallengeDue(game, now, data) {
     var notices = [], keys = Object.keys(game.players);
     for (var i = 0; i < keys.length; i++) {
         var key = keys[i], player = game.players[key], active = player.active;
-        if (!active || active.deadline > now) continue;
-        var outcome = finishPetChallengeAttempt(game, player, key, null, "timeout");
-        notices.push({ room: active.room, text: buildPetChallengeResult(outcome) });
+        if (!active || player.delivery || active.deadline > now) continue;
+        finishPetChallengeAttempt(game, player, key, getPetChallengeTutorialMember(data, key, active), "timeout");
+        notices.push({ player: player, message: player.pendingResult });
     }
     return { changed: notices.length > 0, notices: notices };
 }
@@ -60431,7 +60529,7 @@ function runScheduledPetChallengeWork(ctx, receivedAt) {
         if (data.petChallenge.version !== 1 || !data.petChallenge.players || !data.petChallenge.rooms || !data.petChallenge.records) {
             throw new Error("펫 챌린지 저장 원본 확인 필요");
         }
-        var result = settlePetChallengeDue(data.petChallenge, receivedAt);
+        var result = settlePetChallengeDue(data.petChallenge, receivedAt, data);
         var finalNotice = reservePetChallengeFinalNotice(data.petChallenge);
         if (result.changed || finalNotice.changed) {
             saveJsonFile(data, filePath);
@@ -60439,8 +60537,13 @@ function runScheduledPetChallengeWork(ctx, receivedAt) {
         }
         for (var i = 0; i < result.notices.length; i++) {
             var notice = result.notices[i];
-            try { Api.replyRoom(notice.room, ctx.header(notice.text)); }
-            catch (noticeError) { debuggerLog("[펫 챌린지 제한 시간 안내 실패] " + noticeError); }
+            try {
+                if (Api.replyRoom(notice.message.room, ctx.header(notice.message.text)) === true) {
+                    delete notice.player.pendingResult;
+                    saveJsonFile(data, filePath);
+                    endDataSaveTransaction(); beginDataSaveTransaction();
+                }
+            } catch (noticeError) { debuggerLog("[펫 챌린지 제한 시간 안내 확인 필요] " + noticeError); }
         }
         if (finalNotice.selected) {
             var selected = finalNotice.selected, status = "uncertain";
@@ -60469,7 +60572,7 @@ function runPetChallengeEntry(data, pets, guilds, skills, user, room, msg, reque
     var member = data.member && data.member[user];
     if (!GLOBAL_CONFIG.petChallenge.enabled || !member) return false;
     var command = msg === "/펫도전" ? "start" : msg === "/펫도전순위" ? "rank" : "";
-    if (!command && /^\/펫도전[ \t]/.test(msg)) {
+    if (!command && /^\/펫도전[ \t]/.test(msg) && arePetChallengeBanksInstalled()) {
         replier.reply(renderPetChallengeCopy(HOI_GUIDE_COPY.petChallengeInvalid, checkRank(data, pets, guilds, user)));
         return true;
     }
@@ -60483,6 +60586,7 @@ function runPetChallengeEntry(data, pets, guilds, skills, user, room, msg, reque
         if (command === "start") replier.reply("계정정지 상태입니다 호월고객센터로 문의해주세요");
         return true;
     }
+    if (!arePetChallengeBanksInstalled()) return false;
     var identityChanged = false;
     if (!account && command === "start") {
         var identity = ensureGuildWarAccountId(data, user);
@@ -60492,6 +60596,15 @@ function runPetChallengeEntry(data, pets, guilds, skills, user, room, msg, reque
     var now = Date.now(), rank = checkRank(data, pets, guilds, user);
     var guild = getMyGuildInfo(data, guilds, user, true), pet = pets[user] || {};
     var petName = (pet.newimg || pet.petimg || "") + (pet.petname || "");
+    var pendingPlayer = account && game && game.players && game.players["$" + account];
+    var pending = pendingPlayer && pendingPlayer.pendingResult;
+    if (command === "start" && pending && pending.room === room && !pendingPlayer.active) {
+        if (replier.reply(pending.text) === true) {
+            delete pendingPlayer.pendingResult;
+            saveJsonFile(data, filePath);
+        }
+        return true;
+    }
     var result = applyPetChallengeRequest(data, { user: user, account: account, rank: rank, room: room, now: now, receivedAt: request.receivedAt || now,
         command: command, answer: String(request.msg || msg), guild: guild && guild.guild ? formatGuildDisplay(guild.guild) : "", pet: petName, petName: pet.petname,
         eventId: getServerRaidEventId(request.callbackEvent) }, {
@@ -60507,8 +60620,27 @@ function runPetChallengeEntry(data, pets, guilds, skills, user, room, msg, reque
         saveJsonFile(data, filePath);
         endDataSaveTransaction(); beginDataSaveTransaction();
     }
+    if (result.delivery) {
+        var outcome = "uncertain";
+        try {
+            var sent = replier.reply(result.text);
+            outcome = sent === true ? "sent" : sent === false ? "cancelled" : "uncertain";
+        } catch (deliveryError) {
+            debuggerLog("[펫 챌린지 발송 상태 확인 필요] " + deliveryError);
+        }
+        var showCancelled = finishPetChallengeDelivery(data.petChallenge, result.player, outcome, Date.now());
+        if (result.player.delivery) debuggerLog("[펫 챌린지 발송 상태 확인 필요] " + result.delivery.kind);
+        saveJsonFile(data, filePath);
+        endDataSaveTransaction(); beginDataSaveTransaction();
+        if (showCancelled) replier.reply(buildPetChallengeDeliveryCancelled(rank));
+    } else if (result.text && replier.reply(result.text) === true) {
+        var resultPlayer = data.petChallenge && data.petChallenge.players["$" + account];
+        if (resultPlayer && resultPlayer.pendingResult && resultPlayer.pendingResult.text === result.text) {
+            delete resultPlayer.pendingResult;
+            saveJsonFile(data, filePath);
+        }
+    }
     schedulePetChallengeWork(getCurrentContext(), data.petChallenge, false);
-    if (result.text) replier.reply(result.text);
     return true;
 }
 
@@ -60654,7 +60786,10 @@ function buildAdminGuideMessages(message, sender, room, data, isGroupChat, isDev
 function buildHoiGuidePortal(message) {
     if (message === "/가이드") return HOI_GUIDE_COPY.portal[0];
     var match = /^\/가이드[ \t]+([1-5])$/.exec(message);
-    return match ? HOI_GUIDE_COPY.portal[Number(match[1])] : HOI_GUIDE_COPY.portal[6];
+    var index = match ? Number(match[1]) : 6;
+    var page = HOI_GUIDE_COPY.portal[index];
+    return index === 4 && arePetChallengeBanksInstalled() ?
+        page.replace("🔒 봉인금고: /봉인금고가이드", "🔒 봉인금고: /봉인금고가이드\n👾 펫 챌린지: /펫챌린지가이드") : page;
 }
 
 // 펫성장 목차·챕터 하나를 보여주고 상세 제목 뒤의 접기 위치를 적용하는 함수
@@ -61539,6 +61674,13 @@ function getAdventureQuestStageConfig(stageNumber) {
         var market = GLOBAL_CONFIG.adventureQuest.marketTutorial;
         return { number: 20, title: "자유시장 구경하기", npcStart: market.npcStart, npcComplete: market.npcComplete, record: market.record };
     }
+    if (index === 24 && GLOBAL_CONFIG.adventureQuest.tutorialMaxStage >= 25 && arePetChallengeBanksInstalled()) {
+        var challenge = GLOBAL_CONFIG.adventureQuest.petChallengeTutorial;
+        return { number: 25, title: "길드와 함께, 펫과 도전!", npcStart: challenge.npcStart, npcComplete: challenge.npcComplete, record: challenge.record };
+    }
+    if (index >= 20 && index + 1 <= GLOBAL_CONFIG.adventureQuest.tutorialMaxStage && GLOBAL_CONFIG.adventureQuest.activityTutorials[index + 1]) {
+        return GLOBAL_CONFIG.adventureQuest.activityTutorials[index + 1];
+    }
     return index >= 0 && index < stages.length ? stages[index] : null;
 }
 
@@ -62030,6 +62172,72 @@ function recordAdventureQuestMarketView(member, goal) {
     return true;
 }
 
+// 펫 챌린지가 열려 있고 25단계를 진행 중인 회원의 목표만 기록하는 함수
+function recordAdventureQuestPetChallengeGoal(member, goal) {
+    var state = member && member.adventureQuest;
+    if (!GLOBAL_CONFIG.petChallenge.enabled || GLOBAL_CONFIG.adventureQuest.tutorialMaxStage < 25 ||
+        !state || state.currentStage !== 25 || !state.progress || state.progress[goal] ||
+        Array.isArray(state.completedStages) && state.completedStages.indexOf(25) !== -1) return false;
+    state.progress[goal] = true;
+    return true;
+}
+
+// 열려 있는 활동 퀘스트의 실제 행동을 한 번만 기록하는 함수
+function recordAdventureQuestActivity(data, user, stage, goal) {
+    var member = data.member && data.member[user], state = member && member.adventureQuest;
+    if (GLOBAL_CONFIG.adventureQuest.tutorialMaxStage < stage || !state || state.currentStage !== stage || !state.progress ||
+        state.progress[goal] || Array.isArray(state.completedStages) && state.completedStages.indexOf(stage) !== -1) return false;
+    state.progress[goal] = true;
+    return true;
+}
+
+// 타이머 정산에서도 해당 도전 계정의 퀘스트 진행을 같은 회원 원본에 보존하는 함수
+function getPetChallengeTutorialMember(data, playerKey, active) {
+    if (!data || GLOBAL_CONFIG.adventureQuest.tutorialMaxStage < 25) return null;
+    var account = playerKey.substring(1);
+    if (active.userName && getGuildWarAccountId(data, active.userName) === account) return data.member[active.userName];
+    var entry = buildServerRaidAccountIndex(data)[account];
+    return entry ? entry.member : null;
+}
+
+// 펫정보 봇이 정상 응답 뒤에 만든 개별 확인 기록의 경로를 계산하는 함수
+function getAdventureQuestPetInfoReceiptFile(token, goal) {
+    if (typeof token !== "string" || !/^[a-f0-9-]{36}$/.test(token)) return null;
+    return new java.io.File(resolveActiveDataPath(DATA_ROOT_PATH + GLOBAL_CONFIG.adventureQuest.infoReceiptDir + token + "." + goal));
+}
+
+// 회원 원본을 수정하는 메인 봇에서만 펫정보 목표를 반영하는 함수
+function readAdventureQuestPetInfoReceipts(data, user, state) {
+    var changed = false;
+    GLOBAL_CONFIG.adventureQuest.activityTutorials[22].goals.forEach(function (goal) {
+        var receipt = getAdventureQuestPetInfoReceiptFile(state.petInfoReceiptToken, goal[0]);
+        if (receipt && receipt.isFile() && recordAdventureQuestActivity(data, user, 22, goal[0])) changed = true;
+    });
+    return changed;
+}
+
+// 완료 저장 후 해당 단계에서 사용한 펫정보 확인 기록만 정리하는 함수
+function removeAdventureQuestPetInfoReceipts(token) {
+    GLOBAL_CONFIG.adventureQuest.activityTutorials[22].goals.forEach(function (goal) {
+        try {
+            var receipt = getAdventureQuestPetInfoReceiptFile(token, goal[0]);
+            if (receipt && receipt.isFile()) receipt.delete();
+        } catch (error) { debuggerLog("[모험가퀘스트 펫정보 기록 정리 보류] " + error); }
+    });
+}
+
+// 실제 길드 가입과 현재 활성 회차에 저장된 정상 결과를 확인하는 함수
+function refreshAdventureQuestPetChallengeGoals(data, guilds, user) {
+    var member = data.member[user], changed = false;
+    var guild = getMyGuildInfo(data, guilds, user, true);
+    if (guild && guild.guild) changed = recordAdventureQuestPetChallengeGoal(member, "petChallengeGuild");
+    var game = data.petChallenge, id = getGuildWarAccountId(data, user), player = game && id && game.players["$" + id];
+    if (player && player.lastResult && player.lastResult.day === game.day && /^(success|wrong|timeout)$/.test(player.lastResult.status)) {
+        changed = recordAdventureQuestPetChallengeGoal(member, "petChallengeResult") || changed;
+    }
+    return changed;
+}
+
 // 현재 단계에서 발생한 행동을 진행 상태에 기록하는 함수
 function recordAdventureQuestAction(data, user, stageNumber, key, amount) {
     var state = getAdventureQuestState(data, user, false);
@@ -62114,8 +62322,12 @@ function compactAdventureQuestPreparedRecords(data, previewOnly) {
 function prepareAdventureQuestStage(data, user, homeInfo, homeData) {
     var state = getAdventureQuestState(data, user, true);
     var stage = state.currentStage;
-    if (stage > GLOBAL_CONFIG.adventureQuest.tutorialMaxStage) return false;
+    if (!getAdventureQuestStageConfig(stage)) return false;
     var changed = false;
+    if (stage === 22 && !state.petInfoReceiptToken) {
+        state.petInfoReceiptToken = String(java.util.UUID.randomUUID());
+        changed = true;
+    }
     var mask = getAdventureQuestPreparedMask(state.receipts), stageBit = Math.pow(2, stage - 1);
     if (Math.floor(mask / stageBit) % 2 !== 1) {
         state.progress = {};
@@ -62152,6 +62364,9 @@ function getAdventureQuestCompletionCheck(data, petData, petSkillData, homeData,
     }
     if (stage === 19) return { complete: GLOBAL_CONFIG.adventureQuest.slotTutorial.goals.every(function (goal) { return !!p[goal[0]]; }) };
     if (stage === 20) return { complete: p.marketGuide === "normal" && p.marketHome === "normal" && p.marketSearch === "normal" };
+    if (stage === 25) return { complete: !!p.petChallengeGuide && !!p.petChallengeGuild && !!p.petChallengeResult };
+    var activity = GLOBAL_CONFIG.adventureQuest.activityTutorials[stage];
+    if (activity) return { complete: activity.goals.every(function (goal) { return !!p[goal[0]]; }) };
     if (stage === 1) return { complete: true, remaining: "" };
     if (stage === 2) return { complete: !!p.tierTicketApplied, remaining: "티어 승급티켓🎟 1개 이상을 보유한 상태에서 /티어적용을 입력해 주세요." };
     if (stage === 3) return { complete: (p.miniBattle || 0) >= GLOBAL_CONFIG.adventureQuest.battleResultGoal, remaining: "미니펫대전 " + Math.max(0, GLOBAL_CONFIG.adventureQuest.battleResultGoal - (p.miniBattle || 0)) + "회가 남았습니다." };
@@ -62214,6 +62429,7 @@ function completeAdventureQuestStage(data, user) {
     state.totals.diamondBoxes += diamondBoxes;
     state.totals.experience += GLOBAL_CONFIG.adventureQuest.experiencePerStage;
     state.currentStage = stage + 1;
+    if (stage === 22) delete state.petInfoReceiptToken;
     state.progress = {};
     state.stageStartedAt = formatDateTime(new Date());
     return { stage: stage, config: config, diamondBoxes: diamondBoxes, levelUps: levelUps, usedStrengthException: usedStrengthException, usedGemException: usedGemException };
@@ -62223,6 +62439,11 @@ function completeAdventureQuestStage(data, user) {
 function getAdventureQuestGoalLines(state, check, onlyIncomplete) {
     var stage = state.currentStage;
     var p = state.progress || {};
+    var activity = GLOBAL_CONFIG.adventureQuest.activityTutorials[stage];
+    if (activity) return activity.goals.filter(function (goal) { return !onlyIncomplete || !p[goal[0]]; }).map(function (goal) {
+        var complete = !!p[goal[0]];
+        return (complete ? "[✅] " : "[⬜] ") + goal[1] + " · " + (complete ? "1" : "0") + "/1회";
+    });
     if (stage === 17) {
         var names = GLOBAL_CONFIG.adventureQuest.statTutorial.goals;
         var targets = [[names[0], p.statViewed], [names[1], p.statDetailViewed],
@@ -62251,6 +62472,14 @@ function getAdventureQuestGoalLines(state, check, onlyIncomplete) {
         var marketTargets = [p.marketGuide, p.marketHome, p.marketSearch];
         return marketNames.map(function (label, index) {
             var complete = marketTargets[index] === "normal";
+            return (complete ? "[✅] " : "[⬜] ") + label + " · " + (complete ? "1" : "0") + "/1회";
+        }).filter(function (line) { return !onlyIncomplete || line.indexOf("[⬜]") === 0; });
+    }
+    if (stage === 25) {
+        var challengeLabels = GLOBAL_CONFIG.adventureQuest.petChallengeTutorial.goals;
+        var challengeFlags = [p.petChallengeGuide, p.petChallengeGuild, p.petChallengeResult];
+        return challengeLabels.map(function (label, index) {
+            var complete = challengeFlags[index];
             return (complete ? "[✅] " : "[⬜] ") + label + " · " + (complete ? "1" : "0") + "/1회";
         }).filter(function (line) { return !onlyIncomplete || line.indexOf("[⬜]") === 0; });
     }
@@ -62303,16 +62532,15 @@ function getAdventureQuestPetLabel(petData, user) {
     return pet && pet.petname ? String(pet.petimg || "🐾") + pet.petname : "🐾펫";
 }
 
-// 아직 구현되지 않은 본편 17단계의 대기 상태를 레벨에 맞게 표시하는 함수
-function getAdventureQuestNextStageMessage(data, user) {
-    var level = data && data.member && data.member[user] ? parseInt(data.member[user].lv, 10) || 1 : 1;
-    return level < 17 ? "🔒 다음 퀘스트: 17단계 · Lv.17부터 진행 가능 (본편 공개 대기)" : "🔒 다음 퀘스트: 17단계 · 본편 공개 대기";
-}
-
 // 진행·완료 화면의 마지막에 승인된 보상 제목과 3줄을 붙이는 함수
 function appendAdventureQuestCompletionRewards(lines, diamondBoxes) {
     lines.push("━━━━━━━━━━━━", "🎁 완료 보상 안내" + allsee,
         "캐슬⚔️ +0.005%  레이드👾 +0.005%", "💎 다이아상자 ×" + diamondBoxes + "개", "📊 획득 경험치 +1,000 EXP");
+}
+
+// 신규 튜토리얼을 끝낸 계정의 이후 조회 메시지를 만드는 함수
+function buildAdventureQuestTutorialFinished(rank) {
+    return "🧭 모험가 퀘스트 · 튜토리얼\n[" + rank + "] 님\n━━━━━━━━━━━━\n✅ 튜토리얼 25/25단계 완료!\n호식이와 함께 펫 챌린지까지 배웠어요.\n📖 다음 이야기는 준비 중이에요.\n👉 모험 기록 /퀘스트기록 · 타이틀 /퀘스트타이틀";
 }
 
 // 현재 모험가 퀘스트 전체 화면을 생성하는 함수
@@ -62320,8 +62548,21 @@ function buildAdventureQuestMessage(data, petData, petSkillData, guildData, home
     var state = getAdventureQuestState(data, user, false);
     var config = state ? getAdventureQuestStageConfig(state.currentStage) : null;
     var rank = checkRank(data, petData, guildData, user);
-    if (!config) return "🧭 모험가 퀘스트 · 튜토리얼\n[" + rank + "]님의 진행 중인 퀘스트\n━━━━━━━━━━━━\n✅ 튜토리얼 16단계를 모두 완료했습니다.\n진행도 · 16/100단계 완료 (16.00%)\n" + getAdventureQuestNextStageMessage(data, user) + "\n👉 전체 기록 /퀘스트기록";
+    if (!config && state && state.completedStages.indexOf(25) !== -1) return buildAdventureQuestTutorialFinished(rank);
+    if (!config) {
+        var completed = state ? state.completedStages.length : 0;
+        return "🧭 모험가 퀘스트 · 튜토리얼\n[" + rank + "] 님\n━━━━━━━━━━━━\n✅ 튜토리얼 " + completed + "/25단계 완료!\n📖 다음 이야기는 준비 중이에요.\n👉 모험 기록 /퀘스트기록 · 타이틀 /퀘스트타이틀";
+    }
     var check = getAdventureQuestCompletionCheck(data, petData, petSkillData, homeData, exploreData, activityData, user, gemSummary);
+    if (config.goals) {
+        var activityLines = ["🧭 모험가 퀘스트 · 튜토리얼", "[" + rank + "]의 진행 중인 퀘스트", "━━━━━━━━━━━━", "📍 호월킹덤 광장", "",
+            "【" + config.number + "단계 · NPC 호식이😺】", "📜 " + config.title, "", "“" + config.npcStart + "”", "",
+            "나의 펫 [" + getAdventureQuestPetLabel(petData, user) + "]", config.petStart, "━━━━━━━━━━━━", "🎯 퀘스트 목표"];
+        activityLines = activityLines.concat(getAdventureQuestGoalLines(state, check), [""], config.notes, ["━━━━━━━━━━━━"]);
+        appendAdventureQuestActivityCommands(activityLines, state.progress, config.goals, false);
+        appendAdventureQuestCompletionRewards(activityLines, config.number * 5);
+        return activityLines.join("\n");
+    }
     if (config.number === 17) {
         var statLines = ["🧭 모험가 퀘스트 · 튜토리얼", "[" + rank + "]의 진행 중인 퀘스트", "━━━━━━━━━━━━", "📍 호월킹덤 광장", "",
             "【17단계 · NPC 호식이😺】", "📜 " + config.title, ""];
@@ -62357,6 +62598,23 @@ function buildAdventureQuestMessage(data, petData, petSkillData, guildData, home
         appendAdventureQuestMarketCommands(marketLines, state.progress, false);
         appendAdventureQuestCompletionRewards(marketLines, config.number * 5);
         return marketLines.join("\n");
+    }
+    if (config.number === 25) {
+        var challengeLines = ["🧭 모험가 퀘스트 · 튜토리얼", "[" + rank + "]의 진행 중인 퀘스트", "━━━━━━━━━━━━", "📍 호월킹덤 광장",
+            "【25단계 · NPC 호식이😺】", "📜 " + config.title, "", "“" + config.npcStart + "”",
+            getAdventureQuestPetLabel(petData, user) + getAdventureQuestChallengePetParticle(petData, user) + " 네 곁에서 힘차게 발을 구른다. 👾", "━━━━━━━━━━━━", "🎯 퀘스트 목표"];
+        challengeLines = challengeLines.concat(getAdventureQuestGoalLines(state, check));
+        if (check.complete) challengeLines.push("━━━━━━━━━━━━", "👉 /퀘스트완료");
+        else {
+            challengeLines.push("", "💡 기믹에 실패해도 정상 도전 결과라면 인정돼요.", "━━━━━━━━━━━━");
+            if (!state.progress.petChallengeGuide) challengeLines.push("👉 /펫챌린지가이드");
+            if (!state.progress.petChallengeGuild) challengeLines.push("🏰 길드 찾기: /길드가이드 → /길드목록");
+            else if (!state.progress.petChallengeResult) challengeLines.push("🏰 이미 길드원이니 바로 /펫도전으로 도전해봐요!");
+            if (!state.progress.petChallengeGuild && !state.progress.petChallengeResult) challengeLines.push("👉 가입 후 /펫도전 · 목표 달성 후 /퀘스트완료");
+            else challengeLines.push("👉 목표 달성 후 /퀘스트완료");
+        }
+        appendAdventureQuestCompletionRewards(challengeLines, config.number * 5);
+        return challengeLines.join("\n");
     }
     var lines = ["🧭 모험가 퀘스트 · 튜토리얼", "[" + rank + (config.number === 19 ? "]의" : "]님의") + " 진행 중인 퀘스트", "━━━━━━━━━━━━", "📍 호월킹덤 광장", "", "【" + config.number + "단계 · NPC 호식이😺】", "📜 " + config.title, "", "“" + config.npcStart + "”", "", "나의 펫 [" + getAdventureQuestPetLabel(petData, user) + "]", config.number === 19 ? "사냥터 안내를 유심히 살펴본다. 🎰" : GLOBAL_CONFIG.adventureQuest.petStartReactions[config.number - 1], "━━━━━━━━━━━━"];
     if (config.number === 19) {
@@ -62412,14 +62670,30 @@ function appendAdventureQuestMarketCommands(lines, progress, onlyIncomplete) {
     lines.push("👉 목표 달성 후 /퀘스트완료");
 }
 
+// 활동 퀘스트에서 필요한 기존 실행 명령을 안내하는 함수
+function appendAdventureQuestActivityCommands(lines, progress, goals, onlyIncomplete) {
+    for (var i = 0; i < goals.length; i++) if (!onlyIncomplete || !progress[goals[i][0]]) lines.push("👉 " + goals[i][2]);
+    lines.push("👉 목표 달성 후 /퀘스트완료");
+}
+
+// 펫 챌린지 튜토리얼에서 이름 뒤 주격 조사를 선택하는 함수
+function getAdventureQuestChallengePetParticle(petData, user) {
+    var pet = petData && petData[user];
+    return hasPetChallengeNameFinalConsonant(pet ? pet.petname : "펫") ? "이" : "가";
+}
+
 // 미완료 목표와 다음 실행 명령만 실패 화면에 표시하는 함수
 function buildAdventureQuestIncompleteMessage(data, petData, guildData, user, check) {
     var state = getAdventureQuestState(data, user, false);
     var config = getAdventureQuestStageConfig(state.currentStage);
-    if (!config) return "✅ 튜토리얼 16단계를 모두 완료했어요.\n" + getAdventureQuestNextStageMessage(data, user);
+    if (!config) return buildAdventureQuestMessage(data, petData, null, guildData, null, null, null, user, null);
     var lines = ["❌ [" + checkRank(data, petData, guildData, user) + "] 님 아직 달성하지 않은 목표가 있어요.", "【" + state.currentStage + "단계 · NPC 호식이😺】", "━━━━━━━━━━━━", "🎯 미완료 목표"];
     lines = lines.concat(getAdventureQuestGoalLines(state, check, true));
     lines.push("━━━━━━━━━━━━");
+    if (config.goals) {
+        appendAdventureQuestActivityCommands(lines, state.progress, config.goals, true);
+        return lines.join("\n");
+    }
     if (state.currentStage === 17) {
         appendAdventureQuestStatStageCommands(lines, state.progress, check.maxStrength, true);
         return lines.join("\n");
@@ -62440,6 +62714,14 @@ function buildAdventureQuestIncompleteMessage(data, petData, guildData, user, ch
         appendAdventureQuestMarketCommands(lines, state.progress, true);
         return lines.join("\n");
     }
+    if (state.currentStage === 25) {
+        var challengeProgress = state.progress;
+        if (!challengeProgress.petChallengeGuide) lines.push("👉 /펫챌린지가이드");
+        if (!challengeProgress.petChallengeGuild) lines.push("👉 /길드가이드 → /길드목록");
+        else if (!challengeProgress.petChallengeResult) lines.push("👉 /펫도전");
+        lines.push("👉 목표 달성 후 /퀘스트완료");
+        return lines.join("\n");
+    }
     var commands = config.commands.split(" → ");
     var p = state.progress || {};
     if (state.currentStage === 8 && p.skillBookOpened) commands = ["/펫스킬장착 [번호]", "/퀘스트완료"];
@@ -62451,6 +62733,14 @@ function buildAdventureQuestIncompleteMessage(data, petData, guildData, user, ch
 
 // 모험가 퀘스트 완료 성공 화면을 생성하는 함수
 function buildAdventureQuestCompleteMessage(data, petData, guildData, user, result, autoCompletedStage9) {
+    if (result.config.goals) {
+        var activity = result.config;
+        var activityCompleteLines = ["✅ [" + checkRank(data, petData, guildData, user) + "] 님 " + result.stage + "단계 퀘스트 완료!", "━━━━━━━━━━━━",
+            "【" + result.stage + "단계 · NPC 호식이😺】", "📜 " + activity.title, "", "“" + activity.npcComplete + "”", "",
+            "나의 펫 [" + getAdventureQuestPetLabel(petData, user) + "]", activity.petComplete, "━━━━━━━━━━━━"].concat(activity.completeFooter);
+        appendAdventureQuestCompletionRewards(activityCompleteLines, result.diamondBoxes);
+        return activityCompleteLines.join("\n");
+    }
     if (result.stage === 17) {
         var statCopy = GLOBAL_CONFIG.adventureQuest.statTutorial;
         var statCompleteLines = ["✅ [" + checkRank(data, petData, guildData, user) + "] 님 17단계 퀘스트 완료!", "━━━━━━━━━━━━", "【17단계 · NPC 호식이😺】",
@@ -62482,9 +62772,16 @@ function buildAdventureQuestCompleteMessage(data, petData, guildData, user, resu
         appendAdventureQuestCompletionRewards(marketCompleteLines, result.diamondBoxes);
         return marketCompleteLines.join("\n");
     }
+    if (result.stage === 25) {
+        var challengeCompleteLines = ["✅ [" + checkRank(data, petData, guildData, user) + "] 님 25단계 퀘스트 완료!", "━━━━━━━━━━━━", "【25단계 · NPC 호식이😺】",
+            "📜 " + result.config.title, "", "“" + result.config.npcComplete + "”", getAdventureQuestPetLabel(petData, user) + getAdventureQuestChallengePetParticle(petData, user) + " 뿌듯한 얼굴로 네 곁에 선다. 🐾",
+            "━━━━━━━━━━━━", "✅ 튜토리얼 25/25단계 완료!", "👉 내 등수 /펫도전순위", "👉 모험 기록 /퀘스트기록 · 타이틀 /퀘스트타이틀"];
+        appendAdventureQuestCompletionRewards(challengeCompleteLines, result.diamondBoxes);
+        return challengeCompleteLines.join("\n");
+    }
     var lines = ["✅ [" + checkRank(data, petData, guildData, user) + "] 님 " + result.stage + "단계 퀘스트 완료!", "━━━━━━━━━━━━", "【" + result.stage + "단계 · NPC 호식이😺】", "📜 " + result.config.title, "", "“" + result.config.npcComplete + "”", "", "나의 펫 [" + getAdventureQuestPetLabel(petData, user) + "]", GLOBAL_CONFIG.adventureQuest.petCompleteReactions[result.stage - 1], "━━━━━━━━━━━━"];
     if (autoCompletedStage9) lines.push("🏠 최대 평수 보유로 자동 완료했어요.");
-    lines.push(result.stage === 16 ? getAdventureQuestNextStageMessage(data, user) : "👉 다음 퀘스트 /모험가퀘스트");
+    lines.push("👉 다음 퀘스트 /모험가퀘스트");
     appendAdventureQuestCompletionRewards(lines, result.diamondBoxes);
     return lines.join("\n");
 }
@@ -62497,7 +62794,7 @@ function formatAdventureQuestPercent(value) {
 // 모험가 퀘스트 누적 기록 화면을 생성하는 함수
 function buildAdventureQuestHistoryMessage(data, petData, guildData, user) {
     var state = getAdventureQuestState(data, user, false);
-    var completed = state ? Math.min(16, state.completedStages.length) : 0;
+    var completed = state ? state.completedStages.length : 0;
     var filled = Math.floor(completed / 10);
     var gauge = "";
     for (var i = 0; i < 10; i++) gauge += i < filled ? "■" : "□";
