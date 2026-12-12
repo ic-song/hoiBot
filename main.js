@@ -17896,28 +17896,22 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         var diamondPreviewCount = combinationSpecial[2] ? Number(combinationSpecial[2]) : 1;
                         if (!isPointShopSafeCount(diamondPreviewCount)) combinationPreview = GLOBAL_CONFIG.itemCombination.countUsage;
                         else {
-                            var diamondPreviewTime = Date.now(), diamondPreviewPricing = null;
-                            try {
-                                var diamondPreviewReceipt = loadJsonFile(DATA_ROOT_PATH + GLOBAL_CONFIG.diamondLive.baselineFile);
-                                verifyDiamondLiveReceipt(data, diamondPreviewReceipt);
-                                var diamondPreviewState = requireDiamondLiveState(data);
-                                var diamondPreviewMarket = requireFreeMarketSource(loadJsonFile(freeMarketPath));
-                                var diamondPreviewSnapshot = getDiamondLiveSnapshot(data, diamondPreviewMarket, userState, ctx.rootPath, diamondPreviewTime, ctx.diamondLiveMemberText);
-                                var diamondPreviewPrice = calculateDiamondLivePrice(diamondPreviewState.baseline, diamondPreviewSnapshot, GLOBAL_CONFIG.diamondLive.correctionPercent);
-                                diamondPreviewPricing = getDiamondLiveConversionPrice(diamondPreviewPrice, petSkillData, sender);
-                            } catch (diamondPreviewError) { debuggerLog("[아이템조합 다이아 시세 확인 보류] " + diamondPreviewError); }
+                            var diamondPreviewPricing = getItemCombinationDiamondPricing(data, petSkillData, sender, userState, ctx);
                             combinationPreview = buildItemCombinationDiamondPreview(data.member[sender], combinationRank, diamondPreviewCount, diamondPreviewPricing);
                         }
                     } else if (combinationSpecial && combinationSpecial[1] === "19") {
-                        var combinationGemOwner = getAdventureGemAccountId(data, sender);
-                        var combinationGemPath = getAdventureGemReadPath(combinationGemOwner, data.member[sender].adventureGemInitialized);
-                        var combinationGemStore = combinationGemPath ? requireAdventureGemState(loadJsonFile(combinationGemPath), combinationGemOwner) : createAdventureGemState(combinationGemOwner);
+                        var combinationGemStore = loadItemCombinationGemPreview(data, sender);
                         combinationPreview = buildItemCombinationEmeraldPreview(combinationGemStore, data.member[sender].point, combinationRank);
                     } else if (combinationSpecial) {
                         combinationPreview = buildItemCombinationPendantPreview(petData[sender], combinationSpecial[1] === "17", combinationRank);
                     }
                     if (!combinationPreview) combinationPreview = buildItemCombinationPreview(msg, data.member[sender], combinationRank, castleSiegeFlag);
-                    if (!combinationPreview) combinationPreview = buildItemCombinationCatalogMessage(msg, data, petData, sender, combinationRank, castleSiegeFlag);
+                    if (!combinationPreview) combinationPreview = buildItemCombinationCatalogMessage(msg, data, petData, sender, combinationRank, castleSiegeFlag,
+                        function (number) {
+                            if (number === 5) return getItemCombinationDiamondQuote(data.member[sender], getItemCombinationDiamondPricing(data, petSkillData, sender, userState, ctx));
+                            if (number === 19) return getItemCombinationEmeraldQuote(loadItemCombinationGemPreview(data, sender), data.member[sender].point);
+                            return null;
+                        });
                     if (combinationPreview) { replier.reply(combinationPreview); return; }
                 }
                 if (msg === "/펫이름조합") {
@@ -67571,6 +67565,34 @@ function buildItemCombinationPreview(message, member, rank, siegeActive) {
     return out.join("\n");
 }
 
+// 실제 다이아 변환 가격을 구성하지만 변환 대기나 신청을 만들지 않는 함수
+function getItemCombinationDiamondPricing(data, skillData, user, userState, ctx) {
+    var path = DATA_ROOT_PATH + GLOBAL_CONFIG.diamondLive.baselineFile;
+    if (!new java.io.File(resolveActiveDataPath(path)).isFile()) return null;
+    var receipt = loadJsonFile(path);
+    verifyDiamondLiveReceipt(data, receipt);
+    var state = requireDiamondLiveState(data);
+    var market = requireFreeMarketSource(loadJsonFile(freeMarketPath));
+    var snapshot = getDiamondLiveSnapshot(data, market, userState, ctx.rootPath, Date.now(), ctx.diamondLiveMemberText);
+    var price = calculateDiamondLivePrice(state.baseline, snapshot, GLOBAL_CONFIG.diamondLive.correctionPercent);
+    return getDiamondLiveConversionPrice(price, skillData, user);
+}
+
+// 보유 전돌·포인트와 실시간 가격으로 한 개 이상 제작 가능한지 확인하는 함수
+function getItemCombinationDiamondQuote(member, pricing) {
+    if (!pricing) return null;
+    var quote = getDiamondLiveMaterials(member, 1, pricing.price);
+    return { max: quote.maxCount, ratio: Math.min(1 - quote.missingStone, Math.max(0, Number(member.point) || 0) / Number(quote.price)),
+        resources: [{ short: quote.missingStone }, { short: Number(quote.missingPoint) }] };
+}
+
+// 현재 계정의 보석 가방 원본만 읽는 함수
+function loadItemCombinationGemPreview(data, user) {
+    var owner = getAdventureGemAccountId(data, user);
+    var path = getAdventureGemReadPath(owner, data.member[user].adventureGemInitialized);
+    return path ? requireAdventureGemState(loadJsonFile(path), owner) : createAdventureGemState(owner);
+}
+
 // 다이아 변환 대기를 만들지 않고 실제 계산기로 가격과 재료를 조회하는 함수
 function buildItemCombinationDiamondPreview(member, rank, count, pricing) {
     if (!pricing) return "💎 [" + rank + "] 님 · 다이아상자\n조건 확인\n👉 /다이아조합법\n↩️ 목록 /아이템조합";
@@ -67601,22 +67623,37 @@ function buildItemCombinationPendantPreview(owner, genesis, rank) {
 
 // 가방에 들어 있는 같은 등급 루비·사파이어를 모아 기존 보석 조합 비용을 조회하는 함수
 function buildItemCombinationEmeraldPreview(store, point, rank) {
-    var bag = getAdventureGemBag(store), grades = GLOBAL_CONFIG.adventureGem.grades, matched = [];
-    for (var g = 0; g < grades.length; g++) {
-        var ruby = -1, sapphire = -1;
-        for (var j = 0; j < bag.length; j++) if (bag[j].grade === g) {
-            if (ruby < 0 && bag[j].kind === "ruby") ruby = j + 1;
-            if (sapphire < 0 && bag[j].kind === "sapphire") sapphire = j + 1;
-        }
-        if (ruby > 0 && sapphire > 0) {
-            var price = grades[g].combinePoint;
-            matched.push(grades[g].name + " · 🅟" + formatItemCombinationPreviewPoints(price) +
-                (point >= price ? "\n👉 /보석조합 " + ruby + " " + sapphire : " · 포인트 부족"));
-        }
-    }
+    var matched = getItemCombinationEmeraldPairs(store).map(function (pair) {
+        return pair.name + " · 🅟" + formatItemCombinationPreviewPoints(pair.price) +
+            (point >= pair.price ? "\n👉 /보석조합 " + pair.ruby + " " + pair.sapphire : " · 포인트 부족");
+    });
     var lines = ["🪽 [" + rank + "] 님 · 에메랄드", "같은 등급 루비 1개 + 사파이어 1개", "성공률 100% · 재료 입력 순서 무관", "━━━━━━━━━━━━",
         matched.length ? matched.slice(0, 5).join("\n") : "조건 확인", "✅ 조합: /보석조합확인", "📖 /보석가이드 4", "↩️ 목록 /아이템조합"];
     return lines.join("\n") + (matched.length > 5 ? allsee + "\n" + matched.slice(5).join("\n") : "");
+}
+
+// 에메랄드 재료 한 쌍의 표시 가방 번호와 기존 조합 비용을 모으는 함수
+function getItemCombinationEmeraldPairs(store) {
+    var bag = getAdventureGemBag(store), pairs = [], positions = Object.create(null);
+    bag.forEach(function (gem, i) {
+        if (gem.kind !== "ruby" && gem.kind !== "sapphire") return;
+        var pair = positions[gem.grade] || (positions[gem.grade] = {});
+        if (!pair[gem.kind]) pair[gem.kind] = i + 1;
+    });
+    GLOBAL_CONFIG.adventureGem.grades.forEach(function (grade, i) {
+        var pair = positions[i];
+        if (pair && pair.ruby && pair.sapphire) pairs.push({ name: grade.name, price: grade.combinePoint, ruby: pair.ruby, sapphire: pair.sapphire });
+    });
+    return pairs;
+}
+
+// 같은 등급의 재료가 있고 기존 비용을 낼 수 있는 에메랄드 조합을 확인하는 함수
+function getItemCombinationEmeraldQuote(store, point) {
+    var pairs = getItemCombinationEmeraldPairs(store);
+    if (!pairs.length) return null;
+    var cost = Math.min.apply(null, pairs.map(function (pair) { return pair.price; }));
+    var held = Math.max(0, Number(point) || 0);
+    return { max: held >= cost ? 1 : 0, ratio: cost ? held / cost : 1, direct: true, resources: [{ short: Math.max(0, cost - held) }] };
 }
 
 // 고정 조합 번호와 현재 실행에서 쓰는 재료·비용을 연결하는 함수
@@ -67707,7 +67744,7 @@ function getItemCombinationCatalogQuote(recipe, data, petData, user, count, sieg
 }
 
 // 전체·가능·부족·임박 및 재료 검색을 번호 고정 형식으로 표시하는 함수
-function buildItemCombinationCatalogMessage(message, data, petData, user, rank, siegeActive) {
+function buildItemCombinationCatalogMessage(message, data, petData, user, rank, siegeActive, readComplexQuote) {
     var input = message === "아이템조합" ? "" : message.substring("/아이템조합".length).trim();
     var catalog = getItemCombinationCatalog(), divider = "━━━━━━━━━━━━";
     var detail = /^(\d+)(?:[ \t]+(\S+))?(?:[ \t]+(획득처))?$/.exec(input);
@@ -67738,11 +67775,14 @@ function buildItemCombinationCatalogMessage(message, data, petData, user, rank, 
     var filter = !input ? "가능" : input, filterOnly = /^(가능|전체|부족|임박)$/.test(filter), selected = [];
     var term = input.replace(/[ \t]+/g, "");
     for (var j = 0; j < catalog.length; j++) {
-        var entry = catalog[j], summary = getItemCombinationCatalogQuote(entry, data, petData, user, 1, siegeActive);
+        var entry = catalog[j];
+        if (!filterOnly && (entry[2] + " " + entry[6]).replace(/[ \t]+/g, "").indexOf(term) === -1) continue;
+        var summary = getItemCombinationCatalogQuote(entry, data, petData, user, 1, siegeActive);
+        if (!summary && readComplexQuote && (entry[0] === 5 || entry[0] === 19)) summary = readComplexQuote(entry[0]);
         var craftable = summary && !summary.limited && summary.max >= 1;
         var lacking = summary && !summary.limited && summary.resources.some(function (item) { return item.short > 0; });
         if (filter === "전체" || filter === "가능" && craftable || filter === "부족" && lacking || filter === "임박" && lacking && summary.ratio >= 0.8 ||
-            !filterOnly && (entry[2] + " " + entry[6]).replace(/[ \t]+/g, "").indexOf(term) !== -1) {
+            !filterOnly) {
             var suffix = craftable ? summary.direct ? "직접 선택" : "최대 " + numberWithCommas(summary.max) + (summary.units || "개") :
                 !summary ? "조건 확인" : summary.limited ? "이용 제한" : "부족";
             selected.push({ id: entry[0], label: entry[0] + ". " + entry[1] + " " + entry[2] + " · " + suffix });
