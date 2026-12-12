@@ -2658,6 +2658,8 @@ const GLOBAL_CONFIG = {
         dailyQuestVaultReward: 1, // 일일퀘스트 완료 보상 수량
         boosterCycle: 23,
         platinumPityCount: 149,
+        guideTop: "🔒 봉인금고 가이드\n━━━━━━━━━━━━\n해방의 열쇠🗝️로 금고를 열고 보상을 받아요.\n\n🎒 보유량·진행도·이달의 보상\n/봉인금고\n\n🗝️ 열쇠 조합\n/해방열쇠조합 수량\n\n🔓 금고 열기 · 한 번에 1~{maxOpenCount}회\n/봉인금고오픈 횟수\n\n🎲 보상별 당첨 확률\n/봉인금고확률\n━━━━━━━━━━━━\n📖 이용 방법·보상 상세보기",
+        guideDetail: "🎒 개봉 준비\n호이의 봉인금고🔒와 해방의 열쇠🗝️가 필요해요.\n먼저 /봉인금고에서 금고·열쇠 보유량을 확인해요.\n개봉 1회당 해방의 열쇠🗝️ 1개를 사용해요.\n열쇠 조합 안내: /해방열쇠조합\n열쇠 조합 실행: /해방열쇠조합 [수량]\n\n🔓 금고 열기\n/봉인금고오픈 [횟수]\n예: /봉인금고오픈 1\n한 번에 1~{maxOpenCount}회까지 개봉할 수 있어요.\n열쇠가 부족하면 요청한 수량을 개봉하지 않아요.\n숫자 생략·범위 초과·잘못된 입력은 사용법을 안내해요.\n\n🎁 보상 확인\n일반 보상 또는 플래티넘·초대형 보상을 받아요.\n플래티넘 당첨 시 해당 보상 목록에서 1종을 받아요.\n초대형 당첨 시 이달에 설정된 모든 품목을 받아요.\n이달의 실제 구성·수량: /봉인금고\n보상별 당첨 확률: /봉인금고확률\n\n🔥 2배 부스터\n부스터 게이지가 {boosterGauge}으로 가득 차는 그 개봉에서 보상이 2배가 돼요.\n플래티넘·초대형도 같은 회차에 부스터가 발동하면 적용돼요.\n초대형은 구성품 모두 각각 2배로 받아요.\n보상 옆의 🔥2배는 이미 2배가 반영된 최종 수량이에요.\n\n💎 플래티넘 확정\n플래티넘 게이지가 {platinumGauge}로 가득 차는 그 개봉에서 확정 보상을 받아요.\n자연 당첨·확정 당첨 모두 미등장 횟수가 초기화돼요.\n초대형 당첨만으로 플래티넘 진행도가 초기화되지는 않아요.\n남은 횟수·부스터 진행도: /봉인금고\n\n📌 알아두세요\n월이 바뀌어도 누적 개봉·부스터·플래티넘 진행도는 유지돼요.\n해방의 열쇠는 판매·개인 거래·이용자 간 이체가 불가능해요.\n이달의 보상이 설정되지 않았다면 개봉하지 않고 운영자 문의를 안내해요.\n실패한 요청에서는 열쇠와 누적 진행도가 바뀌지 않아요.\n\n📚 전체 가이드: /가이드",
         maxAdminItemCount: 1000000000,
         adminLogMax: 100,
         commandGuide: "🔒 봉인금고 전체 명령어 [MASTER]\n━━━━━━━━━━━━━━━\n🐾 이용자 명령어\n/봉인금고 — 내 금고·열쇠·진행도·이달의 보상\n/봉인금고확률 — 보상별 당첨 확률\n/봉인금고오픈 [횟수] — 1~100회 개봉\n/해방열쇠조합 [수량] — 봉인금고로 해방의 열쇠 조합\n└ 해방열쇠조합 또는 /해방열쇠조합 — 조합 사용법\n\n🛠 운영 명령어\n/해방열쇠지급 [아이디] [수량]\n/해방열쇠회수 [아이디] [수량]\n/봉인금고상태 [아이디] — 회원 진행도 조회\n/봉인금고부스터설정 [아이디] [누적횟수]\n/봉인금고천장설정 [아이디] [미등장횟수]\n\n👑 월간 초대형 보상\n/봉인금고보상설정 — 이번 달 구성과 사용법\n/봉인금고보상설정 [YYYY-MM] — 지정한 달의 구성 조회\n/봉인금고보상설정 [YYYY-MM] 아이템명 수량, 아이템명 수량\n\n📋 /봉인금고명령어 — 전체 명령어 보기",
@@ -64666,7 +64668,7 @@ function applyRewardGainItems(data, user, gainItems) {
 function isSealedVaultCommandMessage(msg) {
     var command = String(msg || "");
     if (command === "해방열쇠조합" || command === "/해방열쇠조합" || /^\/해방열쇠조합\s+\d+$/.test(command)) return true;
-    return command === "/봉인금고" || command === "/봉인금고확률" || command === "/봉인금고명령어" ||
+    return command === "/봉인금고" || command === "/봉인금고가이드" || command === "/봉인금고확률" || command === "/봉인금고명령어" ||
         /^\/봉인금고오픈(?:\s+.*)?$/.test(command) || /^\/해방열쇠지급(?:\s+.*)?$/.test(command) ||
         /^\/해방열쇠회수(?:\s+.*)?$/.test(command) || /^\/봉인금고상태(?:\s+.*)?$/.test(command) ||
         /^\/봉인금고부스터설정(?:\s+.*)?$/.test(command) || /^\/봉인금고천장설정(?:\s+.*)?$/.test(command) ||
@@ -64863,6 +64865,16 @@ function appendSealedVaultAdminLog(data, operator, action, target, beforeValue, 
     if (root.adminLogs.length > GLOBAL_CONFIG.sealedVault.adminLogMax) root.adminLogs.length = GLOBAL_CONFIG.sealedVault.adminLogMax;
 }
 
+// 승인된 봉인금고 가이드에 실제 개봉 설정을 넣는 함수
+function buildSealedVaultGuideMessage(rank) {
+    var config = GLOBAL_CONFIG.sealedVault;
+    var top = config.guideTop.replace("{maxOpenCount}", config.maxOpenCount);
+    var detail = config.guideDetail.replace("{maxOpenCount}", config.maxOpenCount)
+        .replace("{boosterGauge}", config.boosterCycle + "/" + config.boosterCycle)
+        .replace("{platinumGauge}", config.platinumPityCount + "/" + config.platinumPityCount);
+    return "[" + rank + "] 님\n" + top + allsee + "\n" + detail;
+}
+
 // 봉인금고 현재 상태 UI를 생성하는 함수
 function buildSealedVaultStatusMessage(data, petData, guildData, user) {
     var state = ensureSealedVaultUserState(data, user);
@@ -65000,12 +65012,12 @@ function runSealedVaultOpen(sender, data, petData, guildData, msg, randomFn) {
     var gainMap = {};
     var gainOrder = [];
     var rareEvents = [];
-    var boosterTriggerCount = 0; // 요청 내 30회 주기 2배 발동 횟수
+    var boosterTriggerCount = 0; // 요청 내 2배 발동 횟수
     var platinumCount = 0; // 자연·확정을 합한 플래티넘 등장 횟수
     var jackpotCount = 0; // 초대형 보상 등장 횟수
 
     for (var i = 0; i < openCount; i++) {
-        var guaranteedPlatinum = state.platinumMissCount >= config.platinumPityCount - 1; // 이번 회차 200회 확정 여부
+        var guaranteedPlatinum = state.platinumMissCount + 1 >= config.platinumPityCount; // 이번 개봉에서 확정 기준에 도달하는지 판정
         var outcome = guaranteedPlatinum ? { type: "platinum" } : drawSealedVaultWeightedReward(config.generalRewards, rng);
         var eventRewards = [];
         if (outcome.type === "platinum") {
@@ -65025,7 +65037,7 @@ function runSealedVaultOpen(sender, data, petData, guildData, msg, randomFn) {
         }
 
         state.boosterCount++;
-        var doubled = state.boosterCount >= config.boosterCycle; // 30번째 회차의 최종 보상 2배 여부
+        var doubled = state.boosterCount >= config.boosterCycle; // 이번 개봉 보상에 2배 적용 여부
         if (doubled) {
             state.boosterCount = 0;
             boosterTriggerCount++;
@@ -65184,6 +65196,7 @@ function runSealedVaultCommand(sender, data, petData, guildData, msg, itemNames)
     var config = GLOBAL_CONFIG.sealedVault;
     if (msg === "/봉인금고") return createSealedVaultCommandResult(buildSealedVaultStatusMessage(data, petData, guildData, sender), false);
     if (msg === "/봉인금고확률") return createSealedVaultCommandResult(buildSealedVaultProbabilityMessage(), false);
+    if (msg === "/봉인금고가이드") return createSealedVaultCommandResult(buildSealedVaultGuideMessage(checkRank(data, petData, guildData, sender, true)), false);
     if (/^\/봉인금고오픈(?:\s+.*)?$/.test(msg)) return runSealedVaultOpen(sender, data, petData, guildData, msg);
 
     if (!isSealedVaultAdmin(sender)) return createSealedVaultCommandResult("❌ 해당 명령어를 사용할 권한이 없습니다.", false);
