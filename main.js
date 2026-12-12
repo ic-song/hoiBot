@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "2.971"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "2.972"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -1314,6 +1314,215 @@ const GLOBAL_CONFIG = {
     monsterSlot: {"basicLimit":5,"premiumLimit":6,"testUser":"호이 남","feverRate":0.02,"feverCount":5,"boxRate":0.01,"receiptLimit":32,"maxSafe":9007199254740991,"weights":[35,30,20,10,5],"pointStep":3,"pointScale":10,"experienceStart":100,"experienceStep":5,"experienceScale":100,"attackPercent":2,"pointMinimum":[1000000,5000000,10000000],"pointMultiplier":[0,1,3,15],"jackpotPoint":2000000000,"experience":[10,50,150,300],"directRates":[0,0,0.01,0.03,0.1],"directCounts":[0,0,1,3,5],"premiumHeader":"👑호이패스 프리미엄👑\n","items":{"box":"득템상자💎(/득템오픈)","miniStone":"미니펫 강화석💫","petStone":"펫 강화석⭐"},"boxProducts":[{"name":"미니펫 강화석💫","label":"미니펫 강화석💫","count":100,"weight":50},{"name":"펫 강화석⭐","label":"펫 강화석⭐","count":300,"weight":25},{"name":"호월신의 가호✨(/호여 숫자)","label":"호월신의 가호✨","count":1000,"weight":20},{"name":"미니펫 강화석💫","label":"미니펫 강화석💫","count":1000,"weight":4},{"name":"다이아💎","label":"다이아💎","count":300,"weight":1}],"regions":[{"name":"🌲 고블린 숲","minimum":0,"monsters":[{"emoji":"👺","name":"고블린 정찰병"},{"emoji":"🍄","name":"독버섯"},{"emoji":"🐗","name":"숲멧돼지"},{"emoji":"🐺","name":"숲늑대"},{"emoji":"👹","name":"고블린왕"}]},{"name":"⛏️ 폐광 동굴","minimum":3000000,"monsters":[{"emoji":"🦇","name":"동굴박쥐"},{"emoji":"🐀","name":"광산쥐"},{"emoji":"🕷️","name":"독거미"},{"emoji":"🪨","name":"바위골렘"},{"emoji":"🧌","name":"광산트롤"}]},{"name":"🌿 늪지 유적","minimum":5000000,"monsters":[{"emoji":"🐸","name":"독개구리"},{"emoji":"🐍","name":"늪뱀"},{"emoji":"🦎","name":"늪도마뱀"},{"emoji":"🐊","name":"늪악어"},{"emoji":"🐲","name":"늪지히드라"}]},{"name":"🏜️ 사막 왕릉","minimum":10000000,"monsters":[{"emoji":"🦂","name":"모래전갈"},{"emoji":"🪲","name":"왕릉풍뎅이"},{"emoji":"🐍","name":"사막코브라"},{"emoji":"🧟","name":"모래미라"},{"emoji":"🗿","name":"사막수호신"}]},{"name":"❄️ 얼어붙은 협곡","minimum":20000000,"monsters":[{"emoji":"🐧","name":"얼음펭귄"},{"emoji":"🦊","name":"설원여우"},{"emoji":"🐺","name":"서리늑대"},{"emoji":"🐻‍❄️","name":"북극곰"},{"emoji":"🦣","name":"빙하매머드"}]},{"name":"🌋 화산 요새","minimum":35000000,"monsters":[{"emoji":"🦎","name":"불도마뱀"},{"emoji":"🐍","name":"용암뱀"},{"emoji":"🔥","name":"화염정령"},{"emoji":"👹","name":"용암오니"},{"emoji":"🐉","name":"화산드래곤"}]},{"name":"🏚️ 망령의 성","minimum":50000000,"monsters":[{"emoji":"💀","name":"해골병사"},{"emoji":"👻","name":"유령"},{"emoji":"🧟","name":"망자기사"},{"emoji":"🧛","name":"뱀파이어"},{"emoji":"☠️","name":"리치왕"}]},{"name":"🌊 심해 신전","minimum":75000000,"monsters":[{"emoji":"🪼","name":"독해파리"},{"emoji":"🦀","name":"심해게"},{"emoji":"🐡","name":"독가시복"},{"emoji":"🦈","name":"심해상어"},{"emoji":"🐙","name":"크라켄"}]},{"name":"☁️ 천공 성채","minimum":100000000,"monsters":[{"emoji":"🦅","name":"절벽독수리"},{"emoji":"🦇","name":"폭풍박쥐"},{"emoji":"🦁","name":"날개사자"},{"emoji":"🦄","name":"천공수호수"},{"emoji":"🐲","name":"폭풍룡"}]},{"name":"🔥 마계 전초기지","minimum":150000000,"monsters":[{"emoji":"👺","name":"마계졸병"},{"emoji":"🐺","name":"지옥늑대"},{"emoji":"🐍","name":"마계독사"},{"emoji":"👹","name":"마계장군"},{"emoji":"😈","name":"마계군주"}]},{"name":"🌀 혼돈의 왕좌","minimum":300000000,"monsters":[{"emoji":"👻","name":"공허망령"},{"emoji":"🕷️","name":"혼돈거미"},{"emoji":"🪨","name":"공허골렘"},{"emoji":"🐉","name":"혼돈룡"},{"emoji":"👾","name":"픽셀마왕"}]},{"name":"⚙️ 태엽 도시","minimum":400000000,"monsters":[{"emoji":"⚙️","name":"태엽병정"},{"emoji":"🤖","name":"철갑로봇"},{"emoji":"🦂","name":"강철전갈"},{"emoji":"🦾","name":"기계기사"},{"emoji":"👑","name":"기계황제"}]},{"name":"🪞 거울 미궁","minimum":500000000,"monsters":[{"emoji":"🦋","name":"수정나비"},{"emoji":"🐈","name":"거울고양이"},{"emoji":"🦚","name":"환영공작"},{"emoji":"🪞","name":"거울분신"},{"emoji":"🎭","name":"천의얼굴"}]},{"name":"🎭 악몽 극장","minimum":1000000000,"monsters":[{"emoji":"🧸","name":"저주인형"},{"emoji":"🕯️","name":"촛불정령"},{"emoji":"🃏","name":"광대인형"},{"emoji":"🎩","name":"악몽마술사"},{"emoji":"🤡","name":"악몽단장"}]},{"name":"🌻 황금 정원","minimum":1500000000,"monsters":[{"emoji":"🌻","name":"황금해바라기"},{"emoji":"🐝","name":"황금벌"},{"emoji":"🦌","name":"황금사슴"},{"emoji":"🌳","name":"황금나무정령"},{"emoji":"🦁","name":"황금사자왕"}]},{"name":"🌙 달의 궁전","minimum":2000000000,"monsters":[{"emoji":"🐇","name":"달토끼"},{"emoji":"🦉","name":"은빛부엉이"},{"emoji":"🦊","name":"달그림자여우"},{"emoji":"🪷","name":"월화정령"},{"emoji":"🌑","name":"월식여왕"}]},{"name":"🌠 별똥별 평원","minimum":3000000000,"monsters":[{"emoji":"🐛","name":"별빛애벌레"},{"emoji":"🦎","name":"운석도마뱀"},{"emoji":"🪨","name":"별조각거인"},{"emoji":"☄️","name":"유성불사조"},{"emoji":"🪐","name":"행성포식자"}]},{"name":"⏳ 시간의 균열","minimum":4000000000,"monsters":[{"emoji":"⌛","name":"모래시계정령"},{"emoji":"🕰️","name":"시계망령"},{"emoji":"🐢","name":"시간거북"},{"emoji":"⚔️","name":"역행기사"},{"emoji":"🐍","name":"영원의뱀"}]},{"name":"⚖️ 신들의 심판장","minimum":5000000000,"monsters":[{"emoji":"🕊️","name":"성광새"},{"emoji":"🪽","name":"심판천사"},{"emoji":"🛡️","name":"신성수호자"},{"emoji":"⚡","name":"천둥거인"},{"emoji":"👑","name":"심판의신"}]}],"guides":["🎰 몬스터 슬롯 가이드\n{nickname}\n━━━━━━━━━━━━\n1. 🎮 명령어·이용 횟수\n2. 🗺️ 사냥터·직접 이동\n3. 🎯 당첨 기준·확률\n4. 🅟 포인트 보상\n5. 📊 경험치·티어 보너스\n6. ✨ 가호 적용·소비\n7. ⚔️ 공격 상세보기\n8. 🎁 드랍템·미니펫 강화석💫\n9. 🔥 피버·추가판\n10. 🎉 잭팟·전체알림\n━━━━━━━━━━━━\n📖 조회: /몬스터슬롯가이드 [번호]\n예시: /몬스터슬롯가이드 6","🎮 명령어·이용 횟수\n{nickname}\n━━━━━━━━━━━━\n사냥: /슬롯\n사냥터 목록: /슬롯사냥터\n직접 이동: /슬롯사냥터 [번호]\n득템상자💎 개봉: /득템오픈\n드랍템·개봉 확률: /몬스터슬롯가이드 8\n가이드 목차: /몬스터슬롯가이드\n\n일반 유저: 하루 기본 5판\n👑호이패스 프리미엄👑: 하루 기본 6판\n🎟️ 별도 대전권 없이 이용해요.\n\n실제로 사냥한 판만 횟수를 사용해요.\n기본판은 다음 일일 초기화 때 다시 이용해요.\n사냥터 조회·이동·가이드는 횟수를 사용하지 않아요.\n🔥 피버로 받은 추가판도 /슬롯으로 이용해요.\n━━━━━━━━━━━━\n📚 목차: /몬스터슬롯가이드","{nickname}\n【🗺️ 사냥터·직접 이동】//ALLSEE\n━━━━━━━━━━━━\n처음에는 🌲 고블린 숲 Lv.1에서 시작해요.\n총 19개 사냥터가 준비되어 있어요.\n\n👾 입장 조건은 내 레이드매력!\n조건을 달성한 사냥터를 직접 선택해요.\n입장 가능한 하위 사냥터도 선택할 수 있어요.\n\n/슬롯사냥터 → 현재 위치·목표·전체 목록\n/슬롯사냥터 10 → Lv.10으로 이동\n\n/슬롯은 선택한 사냥터에서 진행해요.\n더 높은 곳에 갈 수 있으면 이동 방법을 안내해요.\n상위 사냥터로 자동 이동하지 않아요.\n\n매력이 내려가 현재 지역 조건에 미달하면\n사냥 횟수 차감 없이 다른 지역 선택을 안내해요.\n이동에는 기본판·피버·가호가 들지 않아요.\n\n🔺 포인트: ×0.3~×5.7\n🔺 경험치: ×1.00~×1.90\n전체 조건과 몬스터: /슬롯사냥터\n━━━━━━━━━━━━\n📚 목차: /몬스터슬롯가이드","{nickname}\n【🎯 당첨 기준·확률】//ALLSEE\n━━━━━━━━━━━━\n가운데 ▶️ ◀️ 사이 가로 3칸만 판정해요.\n위아래 줄·세로·대각선은 판정하지 않아요.\n\n모두 다름 → 꽝 · 36.3%\n같은 몬스터 정확히 2개 → 일반 성공 · 55.8%\n2개가 떨어져 있어도 인정해요.\n\n⚔️ 일반 보스 토벌 · 7.8875%\n1~4번 중 같은 몬스터 3개 일치!\n예: 🦁 🦁 🦁 · BOSS WIN\n당첨 몬스터 이모지를 그대로 보여줘요.\n\n🎰 잭팟 · 0.0125%\n5번 잭팟 몬스터 3개 일치!\n🎰 🎰 🎰 · JACKPOT\n실제 몬스터 이름은 결과·공격 상세에 남아요.\n5번이 1~2개면 몬스터 이모지를 유지해요.\n정확히 2개는 일반 성공이에요.\n\n보스 토벌과 잭팟은 서로 다른 결과예요.\n추가 전투나 승패 추첨 없이 보상을 받아요.\n━━━━━━━━━━━━\n각 칸은 독립 추첨하며 목록 순서대로\n35%·30%·20%·10%·5% 확률로 나와요.\n\n같은 몬스터 3개 일치 확률\n1번 4.2875% · 2번 2.7%\n3번 0.8% · 4번 0.1%\n5번 잭팟 0.0125%\n\n사냥터·프리미엄·피버판에서도 조합 확률은 같아요.\n잭팟은 평균 8,000판당 1회이며 횟수 보장은 없어요.\n🔥 피버는 별도 기본판당 2%: /몬스터슬롯가이드 9\n━━━━━━━━━━━━\n📚 목차: /몬스터슬롯가이드","{nickname}\n【🅟 포인트 보상】//ALLSEE\n━━━━━━━━━━━━\n서버레이드대전 로직으로 계산한\n공격 데미지의 2%가 기준 포인트예요.\n기준 포인트의 소수점은 버려요.\n\n일반 성공: 기준 ×1\n보스 성공: 기준 ×3\n잭팟: 20억 + 기준 ×15\n\n꽝: 100만\n일반 최소: 500만\n보스 최소: 1,000만\n\n위 금액에 선택 사냥터의 포인트 배율을\n한 번 적용하고 소수점을 버려 지급해요.\n최소 보상도 사냥터 배율 적용 전 금액이에요.\n\n🔺 Lv.1 ×0.3 → 레벨당 +0.3\n🔺 Lv.19 ×5.7\n×0.3은 기준 금액의 30% 지급이에요.\n\n⚔️ 실제 계산: 슬롯 결과의 공격 상세보기\n━━━━━━━━━━━━\n📚 목차: /몬스터슬롯가이드","{nickname}\n【📊 경험치·티어 보너스】//ALLSEE\n━━━━━━━━━━━━\n기본 경험치\n꽝 10 · 일반 50\n보스 150 · 잭팟 300\n\n기본 경험치 + 내 티어의 고정 경험치\n→ 선택 사냥터의 경험치 배율 적용\n→ 소수점 버림 → 가호 적용\n\n티어 보너스는 모든 결과에 한 번 더해져요.\n피버판에도 같은 방식으로 적용돼요.\n포인트 보너스나 퍼센트 가산이 아니에요.\n\n🔺 Lv.1 ×1.00 → 레벨당 +0.05\n🔺 Lv.19 ×1.90\n\n예시) 😈마왕 +106 · 일반 성공 · Lv.9\n(50 + 106) ×1.40 → 218exp\n가호 적용 전 경험치예요.\n\n✨ 가호 안내: /몬스터슬롯가이드 6\n━━━━━━━━━━━━\n📚 목차: /몬스터슬롯가이드","{nickname}\n【✨ 가호 적용·소비】//ALLSEE\n━━━━━━━━━━━━\n충전된 가호가 있으면 경험치 획득 시 자동 적용돼요.\n가방 아이템은 /호여 숫자로 충전할 수 있어요.\n가호는 사냥터 배율까지 계산한 경험치에 적용돼요.\n충분하면 해당 경험치의 3배를 받아요.\n추가 경험치만큼 가호를 사용해요.\n\n예시) 적용 전 경험치 218\n가호 추가 +436 → 최종 654exp\n가호 소비: 436개\n\n보유 가호가 100개라면\n추가 +100 → 최종 318exp\n가호 소비: 100개\n\n✨ 가호 적용 완료 · 경험치 ×3\n✨ 가호 일부 적용\n▫️ 가호 미적용\n\n슬롯 첫 화면에서 실제 적용 상태를 확인해요.\n표시된 획득 경험치는 가호까지 포함한 최종값!\n사용량과 계산은 공격 상세보기에서 확인해요.\n━━━━━━━━━━━━\n📚 목차: /몬스터슬롯가이드","⚔️ 공격 상세보기\n{nickname}\n━━━━━━━━━━━━\n공격은 서버레이드대전과 같은 방식이에요.\n그 공격 결과로 슬롯 포인트를 계산해요.\n\n📖 공격 상세보기에서 확인할 수 있어요.\n• 적용된 공격 데미지\n• 이번 판 강화·치명타 정보\n• 포인트와 경험치 계산\n• 가호 적용량과 남은 가호\n• 모험가 레벨·경험치\n\n🅟 보상 안내: /몬스터슬롯가이드 4\n━━━━━━━━━━━━\n📚 목차: /몬스터슬롯가이드","{nickname}\n【🎁 드랍템·미니펫 강화석💫】//ALLSEE\n━━━━━━━━━━━━\n미니펫 강화석💫\n사냥터 몬스터 목록의 3·4·5번 기준이에요.\n\n같은 몬스터 정확히 2개 일치 후\n3번: 1% 확률로 1개\n4번: 3% 확률로 1개\n5번: 10% 확률로 1개\n\n같은 몬스터 3개 일치 후\n1·2번: 미니펫 강화석💫 없음\n3번: 1개 확정\n4번: 3개 확정\n5번 잭팟 몬스터: 5개 확정\n\n일반 보스 토벌은 당첨 몬스터에 따라 달라요.\n🎰 🎰 🎰 잭팟은 미니펫 강화석💫 5개 확정!\n━━━━━━━━━━━━\n득템상자💎\n실제 사냥 1판마다 별도로 1% 추첨해요.\n기본판·피버판 모두 같고 꽝에서도 나와요.\n보스·잭팟에서도 1%이며 미니펫 강화석💫과 함께 나와요.\n당첨되면 득템상자💎 1개를 가방에 받아요.\n\n📦 /득템오픈 → 상자 1개 개봉\n아래 상품 중 한 종류를 해당 수량만큼 받아요.\n\n미니펫 강화석💫 100개 · 50%\n펫 강화석⭐ 300개 · 25%\n호월신의 가호✨ 1,000개 · 20%\n미니펫 강화석💫 1,000개 · 4%\n다이아💎 300개 · 1%\n\n위 확률은 상자 1개를 열었을 때 기준이에요.\n다섯 상품의 확률 합계는 100%예요.\n100개·1,000개 미니펫 강화석💫은 별개 상품이에요.\n호월신의 가호✨는 가방에 지급돼요.\n사용하려면 /호여 숫자로 충전하세요.\n━━━━━━━━━━━━\n사냥터 배율로 드롭 확률·수량이 늘지 않아요.\n상자 상품 수량에도 사냥터 배율을 곱하지 않아요.\n개봉은 사냥 판수·충전 가호를 사용하지 않아요.\n획득한 아이템만 결과의 🎁 드랍템에 표시해요.\n\n🐾 현재 몬스터 목록: /슬롯사냥터\n📚 목차: /몬스터슬롯가이드","{nickname}\n【🔥 피버·추가판】//ALLSEE\n━━━━━━━━━━━━\n🎯 실제 기본판 1판마다 독립 2%!\n당첨되면 추가 5판을 받아요.\n\n꽝·일반 성공·보스 토벌·잭팟 모두 동일해요.\n슬롯 당첨 결과와 별도로 추첨하므로\n보스·잭팟과 피버가 함께 나올 수도 있어요.\n\n일반·프리미엄 모두 1판당 2%예요.\n사냥터·매력·치명타로 발동률이 오르지 않아요.\n마지막 기본판에서도 동일하게 발동해요.\n실패가 쌓여도 확률이 오르거나 확정되지는 않아요.\n\n기본판을 하루에 모두 사용하면\n일반 5판: 피버 1회 이상 약 9.6079%\n프리미엄 6판: 피버 1회 이상 약 11.4158%\n계산식: 1 − 0.98의 기본판 수 제곱\n━━━━━━━━━━━━\n🔥 피버판에서는 재발동하지 않아요 · 0%\n피버판의 마지막 판도 재발동하지 않아요.\n피버판 자체의 보스·잭팟 확률은 기본판과 같아요.\n\n기본판이 0판이어도 피버가 남으면 사냥 가능!\n피버판이 있으면 피버부터 사용해요.\n피버판을 사용할 때 기본판은 줄지 않아요.\n남은 다른 기본판에서는 다시 발동할 수 있어요.\n\n추가판도 /슬롯으로 사냥해요.\n사냥터를 옮겨도 남은 피버는 유지돼요.\n미사용 피버는 다음 일일 초기화 때 사라져요.\n조회·이동·가이드에서는 피버를 추첨하지 않아요.\n━━━━━━━━━━━━\n📚 목차: /몬스터슬롯가이드","{nickname}\n【🎉 잭팟·전체알림】//ALLSEE\n━━━━━━━━━━━━\n선택한 사냥터의 5번 잭팟 몬스터 3개가\n가운데 가로 줄에 나오면 🎰 🎰 🎰 JACKPOT!\n\n🐲 예시: ☁️ 천공 성채의 폭풍룡\n1~2개 등장 → 🐲 이모지 유지\n3개 일치 → 🎰 🎰 🎰으로 변경\n🍀 JACKPOT! 🐲 폭풍룡 등장!\n몬스터 이름은 결과와 공격 상세에 남아요.\n🎯 잭팟 확률: 0.0125% · 평균 8,000판당 1회\n1~4번 3개 일치인 보스 토벌 7.8875%와 달라요.\n잭팟에 보스 토벌 보상을 중복 지급하지 않아요.\n\n🅟 잭팟 포인트\n(20억 + 기준 포인트 ×15)\n× 선택 사냥터의 포인트 배율\n\n📊 기본 경험치 300\n티어·사냥터 경험치 배율·가호를 적용해요.\n미니펫 강화석💫 5개 확정!\n\n보상 지급 후 당첨자·사냥터·상금이\n전체알림으로 안내돼요.\n일반 보스 토벌에는 전체알림이 없어요.\n\n포인트 계산: /몬스터슬롯가이드 4\n경험치 계산: /몬스터슬롯가이드 5\n━━━━━━━━━━━━\n📚 목차: /몬스터슬롯가이드"]}, // 몬스터 슬롯 사냥터·보상·승인 가이드 원고
 
     // 도감 이미지 카드의 최종 공개 주소. 이동 번호와 심벌 순서로 찾는다.
+    // 실제 뽑힌 인형 ID에 대응하는 공개 이미지 주소.
+    dollNoticeCards: {
+        "D0971": "https://ibb.co/ychK3N2H?v=2",
+        "D0972": "https://ibb.co/chnRzSNm",
+        "D0973": "https://ibb.co/21Swvx5m",
+        "D0974": "https://ibb.co/hJCcMWzQ",
+        "D0975": "https://ibb.co/j94ZcgC8?v=2",
+        "D0976": "https://ibb.co/dsGJRZJ1",
+        "D0977": "https://ibb.co/vxWw2883?v=2",
+        "D0978": "https://ibb.co/cSZGcX8T",
+        "D0979": "https://ibb.co/yBBvsxZw",
+        "D0980": "https://ibb.co/Ng9T9NFW",
+        "D0981": "https://ibb.co/CKzMX9vm?v=2",
+        "D0982": "https://ibb.co/g2yLGf0",
+        "D0983": "https://ibb.co/HpfT4BRn",
+        "D0984": "https://ibb.co/dswsqDVr?v=2",
+        "D0985": "https://ibb.co/MyztPgrC",
+        "D0986": "https://ibb.co/sdmqZB9R",
+        "D0987": "https://ibb.co/qYTNHBBm",
+        "D0988": "https://ibb.co/xqTMBnSg",
+        "D0989": "https://ibb.co/mrds35gP",
+        "D0990": "https://ibb.co/8LWmPkxC",
+        "D1071": "https://ibb.co/7dqXtW0z",
+        "D1072": "https://ibb.co/SwpPcm4F",
+        "D1073": "https://ibb.co/tTmhQZ50",
+        "D1074": "https://ibb.co/MyzvbWCn",
+        "D1075": "https://ibb.co/Fb8jcC0v",
+        "D1076": "https://ibb.co/Xfy71XsS",
+        "D1077": "https://ibb.co/mCny7jVk",
+        "D1078": "https://ibb.co/rKPqZVDz",
+        "D1079": "https://ibb.co/hRW7GbCL",
+        "D1080": "https://ibb.co/fd9X7GHJ",
+        "D1313": "https://ibb.co/HTVtC15C",
+        "D1314": "https://ibb.co/7NLLyC1g",
+        "D1315": "https://ibb.co/TMYktfxp",
+        "D1316": "https://ibb.co/7tMJsspf",
+        "D1317": "https://ibb.co/YFc8sWvM",
+        "D1318": "https://ibb.co/BVvTXLd2",
+        "D1319": "https://ibb.co/rf6zJd0D",
+        "D1320": "https://ibb.co/Z6fJwDnZ",
+        "D1321": "https://ibb.co/d0KnPRsf",
+        "D1322": "https://ibb.co/JWg45hjm?v=4",
+        "D1755": "https://ibb.co/9Hp3TkZ6",
+        "D1756": "https://ibb.co/YBngYxNN",
+        "D1757": "https://ibb.co/kgZPL1mc",
+        "D1758": "https://ibb.co/v9Fmp9M",
+        "D1759": "https://ibb.co/1GcBcSJs",
+        "D1760": "https://ibb.co/wFDDGGw7",
+        "D1761": "https://ibb.co/8DshXcYR",
+        "D1762": "https://ibb.co/FLn3R0V0",
+        "D1763": "https://ibb.co/r2dQv01B",
+        "D1764": "https://ibb.co/zHDwb2qL",
+        "D1765": "https://ibb.co/FqgVWhvB",
+        "D1766": "https://ibb.co/h1ysxTqt",
+        "D1767": "https://ibb.co/JW9xt8J6",
+        "D1768": "https://ibb.co/hxWkCYHr",
+        "D1769": "https://ibb.co/WWc3bXKZ",
+        "D1770": "https://ibb.co/bjx9Scz3",
+        "D1771": "https://ibb.co/Q32JxfyZ",
+        "D1772": "https://ibb.co/NdzTLLXZ",
+        "D1773": "https://ibb.co/SwHPdWBR",
+        "D1774": "https://ibb.co/ynLJj0W2",
+        "D1775": "https://ibb.co/hxCZKpGN",
+        "D0991": "https://ibb.co/WWzBstzr?v=2",
+        "D0992": "https://ibb.co/rKcTdrcb",
+        "D0993": "https://ibb.co/YBfPhwKZ?v=2",
+        "D0994": "https://ibb.co/qPMC057?v=2",
+        "D0995": "https://ibb.co/0VsMPkfR?v=2",
+        "D0996": "https://ibb.co/5WCN8yxQ?v=2",
+        "D0997": "https://ibb.co/whTGVvTk",
+        "D0998": "https://ibb.co/FLkCkkp6?v=2",
+        "D0999": "https://ibb.co/BVQjv5q6",
+        "D1000": "https://ibb.co/wN7Z1dyB",
+        "D1081": "https://ibb.co/Psr2PH9D",
+        "D1082": "https://ibb.co/W48C44sX?v=2",
+        "D1083": "https://ibb.co/YHLYSfq",
+        "D1084": "https://ibb.co/7tVkxknC",
+        "D1085": "https://ibb.co/FqYdFMNW",
+        "D1086": "https://ibb.co/5g3mnBJQ",
+        "D1087": "https://ibb.co/mZ65DrY",
+        "D1088": "https://ibb.co/pvXkzFWr",
+        "D1089": "https://ibb.co/3ysJT2ZP",
+        "D1090": "https://ibb.co/zWNXdkmm?v=2",
+        "D1323": "https://ibb.co/whVtkhfS",
+        "D1324": "https://ibb.co/VY6m9yYR?v=2",
+        "D1325": "https://ibb.co/DHQqcWKy?v=2",
+        "D1326": "https://ibb.co/BHCvLVR0?v=2",
+        "D1327": "https://ibb.co/FbrgH370",
+        "D1328": "https://ibb.co/JhMVqMh?v=2",
+        "D1329": "https://ibb.co/Z1MWv4kG",
+        "D1330": "https://ibb.co/Nn3Gghkg",
+        "D1331": "https://ibb.co/rKw81Zs3",
+        "D1332": "https://ibb.co/Xx8JqHMs",
+        "D1776": "https://ibb.co/8nnQ1ZjZ?v=2",
+        "D1777": "https://ibb.co/Q3nrFNHp",
+        "D1778": "https://ibb.co/gM0VpP7Q",
+        "D1779": "https://ibb.co/zT78mk4w",
+        "D1780": "https://ibb.co/FkCkVzKM?v=2",
+        "D1781": "https://ibb.co/fbCr9Gh?v=2",
+        "D1782": "https://ibb.co/1YtkcyWn",
+        "D1783": "https://ibb.co/qY5kCFPJ",
+        "D1784": "https://ibb.co/YBS02N5R?v=2",
+        "D1785": "https://ibb.co/xS7brwV6",
+        "D1786": "https://ibb.co/k6k3n2sp",
+        "D1091": "https://ibb.co/FbDYwPJh",
+        "D1092": "https://ibb.co/4gDJSNF6",
+        "D1333": "https://ibb.co/rG1jhS4F",
+        "D1334": "https://ibb.co/Rpp4wbk7",
+        "D1335": "https://ibb.co/wh61XwrZ",
+        "D1787": "https://ibb.co/Kc8PhpnB",
+        "D1788": "https://ibb.co/XrBrZ6ZH",
+        "D1789": "https://ibb.co/LXwshMrX?v=2",
+        "D1790": "https://ibb.co/Zz6dkp5B",
+        "D1791": "https://ibb.co/jkVSGFKR",
+        "D1792": "https://ibb.co/M5sLkvSH",
+        "D1793": "https://ibb.co/0j6HKvh7?v=2",
+        "D1794": "https://ibb.co/q3C99pzD?v=3",
+        "D1795": "https://ibb.co/rKW6k8fX",
+        "D1336": "https://ibb.co/GQ3sJSs8",
+        "D1796": "https://ibb.co/4ZLwsTpG?v=2",
+        "D1797": "https://ibb.co/q3gJMMvr",
+        "D1798": "https://ibb.co/j7mFtwg",
+        "D1799": "https://ibb.co/CKktq3gs",
+        "D1800": "https://ibb.co/5WB76cqH",
+        "D1801": "https://ibb.co/5xFgHvxp",
+        "D1802": "https://ibb.co/5g8cPRsk",
+        "D1803": "https://ibb.co/VdFPKPW",
+        "D1804": "https://ibb.co/N6bpnBTm",
+        "D1337": "https://ibb.co/qYpM5L6f",
+        "D1805": "https://ibb.co/pr51TPZq",
+        "D1806": "https://ibb.co/Y489fwb1?v=2",
+        "D1807": "https://ibb.co/WvGkZLGt",
+        "D1808": "https://ibb.co/dsDZSZ34",
+        "D1809": "https://ibb.co/s9ZYDnwg",
+        "D1810": "https://ibb.co/G41LjFT6",
+        "D1811": "https://ibb.co/qY3mpLN2",
+        "D1812": "https://ibb.co/8LPBnHDn",
+        "D1813": "https://ibb.co/PGbW568c",
+        "D1338": "https://ibb.co/5XM8bj4n",
+        "D1814": "https://ibb.co/dCNSJYc?v=2",
+        "D1815": "https://ibb.co/gkR01Pm",
+        "D1816": "https://ibb.co/nNj2hykz?v=3",
+        "D1817": "https://ibb.co/3YjYm57X",
+        "D1818": "https://ibb.co/5hCwcBpx",
+        "D1819": "https://ibb.co/hRzwrk4q",
+        "D1820": "https://ibb.co/7mVd9pb",
+        "D1821": "https://ibb.co/fz4VMdHd",
+        "D1822": "https://ibb.co/8gB8xCmr?v=2",
+        "D1339": "https://ibb.co/0VqqDC6R",
+        "D1823": "https://ibb.co/9mw40D2M",
+        "D1824": "https://ibb.co/gZqGyYWx",
+        "D1825": "https://ibb.co/b58Lgmpz?v=3",
+        "D1826": "https://ibb.co/PsBrqXx2",
+        "D1827": "https://ibb.co/JRNqQ0DN",
+        "D1828": "https://ibb.co/XxZPGBs1",
+        "D1829": "https://ibb.co/2YNB2Djk",
+        "D1830": "https://ibb.co/sd5SYHW9",
+        "D1831": "https://ibb.co/3y9ChVYY",
+        "D1340": "https://ibb.co/CKGrFFCf",
+        "D1832": "https://ibb.co/BHpKTyFg",
+        "D1833": "https://ibb.co/Cp9CGhjg",
+        "D1834": "https://ibb.co/1tS00Gmc?v=2",
+        "D1835": "https://ibb.co/h1LbR2kW",
+        "D1836": "https://ibb.co/nq4prtd9",
+        "D1837": "https://ibb.co/nsZWfry4",
+        "D1838": "https://ibb.co/RG5Kw7xv",
+        "D1839": "https://ibb.co/5xz7Yxh3?v=2",
+        "D1840": "https://ibb.co/hxPzZ8zL",
+        "D1341": "https://ibb.co/SXwWtkL4",
+        "D1841": "https://ibb.co/dwnXrFCD",
+        "D1842": "https://ibb.co/PsRyH4w1",
+        "D1843": "https://ibb.co/WWBrxv27",
+        "D1844": "https://ibb.co/h1MK2vyD",
+        "D1845": "https://ibb.co/Css6Jg4q",
+        "D1846": "https://ibb.co/ds6gC5tr?v=2",
+        "D1847": "https://ibb.co/Ld6C3YjF",
+        "D1848": "https://ibb.co/MXRLzJ8?v=2",
+        "D1849": "https://ibb.co/dJp3SJck",
+        "D1342": "https://ibb.co/fzWNZF0b",
+        "D1850": "https://ibb.co/zhHFpC5L?v=2",
+        "D1851": "https://ibb.co/CKMb1RcK",
+        "D1852": "https://ibb.co/ymzSMPBW",
+        "D1853": "https://ibb.co/nqC4kkyZ",
+        "D1854": "https://ibb.co/3mg6W2fD",
+        "D1855": "https://ibb.co/JR4VrfvV?v=2",
+        "D1856": "https://ibb.co/M5Qzrz1M",
+        "D1857": "https://ibb.co/wZJ4xhQS",
+        "D1858": "https://ibb.co/SDkVwC2G",
+        "D1343": "https://ibb.co/nshP3q9S",
+        "D1859": "https://ibb.co/4ZjGvpQM?v=2",
+        "D1860": "https://ibb.co/xtR1NCbt",
+        "D1861": "https://ibb.co/twPW6JzF",
+        "D1862": "https://ibb.co/yF2B62yn",
+        "D1863": "https://ibb.co/CpM6sSR8?v=2",
+        "D1864": "https://ibb.co/M5jMCbxF",
+        "D1865": "https://ibb.co/pj6WrPKN",
+        "D1866": "https://ibb.co/gZR0YyQQ",
+        "D1867": "https://ibb.co/yBYQ6TVb?v=2",
+        "D1344": "https://ibb.co/93WV6Bph",
+        "D1868": "https://ibb.co/0VYcHFtp",
+        "D1869": "https://ibb.co/TX9WRj2",
+        "D1870": "https://ibb.co/7JXf0wFg",
+        "D1871": "https://ibb.co/GfHkGnyR",
+        "D1872": "https://ibb.co/jPKsLvn7",
+        "D1873": "https://ibb.co/bM4FbbcX",
+        "D1874": "https://ibb.co/5hSYxVd3?v=2",
+        "D1875": "https://ibb.co/jPcnvrS9",
+        "D1876": "https://ibb.co/LXjxXqXx?v=2"
+    },
     rareNoticeCards: {
         miniPetCreation: "https://ibb.co/PscDTR4q",
         pendantCreation: "https://ibb.co/dwgmDcYK?v=4",
@@ -8829,7 +9038,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     var dollBoxMessages = buildDollBoxMessages(data, petData, guildData, dollCatalogCache, sender, dollResult);
                     for (var dollBoxMessageIndex = 0; dollBoxMessageIndex < dollBoxMessages.length; dollBoxMessageIndex++) replier.reply(dollBoxMessages[dollBoxMessageIndex]);
                 } else {
-                    if (dollResult.success) replier.reply(getDollEmoji(dollResult.doll.name));
+                    if (dollResult.success) replier.reply(getDollNoticeCard(dollResult.doll.id) || getDollEmoji(dollResult.doll.name));
                     replier.reply(buildDollDrawMessage(data, petData, guildData, dollCatalogCache, sender, dollResult));
                 }
                 if (dollResult.success && dollResult.experience.levelUps.length > 0) replier.reply(buildAdventureLevelUpMessage(data, petData, guildData, sender, dollResult.experience.levelUps));
@@ -8839,7 +9048,10 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                 try {
                     var dollNoticeResult = dollNoticeRows[dollNoticeIndex];
                     var dollNotice = claimDollBroadcastMessage(data, petData, guildData, dollCatalogCache, sender, dollNoticeResult);
-                    if (dollNotice !== null) { if (ctx.isDev) replier.reply(dollNotice); else noticeMsg(dollNotice); }
+                    if (dollNotice !== null) {
+                        var dollCardNotice = appendPublicNoticeCard(dollNotice, getDollNoticeCard(dollNoticeResult.doll.id));
+                        if (ctx.isDev) replier.reply(dollCardNotice); else noticeMsg(dollCardNotice);
+                    }
                 } catch (dollNoticeError) { debuggerLog("[인형 전송 오류] " + dollNoticeError); }
             }
             recordDollTiming(dollTimingRows, "결과·기존 디버그 전송", dollReplyStartedAt);
@@ -72156,6 +72368,12 @@ function applyDollAcquisition(data,petData,catalog,store,index,user,record,doll,
     Object.defineProperty(index.users,user,{value:buildDollRepresentative(catalog,record,user),writable:true,enumerable:true,configurable:true});
     return { success:true, doll:doll, length:length, size:size, fresh:count===0, charm:charm, sale:sale, experience:experience, oldMax:old ? old.max : null, record:record, specialCollected:getDollSpecialCount(catalog,record) };
 }
+// 실제 획득한 인형 ID의 카드 주소를 반환하고 미지정 인형은 기존 출력을 사용하는 함수
+function getDollNoticeCard(id) {
+    var url = GLOBAL_CONFIG.dollNoticeCards[id];
+    return typeof url === "string" && /^https:\/\/ibb\.co\/[A-Za-z0-9]+(?:\?v=[1-9][0-9]*)?$/.test(url) ? url : null;
+}
+
 // 저장이 완료된 한 획득 결과의 전체알림을 한 번만 구성하는 함수
 function claimDollBroadcastMessage(data, petData, guildData, catalog, user, result) {
     if (!result.success || result.noticeClaimed || !result.eventId) return null;
@@ -81361,7 +81579,7 @@ function replyMonsterSlotSafely(replier, message, label) {
 function appendPublicNoticeCard(text, url) {
     if (typeof url !== "string" || !/^https:\/\/ibb\.co\/[A-Za-z0-9]+(?:\?v=[1-9][0-9]*)?$/.test(url)) return text;
     var lines = text.replace(/[\r\n]+$/, "");
-    if (lines.split(/\r?\n/).indexOf(url) !== -1) return text;
+    if (/https?:\/\//i.test(lines)) return text;
     return lines + "\n" + url;
 }
 
