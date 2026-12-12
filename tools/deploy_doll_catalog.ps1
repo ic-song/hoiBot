@@ -21,10 +21,11 @@ function Invoke-DollAdb([string[]]$Arguments) {
 
 try {
     $catalog = Get-Content -LiteralPath $source -Raw -Encoding UTF8 | ConvertFrom-Json
-    if ($catalog.schemaVersion -ne 1 -or $catalog.dolls -isnot [array] -or $catalog.dolls.Count -ne 1344) {
-        throw 'Local catalog must contain 1,344 dolls with schemaVersion 1.'
+    $expectedCount = 1876
+    if ($catalog.schemaVersion -ne 1 -or $catalog.dolls -isnot [array] -or $catalog.dolls.Count -ne $expectedCount) {
+        throw 'Local catalog must contain 1,876 dolls with schemaVersion 1.'
     }
-    for ($i = 0; $i -lt 1344; $i++) {
+    for ($i = 0; $i -lt $expectedCount; $i++) {
         if ($catalog.dolls[$i].id -cne ('D{0:0000}' -f ($i + 1))) { throw 'Invalid local doll ID order.' }
     }
     $sourceHash = (Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash
@@ -39,7 +40,7 @@ try {
     $oldFile = Join-Path $work 'old.json'
     Invoke-DollAdb @('pull', $target, $oldFile)
     $old = Get-Content -LiteralPath $oldFile -Raw -Encoding UTF8 | ConvertFrom-Json
-    if ($old.schemaVersion -ne 1 -or $old.dolls -isnot [array] -or $old.dolls.Count -notin @(1000, 1344)) {
+    if ($old.schemaVersion -ne 1 -or $old.dolls -isnot [array] -or $old.dolls.Count -notin @(1000, 1344, $expectedCount)) {
         throw 'Existing catalog is invalid. No catalog was replaced.'
     }
     # 기존 ID 정의가 달라진 상태에서는 교체하지 않는다.
@@ -59,7 +60,7 @@ try {
     Invoke-DollAdb @('pull', $staged, $checkFile)
     if ((Get-FileHash -LiteralPath $checkFile -Algorithm SHA256).Hash -ne $sourceHash) { throw 'Uploaded catalog hash mismatch.' }
     Invoke-DollAdb @('shell', "mv '$staged' '$target'")
-    Write-Host '[OK] Updated dollCatalog.json (1,344 dolls). Run 03_main deployment to refresh the catalog cache.'
+    Write-Host '[OK] Updated dollCatalog.json (1,876 dolls). Run 03_main deployment to refresh the catalog cache.'
     exit 0
 } catch {
     Write-Host ('[FAIL] ' + $_.Exception.Message)

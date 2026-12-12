@@ -12440,6 +12440,5326 @@
       "largeTenths": 5800,
       "giantTenths": 6700,
       "special": true
+    },
+    {
+      "id": "D1345",
+      "name": "빵집 앞 참새🐦",
+      "grade": 0,
+      "minTenths": 150,
+      "maxTenths": 1100,
+      "largeTenths": 910,
+      "giantTenths": 1053,
+      "special": false
+    },
+    {
+      "id": "D1346",
+      "name": "신문 배달 강아지🐶",
+      "grade": 0,
+      "minTenths": 180,
+      "maxTenths": 1470,
+      "largeTenths": 1212,
+      "giantTenths": 1406,
+      "special": false
+    },
+    {
+      "id": "D1347",
+      "name": "낮잠 자는 치즈냥🐈",
+      "grade": 0,
+      "minTenths": 120,
+      "maxTenths": 1150,
+      "largeTenths": 944,
+      "giantTenths": 1099,
+      "special": false
+    },
+    {
+      "id": "D1348",
+      "name": "골목대장 비둘기🕊️",
+      "grade": 0,
+      "minTenths": 100,
+      "maxTenths": 788,
+      "largeTenths": 651,
+      "giantTenths": 754,
+      "special": false
+    },
+    {
+      "id": "D1349",
+      "name": "세탁소 푸들🐩",
+      "grade": 0,
+      "minTenths": 120,
+      "maxTenths": 998,
+      "largeTenths": 823,
+      "giantTenths": 955,
+      "special": false
+    },
+    {
+      "id": "D1350",
+      "name": "문방구 햄찌🐹",
+      "grade": 0,
+      "minTenths": 150,
+      "maxTenths": 1100,
+      "largeTenths": 910,
+      "giantTenths": 1053,
+      "special": false
+    },
+    {
+      "id": "D1351",
+      "name": "우체통 위 참새둥지🪺",
+      "grade": 0,
+      "minTenths": 120,
+      "maxTenths": 850,
+      "largeTenths": 704,
+      "giantTenths": 814,
+      "special": false
+    },
+    {
+      "id": "D1352",
+      "name": "그네 타는 꼬마곰🧸",
+      "grade": 0,
+      "minTenths": 180,
+      "maxTenths": 1552,
+      "largeTenths": 1278,
+      "giantTenths": 1484,
+      "special": false
+    },
+    {
+      "id": "D1353",
+      "name": "텃밭 지킴이 토끼🐰",
+      "grade": 0,
+      "minTenths": 120,
+      "maxTenths": 945,
+      "largeTenths": 780,
+      "giantTenths": 904,
+      "special": false
+    },
+    {
+      "id": "D1354",
+      "name": "분식집 앞 병아리🐤",
+      "grade": 0,
+      "minTenths": 180,
+      "maxTenths": 1400,
+      "largeTenths": 1156,
+      "giantTenths": 1339,
+      "special": false
+    },
+    {
+      "id": "D1355",
+      "name": "김밥 꽁다리🍙",
+      "grade": 0,
+      "minTenths": 120,
+      "maxTenths": 1050,
+      "largeTenths": 864,
+      "giantTenths": 1004,
+      "special": false
+    },
+    {
+      "id": "D1356",
+      "name": "꽃잎 주먹밥🍘",
+      "grade": 0,
+      "minTenths": 100,
+      "maxTenths": 850,
+      "largeTenths": 700,
+      "giantTenths": 813,
+      "special": false
+    },
+    {
+      "id": "D1357",
+      "name": "도망간 계란말이🍳",
+      "grade": 0,
+      "minTenths": 180,
+      "maxTenths": 1470,
+      "largeTenths": 1212,
+      "giantTenths": 1406,
+      "special": false
+    },
+    {
+      "id": "D1358",
+      "name": "한입 붕어빵🐟",
+      "grade": 0,
+      "minTenths": 120,
+      "maxTenths": 978,
+      "largeTenths": 807,
+      "giantTenths": 936,
+      "special": false
+    },
+    {
+      "id": "D1359",
+      "name": "토끼 귀 식빵🍞",
+      "grade": 0,
+      "minTenths": 180,
+      "maxTenths": 1495,
+      "largeTenths": 1232,
+      "giantTenths": 1430,
+      "special": false
+    },
+    {
+      "id": "D1360",
+      "name": "비 오는 날 파전🥞",
+      "grade": 0,
+      "minTenths": 80,
+      "maxTenths": 682,
+      "largeTenths": 562,
+      "giantTenths": 652,
+      "special": false
+    },
+    {
+      "id": "D1361",
+      "name": "웃는 찐만두🥟",
+      "grade": 0,
+      "minTenths": 150,
+      "maxTenths": 1100,
+      "largeTenths": 910,
+      "giantTenths": 1053,
+      "special": false
+    },
+    {
+      "id": "D1362",
+      "name": "찜질방 구운 달걀🥚",
+      "grade": 0,
+      "minTenths": 200,
+      "maxTenths": 1470,
+      "largeTenths": 1216,
+      "giantTenths": 1407,
+      "special": false
+    },
+    {
+      "id": "D1363",
+      "name": "옥수수 수염 할배🌽",
+      "grade": 0,
+      "minTenths": 180,
+      "maxTenths": 1312,
+      "largeTenths": 1086,
+      "giantTenths": 1256,
+      "special": false
+    },
+    {
+      "id": "D1364",
+      "name": "꿀 찍은 가래떡🍯",
+      "grade": 0,
+      "minTenths": 120,
+      "maxTenths": 850,
+      "largeTenths": 704,
+      "giantTenths": 814,
+      "special": false
+    },
+    {
+      "id": "D1365",
+      "name": "장화 신은 오리🦆",
+      "grade": 0,
+      "minTenths": 150,
+      "maxTenths": 1155,
+      "largeTenths": 954,
+      "giantTenths": 1105,
+      "special": false
+    },
+    {
+      "id": "D1366",
+      "name": "포도밭 달팽이🐌",
+      "grade": 0,
+      "minTenths": 100,
+      "maxTenths": 800,
+      "largeTenths": 660,
+      "giantTenths": 765,
+      "special": false
+    },
+    {
+      "id": "D1367",
+      "name": "이불 속 고슴도치🦔",
+      "grade": 0,
+      "minTenths": 80,
+      "maxTenths": 690,
+      "largeTenths": 568,
+      "giantTenths": 660,
+      "special": false
+    },
+    {
+      "id": "D1368",
+      "name": "빨래하는 너구리🦝",
+      "grade": 0,
+      "minTenths": 180,
+      "maxTenths": 1495,
+      "largeTenths": 1232,
+      "giantTenths": 1430,
+      "special": false
+    },
+    {
+      "id": "D1369",
+      "name": "나무 타는 판다🐼",
+      "grade": 0,
+      "minTenths": 150,
+      "maxTenths": 1200,
+      "largeTenths": 990,
+      "giantTenths": 1148,
+      "special": false
+    },
+    {
+      "id": "D1370",
+      "name": "수박씨 뱉는 하마🦛",
+      "grade": 0,
+      "minTenths": 120,
+      "maxTenths": 850,
+      "largeTenths": 704,
+      "giantTenths": 814,
+      "special": false
+    },
+    {
+      "id": "D1371",
+      "name": "포근한 목도리양🐑",
+      "grade": 0,
+      "minTenths": 120,
+      "maxTenths": 900,
+      "largeTenths": 744,
+      "giantTenths": 861,
+      "special": false
+    },
+    {
+      "id": "D1372",
+      "name": "방울 단 송아지🐮",
+      "grade": 0,
+      "minTenths": 120,
+      "maxTenths": 900,
+      "largeTenths": 744,
+      "giantTenths": 861,
+      "special": false
+    },
+    {
+      "id": "D1373",
+      "name": "코 고는 아기돼지🐷",
+      "grade": 0,
+      "minTenths": 100,
+      "maxTenths": 840,
+      "largeTenths": 692,
+      "giantTenths": 803,
+      "special": false
+    },
+    {
+      "id": "D1374",
+      "name": "갈대밭 백조🦢",
+      "grade": 0,
+      "minTenths": 180,
+      "maxTenths": 1470,
+      "largeTenths": 1212,
+      "giantTenths": 1406,
+      "special": false
+    },
+    {
+      "id": "D1375",
+      "name": "첫 출근 알바생👔",
+      "grade": 0,
+      "minTenths": 120,
+      "maxTenths": 1208,
+      "largeTenths": 991,
+      "giantTenths": 1154,
+      "special": false
+    },
+    {
+      "id": "D1376",
+      "name": "꼬마 사진사📷",
+      "grade": 0,
+      "minTenths": 200,
+      "maxTenths": 1470,
+      "largeTenths": 1216,
+      "giantTenths": 1407,
+      "special": false
+    },
+    {
+      "id": "D1377",
+      "name": "호두과자 장수🌰",
+      "grade": 0,
+      "minTenths": 100,
+      "maxTenths": 892,
+      "largeTenths": 734,
+      "giantTenths": 853,
+      "special": false
+    },
+    {
+      "id": "D1378",
+      "name": "동네 이발사💈",
+      "grade": 0,
+      "minTenths": 80,
+      "maxTenths": 632,
+      "largeTenths": 522,
+      "giantTenths": 605,
+      "special": false
+    },
+    {
+      "id": "D1379",
+      "name": "우유 배달부🥛",
+      "grade": 0,
+      "minTenths": 120,
+      "maxTenths": 945,
+      "largeTenths": 780,
+      "giantTenths": 904,
+      "special": false
+    },
+    {
+      "id": "D1380",
+      "name": "새벽 꽃장수💐",
+      "grade": 0,
+      "minTenths": 180,
+      "maxTenths": 1400,
+      "largeTenths": 1156,
+      "giantTenths": 1339,
+      "special": false
+    },
+    {
+      "id": "D1381",
+      "name": "견습 수선공🧵",
+      "grade": 0,
+      "minTenths": 120,
+      "maxTenths": 1050,
+      "largeTenths": 864,
+      "giantTenths": 1004,
+      "special": false
+    },
+    {
+      "id": "D1382",
+      "name": "호월극장 매표원🎟️",
+      "grade": 0,
+      "minTenths": 120,
+      "maxTenths": 1035,
+      "largeTenths": 852,
+      "giantTenths": 990,
+      "special": false
+    },
+    {
+      "id": "D1383",
+      "name": "마을버스 기사님🚌",
+      "grade": 0,
+      "minTenths": 80,
+      "maxTenths": 748,
+      "largeTenths": 615,
+      "giantTenths": 715,
+      "special": false
+    },
+    {
+      "id": "D1384",
+      "name": "응원단장 체육쌤📣",
+      "grade": 0,
+      "minTenths": 100,
+      "maxTenths": 840,
+      "largeTenths": 692,
+      "giantTenths": 803,
+      "special": false
+    },
+    {
+      "id": "D1385",
+      "name": "첫눈 온 정류장🚏",
+      "grade": 0,
+      "minTenths": 120,
+      "maxTenths": 1050,
+      "largeTenths": 864,
+      "giantTenths": 1004,
+      "special": false
+    },
+    {
+      "id": "D1386",
+      "name": "민들레 언덕🌼",
+      "grade": 0,
+      "minTenths": 120,
+      "maxTenths": 900,
+      "largeTenths": 744,
+      "giantTenths": 861,
+      "special": false
+    },
+    {
+      "id": "D1387",
+      "name": "강가의 종이배⛵",
+      "grade": 0,
+      "minTenths": 150,
+      "maxTenths": 1260,
+      "largeTenths": 1038,
+      "giantTenths": 1205,
+      "special": false
+    },
+    {
+      "id": "D1388",
+      "name": "빗소리 다락방🏠",
+      "grade": 0,
+      "minTenths": 100,
+      "maxTenths": 840,
+      "largeTenths": 692,
+      "giantTenths": 803,
+      "special": false
+    },
+    {
+      "id": "D1389",
+      "name": "마당 구석 장작더미🪵",
+      "grade": 0,
+      "minTenths": 150,
+      "maxTenths": 1155,
+      "largeTenths": 954,
+      "giantTenths": 1105,
+      "special": false
+    },
+    {
+      "id": "D1390",
+      "name": "할머니네 장독대🏺",
+      "grade": 0,
+      "minTenths": 120,
+      "maxTenths": 900,
+      "largeTenths": 744,
+      "giantTenths": 861,
+      "special": false
+    },
+    {
+      "id": "D1391",
+      "name": "해 질 녘 골목🌇",
+      "grade": 0,
+      "minTenths": 180,
+      "maxTenths": 1610,
+      "largeTenths": 1324,
+      "giantTenths": 1539,
+      "special": false
+    },
+    {
+      "id": "D1392",
+      "name": "산책길 벤치🪑",
+      "grade": 0,
+      "minTenths": 80,
+      "maxTenths": 650,
+      "largeTenths": 536,
+      "giantTenths": 622,
+      "special": false
+    },
+    {
+      "id": "D1393",
+      "name": "여름밤 캠핑장⛺",
+      "grade": 0,
+      "minTenths": 100,
+      "maxTenths": 978,
+      "largeTenths": 803,
+      "giantTenths": 935,
+      "special": false
+    },
+    {
+      "id": "D1394",
+      "name": "바닷가 모래성🏖️",
+      "grade": 0,
+      "minTenths": 100,
+      "maxTenths": 840,
+      "largeTenths": 692,
+      "giantTenths": 803,
+      "special": false
+    },
+    {
+      "id": "D1395",
+      "name": "리본 묶은 우산☂️",
+      "grade": 0,
+      "minTenths": 120,
+      "maxTenths": 850,
+      "largeTenths": 704,
+      "giantTenths": 814,
+      "special": false
+    },
+    {
+      "id": "D1396",
+      "name": "한 짝 남은 양말🧦",
+      "grade": 0,
+      "minTenths": 180,
+      "maxTenths": 1300,
+      "largeTenths": 1076,
+      "giantTenths": 1244,
+      "special": false
+    },
+    {
+      "id": "D1397",
+      "name": "뽀득뽀득 비누🧼",
+      "grade": 0,
+      "minTenths": 100,
+      "maxTenths": 920,
+      "largeTenths": 756,
+      "giantTenths": 879,
+      "special": false
+    },
+    {
+      "id": "D1398",
+      "name": "꼬깃한 첫 편지💌",
+      "grade": 0,
+      "minTenths": 200,
+      "maxTenths": 1600,
+      "largeTenths": 1320,
+      "giantTenths": 1530,
+      "special": false
+    },
+    {
+      "id": "D1399",
+      "name": "덜컹대는 자명종⏰",
+      "grade": 0,
+      "minTenths": 120,
+      "maxTenths": 945,
+      "largeTenths": 780,
+      "giantTenths": 904,
+      "special": false
+    },
+    {
+      "id": "D1400",
+      "name": "할아버지 돋보기🔎",
+      "grade": 0,
+      "minTenths": 100,
+      "maxTenths": 750,
+      "largeTenths": 620,
+      "giantTenths": 718,
+      "special": false
+    },
+    {
+      "id": "D1401",
+      "name": "소풍 바구니🧺",
+      "grade": 0,
+      "minTenths": 100,
+      "maxTenths": 700,
+      "largeTenths": 580,
+      "giantTenths": 670,
+      "special": false
+    },
+    {
+      "id": "D1402",
+      "name": "꼬리 감춘 옷핀🧷",
+      "grade": 0,
+      "minTenths": 180,
+      "maxTenths": 1300,
+      "largeTenths": 1076,
+      "giantTenths": 1244,
+      "special": false
+    },
+    {
+      "id": "D1403",
+      "name": "뚜껑 잃은 주전자🫖",
+      "grade": 0,
+      "minTenths": 150,
+      "maxTenths": 1155,
+      "largeTenths": 954,
+      "giantTenths": 1105,
+      "special": false
+    },
+    {
+      "id": "D1404",
+      "name": "부엌 막내 찻잔☕",
+      "grade": 0,
+      "minTenths": 120,
+      "maxTenths": 1092,
+      "largeTenths": 898,
+      "giantTenths": 1044,
+      "special": false
+    },
+    {
+      "id": "D1405",
+      "name": "토마토 볼따구🍅",
+      "grade": 0,
+      "minTenths": 80,
+      "maxTenths": 600,
+      "largeTenths": 496,
+      "giantTenths": 574,
+      "special": false
+    },
+    {
+      "id": "D1406",
+      "name": "반쪽 난 복숭아🍑",
+      "grade": 0,
+      "minTenths": 120,
+      "maxTenths": 850,
+      "largeTenths": 704,
+      "giantTenths": 814,
+      "special": false
+    },
+    {
+      "id": "D1407",
+      "name": "수줍은 딸기꼭지🍓",
+      "grade": 0,
+      "minTenths": 80,
+      "maxTenths": 600,
+      "largeTenths": 496,
+      "giantTenths": 574,
+      "special": false
+    },
+    {
+      "id": "D1408",
+      "name": "쌍둥이 체리🍒",
+      "grade": 0,
+      "minTenths": 100,
+      "maxTenths": 920,
+      "largeTenths": 756,
+      "giantTenths": 879,
+      "special": false
+    },
+    {
+      "id": "D1409",
+      "name": "귤껍질 모자🍊",
+      "grade": 0,
+      "minTenths": 180,
+      "maxTenths": 1400,
+      "largeTenths": 1156,
+      "giantTenths": 1339,
+      "special": false
+    },
+    {
+      "id": "D1410",
+      "name": "사과씨 꼬마🍎",
+      "grade": 0,
+      "minTenths": 150,
+      "maxTenths": 1322,
+      "largeTenths": 1088,
+      "giantTenths": 1264,
+      "special": false
+    },
+    {
+      "id": "D1411",
+      "name": "바나나 보트🍌",
+      "grade": 0,
+      "minTenths": 120,
+      "maxTenths": 945,
+      "largeTenths": 780,
+      "giantTenths": 904,
+      "special": false
+    },
+    {
+      "id": "D1412",
+      "name": "안경 쓴 오이🥒",
+      "grade": 0,
+      "minTenths": 100,
+      "maxTenths": 892,
+      "largeTenths": 734,
+      "giantTenths": 853,
+      "special": false
+    },
+    {
+      "id": "D1413",
+      "name": "볼 빵빵 완두콩🫛",
+      "grade": 0,
+      "minTenths": 200,
+      "maxTenths": 1400,
+      "largeTenths": 1160,
+      "giantTenths": 1340,
+      "special": false
+    },
+    {
+      "id": "D1414",
+      "name": "단풍잎 고구마🍠",
+      "grade": 0,
+      "minTenths": 180,
+      "maxTenths": 1610,
+      "largeTenths": 1324,
+      "giantTenths": 1539,
+      "special": false
+    },
+    {
+      "id": "D1415",
+      "name": "조개 줍는 수달🦦",
+      "grade": 0,
+      "minTenths": 100,
+      "maxTenths": 892,
+      "largeTenths": 734,
+      "giantTenths": 853,
+      "special": false
+    },
+    {
+      "id": "D1416",
+      "name": "옆걸음 대장 꽃게🦀",
+      "grade": 0,
+      "minTenths": 120,
+      "maxTenths": 1050,
+      "largeTenths": 864,
+      "giantTenths": 1004,
+      "special": false
+    },
+    {
+      "id": "D1417",
+      "name": "물안경 쓴 문어🐙",
+      "grade": 0,
+      "minTenths": 100,
+      "maxTenths": 800,
+      "largeTenths": 660,
+      "giantTenths": 765,
+      "special": false
+    },
+    {
+      "id": "D1418",
+      "name": "모래 속 소라🐚",
+      "grade": 0,
+      "minTenths": 150,
+      "maxTenths": 1322,
+      "largeTenths": 1088,
+      "giantTenths": 1264,
+      "special": false
+    },
+    {
+      "id": "D1419",
+      "name": "거북이 등 작은 섬🐢",
+      "grade": 0,
+      "minTenths": 80,
+      "maxTenths": 600,
+      "largeTenths": 496,
+      "giantTenths": 574,
+      "special": false
+    },
+    {
+      "id": "D1420",
+      "name": "해초 머리 물개🦭",
+      "grade": 0,
+      "minTenths": 150,
+      "maxTenths": 1260,
+      "largeTenths": 1038,
+      "giantTenths": 1205,
+      "special": false
+    },
+    {
+      "id": "D1421",
+      "name": "거품 부는 복어🐡",
+      "grade": 0,
+      "minTenths": 120,
+      "maxTenths": 900,
+      "largeTenths": 744,
+      "giantTenths": 861,
+      "special": false
+    },
+    {
+      "id": "D1422",
+      "name": "고래 꼬리 분수🐳",
+      "grade": 0,
+      "minTenths": 80,
+      "maxTenths": 690,
+      "largeTenths": 568,
+      "giantTenths": 660,
+      "special": false
+    },
+    {
+      "id": "D1423",
+      "name": "파도 타는 새우🦐",
+      "grade": 0,
+      "minTenths": 150,
+      "maxTenths": 1155,
+      "largeTenths": 954,
+      "giantTenths": 1105,
+      "special": false
+    },
+    {
+      "id": "D1424",
+      "name": "빙판길 펭귄🐧",
+      "grade": 0,
+      "minTenths": 120,
+      "maxTenths": 945,
+      "largeTenths": 780,
+      "giantTenths": 904,
+      "special": false
+    },
+    {
+      "id": "D1425",
+      "name": "공책 낙서 공룡🦕",
+      "grade": 0,
+      "minTenths": 80,
+      "maxTenths": 650,
+      "largeTenths": 536,
+      "giantTenths": 622,
+      "special": false
+    },
+    {
+      "id": "D1426",
+      "name": "줄넘기 선수 토순이🐇",
+      "grade": 0,
+      "minTenths": 120,
+      "maxTenths": 945,
+      "largeTenths": 780,
+      "giantTenths": 904,
+      "special": false
+    },
+    {
+      "id": "D1427",
+      "name": "책상 밑 몽당연필✏️",
+      "grade": 0,
+      "minTenths": 120,
+      "maxTenths": 892,
+      "largeTenths": 738,
+      "giantTenths": 854,
+      "special": false
+    },
+    {
+      "id": "D1428",
+      "name": "책가방 멘 반장🎒",
+      "grade": 0,
+      "minTenths": 120,
+      "maxTenths": 850,
+      "largeTenths": 704,
+      "giantTenths": 814,
+      "special": false
+    },
+    {
+      "id": "D1429",
+      "name": "급식 당번 곰돌이🐻",
+      "grade": 0,
+      "minTenths": 100,
+      "maxTenths": 840,
+      "largeTenths": 692,
+      "giantTenths": 803,
+      "special": false
+    },
+    {
+      "id": "D1430",
+      "name": "운동장 구석 축구공⚽",
+      "grade": 0,
+      "minTenths": 120,
+      "maxTenths": 850,
+      "largeTenths": 704,
+      "giantTenths": 814,
+      "special": false
+    },
+    {
+      "id": "D1431",
+      "name": "음악실 작은북🥁",
+      "grade": 0,
+      "minTenths": 100,
+      "maxTenths": 978,
+      "largeTenths": 803,
+      "giantTenths": 935,
+      "special": false
+    },
+    {
+      "id": "D1432",
+      "name": "도서실 책벌레🐛",
+      "grade": 0,
+      "minTenths": 150,
+      "maxTenths": 1208,
+      "largeTenths": 997,
+      "giantTenths": 1156,
+      "special": false
+    },
+    {
+      "id": "D1433",
+      "name": "종이접기 나비🦋",
+      "grade": 0,
+      "minTenths": 80,
+      "maxTenths": 650,
+      "largeTenths": 536,
+      "giantTenths": 622,
+      "special": false
+    },
+    {
+      "id": "D1434",
+      "name": "방과 후 자전거🚲",
+      "grade": 0,
+      "minTenths": 120,
+      "maxTenths": 900,
+      "largeTenths": 744,
+      "giantTenths": 861,
+      "special": false
+    },
+    {
+      "id": "D1435",
+      "name": "방앗간 생쥐🐭",
+      "grade": 0,
+      "minTenths": 80,
+      "maxTenths": 600,
+      "largeTenths": 496,
+      "giantTenths": 574,
+      "special": false
+    },
+    {
+      "id": "D1436",
+      "name": "논두렁 개굴이🐸",
+      "grade": 0,
+      "minTenths": 80,
+      "maxTenths": 550,
+      "largeTenths": 456,
+      "giantTenths": 527,
+      "special": false
+    },
+    {
+      "id": "D1437",
+      "name": "허수아비 아저씨👒",
+      "grade": 0,
+      "minTenths": 150,
+      "maxTenths": 1155,
+      "largeTenths": 954,
+      "giantTenths": 1105,
+      "special": false
+    },
+    {
+      "id": "D1438",
+      "name": "아침잠 많은 수탉🐓",
+      "grade": 0,
+      "minTenths": 150,
+      "maxTenths": 1155,
+      "largeTenths": 954,
+      "giantTenths": 1105,
+      "special": false
+    },
+    {
+      "id": "D1439",
+      "name": "건초더미 망아지🐴",
+      "grade": 0,
+      "minTenths": 100,
+      "maxTenths": 850,
+      "largeTenths": 700,
+      "giantTenths": 813,
+      "special": false
+    },
+    {
+      "id": "D1440",
+      "name": "풀피리 염소🐐",
+      "grade": 0,
+      "minTenths": 120,
+      "maxTenths": 850,
+      "largeTenths": 704,
+      "giantTenths": 814,
+      "special": false
+    },
+    {
+      "id": "D1441",
+      "name": "해바라기 꿀벌🐝",
+      "grade": 0,
+      "minTenths": 100,
+      "maxTenths": 920,
+      "largeTenths": 756,
+      "giantTenths": 879,
+      "special": false
+    },
+    {
+      "id": "D1442",
+      "name": "통나무집 다람쥐🐿️",
+      "grade": 0,
+      "minTenths": 150,
+      "maxTenths": 1260,
+      "largeTenths": 1038,
+      "giantTenths": 1205,
+      "special": false
+    },
+    {
+      "id": "D1443",
+      "name": "고사리 밭 멧돼지🐗",
+      "grade": 0,
+      "minTenths": 120,
+      "maxTenths": 850,
+      "largeTenths": 704,
+      "giantTenths": 814,
+      "special": false
+    },
+    {
+      "id": "D1444",
+      "name": "낙엽 이불 여우🦊",
+      "grade": 0,
+      "minTenths": 80,
+      "maxTenths": 578,
+      "largeTenths": 479,
+      "giantTenths": 554,
+      "special": false
+    },
+    {
+      "id": "D1445",
+      "name": "딸기잼 샌드위치🥪",
+      "grade": 0,
+      "minTenths": 100,
+      "maxTenths": 900,
+      "largeTenths": 740,
+      "giantTenths": 860,
+      "special": false
+    },
+    {
+      "id": "D1446",
+      "name": "꼬마 튜브 도넛🍩",
+      "grade": 0,
+      "minTenths": 180,
+      "maxTenths": 1250,
+      "largeTenths": 1036,
+      "giantTenths": 1197,
+      "special": false
+    },
+    {
+      "id": "D1447",
+      "name": "고깔 쓴 컵케이크🧁",
+      "grade": 0,
+      "minTenths": 100,
+      "maxTenths": 700,
+      "largeTenths": 580,
+      "giantTenths": 670,
+      "special": false
+    },
+    {
+      "id": "D1448",
+      "name": "주머니 속 알사탕🍬",
+      "grade": 0,
+      "minTenths": 180,
+      "maxTenths": 1300,
+      "largeTenths": 1076,
+      "giantTenths": 1244,
+      "special": false
+    },
+    {
+      "id": "D1449",
+      "name": "귀 접힌 버터쿠키🍪",
+      "grade": 0,
+      "minTenths": 200,
+      "maxTenths": 1600,
+      "largeTenths": 1320,
+      "giantTenths": 1530,
+      "special": false
+    },
+    {
+      "id": "D1450",
+      "name": "녹기 직전 소프트콘🍦",
+      "grade": 0,
+      "minTenths": 120,
+      "maxTenths": 1035,
+      "largeTenths": 852,
+      "giantTenths": 990,
+      "special": false
+    },
+    {
+      "id": "D1451",
+      "name": "통통 튀는 팝콘🍿",
+      "grade": 0,
+      "minTenths": 100,
+      "maxTenths": 1035,
+      "largeTenths": 848,
+      "giantTenths": 989,
+      "special": false
+    },
+    {
+      "id": "D1452",
+      "name": "체리 얹은 푸딩🍮",
+      "grade": 0,
+      "minTenths": 120,
+      "maxTenths": 1208,
+      "largeTenths": 991,
+      "giantTenths": 1154,
+      "special": false
+    },
+    {
+      "id": "D1453",
+      "name": "초승달 크루아상🥐",
+      "grade": 0,
+      "minTenths": 150,
+      "maxTenths": 1208,
+      "largeTenths": 997,
+      "giantTenths": 1156,
+      "special": false
+    },
+    {
+      "id": "D1454",
+      "name": "바람개비 막대사탕🍭",
+      "grade": 0,
+      "minTenths": 200,
+      "maxTenths": 1470,
+      "largeTenths": 1216,
+      "giantTenths": 1407,
+      "special": false
+    },
+    {
+      "id": "D1455",
+      "name": "낚싯대 든 아빠🎣",
+      "grade": 0,
+      "minTenths": 150,
+      "maxTenths": 1265,
+      "largeTenths": 1042,
+      "giantTenths": 1210,
+      "special": false
+    },
+    {
+      "id": "D1456",
+      "name": "목욕탕 오리배🛁",
+      "grade": 0,
+      "minTenths": 150,
+      "maxTenths": 1260,
+      "largeTenths": 1038,
+      "giantTenths": 1205,
+      "special": false
+    },
+    {
+      "id": "D1457",
+      "name": "빨간 코 피에로🤡",
+      "grade": 0,
+      "minTenths": 180,
+      "maxTenths": 1610,
+      "largeTenths": 1324,
+      "giantTenths": 1539,
+      "special": false
+    },
+    {
+      "id": "D1458",
+      "name": "쪽잠 자는 경비원💤",
+      "grade": 0,
+      "minTenths": 100,
+      "maxTenths": 788,
+      "largeTenths": 651,
+      "giantTenths": 754,
+      "special": false
+    },
+    {
+      "id": "D1459",
+      "name": "통기타 떠돌이🎸",
+      "grade": 0,
+      "minTenths": 100,
+      "maxTenths": 850,
+      "largeTenths": 700,
+      "giantTenths": 813,
+      "special": false
+    },
+    {
+      "id": "D1460",
+      "name": "골목길 스케이터🛹",
+      "grade": 0,
+      "minTenths": 80,
+      "maxTenths": 650,
+      "largeTenths": 536,
+      "giantTenths": 622,
+      "special": false
+    },
+    {
+      "id": "D1461",
+      "name": "첫 무대 발레리나🩰",
+      "grade": 0,
+      "minTenths": 80,
+      "maxTenths": 650,
+      "largeTenths": 536,
+      "giantTenths": 622,
+      "special": false
+    },
+    {
+      "id": "D1462",
+      "name": "장난감 기차 차장🚂",
+      "grade": 0,
+      "minTenths": 150,
+      "maxTenths": 1265,
+      "largeTenths": 1042,
+      "giantTenths": 1210,
+      "special": false
+    },
+    {
+      "id": "D1463",
+      "name": "눈사람 삼 형제⛄",
+      "grade": 0,
+      "minTenths": 80,
+      "maxTenths": 550,
+      "largeTenths": 456,
+      "giantTenths": 527,
+      "special": false
+    },
+    {
+      "id": "D1464",
+      "name": "꼬마 소방대장🚒",
+      "grade": 0,
+      "minTenths": 100,
+      "maxTenths": 700,
+      "largeTenths": 580,
+      "giantTenths": 670,
+      "special": false
+    },
+    {
+      "id": "D1465",
+      "name": "방울 달린 풍선🎈",
+      "grade": 0,
+      "minTenths": 120,
+      "maxTenths": 900,
+      "largeTenths": 744,
+      "giantTenths": 861,
+      "special": false
+    },
+    {
+      "id": "D1466",
+      "name": "창가의 선인장🌵",
+      "grade": 0,
+      "minTenths": 150,
+      "maxTenths": 1100,
+      "largeTenths": 910,
+      "giantTenths": 1053,
+      "special": false
+    },
+    {
+      "id": "D1467",
+      "name": "잠옷 입은 보름달🌕",
+      "grade": 0,
+      "minTenths": 100,
+      "maxTenths": 850,
+      "largeTenths": 700,
+      "giantTenths": 813,
+      "special": false
+    },
+    {
+      "id": "D1468",
+      "name": "종이상자 로봇🤖",
+      "grade": 0,
+      "minTenths": 80,
+      "maxTenths": 650,
+      "largeTenths": 536,
+      "giantTenths": 622,
+      "special": false
+    },
+    {
+      "id": "D1469",
+      "name": "찰칵 필름통🎞️",
+      "grade": 0,
+      "minTenths": 120,
+      "maxTenths": 900,
+      "largeTenths": 744,
+      "giantTenths": 861,
+      "special": false
+    },
+    {
+      "id": "D1470",
+      "name": "크레파스 무지개🌈",
+      "grade": 0,
+      "minTenths": 80,
+      "maxTenths": 682,
+      "largeTenths": 562,
+      "giantTenths": 652,
+      "special": false
+    },
+    {
+      "id": "D1471",
+      "name": "수건 두른 감자🥔",
+      "grade": 0,
+      "minTenths": 150,
+      "maxTenths": 1000,
+      "largeTenths": 830,
+      "giantTenths": 958,
+      "special": false
+    },
+    {
+      "id": "D1472",
+      "name": "반달 베어 문 수박🍉",
+      "grade": 0,
+      "minTenths": 120,
+      "maxTenths": 1150,
+      "largeTenths": 944,
+      "giantTenths": 1099,
+      "special": false
+    },
+    {
+      "id": "D1473",
+      "name": "빗방울 줄넘기💧",
+      "grade": 0,
+      "minTenths": 120,
+      "maxTenths": 900,
+      "largeTenths": 744,
+      "giantTenths": 861,
+      "special": false
+    },
+    {
+      "id": "D1474",
+      "name": "호월광장 시계탑🕰️",
+      "grade": 0,
+      "minTenths": 150,
+      "maxTenths": 1050,
+      "largeTenths": 870,
+      "giantTenths": 1005,
+      "special": false
+    },
+    {
+      "id": "D1475",
+      "name": "반딧불 길잡이🏮",
+      "grade": 1,
+      "minTenths": 120,
+      "maxTenths": 998,
+      "largeTenths": 823,
+      "giantTenths": 955,
+      "special": false
+    },
+    {
+      "id": "D1476",
+      "name": "달을 낚은 수달🦦",
+      "grade": 1,
+      "minTenths": 100,
+      "maxTenths": 788,
+      "largeTenths": 651,
+      "giantTenths": 754,
+      "special": false
+    },
+    {
+      "id": "D1477",
+      "name": "이끼성의 개구리🐸",
+      "grade": 1,
+      "minTenths": 150,
+      "maxTenths": 1375,
+      "largeTenths": 1130,
+      "giantTenths": 1314,
+      "special": false
+    },
+    {
+      "id": "D1478",
+      "name": "도토리 우체국장🐿️",
+      "grade": 1,
+      "minTenths": 150,
+      "maxTenths": 1000,
+      "largeTenths": 830,
+      "giantTenths": 958,
+      "special": false
+    },
+    {
+      "id": "D1479",
+      "name": "바람개비 사슴🦌",
+      "grade": 1,
+      "minTenths": 150,
+      "maxTenths": 1260,
+      "largeTenths": 1038,
+      "giantTenths": 1205,
+      "special": false
+    },
+    {
+      "id": "D1480",
+      "name": "이슬 맺힌 초롱꽃🌷",
+      "grade": 1,
+      "minTenths": 120,
+      "maxTenths": 1045,
+      "largeTenths": 860,
+      "giantTenths": 999,
+      "special": false
+    },
+    {
+      "id": "D1481",
+      "name": "솔방울 숲 약초꾼🦔",
+      "grade": 1,
+      "minTenths": 120,
+      "maxTenths": 850,
+      "largeTenths": 704,
+      "giantTenths": 814,
+      "special": false
+    },
+    {
+      "id": "D1482",
+      "name": "은방울꽃 찻집🫖",
+      "grade": 1,
+      "minTenths": 110,
+      "maxTenths": 780,
+      "largeTenths": 646,
+      "giantTenths": 747,
+      "special": false
+    },
+    {
+      "id": "D1483",
+      "name": "잠꼬대하는 나무🌳",
+      "grade": 1,
+      "minTenths": 100,
+      "maxTenths": 960,
+      "largeTenths": 788,
+      "giantTenths": 917,
+      "special": false
+    },
+    {
+      "id": "D1484",
+      "name": "버섯집 창문지기🍄",
+      "grade": 1,
+      "minTenths": 120,
+      "maxTenths": 998,
+      "largeTenths": 823,
+      "giantTenths": 955,
+      "special": false
+    },
+    {
+      "id": "D1485",
+      "name": "휘파람 부는 구름☁️",
+      "grade": 1,
+      "minTenths": 100,
+      "maxTenths": 840,
+      "largeTenths": 692,
+      "giantTenths": 803,
+      "special": false
+    },
+    {
+      "id": "D1486",
+      "name": "낮달을 탄 고양이🌙",
+      "grade": 1,
+      "minTenths": 120,
+      "maxTenths": 892,
+      "largeTenths": 738,
+      "giantTenths": 854,
+      "special": false
+    },
+    {
+      "id": "D1487",
+      "name": "노을을 깁는 재봉사🪡",
+      "grade": 1,
+      "minTenths": 150,
+      "maxTenths": 1210,
+      "largeTenths": 998,
+      "giantTenths": 1157,
+      "special": false
+    },
+    {
+      "id": "D1488",
+      "name": "해돋이 나팔수🎺",
+      "grade": 1,
+      "minTenths": 100,
+      "maxTenths": 880,
+      "largeTenths": 724,
+      "giantTenths": 841,
+      "special": false
+    },
+    {
+      "id": "D1489",
+      "name": "꼬리별 청소부🧹",
+      "grade": 1,
+      "minTenths": 150,
+      "maxTenths": 1375,
+      "largeTenths": 1130,
+      "giantTenths": 1314,
+      "special": false
+    },
+    {
+      "id": "D1490",
+      "name": "별자리가 된 기린🦒",
+      "grade": 1,
+      "minTenths": 100,
+      "maxTenths": 900,
+      "largeTenths": 740,
+      "giantTenths": 860,
+      "special": false
+    },
+    {
+      "id": "D1491",
+      "name": "빗줄기 연주자🎻",
+      "grade": 1,
+      "minTenths": 180,
+      "maxTenths": 1320,
+      "largeTenths": 1092,
+      "giantTenths": 1263,
+      "special": false
+    },
+    {
+      "id": "D1492",
+      "name": "주머니 속 뭉게산⛰️",
+      "grade": 1,
+      "minTenths": 120,
+      "maxTenths": 1020,
+      "largeTenths": 840,
+      "giantTenths": 975,
+      "special": false
+    },
+    {
+      "id": "D1493",
+      "name": "무지개 밑 우물🌈",
+      "grade": 1,
+      "minTenths": 120,
+      "maxTenths": 850,
+      "largeTenths": 704,
+      "giantTenths": 814,
+      "special": false
+    },
+    {
+      "id": "D1494",
+      "name": "눈송이 우체통📮",
+      "grade": 1,
+      "minTenths": 80,
+      "maxTenths": 812,
+      "largeTenths": 666,
+      "giantTenths": 776,
+      "special": false
+    },
+    {
+      "id": "D1495",
+      "name": "유리병 속 등대🗼",
+      "grade": 1,
+      "minTenths": 150,
+      "maxTenths": 1320,
+      "largeTenths": 1086,
+      "giantTenths": 1262,
+      "special": false
+    },
+    {
+      "id": "D1496",
+      "name": "인어의 빗🪮",
+      "grade": 1,
+      "minTenths": 120,
+      "maxTenths": 935,
+      "largeTenths": 772,
+      "giantTenths": 895,
+      "special": false
+    },
+    {
+      "id": "D1497",
+      "name": "산호 우산 해파리🪼",
+      "grade": 1,
+      "minTenths": 100,
+      "maxTenths": 800,
+      "largeTenths": 660,
+      "giantTenths": 765,
+      "special": false
+    },
+    {
+      "id": "D1498",
+      "name": "흑진주를 품은 조개🐚",
+      "grade": 1,
+      "minTenths": 120,
+      "maxTenths": 935,
+      "largeTenths": 772,
+      "giantTenths": 895,
+      "special": false
+    },
+    {
+      "id": "D1499",
+      "name": "물거품 발레단🩰",
+      "grade": 1,
+      "minTenths": 100,
+      "maxTenths": 788,
+      "largeTenths": 651,
+      "giantTenths": 754,
+      "special": false
+    },
+    {
+      "id": "D1500",
+      "name": "고래섬 등불지기🐋",
+      "grade": 1,
+      "minTenths": 110,
+      "maxTenths": 720,
+      "largeTenths": 598,
+      "giantTenths": 690,
+      "special": false
+    },
+    {
+      "id": "D1501",
+      "name": "해초 숲 숨바꼭질🐠",
+      "grade": 1,
+      "minTenths": 120,
+      "maxTenths": 1020,
+      "largeTenths": 840,
+      "giantTenths": 975,
+      "special": false
+    },
+    {
+      "id": "D1502",
+      "name": "돛단배 끄는 돌고래🐬",
+      "grade": 1,
+      "minTenths": 80,
+      "maxTenths": 780,
+      "largeTenths": 640,
+      "giantTenths": 745,
+      "special": false
+    },
+    {
+      "id": "D1503",
+      "name": "난파선의 꼬마 선장⚓",
+      "grade": 1,
+      "minTenths": 120,
+      "maxTenths": 935,
+      "largeTenths": 772,
+      "giantTenths": 895,
+      "special": false
+    },
+    {
+      "id": "D1504",
+      "name": "조개껍질 음반💿",
+      "grade": 1,
+      "minTenths": 150,
+      "maxTenths": 1150,
+      "largeTenths": 950,
+      "giantTenths": 1100,
+      "special": false
+    },
+    {
+      "id": "D1505",
+      "name": "설탕유리 구두👠",
+      "grade": 1,
+      "minTenths": 150,
+      "maxTenths": 1250,
+      "largeTenths": 1030,
+      "giantTenths": 1195,
+      "special": false
+    },
+    {
+      "id": "D1506",
+      "name": "조각별 케이크🍰",
+      "grade": 1,
+      "minTenths": 80,
+      "maxTenths": 715,
+      "largeTenths": 588,
+      "giantTenths": 684,
+      "special": false
+    },
+    {
+      "id": "D1507",
+      "name": "연잎 우산 찹쌀떡🍡",
+      "grade": 1,
+      "minTenths": 150,
+      "maxTenths": 1150,
+      "largeTenths": 950,
+      "giantTenths": 1100,
+      "special": false
+    },
+    {
+      "id": "D1508",
+      "name": "코코아 온천 곰🐻",
+      "grade": 1,
+      "minTenths": 80,
+      "maxTenths": 715,
+      "largeTenths": 588,
+      "giantTenths": 684,
+      "special": false
+    },
+    {
+      "id": "D1509",
+      "name": "꿀단지 경비대장🐝",
+      "grade": 1,
+      "minTenths": 120,
+      "maxTenths": 1062,
+      "largeTenths": 874,
+      "giantTenths": 1015,
+      "special": false
+    },
+    {
+      "id": "D1510",
+      "name": "소다수 분수대🥤",
+      "grade": 1,
+      "minTenths": 150,
+      "maxTenths": 1200,
+      "largeTenths": 990,
+      "giantTenths": 1148,
+      "special": false
+    },
+    {
+      "id": "D1511",
+      "name": "솜사탕 꼬리 알파카🦙",
+      "grade": 1,
+      "minTenths": 110,
+      "maxTenths": 720,
+      "largeTenths": 598,
+      "giantTenths": 690,
+      "special": false
+    },
+    {
+      "id": "D1512",
+      "name": "소원 한 알 별사탕🍬",
+      "grade": 1,
+      "minTenths": 150,
+      "maxTenths": 1020,
+      "largeTenths": 846,
+      "giantTenths": 977,
+      "special": false
+    },
+    {
+      "id": "D1513",
+      "name": "딸기잼 소용돌이🍓",
+      "grade": 1,
+      "minTenths": 80,
+      "maxTenths": 650,
+      "largeTenths": 536,
+      "giantTenths": 622,
+      "special": false
+    },
+    {
+      "id": "D1514",
+      "name": "말랑발 고양이 젤리🐾",
+      "grade": 1,
+      "minTenths": 120,
+      "maxTenths": 1062,
+      "largeTenths": 874,
+      "giantTenths": 1015,
+      "special": false
+    },
+    {
+      "id": "D1515",
+      "name": "초침을 쫓는 생쥐🐭",
+      "grade": 1,
+      "minTenths": 120,
+      "maxTenths": 1125,
+      "largeTenths": 924,
+      "giantTenths": 1075,
+      "special": false
+    },
+    {
+      "id": "D1516",
+      "name": "태엽 감는 오리🦆",
+      "grade": 1,
+      "minTenths": 80,
+      "maxTenths": 812,
+      "largeTenths": 666,
+      "giantTenths": 776,
+      "special": false
+    },
+    {
+      "id": "D1517",
+      "name": "다락방의 왈츠🎶",
+      "grade": 1,
+      "minTenths": 120,
+      "maxTenths": 950,
+      "largeTenths": 784,
+      "giantTenths": 909,
+      "special": false
+    },
+    {
+      "id": "D1518",
+      "name": "까꿍 뻐꾸기시계🕰️",
+      "grade": 1,
+      "minTenths": 120,
+      "maxTenths": 1045,
+      "largeTenths": 860,
+      "giantTenths": 999,
+      "special": false
+    },
+    {
+      "id": "D1519",
+      "name": "잠든 회전목마🎠",
+      "grade": 1,
+      "minTenths": 120,
+      "maxTenths": 1045,
+      "largeTenths": 860,
+      "giantTenths": 999,
+      "special": false
+    },
+    {
+      "id": "D1520",
+      "name": "성냥갑 기차역🚂",
+      "grade": 1,
+      "minTenths": 120,
+      "maxTenths": 850,
+      "largeTenths": 704,
+      "giantTenths": 814,
+      "special": false
+    },
+    {
+      "id": "D1521",
+      "name": "황동 수염 로봇🤖",
+      "grade": 1,
+      "minTenths": 150,
+      "maxTenths": 1100,
+      "largeTenths": 910,
+      "giantTenths": 1053,
+      "special": false
+    },
+    {
+      "id": "D1522",
+      "name": "오르골 속 백조🦢",
+      "grade": 1,
+      "minTenths": 150,
+      "maxTenths": 1320,
+      "largeTenths": 1086,
+      "giantTenths": 1262,
+      "special": false
+    },
+    {
+      "id": "D1523",
+      "name": "안경 쓴 나침반🧭",
+      "grade": 1,
+      "minTenths": 120,
+      "maxTenths": 1020,
+      "largeTenths": 840,
+      "giantTenths": 975,
+      "special": false
+    },
+    {
+      "id": "D1524",
+      "name": "포도알 열기구🎈",
+      "grade": 1,
+      "minTenths": 150,
+      "maxTenths": 1320,
+      "largeTenths": 1086,
+      "giantTenths": 1262,
+      "special": false
+    },
+    {
+      "id": "D1525",
+      "name": "나비 가면 무도회🎭",
+      "grade": 1,
+      "minTenths": 100,
+      "maxTenths": 960,
+      "largeTenths": 788,
+      "giantTenths": 917,
+      "special": false
+    },
+    {
+      "id": "D1526",
+      "name": "곡예사 줄무늬냥🐈",
+      "grade": 1,
+      "minTenths": 100,
+      "maxTenths": 960,
+      "largeTenths": 788,
+      "giantTenths": 917,
+      "special": false
+    },
+    {
+      "id": "D1527",
+      "name": "지붕 위 피리꾼🪈",
+      "grade": 1,
+      "minTenths": 100,
+      "maxTenths": 840,
+      "largeTenths": 692,
+      "giantTenths": 803,
+      "special": false
+    },
+    {
+      "id": "D1528",
+      "name": "책갈피 마술사🃏",
+      "grade": 1,
+      "minTenths": 180,
+      "maxTenths": 1320,
+      "largeTenths": 1092,
+      "giantTenths": 1263,
+      "special": false
+    },
+    {
+      "id": "D1529",
+      "name": "사과 돌리는 광대🤹",
+      "grade": 1,
+      "minTenths": 80,
+      "maxTenths": 780,
+      "largeTenths": 640,
+      "giantTenths": 745,
+      "special": false
+    },
+    {
+      "id": "D1530",
+      "name": "커튼 뒤 유령 배우👻",
+      "grade": 1,
+      "minTenths": 100,
+      "maxTenths": 862,
+      "largeTenths": 710,
+      "giantTenths": 824,
+      "special": false
+    },
+    {
+      "id": "D1531",
+      "name": "비눗방울 요정🫧",
+      "grade": 1,
+      "minTenths": 120,
+      "maxTenths": 978,
+      "largeTenths": 807,
+      "giantTenths": 936,
+      "special": false
+    },
+    {
+      "id": "D1532",
+      "name": "토끼 손그림자✌️",
+      "grade": 1,
+      "minTenths": 150,
+      "maxTenths": 1200,
+      "largeTenths": 990,
+      "giantTenths": 1148,
+      "special": false
+    },
+    {
+      "id": "D1533",
+      "name": "꽃가루 폭죽🎆",
+      "grade": 1,
+      "minTenths": 100,
+      "maxTenths": 825,
+      "largeTenths": 680,
+      "giantTenths": 789,
+      "special": false
+    },
+    {
+      "id": "D1534",
+      "name": "여우의 첫 독주회🎹",
+      "grade": 1,
+      "minTenths": 80,
+      "maxTenths": 780,
+      "largeTenths": 640,
+      "giantTenths": 745,
+      "special": false
+    },
+    {
+      "id": "D1535",
+      "name": "점괘 읽는 부엉이🦉",
+      "grade": 1,
+      "minTenths": 150,
+      "maxTenths": 1000,
+      "largeTenths": 830,
+      "giantTenths": 958,
+      "special": false
+    },
+    {
+      "id": "D1536",
+      "name": "향기 빚는 연금술사⚗️",
+      "grade": 1,
+      "minTenths": 150,
+      "maxTenths": 1020,
+      "largeTenths": 846,
+      "giantTenths": 977,
+      "special": false
+    },
+    {
+      "id": "D1537",
+      "name": "주문 외우는 앵무새🦜",
+      "grade": 1,
+      "minTenths": 120,
+      "maxTenths": 1140,
+      "largeTenths": 936,
+      "giantTenths": 1089,
+      "special": false
+    },
+    {
+      "id": "D1538",
+      "name": "기침하는 수정구🔮",
+      "grade": 1,
+      "minTenths": 120,
+      "maxTenths": 892,
+      "largeTenths": 738,
+      "giantTenths": 854,
+      "special": false
+    },
+    {
+      "id": "D1539",
+      "name": "두근두근 비밀일기📔",
+      "grade": 1,
+      "minTenths": 120,
+      "maxTenths": 1045,
+      "largeTenths": 860,
+      "giantTenths": 999,
+      "special": false
+    },
+    {
+      "id": "D1540",
+      "name": "행운을 파는 너구리🦝",
+      "grade": 1,
+      "minTenths": 100,
+      "maxTenths": 840,
+      "largeTenths": 692,
+      "giantTenths": 803,
+      "special": false
+    },
+    {
+      "id": "D1541",
+      "name": "들썩이는 보물상자🧰",
+      "grade": 1,
+      "minTenths": 80,
+      "maxTenths": 812,
+      "largeTenths": 666,
+      "giantTenths": 776,
+      "special": false
+    },
+    {
+      "id": "D1542",
+      "name": "꿈을 담은 물약병🧪",
+      "grade": 1,
+      "minTenths": 120,
+      "maxTenths": 1045,
+      "largeTenths": 860,
+      "giantTenths": 999,
+      "special": false
+    },
+    {
+      "id": "D1543",
+      "name": "도깨비불 성냥🔥",
+      "grade": 1,
+      "minTenths": 100,
+      "maxTenths": 862,
+      "largeTenths": 710,
+      "giantTenths": 824,
+      "special": false
+    },
+    {
+      "id": "D1544",
+      "name": "하품하는 마법 모자🎩",
+      "grade": 1,
+      "minTenths": 100,
+      "maxTenths": 900,
+      "largeTenths": 740,
+      "giantTenths": 860,
+      "special": false
+    },
+    {
+      "id": "D1545",
+      "name": "대숲의 달맞이 판다🐼",
+      "grade": 1,
+      "minTenths": 150,
+      "maxTenths": 1000,
+      "largeTenths": 830,
+      "giantTenths": 958,
+      "special": false
+    },
+    {
+      "id": "D1546",
+      "name": "연못 건너는 연등🏮",
+      "grade": 1,
+      "minTenths": 100,
+      "maxTenths": 900,
+      "largeTenths": 740,
+      "giantTenths": 860,
+      "special": false
+    },
+    {
+      "id": "D1547",
+      "name": "구미호의 꽃신🥿",
+      "grade": 1,
+      "minTenths": 150,
+      "maxTenths": 1210,
+      "largeTenths": 998,
+      "giantTenths": 1157,
+      "special": false
+    },
+    {
+      "id": "D1548",
+      "name": "옹기 속 팥도깨비🏺",
+      "grade": 1,
+      "minTenths": 120,
+      "maxTenths": 1020,
+      "largeTenths": 840,
+      "giantTenths": 975,
+      "special": false
+    },
+    {
+      "id": "D1549",
+      "name": "떡방아 찧는 달토끼🐇",
+      "grade": 1,
+      "minTenths": 150,
+      "maxTenths": 1155,
+      "largeTenths": 954,
+      "giantTenths": 1105,
+      "special": false
+    },
+    {
+      "id": "D1550",
+      "name": "곶감 든 호랑이🐯",
+      "grade": 1,
+      "minTenths": 120,
+      "maxTenths": 1140,
+      "largeTenths": 936,
+      "giantTenths": 1089,
+      "special": false
+    },
+    {
+      "id": "D1551",
+      "name": "종이학 탄 선비📜",
+      "grade": 1,
+      "minTenths": 150,
+      "maxTenths": 1260,
+      "largeTenths": 1038,
+      "giantTenths": 1205,
+      "special": false
+    },
+    {
+      "id": "D1552",
+      "name": "한옥 처마 풍경🎐",
+      "grade": 1,
+      "minTenths": 100,
+      "maxTenths": 880,
+      "largeTenths": 724,
+      "giantTenths": 841,
+      "special": false
+    },
+    {
+      "id": "D1553",
+      "name": "웃음 참는 장승👹",
+      "grade": 1,
+      "minTenths": 150,
+      "maxTenths": 1000,
+      "largeTenths": 830,
+      "giantTenths": 958,
+      "special": false
+    },
+    {
+      "id": "D1554",
+      "name": "달빛 젖은 나룻배🛶",
+      "grade": 1,
+      "minTenths": 100,
+      "maxTenths": 850,
+      "largeTenths": 700,
+      "giantTenths": 813,
+      "special": false
+    },
+    {
+      "id": "D1555",
+      "name": "보석 감정사 두더지💎",
+      "grade": 1,
+      "minTenths": 150,
+      "maxTenths": 1020,
+      "largeTenths": 846,
+      "giantTenths": 977,
+      "special": false
+    },
+    {
+      "id": "D1556",
+      "name": "자수정 등딱지 거북🐢",
+      "grade": 1,
+      "minTenths": 80,
+      "maxTenths": 715,
+      "largeTenths": 588,
+      "giantTenths": 684,
+      "special": false
+    },
+    {
+      "id": "D1557",
+      "name": "소금 동굴 여우🦊",
+      "grade": 1,
+      "minTenths": 150,
+      "maxTenths": 1020,
+      "largeTenths": 846,
+      "giantTenths": 977,
+      "special": false
+    },
+    {
+      "id": "D1558",
+      "name": "수정꽃 선인장🌵",
+      "grade": 1,
+      "minTenths": 120,
+      "maxTenths": 850,
+      "largeTenths": 704,
+      "giantTenths": 814,
+      "special": false
+    },
+    {
+      "id": "D1559",
+      "name": "길 잃은 모래시계⏳",
+      "grade": 1,
+      "minTenths": 150,
+      "maxTenths": 1260,
+      "largeTenths": 1038,
+      "giantTenths": 1205,
+      "special": false
+    },
+    {
+      "id": "D1560",
+      "name": "신기루 낙타 상인🐪",
+      "grade": 1,
+      "minTenths": 120,
+      "maxTenths": 950,
+      "largeTenths": 784,
+      "giantTenths": 909,
+      "special": false
+    },
+    {
+      "id": "D1561",
+      "name": "오아시스 찻집🌴",
+      "grade": 1,
+      "minTenths": 150,
+      "maxTenths": 1210,
+      "largeTenths": 998,
+      "giantTenths": 1157,
+      "special": false
+    },
+    {
+      "id": "D1562",
+      "name": "금모래 품은 참새🐦",
+      "grade": 1,
+      "minTenths": 150,
+      "maxTenths": 1080,
+      "largeTenths": 894,
+      "giantTenths": 1034,
+      "special": false
+    },
+    {
+      "id": "D1563",
+      "name": "종유석 피아노🎼",
+      "grade": 1,
+      "minTenths": 120,
+      "maxTenths": 998,
+      "largeTenths": 823,
+      "giantTenths": 955,
+      "special": false
+    },
+    {
+      "id": "D1564",
+      "name": "보석 캐는 딱정벌레🪲",
+      "grade": 1,
+      "minTenths": 80,
+      "maxTenths": 748,
+      "largeTenths": 615,
+      "giantTenths": 715,
+      "special": false
+    },
+    {
+      "id": "D1565",
+      "name": "서리 망토 늑대🐺",
+      "grade": 1,
+      "minTenths": 180,
+      "maxTenths": 1320,
+      "largeTenths": 1092,
+      "giantTenths": 1263,
+      "special": false
+    },
+    {
+      "id": "D1566",
+      "name": "눈꽃 우체부 물범🦭",
+      "grade": 1,
+      "minTenths": 120,
+      "maxTenths": 892,
+      "largeTenths": 738,
+      "giantTenths": 854,
+      "special": false
+    },
+    {
+      "id": "D1567",
+      "name": "썰매 수리공 펭귄🐧",
+      "grade": 1,
+      "minTenths": 150,
+      "maxTenths": 1260,
+      "largeTenths": 1038,
+      "giantTenths": 1205,
+      "special": false
+    },
+    {
+      "id": "D1568",
+      "name": "귀마개 쓴 북극곰🐻‍❄️",
+      "grade": 1,
+      "minTenths": 110,
+      "maxTenths": 780,
+      "largeTenths": 646,
+      "giantTenths": 747,
+      "special": false
+    },
+    {
+      "id": "D1569",
+      "name": "빙하 위 유리 온실🪴",
+      "grade": 1,
+      "minTenths": 100,
+      "maxTenths": 850,
+      "largeTenths": 700,
+      "giantTenths": 813,
+      "special": false
+    },
+    {
+      "id": "D1570",
+      "name": "오로라 뜨개실🧶",
+      "grade": 1,
+      "minTenths": 150,
+      "maxTenths": 1440,
+      "largeTenths": 1182,
+      "giantTenths": 1376,
+      "special": false
+    },
+    {
+      "id": "D1571",
+      "name": "눈사람의 벽난로🪵",
+      "grade": 1,
+      "minTenths": 150,
+      "maxTenths": 1265,
+      "largeTenths": 1042,
+      "giantTenths": 1210,
+      "special": false
+    },
+    {
+      "id": "D1572",
+      "name": "호수 위 얼음 무희⛸️",
+      "grade": 1,
+      "minTenths": 150,
+      "maxTenths": 1080,
+      "largeTenths": 894,
+      "giantTenths": 1034,
+      "special": false
+    },
+    {
+      "id": "D1573",
+      "name": "동백꽃 머리핀🌺",
+      "grade": 1,
+      "minTenths": 80,
+      "maxTenths": 748,
+      "largeTenths": 615,
+      "giantTenths": 715,
+      "special": false
+    },
+    {
+      "id": "D1574",
+      "name": "굴뚝 속 불씨 요정🧚",
+      "grade": 1,
+      "minTenths": 120,
+      "maxTenths": 1020,
+      "largeTenths": 840,
+      "giantTenths": 975,
+      "special": false
+    },
+    {
+      "id": "D1575",
+      "name": "비밀 정원 열쇠🗝️",
+      "grade": 1,
+      "minTenths": 120,
+      "maxTenths": 1020,
+      "largeTenths": 840,
+      "giantTenths": 975,
+      "special": false
+    },
+    {
+      "id": "D1576",
+      "name": "장미 덩굴 그네🌹",
+      "grade": 1,
+      "minTenths": 100,
+      "maxTenths": 920,
+      "largeTenths": 756,
+      "giantTenths": 879,
+      "special": false
+    },
+    {
+      "id": "D1577",
+      "name": "금잔화 왕자🤴",
+      "grade": 1,
+      "minTenths": 100,
+      "maxTenths": 880,
+      "largeTenths": 724,
+      "giantTenths": 841,
+      "special": false
+    },
+    {
+      "id": "D1578",
+      "name": "라일락 향수 가게🪻",
+      "grade": 1,
+      "minTenths": 180,
+      "maxTenths": 1200,
+      "largeTenths": 996,
+      "giantTenths": 1149,
+      "special": false
+    },
+    {
+      "id": "D1579",
+      "name": "모자 속 아기 공작🦚",
+      "grade": 1,
+      "minTenths": 100,
+      "maxTenths": 750,
+      "largeTenths": 620,
+      "giantTenths": 718,
+      "special": false
+    },
+    {
+      "id": "D1580",
+      "name": "튤립성 우산 기사🛡️",
+      "grade": 1,
+      "minTenths": 120,
+      "maxTenths": 892,
+      "largeTenths": 738,
+      "giantTenths": 854,
+      "special": false
+    },
+    {
+      "id": "D1581",
+      "name": "안개 속 담쟁이 탑🏰",
+      "grade": 1,
+      "minTenths": 150,
+      "maxTenths": 1320,
+      "largeTenths": 1086,
+      "giantTenths": 1262,
+      "special": false
+    },
+    {
+      "id": "D1582",
+      "name": "클로버 카드 병정♣️",
+      "grade": 1,
+      "minTenths": 80,
+      "maxTenths": 715,
+      "largeTenths": 588,
+      "giantTenths": 684,
+      "special": false
+    },
+    {
+      "id": "D1583",
+      "name": "분수대 돌사자🦁",
+      "grade": 1,
+      "minTenths": 100,
+      "maxTenths": 880,
+      "largeTenths": 724,
+      "giantTenths": 841,
+      "special": false
+    },
+    {
+      "id": "D1584",
+      "name": "왕관 쓴 완두콩🫛",
+      "grade": 1,
+      "minTenths": 150,
+      "maxTenths": 1200,
+      "largeTenths": 990,
+      "giantTenths": 1148,
+      "special": false
+    },
+    {
+      "id": "D1585",
+      "name": "곰돌이 꿈 수선소🧸",
+      "grade": 1,
+      "minTenths": 150,
+      "maxTenths": 1080,
+      "largeTenths": 894,
+      "giantTenths": 1034,
+      "special": false
+    },
+    {
+      "id": "D1586",
+      "name": "양 떼 세는 이불🛏️",
+      "grade": 1,
+      "minTenths": 150,
+      "maxTenths": 1050,
+      "largeTenths": 870,
+      "giantTenths": 1005,
+      "special": false
+    },
+    {
+      "id": "D1587",
+      "name": "눈 감은 초승달 배🌛",
+      "grade": 1,
+      "minTenths": 150,
+      "maxTenths": 1000,
+      "largeTenths": 830,
+      "giantTenths": 958,
+      "special": false
+    },
+    {
+      "id": "D1588",
+      "name": "별빛 끈 운동화👟",
+      "grade": 1,
+      "minTenths": 130,
+      "maxTenths": 840,
+      "largeTenths": 698,
+      "giantTenths": 805,
+      "special": false
+    },
+    {
+      "id": "D1589",
+      "name": "아기별 자장가🎵",
+      "grade": 1,
+      "minTenths": 120,
+      "maxTenths": 935,
+      "largeTenths": 772,
+      "giantTenths": 895,
+      "special": false
+    },
+    {
+      "id": "D1590",
+      "name": "졸음 싣는 심야버스🚌",
+      "grade": 1,
+      "minTenths": 120,
+      "maxTenths": 1020,
+      "largeTenths": 840,
+      "giantTenths": 975,
+      "special": false
+    },
+    {
+      "id": "D1591",
+      "name": "베개 산 탐험대🏕️",
+      "grade": 1,
+      "minTenths": 80,
+      "maxTenths": 780,
+      "largeTenths": 640,
+      "giantTenths": 745,
+      "special": false
+    },
+    {
+      "id": "D1592",
+      "name": "꿈길 지킴이 바둑이🐕",
+      "grade": 1,
+      "minTenths": 80,
+      "maxTenths": 780,
+      "largeTenths": 640,
+      "giantTenths": 745,
+      "special": false
+    },
+    {
+      "id": "D1593",
+      "name": "잠옷 차림 별똥별🌠",
+      "grade": 1,
+      "minTenths": 100,
+      "maxTenths": 788,
+      "largeTenths": 651,
+      "giantTenths": 754,
+      "special": false
+    },
+    {
+      "id": "D1594",
+      "name": "아침을 깨우는 은종🔔",
+      "grade": 1,
+      "minTenths": 80,
+      "maxTenths": 650,
+      "largeTenths": 536,
+      "giantTenths": 622,
+      "special": false
+    },
+    {
+      "id": "D1595",
+      "name": "호월광장 소원 동전🪙",
+      "grade": 1,
+      "minTenths": 150,
+      "maxTenths": 1200,
+      "largeTenths": 990,
+      "giantTenths": 1148,
+      "special": false
+    },
+    {
+      "id": "D1596",
+      "name": "우편배달 비행선🛩️",
+      "grade": 1,
+      "minTenths": 150,
+      "maxTenths": 1210,
+      "largeTenths": 998,
+      "giantTenths": 1157,
+      "special": false
+    },
+    {
+      "id": "D1597",
+      "name": "뚜벅뚜벅 오두막🏡",
+      "grade": 1,
+      "minTenths": 150,
+      "maxTenths": 1100,
+      "largeTenths": 910,
+      "giantTenths": 1053,
+      "special": false
+    },
+    {
+      "id": "D1598",
+      "name": "축제의 용 탈춤🐲",
+      "grade": 1,
+      "minTenths": 100,
+      "maxTenths": 840,
+      "largeTenths": 692,
+      "giantTenths": 803,
+      "special": false
+    },
+    {
+      "id": "D1599",
+      "name": "지도에 없는 기찻길🛤️",
+      "grade": 1,
+      "minTenths": 120,
+      "maxTenths": 1062,
+      "largeTenths": 874,
+      "giantTenths": 1015,
+      "special": false
+    },
+    {
+      "id": "D1600",
+      "name": "혼자 걷는 장화🥾",
+      "grade": 1,
+      "minTenths": 150,
+      "maxTenths": 1150,
+      "largeTenths": 950,
+      "giantTenths": 1100,
+      "special": false
+    },
+    {
+      "id": "D1601",
+      "name": "가로등지기 반달곰🐻",
+      "grade": 1,
+      "minTenths": 120,
+      "maxTenths": 935,
+      "largeTenths": 772,
+      "giantTenths": 895,
+      "special": false
+    },
+    {
+      "id": "D1602",
+      "name": "번개 배달 스쿠터🛵",
+      "grade": 1,
+      "minTenths": 80,
+      "maxTenths": 715,
+      "largeTenths": 588,
+      "giantTenths": 684,
+      "special": false
+    },
+    {
+      "id": "D1603",
+      "name": "종탑 위 시계공🛠️",
+      "grade": 1,
+      "minTenths": 100,
+      "maxTenths": 840,
+      "largeTenths": 692,
+      "giantTenths": 803,
+      "special": false
+    },
+    {
+      "id": "D1604",
+      "name": "호월성의 작은 깃발🚩",
+      "grade": 1,
+      "minTenths": 120,
+      "maxTenths": 1080,
+      "largeTenths": 888,
+      "giantTenths": 1032,
+      "special": false
+    },
+    {
+      "id": "D1605",
+      "name": "잠꼬대 바다표범🦭",
+      "grade": 2,
+      "minTenths": 170,
+      "maxTenths": 1100,
+      "largeTenths": 914,
+      "giantTenths": 1054,
+      "special": false
+    },
+    {
+      "id": "D1606",
+      "name": "특급 배달 날다람쥐🐿️",
+      "grade": 2,
+      "minTenths": 170,
+      "maxTenths": 1155,
+      "largeTenths": 958,
+      "giantTenths": 1106,
+      "special": false
+    },
+    {
+      "id": "D1607",
+      "name": "매듭 장인 수달🦦",
+      "grade": 2,
+      "minTenths": 130,
+      "maxTenths": 788,
+      "largeTenths": 657,
+      "giantTenths": 756,
+      "special": false
+    },
+    {
+      "id": "D1608",
+      "name": "눈꽃 신사 펭귄🐧",
+      "grade": 2,
+      "minTenths": 150,
+      "maxTenths": 900,
+      "largeTenths": 750,
+      "giantTenths": 863,
+      "special": false
+    },
+    {
+      "id": "D1609",
+      "name": "솜눈 밟는 여우🦊",
+      "grade": 2,
+      "minTenths": 200,
+      "maxTenths": 1495,
+      "largeTenths": 1236,
+      "giantTenths": 1431,
+      "special": false
+    },
+    {
+      "id": "D1610",
+      "name": "방울뿔 산양🐐",
+      "grade": 2,
+      "minTenths": 170,
+      "maxTenths": 950,
+      "largeTenths": 794,
+      "giantTenths": 911,
+      "special": false
+    },
+    {
+      "id": "D1611",
+      "name": "밤송이 고슴도치🦔",
+      "grade": 2,
+      "minTenths": 180,
+      "maxTenths": 1260,
+      "largeTenths": 1044,
+      "giantTenths": 1206,
+      "special": false
+    },
+    {
+      "id": "D1612",
+      "name": "등불 든 올빼미🦉",
+      "grade": 2,
+      "minTenths": 170,
+      "maxTenths": 1150,
+      "largeTenths": 954,
+      "giantTenths": 1101,
+      "special": false
+    },
+    {
+      "id": "D1613",
+      "name": "딸기코 너구리🦝",
+      "grade": 2,
+      "minTenths": 170,
+      "maxTenths": 1312,
+      "largeTenths": 1084,
+      "giantTenths": 1255,
+      "special": false
+    },
+    {
+      "id": "D1614",
+      "name": "찻잔 속 생쥐🐭",
+      "grade": 2,
+      "minTenths": 210,
+      "maxTenths": 1400,
+      "largeTenths": 1162,
+      "giantTenths": 1341,
+      "special": false
+    },
+    {
+      "id": "D1615",
+      "name": "연잎 사공 개구리🐸",
+      "grade": 2,
+      "minTenths": 200,
+      "maxTenths": 1495,
+      "largeTenths": 1236,
+      "giantTenths": 1431,
+      "special": false
+    },
+    {
+      "id": "D1616",
+      "name": "구름 타는 알파카🦙",
+      "grade": 2,
+      "minTenths": 200,
+      "maxTenths": 1155,
+      "largeTenths": 964,
+      "giantTenths": 1108,
+      "special": false
+    },
+    {
+      "id": "D1617",
+      "name": "잉크 묻은 고양이🐈",
+      "grade": 2,
+      "minTenths": 170,
+      "maxTenths": 950,
+      "largeTenths": 794,
+      "giantTenths": 911,
+      "special": false
+    },
+    {
+      "id": "D1618",
+      "name": "재채기 코끼리🐘",
+      "grade": 2,
+      "minTenths": 150,
+      "maxTenths": 978,
+      "largeTenths": 813,
+      "giantTenths": 937,
+      "special": false
+    },
+    {
+      "id": "D1619",
+      "name": "사막 길잡이 낙타🐪",
+      "grade": 2,
+      "minTenths": 210,
+      "maxTenths": 1540,
+      "largeTenths": 1274,
+      "giantTenths": 1474,
+      "special": false
+    },
+    {
+      "id": "D1620",
+      "name": "모래성 대장 게🦀",
+      "grade": 2,
+      "minTenths": 150,
+      "maxTenths": 935,
+      "largeTenths": 778,
+      "giantTenths": 896,
+      "special": false
+    },
+    {
+      "id": "D1621",
+      "name": "산호뿔 사슴🦌",
+      "grade": 2,
+      "minTenths": 200,
+      "maxTenths": 1430,
+      "largeTenths": 1184,
+      "giantTenths": 1369,
+      "special": false
+    },
+    {
+      "id": "D1622",
+      "name": "빗방울 세는 오리🦆",
+      "grade": 2,
+      "minTenths": 200,
+      "maxTenths": 1400,
+      "largeTenths": 1160,
+      "giantTenths": 1340,
+      "special": false
+    },
+    {
+      "id": "D1623",
+      "name": "해바라기 갈기 사자🦁",
+      "grade": 2,
+      "minTenths": 170,
+      "maxTenths": 1140,
+      "largeTenths": 946,
+      "giantTenths": 1092,
+      "special": false
+    },
+    {
+      "id": "D1624",
+      "name": "숲의 재봉사 오소리🦡",
+      "grade": 2,
+      "minTenths": 180,
+      "maxTenths": 1260,
+      "largeTenths": 1044,
+      "giantTenths": 1206,
+      "special": false
+    },
+    {
+      "id": "D1625",
+      "name": "색종이 앵무새🦜",
+      "grade": 2,
+      "minTenths": 130,
+      "maxTenths": 788,
+      "largeTenths": 657,
+      "giantTenths": 756,
+      "special": false
+    },
+    {
+      "id": "D1626",
+      "name": "콩알만 한 공룡🦕",
+      "grade": 2,
+      "minTenths": 170,
+      "maxTenths": 950,
+      "largeTenths": 794,
+      "giantTenths": 911,
+      "special": false
+    },
+    {
+      "id": "D1627",
+      "name": "도깨비풀 붙은 양🐑",
+      "grade": 2,
+      "minTenths": 200,
+      "maxTenths": 1495,
+      "largeTenths": 1236,
+      "giantTenths": 1431,
+      "special": false
+    },
+    {
+      "id": "D1628",
+      "name": "북 치는 딱따구리🥁",
+      "grade": 2,
+      "minTenths": 150,
+      "maxTenths": 978,
+      "largeTenths": 813,
+      "giantTenths": 937,
+      "special": false
+    },
+    {
+      "id": "D1629",
+      "name": "숨바꼭질 호랑이🐯",
+      "grade": 2,
+      "minTenths": 170,
+      "maxTenths": 1050,
+      "largeTenths": 874,
+      "giantTenths": 1006,
+      "special": false
+    },
+    {
+      "id": "D1630",
+      "name": "햇볕에 조는 악어🐊",
+      "grade": 2,
+      "minTenths": 160,
+      "maxTenths": 980,
+      "largeTenths": 816,
+      "giantTenths": 939,
+      "special": false
+    },
+    {
+      "id": "D1631",
+      "name": "동전 줍는 까마귀🪙",
+      "grade": 2,
+      "minTenths": 200,
+      "maxTenths": 1155,
+      "largeTenths": 964,
+      "giantTenths": 1108,
+      "special": false
+    },
+    {
+      "id": "D1632",
+      "name": "꽃가루 묻은 벌새🌺",
+      "grade": 2,
+      "minTenths": 200,
+      "maxTenths": 1265,
+      "largeTenths": 1052,
+      "giantTenths": 1212,
+      "special": false
+    },
+    {
+      "id": "D1633",
+      "name": "도토리 상인 멧돼지🐗",
+      "grade": 2,
+      "minTenths": 170,
+      "maxTenths": 1150,
+      "largeTenths": 954,
+      "giantTenths": 1101,
+      "special": false
+    },
+    {
+      "id": "D1634",
+      "name": "구두닦이 문어🐙",
+      "grade": 2,
+      "minTenths": 170,
+      "maxTenths": 1250,
+      "largeTenths": 1034,
+      "giantTenths": 1196,
+      "special": false
+    },
+    {
+      "id": "D1635",
+      "name": "우유 거품 친칠라🥛",
+      "grade": 2,
+      "minTenths": 150,
+      "maxTenths": 935,
+      "largeTenths": 778,
+      "giantTenths": 896,
+      "special": false
+    },
+    {
+      "id": "D1636",
+      "name": "장화 신은 두더지🥾",
+      "grade": 2,
+      "minTenths": 120,
+      "maxTenths": 1000,
+      "largeTenths": 824,
+      "giantTenths": 956,
+      "special": false
+    },
+    {
+      "id": "D1637",
+      "name": "등대지기 갈매기⚓",
+      "grade": 2,
+      "minTenths": 170,
+      "maxTenths": 1140,
+      "largeTenths": 946,
+      "giantTenths": 1092,
+      "special": false
+    },
+    {
+      "id": "D1638",
+      "name": "모닥불 지키는 들개🐕",
+      "grade": 2,
+      "minTenths": 170,
+      "maxTenths": 1102,
+      "largeTenths": 916,
+      "giantTenths": 1056,
+      "special": false
+    },
+    {
+      "id": "D1639",
+      "name": "꼬리 화가 원숭이🐒",
+      "grade": 2,
+      "minTenths": 150,
+      "maxTenths": 1020,
+      "largeTenths": 846,
+      "giantTenths": 977,
+      "special": false
+    },
+    {
+      "id": "D1640",
+      "name": "풀피리 부는 판다🐼",
+      "grade": 2,
+      "minTenths": 170,
+      "maxTenths": 1250,
+      "largeTenths": 1034,
+      "giantTenths": 1196,
+      "special": false
+    },
+    {
+      "id": "D1641",
+      "name": "털실 굴리는 햄스터🐹",
+      "grade": 2,
+      "minTenths": 180,
+      "maxTenths": 1260,
+      "largeTenths": 1044,
+      "giantTenths": 1206,
+      "special": false
+    },
+    {
+      "id": "D1642",
+      "name": "바위꽃 도마뱀🦎",
+      "grade": 2,
+      "minTenths": 160,
+      "maxTenths": 980,
+      "largeTenths": 816,
+      "giantTenths": 939,
+      "special": false
+    },
+    {
+      "id": "D1643",
+      "name": "자장가 코알라🐨",
+      "grade": 2,
+      "minTenths": 150,
+      "maxTenths": 1062,
+      "largeTenths": 880,
+      "giantTenths": 1017,
+      "special": false
+    },
+    {
+      "id": "D1644",
+      "name": "유리구슬 도둑 까치🔮",
+      "grade": 2,
+      "minTenths": 180,
+      "maxTenths": 1300,
+      "largeTenths": 1076,
+      "giantTenths": 1244,
+      "special": false
+    },
+    {
+      "id": "D1645",
+      "name": "꼬마 이무기🐉",
+      "grade": 2,
+      "minTenths": 130,
+      "maxTenths": 900,
+      "largeTenths": 746,
+      "giantTenths": 862,
+      "special": false
+    },
+    {
+      "id": "D1646",
+      "name": "주머니 속 유니콘🦄",
+      "grade": 2,
+      "minTenths": 160,
+      "maxTenths": 980,
+      "largeTenths": 816,
+      "giantTenths": 939,
+      "special": false
+    },
+    {
+      "id": "D1647",
+      "name": "별꼬리 담비💫",
+      "grade": 2,
+      "minTenths": 150,
+      "maxTenths": 1200,
+      "largeTenths": 990,
+      "giantTenths": 1148,
+      "special": false
+    },
+    {
+      "id": "D1648",
+      "name": "꿀잠 먹는 맥💤",
+      "grade": 2,
+      "minTenths": 170,
+      "maxTenths": 1050,
+      "largeTenths": 874,
+      "giantTenths": 1006,
+      "special": false
+    },
+    {
+      "id": "D1649",
+      "name": "산호성 인어🧜",
+      "grade": 2,
+      "minTenths": 180,
+      "maxTenths": 1260,
+      "largeTenths": 1044,
+      "giantTenths": 1206,
+      "special": false
+    },
+    {
+      "id": "D1650",
+      "name": "불씨 도롱뇽🔥",
+      "grade": 2,
+      "minTenths": 150,
+      "maxTenths": 990,
+      "largeTenths": 822,
+      "giantTenths": 948,
+      "special": false
+    },
+    {
+      "id": "D1651",
+      "name": "연못 속 달토끼🐇",
+      "grade": 2,
+      "minTenths": 170,
+      "maxTenths": 998,
+      "largeTenths": 833,
+      "giantTenths": 957,
+      "special": false
+    },
+    {
+      "id": "D1652",
+      "name": "물구름 고래🐳",
+      "grade": 2,
+      "minTenths": 170,
+      "maxTenths": 1188,
+      "largeTenths": 985,
+      "giantTenths": 1138,
+      "special": false
+    },
+    {
+      "id": "D1653",
+      "name": "비단 날개 해마🫧",
+      "grade": 2,
+      "minTenths": 200,
+      "maxTenths": 1495,
+      "largeTenths": 1236,
+      "giantTenths": 1431,
+      "special": false
+    },
+    {
+      "id": "D1654",
+      "name": "옥빛 뿔여우🦊",
+      "grade": 2,
+      "minTenths": 200,
+      "maxTenths": 1265,
+      "largeTenths": 1052,
+      "giantTenths": 1212,
+      "special": false
+    },
+    {
+      "id": "D1655",
+      "name": "찹쌀떡 슬라임🍡",
+      "grade": 2,
+      "minTenths": 200,
+      "maxTenths": 1265,
+      "largeTenths": 1052,
+      "giantTenths": 1212,
+      "special": false
+    },
+    {
+      "id": "D1656",
+      "name": "찻잎 날개 요정🫖",
+      "grade": 2,
+      "minTenths": 180,
+      "maxTenths": 1190,
+      "largeTenths": 988,
+      "giantTenths": 1140,
+      "special": false
+    },
+    {
+      "id": "D1657",
+      "name": "눈길 안내꾼 설인☃️",
+      "grade": 2,
+      "minTenths": 170,
+      "maxTenths": 950,
+      "largeTenths": 794,
+      "giantTenths": 911,
+      "special": false
+    },
+    {
+      "id": "D1658",
+      "name": "바다 유리 거북🐢",
+      "grade": 2,
+      "minTenths": 150,
+      "maxTenths": 1035,
+      "largeTenths": 858,
+      "giantTenths": 991,
+      "special": false
+    },
+    {
+      "id": "D1659",
+      "name": "파란 불꽃 도깨비👹",
+      "grade": 2,
+      "minTenths": 170,
+      "maxTenths": 950,
+      "largeTenths": 794,
+      "giantTenths": 911,
+      "special": false
+    },
+    {
+      "id": "D1660",
+      "name": "이끼 낀 꼬마 골렘🪨",
+      "grade": 2,
+      "minTenths": 200,
+      "maxTenths": 1155,
+      "largeTenths": 964,
+      "giantTenths": 1108,
+      "special": false
+    },
+    {
+      "id": "D1661",
+      "name": "호박마차 생쥐🐁",
+      "grade": 2,
+      "minTenths": 170,
+      "maxTenths": 1092,
+      "largeTenths": 908,
+      "giantTenths": 1046,
+      "special": false
+    },
+    {
+      "id": "D1662",
+      "name": "귓속말하는 숲나비🦋",
+      "grade": 2,
+      "minTenths": 170,
+      "maxTenths": 1208,
+      "largeTenths": 1001,
+      "giantTenths": 1157,
+      "special": false
+    },
+    {
+      "id": "D1663",
+      "name": "반달곰을 닮은 구름☁️",
+      "grade": 2,
+      "minTenths": 200,
+      "maxTenths": 1380,
+      "largeTenths": 1144,
+      "giantTenths": 1321,
+      "special": false
+    },
+    {
+      "id": "D1664",
+      "name": "밤하늘 가오리🌌",
+      "grade": 2,
+      "minTenths": 170,
+      "maxTenths": 1045,
+      "largeTenths": 870,
+      "giantTenths": 1002,
+      "special": false
+    },
+    {
+      "id": "D1665",
+      "name": "거품 요술사🫧",
+      "grade": 2,
+      "minTenths": 140,
+      "maxTenths": 910,
+      "largeTenths": 756,
+      "giantTenths": 872,
+      "special": false
+    },
+    {
+      "id": "D1666",
+      "name": "솔방울 모자 난쟁이🌲",
+      "grade": 2,
+      "minTenths": 170,
+      "maxTenths": 950,
+      "largeTenths": 794,
+      "giantTenths": 911,
+      "special": false
+    },
+    {
+      "id": "D1667",
+      "name": "첫서리 정령❄️",
+      "grade": 2,
+      "minTenths": 140,
+      "maxTenths": 840,
+      "largeTenths": 700,
+      "giantTenths": 805,
+      "special": false
+    },
+    {
+      "id": "D1668",
+      "name": "고드름 피리꾼🪈",
+      "grade": 2,
+      "minTenths": 150,
+      "maxTenths": 990,
+      "largeTenths": 822,
+      "giantTenths": 948,
+      "special": false
+    },
+    {
+      "id": "D1669",
+      "name": "메아리 유령👻",
+      "grade": 2,
+      "minTenths": 150,
+      "maxTenths": 1035,
+      "largeTenths": 858,
+      "giantTenths": 991,
+      "special": false
+    },
+    {
+      "id": "D1670",
+      "name": "촛불 속 불새🕯️",
+      "grade": 2,
+      "minTenths": 170,
+      "maxTenths": 1188,
+      "largeTenths": 985,
+      "giantTenths": 1138,
+      "special": false
+    },
+    {
+      "id": "D1671",
+      "name": "라일락 요정🪻",
+      "grade": 2,
+      "minTenths": 130,
+      "maxTenths": 750,
+      "largeTenths": 626,
+      "giantTenths": 719,
+      "special": false
+    },
+    {
+      "id": "D1672",
+      "name": "바람결 방울새🍃",
+      "grade": 2,
+      "minTenths": 200,
+      "maxTenths": 1375,
+      "largeTenths": 1140,
+      "giantTenths": 1317,
+      "special": false
+    },
+    {
+      "id": "D1673",
+      "name": "물보라 정령🌊",
+      "grade": 2,
+      "minTenths": 150,
+      "maxTenths": 935,
+      "largeTenths": 778,
+      "giantTenths": 896,
+      "special": false
+    },
+    {
+      "id": "D1674",
+      "name": "별을 삼킨 붕어🐟",
+      "grade": 2,
+      "minTenths": 150,
+      "maxTenths": 900,
+      "largeTenths": 750,
+      "giantTenths": 863,
+      "special": false
+    },
+    {
+      "id": "D1675",
+      "name": "아침 안개 정령🌫️",
+      "grade": 2,
+      "minTenths": 180,
+      "maxTenths": 1300,
+      "largeTenths": 1076,
+      "giantTenths": 1244,
+      "special": false
+    },
+    {
+      "id": "D1676",
+      "name": "동백꽃 수호령🌺",
+      "grade": 2,
+      "minTenths": 170,
+      "maxTenths": 1260,
+      "largeTenths": 1042,
+      "giantTenths": 1206,
+      "special": false
+    },
+    {
+      "id": "D1677",
+      "name": "비를 부르는 달팽이🐌",
+      "grade": 2,
+      "minTenths": 150,
+      "maxTenths": 900,
+      "largeTenths": 750,
+      "giantTenths": 863,
+      "special": false
+    },
+    {
+      "id": "D1678",
+      "name": "꿈을 깁는 거미🕷️",
+      "grade": 2,
+      "minTenths": 170,
+      "maxTenths": 1150,
+      "largeTenths": 954,
+      "giantTenths": 1101,
+      "special": false
+    },
+    {
+      "id": "D1679",
+      "name": "한밤의 종지기 박쥐🦇",
+      "grade": 2,
+      "minTenths": 180,
+      "maxTenths": 1300,
+      "largeTenths": 1076,
+      "giantTenths": 1244,
+      "special": false
+    },
+    {
+      "id": "D1680",
+      "name": "비밀을 듣는 소라🐚",
+      "grade": 2,
+      "minTenths": 170,
+      "maxTenths": 998,
+      "largeTenths": 833,
+      "giantTenths": 957,
+      "special": false
+    },
+    {
+      "id": "D1681",
+      "name": "민들레 홀씨 요정🌼",
+      "grade": 2,
+      "minTenths": 180,
+      "maxTenths": 1260,
+      "largeTenths": 1044,
+      "giantTenths": 1206,
+      "special": false
+    },
+    {
+      "id": "D1682",
+      "name": "유리 날개 반딧불이✨",
+      "grade": 2,
+      "minTenths": 180,
+      "maxTenths": 1260,
+      "largeTenths": 1044,
+      "giantTenths": 1206,
+      "special": false
+    },
+    {
+      "id": "D1683",
+      "name": "물수제비 도깨비💧",
+      "grade": 2,
+      "minTenths": 150,
+      "maxTenths": 892,
+      "largeTenths": 744,
+      "giantTenths": 855,
+      "special": false
+    },
+    {
+      "id": "D1684",
+      "name": "노을빛 돌고래🐬",
+      "grade": 2,
+      "minTenths": 170,
+      "maxTenths": 1050,
+      "largeTenths": 874,
+      "giantTenths": 1006,
+      "special": false
+    },
+    {
+      "id": "D1685",
+      "name": "잠든 숲의 태엽시계🕰️",
+      "grade": 2,
+      "minTenths": 210,
+      "maxTenths": 1540,
+      "largeTenths": 1274,
+      "giantTenths": 1474,
+      "special": false
+    },
+    {
+      "id": "D1686",
+      "name": "길 잃은 나침반🧭",
+      "grade": 2,
+      "minTenths": 150,
+      "maxTenths": 1035,
+      "largeTenths": 858,
+      "giantTenths": 991,
+      "special": false
+    },
+    {
+      "id": "D1687",
+      "name": "자장가 오르골🎶",
+      "grade": 2,
+      "minTenths": 180,
+      "maxTenths": 1190,
+      "largeTenths": 988,
+      "giantTenths": 1140,
+      "special": false
+    },
+    {
+      "id": "D1688",
+      "name": "말하는 깃펜🪶",
+      "grade": 2,
+      "minTenths": 170,
+      "maxTenths": 1102,
+      "largeTenths": 916,
+      "giantTenths": 1056,
+      "special": false
+    },
+    {
+      "id": "D1689",
+      "name": "소원 담은 풍등🏮",
+      "grade": 2,
+      "minTenths": 120,
+      "maxTenths": 1000,
+      "largeTenths": 824,
+      "giantTenths": 956,
+      "special": false
+    },
+    {
+      "id": "D1690",
+      "name": "달그림자 양산🌂",
+      "grade": 2,
+      "minTenths": 170,
+      "maxTenths": 1050,
+      "largeTenths": 874,
+      "giantTenths": 1006,
+      "special": false
+    },
+    {
+      "id": "D1691",
+      "name": "꿈의 황동 열쇠🗝️",
+      "grade": 2,
+      "minTenths": 130,
+      "maxTenths": 938,
+      "largeTenths": 777,
+      "giantTenths": 898,
+      "special": false
+    },
+    {
+      "id": "D1692",
+      "name": "겨울을 담은 수정구🔮",
+      "grade": 2,
+      "minTenths": 200,
+      "maxTenths": 1440,
+      "largeTenths": 1192,
+      "giantTenths": 1378,
+      "special": false
+    },
+    {
+      "id": "D1693",
+      "name": "행운을 꿰는 바늘🪡",
+      "grade": 2,
+      "minTenths": 150,
+      "maxTenths": 1080,
+      "largeTenths": 894,
+      "giantTenths": 1034,
+      "special": false
+    },
+    {
+      "id": "D1694",
+      "name": "별빛 모래시계⏳",
+      "grade": 2,
+      "minTenths": 150,
+      "maxTenths": 1020,
+      "largeTenths": 846,
+      "giantTenths": 977,
+      "special": false
+    },
+    {
+      "id": "D1695",
+      "name": "천둥갈기 그리핀🦅",
+      "grade": 4,
+      "minTenths": 350,
+      "maxTenths": 2200,
+      "largeTenths": 1830,
+      "giantTenths": 2108,
+      "special": false
+    },
+    {
+      "id": "D1696",
+      "name": "흑요석 성의 용🐉",
+      "grade": 4,
+      "minTenths": 400,
+      "maxTenths": 3000,
+      "largeTenths": 2480,
+      "giantTenths": 2870,
+      "special": false
+    },
+    {
+      "id": "D1697",
+      "name": "연꽃 연못의 구미호🦊",
+      "grade": 4,
+      "minTenths": 350,
+      "maxTenths": 2310,
+      "largeTenths": 1918,
+      "giantTenths": 2212,
+      "special": false
+    },
+    {
+      "id": "D1698",
+      "name": "신기루를 밟는 흑마🐎",
+      "grade": 4,
+      "minTenths": 400,
+      "maxTenths": 2640,
+      "largeTenths": 2192,
+      "giantTenths": 2528,
+      "special": false
+    },
+    {
+      "id": "D1699",
+      "name": "백은 갑옷의 해치🛡️",
+      "grade": 4,
+      "minTenths": 300,
+      "maxTenths": 2250,
+      "largeTenths": 1860,
+      "giantTenths": 2153,
+      "special": false
+    },
+    {
+      "id": "D1700",
+      "name": "일곱 바다의 크라켄🐙",
+      "grade": 4,
+      "minTenths": 300,
+      "maxTenths": 2300,
+      "largeTenths": 1900,
+      "giantTenths": 2200,
+      "special": false
+    },
+    {
+      "id": "D1701",
+      "name": "거울 숲 유니콘🦄",
+      "grade": 4,
+      "minTenths": 350,
+      "maxTenths": 2100,
+      "largeTenths": 1750,
+      "giantTenths": 2013,
+      "special": false
+    },
+    {
+      "id": "D1702",
+      "name": "눈 덮인 탑의 현자🦉",
+      "grade": 4,
+      "minTenths": 400,
+      "maxTenths": 2400,
+      "largeTenths": 2000,
+      "giantTenths": 2300,
+      "special": false
+    },
+    {
+      "id": "D1703",
+      "name": "잿더미 속 불사조🔥",
+      "grade": 4,
+      "minTenths": 350,
+      "maxTenths": 2400,
+      "largeTenths": 1990,
+      "giantTenths": 2298,
+      "special": false
+    },
+    {
+      "id": "D1704",
+      "name": "절벽을 넘는 천마🪽",
+      "grade": 4,
+      "minTenths": 300,
+      "maxTenths": 1890,
+      "largeTenths": 1572,
+      "giantTenths": 1811,
+      "special": false
+    },
+    {
+      "id": "D1705",
+      "name": "검은 장미의 기사🥀",
+      "grade": 4,
+      "minTenths": 300,
+      "maxTenths": 1800,
+      "largeTenths": 1500,
+      "giantTenths": 1725,
+      "special": false
+    },
+    {
+      "id": "D1706",
+      "name": "달을 좇는 늑대🐺",
+      "grade": 4,
+      "minTenths": 350,
+      "maxTenths": 2500,
+      "largeTenths": 2070,
+      "giantTenths": 2393,
+      "special": false
+    },
+    {
+      "id": "D1707",
+      "name": "비취 계곡의 기린💎",
+      "grade": 4,
+      "minTenths": 350,
+      "maxTenths": 2520,
+      "largeTenths": 2086,
+      "giantTenths": 2412,
+      "special": false
+    },
+    {
+      "id": "D1708",
+      "name": "가시 왕관 바실리스크🐍",
+      "grade": 4,
+      "minTenths": 350,
+      "maxTenths": 2520,
+      "largeTenths": 2086,
+      "giantTenths": 2412,
+      "special": false
+    },
+    {
+      "id": "D1709",
+      "name": "파도를 타는 백호🐅",
+      "grade": 4,
+      "minTenths": 300,
+      "maxTenths": 1800,
+      "largeTenths": 1500,
+      "giantTenths": 1725,
+      "special": false
+    },
+    {
+      "id": "D1710",
+      "name": "소원의 샘을 지키는 용⛲",
+      "grade": 4,
+      "minTenths": 350,
+      "maxTenths": 2100,
+      "largeTenths": 1750,
+      "giantTenths": 2013,
+      "special": false
+    },
+    {
+      "id": "D1711",
+      "name": "바람을 길들인 매🪶",
+      "grade": 4,
+      "minTenths": 350,
+      "maxTenths": 2400,
+      "largeTenths": 1990,
+      "giantTenths": 2298,
+      "special": false
+    },
+    {
+      "id": "D1712",
+      "name": "호박석 속 요정왕🧚",
+      "grade": 4,
+      "minTenths": 350,
+      "maxTenths": 2205,
+      "largeTenths": 1834,
+      "giantTenths": 2113,
+      "special": false
+    },
+    {
+      "id": "D1713",
+      "name": "금빛 뿔의 미노타우로스🐂",
+      "grade": 4,
+      "minTenths": 350,
+      "maxTenths": 2100,
+      "largeTenths": 1750,
+      "giantTenths": 2013,
+      "special": false
+    },
+    {
+      "id": "D1714",
+      "name": "구름성의 마지막 공주🏰",
+      "grade": 4,
+      "minTenths": 400,
+      "maxTenths": 2760,
+      "largeTenths": 2288,
+      "giantTenths": 2642,
+      "special": false
+    },
+    {
+      "id": "D1715",
+      "name": "해를 삼킨 불개🌞",
+      "grade": 5,
+      "minTenths": 350,
+      "maxTenths": 2415,
+      "largeTenths": 2002,
+      "giantTenths": 2312,
+      "special": false
+    },
+    {
+      "id": "D1716",
+      "name": "달을 실어 나른 백조🦢",
+      "grade": 5,
+      "minTenths": 350,
+      "maxTenths": 2415,
+      "largeTenths": 2002,
+      "giantTenths": 2312,
+      "special": false
+    },
+    {
+      "id": "D1717",
+      "name": "동쪽 하늘의 청룡🐲",
+      "grade": 5,
+      "minTenths": 400,
+      "maxTenths": 2990,
+      "largeTenths": 2472,
+      "giantTenths": 2861,
+      "special": false
+    },
+    {
+      "id": "D1718",
+      "name": "남녘 불꽃의 주작🔥",
+      "grade": 5,
+      "minTenths": 300,
+      "maxTenths": 2400,
+      "largeTenths": 1980,
+      "giantTenths": 2295,
+      "special": false
+    },
+    {
+      "id": "D1719",
+      "name": "서쪽 별의 백호🐯",
+      "grade": 5,
+      "minTenths": 400,
+      "maxTenths": 2990,
+      "largeTenths": 2472,
+      "giantTenths": 2861,
+      "special": false
+    },
+    {
+      "id": "D1720",
+      "name": "북해를 떠받친 현무🐢",
+      "grade": 5,
+      "minTenths": 450,
+      "maxTenths": 3335,
+      "largeTenths": 2758,
+      "giantTenths": 3191,
+      "special": false
+    },
+    {
+      "id": "D1721",
+      "name": "오작교를 잇는 까치🌉",
+      "grade": 5,
+      "minTenths": 400,
+      "maxTenths": 2730,
+      "largeTenths": 2264,
+      "giantTenths": 2614,
+      "special": false
+    },
+    {
+      "id": "D1722",
+      "name": "폭풍을 재우는 인어왕🔱",
+      "grade": 5,
+      "minTenths": 350,
+      "maxTenths": 2310,
+      "largeTenths": 1918,
+      "giantTenths": 2212,
+      "special": false
+    },
+    {
+      "id": "D1723",
+      "name": "땅끝을 지키는 거인⛰️",
+      "grade": 5,
+      "minTenths": 350,
+      "maxTenths": 2645,
+      "largeTenths": 2186,
+      "giantTenths": 2531,
+      "special": false
+    },
+    {
+      "id": "D1724",
+      "name": "꿈길의 인도자 맥💤",
+      "grade": 5,
+      "minTenths": 500,
+      "maxTenths": 3000,
+      "largeTenths": 2500,
+      "giantTenths": 2875,
+      "special": false
+    },
+    {
+      "id": "D1725",
+      "name": "천상의 대장장이 곰🔨",
+      "grade": 5,
+      "minTenths": 500,
+      "maxTenths": 3450,
+      "largeTenths": 2860,
+      "giantTenths": 3303,
+      "special": false
+    },
+    {
+      "id": "D1726",
+      "name": "운명의 저울을 든 여신⚖️",
+      "grade": 5,
+      "minTenths": 350,
+      "maxTenths": 2700,
+      "largeTenths": 2230,
+      "giantTenths": 2583,
+      "special": false
+    },
+    {
+      "id": "D1727",
+      "name": "태양 수레의 황금 사자🦁",
+      "grade": 5,
+      "minTenths": 450,
+      "maxTenths": 3045,
+      "largeTenths": 2526,
+      "giantTenths": 2916,
+      "special": false
+    },
+    {
+      "id": "D1728",
+      "name": "저승 강의 뱃사공🛶",
+      "grade": 5,
+      "minTenths": 350,
+      "maxTenths": 2362,
+      "largeTenths": 1960,
+      "giantTenths": 2262,
+      "special": false
+    },
+    {
+      "id": "D1729",
+      "name": "불로초를 찧는 토끼🌿",
+      "grade": 5,
+      "minTenths": 400,
+      "maxTenths": 2760,
+      "largeTenths": 2288,
+      "giantTenths": 2642,
+      "special": false
+    },
+    {
+      "id": "D1730",
+      "name": "하늘을 가르는 삼족오☀️",
+      "grade": 5,
+      "minTenths": 400,
+      "maxTenths": 2760,
+      "largeTenths": 2288,
+      "giantTenths": 2642,
+      "special": false
+    },
+    {
+      "id": "D1731",
+      "name": "화산 아래 잠든 뱀🌋",
+      "grade": 5,
+      "minTenths": 450,
+      "maxTenths": 2900,
+      "largeTenths": 2410,
+      "giantTenths": 2778,
+      "special": false
+    },
+    {
+      "id": "D1732",
+      "name": "겨울을 거두는 봄의 신🌷",
+      "grade": 5,
+      "minTenths": 350,
+      "maxTenths": 2588,
+      "largeTenths": 2141,
+      "giantTenths": 2477,
+      "special": false
+    },
+    {
+      "id": "D1733",
+      "name": "세계수 꼭대기의 독수리🦅",
+      "grade": 5,
+      "minTenths": 450,
+      "maxTenths": 3190,
+      "largeTenths": 2642,
+      "giantTenths": 3053,
+      "special": false
+    },
+    {
+      "id": "D1734",
+      "name": "신들의 종을 울린 호월이🔔",
+      "grade": 5,
+      "minTenths": 400,
+      "maxTenths": 2990,
+      "largeTenths": 2472,
+      "giantTenths": 2861,
+      "special": false
+    },
+    {
+      "id": "D1735",
+      "name": "일식을 걷어낸 은여우🌘",
+      "grade": 6,
+      "minTenths": 500,
+      "maxTenths": 3465,
+      "largeTenths": 2872,
+      "giantTenths": 3317,
+      "special": false
+    },
+    {
+      "id": "D1736",
+      "name": "혜성을 타는 호월이☄️",
+      "grade": 6,
+      "minTenths": 500,
+      "maxTenths": 3300,
+      "largeTenths": 2740,
+      "giantTenths": 3160,
+      "special": false
+    },
+    {
+      "id": "D1737",
+      "name": "시간 밖의 검은 토끼⏳",
+      "grade": 6,
+      "minTenths": 550,
+      "maxTenths": 3500,
+      "largeTenths": 2910,
+      "giantTenths": 3353,
+      "special": false
+    },
+    {
+      "id": "D1738",
+      "name": "별의 잔해를 먹는 용🐉",
+      "grade": 6,
+      "minTenths": 500,
+      "maxTenths": 3300,
+      "largeTenths": 2740,
+      "giantTenths": 3160,
+      "special": false
+    },
+    {
+      "id": "D1739",
+      "name": "천 년을 접는 종이학🪽",
+      "grade": 6,
+      "minTenths": 500,
+      "maxTenths": 3465,
+      "largeTenths": 2872,
+      "giantTenths": 3317,
+      "special": false
+    },
+    {
+      "id": "D1740",
+      "name": "공허를 건너는 유령선⛵",
+      "grade": 6,
+      "minTenths": 450,
+      "maxTenths": 3150,
+      "largeTenths": 2610,
+      "giantTenths": 3015,
+      "special": false
+    },
+    {
+      "id": "D1741",
+      "name": "내일을 기억하는 부엉이🦉",
+      "grade": 6,
+      "minTenths": 450,
+      "maxTenths": 3000,
+      "largeTenths": 2490,
+      "giantTenths": 2873,
+      "special": false
+    },
+    {
+      "id": "D1742",
+      "name": "무한을 감은 큰뱀♾️",
+      "grade": 6,
+      "minTenths": 550,
+      "maxTenths": 3675,
+      "largeTenths": 3050,
+      "giantTenths": 3519,
+      "special": false
+    },
+    {
+      "id": "D1743",
+      "name": "성운을 가르는 흰고래🐋",
+      "grade": 6,
+      "minTenths": 550,
+      "maxTenths": 3500,
+      "largeTenths": 2910,
+      "giantTenths": 3353,
+      "special": false
+    },
+    {
+      "id": "D1744",
+      "name": "자정에 멈춘 시계탑🕰️",
+      "grade": 6,
+      "minTenths": 550,
+      "maxTenths": 3675,
+      "largeTenths": 3050,
+      "giantTenths": 3519,
+      "special": false
+    },
+    {
+      "id": "D1745",
+      "name": "중력을 거스른 사슴🦌",
+      "grade": 6,
+      "minTenths": 600,
+      "maxTenths": 3885,
+      "largeTenths": 3228,
+      "giantTenths": 3721,
+      "special": false
+    },
+    {
+      "id": "D1746",
+      "name": "우주 끝의 등대지기🌟",
+      "grade": 6,
+      "minTenths": 500,
+      "maxTenths": 3465,
+      "largeTenths": 2872,
+      "giantTenths": 3317,
+      "special": false
+    },
+    {
+      "id": "D1747",
+      "name": "어제를 걷는 그림자 늑대🐺",
+      "grade": 6,
+      "minTenths": 500,
+      "maxTenths": 3465,
+      "largeTenths": 2872,
+      "giantTenths": 3317,
+      "special": false
+    },
+    {
+      "id": "D1748",
+      "name": "평행세계의 쌍둥이 별💫",
+      "grade": 6,
+      "minTenths": 500,
+      "maxTenths": 3465,
+      "largeTenths": 2872,
+      "giantTenths": 3317,
+      "special": false
+    },
+    {
+      "id": "D1749",
+      "name": "하늘 틈을 깁는 거미🕸️",
+      "grade": 6,
+      "minTenths": 450,
+      "maxTenths": 3100,
+      "largeTenths": 2570,
+      "giantTenths": 2968,
+      "special": false
+    },
+    {
+      "id": "D1750",
+      "name": "은하수 건너편의 나비🦋",
+      "grade": 6,
+      "minTenths": 500,
+      "maxTenths": 3300,
+      "largeTenths": 2740,
+      "giantTenths": 3160,
+      "special": false
+    },
+    {
+      "id": "D1751",
+      "name": "사라진 별의 기록자📜",
+      "grade": 6,
+      "minTenths": 400,
+      "maxTenths": 2835,
+      "largeTenths": 2348,
+      "giantTenths": 2714,
+      "special": false
+    },
+    {
+      "id": "D1752",
+      "name": "별똥비를 이끄는 천마🌠",
+      "grade": 6,
+      "minTenths": 500,
+      "maxTenths": 3465,
+      "largeTenths": 2872,
+      "giantTenths": 3317,
+      "special": false
+    },
+    {
+      "id": "D1753",
+      "name": "백야를 두른 눈표범🐆",
+      "grade": 6,
+      "minTenths": 550,
+      "maxTenths": 3675,
+      "largeTenths": 3050,
+      "giantTenths": 3519,
+      "special": false
+    },
+    {
+      "id": "D1754",
+      "name": "영겁을 잠재운 호월이🌌",
+      "grade": 6,
+      "minTenths": 550,
+      "maxTenths": 3675,
+      "largeTenths": 3050,
+      "giantTenths": 3519,
+      "special": false
+    },
+    {
+      "id": "D1755",
+      "name": "하늘과 땅을 가른 거인🌍",
+      "grade": 7,
+      "minTenths": 500,
+      "maxTenths": 3800,
+      "largeTenths": 3140,
+      "giantTenths": 3635,
+      "special": false
+    },
+    {
+      "id": "D1756",
+      "name": "낮의 길이를 정한 해시계☀️",
+      "grade": 7,
+      "minTenths": 450,
+      "maxTenths": 3500,
+      "largeTenths": 2890,
+      "giantTenths": 3348,
+      "special": false
+    },
+    {
+      "id": "D1757",
+      "name": "첫 산호를 키운 거북🐢",
+      "grade": 7,
+      "minTenths": 450,
+      "maxTenths": 3600,
+      "largeTenths": 2970,
+      "giantTenths": 3443,
+      "special": false
+    },
+    {
+      "id": "D1758",
+      "name": "메마른 땅에 샘을 낸 곰💧",
+      "grade": 7,
+      "minTenths": 450,
+      "maxTenths": 3500,
+      "largeTenths": 2890,
+      "giantTenths": 3348,
+      "special": false
+    },
+    {
+      "id": "D1759",
+      "name": "구름을 짠 비단거미🕸️",
+      "grade": 7,
+      "minTenths": 450,
+      "maxTenths": 3600,
+      "largeTenths": 2970,
+      "giantTenths": 3443,
+      "special": false
+    },
+    {
+      "id": "D1760",
+      "name": "밤에 색을 입힌 까마귀🌑",
+      "grade": 7,
+      "minTenths": 500,
+      "maxTenths": 3800,
+      "largeTenths": 3140,
+      "giantTenths": 3635,
+      "special": false
+    },
+    {
+      "id": "D1761",
+      "name": "사막에 모래를 뿌린 매🏜️",
+      "grade": 7,
+      "minTenths": 500,
+      "maxTenths": 3900,
+      "largeTenths": 3220,
+      "giantTenths": 3730,
+      "special": false
+    },
+    {
+      "id": "D1762",
+      "name": "숲에 이름을 준 사슴🦌",
+      "grade": 7,
+      "minTenths": 500,
+      "maxTenths": 3900,
+      "largeTenths": 3220,
+      "giantTenths": 3730,
+      "special": false
+    },
+    {
+      "id": "D1763",
+      "name": "땅속에 불을 묻은 용🌋",
+      "grade": 7,
+      "minTenths": 500,
+      "maxTenths": 3900,
+      "largeTenths": 3220,
+      "giantTenths": 3730,
+      "special": false
+    },
+    {
+      "id": "D1764",
+      "name": "아침을 깨운 종달새🎶",
+      "grade": 7,
+      "minTenths": 500,
+      "maxTenths": 3600,
+      "largeTenths": 2980,
+      "giantTenths": 3445,
+      "special": false
+    },
+    {
+      "id": "D1765",
+      "name": "달을 띄운 해파리🪼",
+      "grade": 7,
+      "minTenths": 550,
+      "maxTenths": 4200,
+      "largeTenths": 3470,
+      "giantTenths": 4018,
+      "special": false
+    },
+    {
+      "id": "D1766",
+      "name": "대륙을 등에 진 들소🦬",
+      "grade": 7,
+      "minTenths": 500,
+      "maxTenths": 4000,
+      "largeTenths": 3300,
+      "giantTenths": 3825,
+      "special": false
+    },
+    {
+      "id": "D1767",
+      "name": "하늘에 강을 낸 수달🌌",
+      "grade": 7,
+      "minTenths": 450,
+      "maxTenths": 3600,
+      "largeTenths": 2970,
+      "giantTenths": 3443,
+      "special": false
+    },
+    {
+      "id": "D1768",
+      "name": "그림자를 낳은 검은 여우🦊",
+      "grade": 7,
+      "minTenths": 600,
+      "maxTenths": 4600,
+      "largeTenths": 3800,
+      "giantTenths": 4400,
+      "special": false
+    },
+    {
+      "id": "D1769",
+      "name": "물결에 박자를 준 고래🐳",
+      "grade": 7,
+      "minTenths": 450,
+      "maxTenths": 3500,
+      "largeTenths": 2890,
+      "giantTenths": 3348,
+      "special": false
+    },
+    {
+      "id": "D1770",
+      "name": "꽃에 향을 불어넣은 나비🦋",
+      "grade": 7,
+      "minTenths": 550,
+      "maxTenths": 4300,
+      "largeTenths": 3550,
+      "giantTenths": 4113,
+      "special": false
+    },
+    {
+      "id": "D1771",
+      "name": "첫 열매를 나른 다람쥐🌰",
+      "grade": 7,
+      "minTenths": 500,
+      "maxTenths": 3900,
+      "largeTenths": 3220,
+      "giantTenths": 3730,
+      "special": false
+    },
+    {
+      "id": "D1772",
+      "name": "지평선을 그은 독수리🦅",
+      "grade": 7,
+      "minTenths": 500,
+      "maxTenths": 3800,
+      "largeTenths": 3140,
+      "giantTenths": 3635,
+      "special": false
+    },
+    {
+      "id": "D1773",
+      "name": "산과 바다를 나눈 백호🐅",
+      "grade": 7,
+      "minTenths": 550,
+      "maxTenths": 4300,
+      "largeTenths": 3550,
+      "giantTenths": 4113,
+      "special": false
+    },
+    {
+      "id": "D1774",
+      "name": "첫 숨결을 품은 연꽃🪷",
+      "grade": 7,
+      "minTenths": 600,
+      "maxTenths": 4500,
+      "largeTenths": 3720,
+      "giantTenths": 4305,
+      "special": false
+    },
+    {
+      "id": "D1775",
+      "name": "하늘에 해를 걸어 둔 호월이🌅",
+      "grade": 7,
+      "minTenths": 450,
+      "maxTenths": 3500,
+      "largeTenths": 2890,
+      "giantTenths": 3348,
+      "special": false
+    },
+    {
+      "id": "D1776",
+      "name": "침묵에 소리를 준 호월이👑",
+      "grade": 8,
+      "minTenths": 650,
+      "maxTenths": 4900,
+      "largeTenths": 4050,
+      "giantTenths": 4688,
+      "special": false
+    },
+    {
+      "id": "D1777",
+      "name": "천 개의 태양을 켠 호월이👑",
+      "grade": 8,
+      "minTenths": 600,
+      "maxTenths": 4500,
+      "largeTenths": 3720,
+      "giantTenths": 4305,
+      "special": false
+    },
+    {
+      "id": "D1778",
+      "name": "세상의 축을 돌리는 호월이👑",
+      "grade": 8,
+      "minTenths": 600,
+      "maxTenths": 4600,
+      "largeTenths": 3800,
+      "giantTenths": 4400,
+      "special": false
+    },
+    {
+      "id": "D1779",
+      "name": "별의 요람을 짓는 호월이👑",
+      "grade": 8,
+      "minTenths": 650,
+      "maxTenths": 5000,
+      "largeTenths": 4130,
+      "giantTenths": 4783,
+      "special": false
+    },
+    {
+      "id": "D1780",
+      "name": "내일의 씨앗을 틔운 호월이👑",
+      "grade": 8,
+      "minTenths": 550,
+      "maxTenths": 4400,
+      "largeTenths": 3630,
+      "giantTenths": 4208,
+      "special": false
+    },
+    {
+      "id": "D1781",
+      "name": "시간에 날개를 단 호월이👑",
+      "grade": 8,
+      "minTenths": 700,
+      "maxTenths": 5200,
+      "largeTenths": 4300,
+      "giantTenths": 4975,
+      "special": false
+    },
+    {
+      "id": "D1782",
+      "name": "행성의 고리를 벼린 호월이👑",
+      "grade": 8,
+      "minTenths": 600,
+      "maxTenths": 4600,
+      "largeTenths": 3800,
+      "giantTenths": 4400,
+      "special": false
+    },
+    {
+      "id": "D1783",
+      "name": "모든 빛깔의 주인 호월이👑",
+      "grade": 8,
+      "minTenths": 550,
+      "maxTenths": 4400,
+      "largeTenths": 3630,
+      "giantTenths": 4208,
+      "special": false
+    },
+    {
+      "id": "D1784",
+      "name": "끝없는 밤을 접는 호월이👑",
+      "grade": 8,
+      "minTenths": 600,
+      "maxTenths": 4700,
+      "largeTenths": 3880,
+      "giantTenths": 4495,
+      "special": false
+    },
+    {
+      "id": "D1785",
+      "name": "만물에 이름을 준 호월이👑",
+      "grade": 8,
+      "minTenths": 600,
+      "maxTenths": 4600,
+      "largeTenths": 3800,
+      "giantTenths": 4400,
+      "special": false
+    },
+    {
+      "id": "D1786",
+      "name": "우주의 맥박을 울린 호월이👑",
+      "grade": 8,
+      "minTenths": 700,
+      "maxTenths": 5200,
+      "largeTenths": 4300,
+      "giantTenths": 4975,
+      "special": false
+    },
+    {
+      "id": "D1787",
+      "name": "스페셜 딸기 우유 호월이🥛",
+      "grade": 0,
+      "minTenths": 150,
+      "maxTenths": 1000,
+      "largeTenths": 830,
+      "giantTenths": 958,
+      "special": true
+    },
+    {
+      "id": "D1788",
+      "name": "스페셜 낮잠 베개 호월이🛏️",
+      "grade": 0,
+      "minTenths": 150,
+      "maxTenths": 1000,
+      "largeTenths": 830,
+      "giantTenths": 958,
+      "special": true
+    },
+    {
+      "id": "D1789",
+      "name": "스페셜 새싹 모자 호월이🌱",
+      "grade": 0,
+      "minTenths": 150,
+      "maxTenths": 1000,
+      "largeTenths": 830,
+      "giantTenths": 958,
+      "special": true
+    },
+    {
+      "id": "D1790",
+      "name": "스페셜 노란 우비 호월이☔",
+      "grade": 0,
+      "minTenths": 150,
+      "maxTenths": 1000,
+      "largeTenths": 830,
+      "giantTenths": 958,
+      "special": true
+    },
+    {
+      "id": "D1791",
+      "name": "스페셜 귤 바구니 호월이🍊",
+      "grade": 0,
+      "minTenths": 150,
+      "maxTenths": 1000,
+      "largeTenths": 830,
+      "giantTenths": 958,
+      "special": true
+    },
+    {
+      "id": "D1792",
+      "name": "스페셜 솜사탕 볼 호월이🍭",
+      "grade": 0,
+      "minTenths": 150,
+      "maxTenths": 1000,
+      "largeTenths": 830,
+      "giantTenths": 958,
+      "special": true
+    },
+    {
+      "id": "D1793",
+      "name": "스페셜 꼬마 제빵사 호월이🥐",
+      "grade": 0,
+      "minTenths": 150,
+      "maxTenths": 1000,
+      "largeTenths": 830,
+      "giantTenths": 958,
+      "special": true
+    },
+    {
+      "id": "D1794",
+      "name": "스페셜 도시락 소풍 호월이🍱",
+      "grade": 0,
+      "minTenths": 150,
+      "maxTenths": 1000,
+      "largeTenths": 830,
+      "giantTenths": 958,
+      "special": true
+    },
+    {
+      "id": "D1795",
+      "name": "스페셜 곰돌이 잠옷 호월이🧸",
+      "grade": 0,
+      "minTenths": 150,
+      "maxTenths": 1000,
+      "largeTenths": 830,
+      "giantTenths": 958,
+      "special": true
+    },
+    {
+      "id": "D1796",
+      "name": "스페셜 벚꽃 우체부 호월이💌",
+      "grade": 1,
+      "minTenths": 180,
+      "maxTenths": 1200,
+      "largeTenths": 996,
+      "giantTenths": 1149,
+      "special": true
+    },
+    {
+      "id": "D1797",
+      "name": "스페셜 별사탕 장수 호월이🍬",
+      "grade": 1,
+      "minTenths": 180,
+      "maxTenths": 1200,
+      "largeTenths": 996,
+      "giantTenths": 1149,
+      "special": true
+    },
+    {
+      "id": "D1798",
+      "name": "스페셜 은방울 합창단장 호월이🔔",
+      "grade": 1,
+      "minTenths": 180,
+      "maxTenths": 1200,
+      "largeTenths": 996,
+      "giantTenths": 1149,
+      "special": true
+    },
+    {
+      "id": "D1799",
+      "name": "스페셜 숲속 재봉사 호월이🪡",
+      "grade": 1,
+      "minTenths": 180,
+      "maxTenths": 1200,
+      "largeTenths": 996,
+      "giantTenths": 1149,
+      "special": true
+    },
+    {
+      "id": "D1800",
+      "name": "스페셜 무지개 비눗방울 호월이🫧",
+      "grade": 1,
+      "minTenths": 180,
+      "maxTenths": 1200,
+      "largeTenths": 996,
+      "giantTenths": 1149,
+      "special": true
+    },
+    {
+      "id": "D1801",
+      "name": "스페셜 민트빛 파티시에 호월이🧁",
+      "grade": 1,
+      "minTenths": 180,
+      "maxTenths": 1200,
+      "largeTenths": 996,
+      "giantTenths": 1149,
+      "special": true
+    },
+    {
+      "id": "D1802",
+      "name": "스페셜 오렌지 열기구 호월이🎈",
+      "grade": 1,
+      "minTenths": 180,
+      "maxTenths": 1200,
+      "largeTenths": 996,
+      "giantTenths": 1149,
+      "special": true
+    },
+    {
+      "id": "D1803",
+      "name": "스페셜 해바라기 화가 호월이🌻",
+      "grade": 1,
+      "minTenths": 180,
+      "maxTenths": 1200,
+      "largeTenths": 996,
+      "giantTenths": 1149,
+      "special": true
+    },
+    {
+      "id": "D1804",
+      "name": "스페셜 눈꽃 스케이터 호월이⛸️",
+      "grade": 1,
+      "minTenths": 180,
+      "maxTenths": 1200,
+      "largeTenths": 996,
+      "giantTenths": 1149,
+      "special": true
+    },
+    {
+      "id": "D1805",
+      "name": "스페셜 산호 궁전의 악사 호월이🎻",
+      "grade": 2,
+      "minTenths": 210,
+      "maxTenths": 1400,
+      "largeTenths": 1162,
+      "giantTenths": 1341,
+      "special": true
+    },
+    {
+      "id": "D1806",
+      "name": "스페셜 유리구두 수선공 호월이👠",
+      "grade": 2,
+      "minTenths": 210,
+      "maxTenths": 1400,
+      "largeTenths": 1162,
+      "giantTenths": 1341,
+      "special": true
+    },
+    {
+      "id": "D1807",
+      "name": "스페셜 오로라 우산 호월이🌂",
+      "grade": 2,
+      "minTenths": 210,
+      "maxTenths": 1400,
+      "largeTenths": 1162,
+      "giantTenths": 1341,
+      "special": true
+    },
+    {
+      "id": "D1808",
+      "name": "스페셜 저녁놀 비행사 호월이🛩️",
+      "grade": 2,
+      "minTenths": 210,
+      "maxTenths": 1400,
+      "largeTenths": 1162,
+      "giantTenths": 1341,
+      "special": true
+    },
+    {
+      "id": "D1809",
+      "name": "스페셜 고래별 여행자 호월이🐋",
+      "grade": 2,
+      "minTenths": 210,
+      "maxTenths": 1400,
+      "largeTenths": 1162,
+      "giantTenths": 1341,
+      "special": true
+    },
+    {
+      "id": "D1810",
+      "name": "스페셜 초승달 낚시꾼 호월이🎣",
+      "grade": 2,
+      "minTenths": 210,
+      "maxTenths": 1400,
+      "largeTenths": 1162,
+      "giantTenths": 1341,
+      "special": true
+    },
+    {
+      "id": "D1811",
+      "name": "스페셜 수정 동굴 탐험가 호월이🔦",
+      "grade": 2,
+      "minTenths": 210,
+      "maxTenths": 1400,
+      "largeTenths": 1162,
+      "giantTenths": 1341,
+      "special": true
+    },
+    {
+      "id": "D1812",
+      "name": "스페셜 장미 가면무도회 호월이🎭",
+      "grade": 2,
+      "minTenths": 210,
+      "maxTenths": 1400,
+      "largeTenths": 1162,
+      "giantTenths": 1341,
+      "special": true
+    },
+    {
+      "id": "D1813",
+      "name": "스페셜 별자리 수집가 호월이🔭",
+      "grade": 2,
+      "minTenths": 210,
+      "maxTenths": 1400,
+      "largeTenths": 1162,
+      "giantTenths": 1341,
+      "special": true
+    },
+    {
+      "id": "D1814",
+      "name": "스페셜 장미 성의 기사 호월이🌹",
+      "grade": 3,
+      "minTenths": 250,
+      "maxTenths": 1560,
+      "largeTenths": 1298,
+      "giantTenths": 1495,
+      "special": true
+    },
+    {
+      "id": "D1815",
+      "name": "스페셜 황혼의 궁수 호월이🏹",
+      "grade": 3,
+      "minTenths": 250,
+      "maxTenths": 1560,
+      "largeTenths": 1298,
+      "giantTenths": 1495,
+      "special": true
+    },
+    {
+      "id": "D1816",
+      "name": "스페셜 비룡을 탄 호월이🐉",
+      "grade": 3,
+      "minTenths": 250,
+      "maxTenths": 1560,
+      "largeTenths": 1298,
+      "giantTenths": 1495,
+      "special": true
+    },
+    {
+      "id": "D1817",
+      "name": "스페셜 은빛 등대지기 호월이🏮",
+      "grade": 3,
+      "minTenths": 250,
+      "maxTenths": 1560,
+      "largeTenths": 1298,
+      "giantTenths": 1495,
+      "special": true
+    },
+    {
+      "id": "D1818",
+      "name": "스페셜 북해의 선장 호월이⚓",
+      "grade": 3,
+      "minTenths": 250,
+      "maxTenths": 1560,
+      "largeTenths": 1298,
+      "giantTenths": 1495,
+      "special": true
+    },
+    {
+      "id": "D1819",
+      "name": "스페셜 불꽃 구조대장 호월이🚒",
+      "grade": 3,
+      "minTenths": 250,
+      "maxTenths": 1560,
+      "largeTenths": 1298,
+      "giantTenths": 1495,
+      "special": true
+    },
+    {
+      "id": "D1820",
+      "name": "스페셜 천둥을 부른 호월이⚡",
+      "grade": 3,
+      "minTenths": 250,
+      "maxTenths": 1560,
+      "largeTenths": 1298,
+      "giantTenths": 1495,
+      "special": true
+    },
+    {
+      "id": "D1821",
+      "name": "스페셜 설산 원정대장 호월이🏔️",
+      "grade": 3,
+      "minTenths": 250,
+      "maxTenths": 1560,
+      "largeTenths": 1298,
+      "giantTenths": 1495,
+      "special": true
+    },
+    {
+      "id": "D1822",
+      "name": "스페셜 달그림자 의적 호월이🌙",
+      "grade": 3,
+      "minTenths": 250,
+      "maxTenths": 1560,
+      "largeTenths": 1298,
+      "giantTenths": 1495,
+      "special": true
+    },
+    {
+      "id": "D1823",
+      "name": "스페셜 용궁의 진주 호월이🐚",
+      "grade": 4,
+      "minTenths": 350,
+      "maxTenths": 2100,
+      "largeTenths": 1750,
+      "giantTenths": 2013,
+      "special": true
+    },
+    {
+      "id": "D1824",
+      "name": "스페셜 안개 성의 군주 호월이🏰",
+      "grade": 4,
+      "minTenths": 350,
+      "maxTenths": 2100,
+      "largeTenths": 1750,
+      "giantTenths": 2013,
+      "special": true
+    },
+    {
+      "id": "D1825",
+      "name": "스페셜 폭풍을 가른 호월이🌪️",
+      "grade": 4,
+      "minTenths": 350,
+      "maxTenths": 2100,
+      "largeTenths": 1750,
+      "giantTenths": 2013,
+      "special": true
+    },
+    {
+      "id": "D1826",
+      "name": "스페셜 해돋이의 수호자 호월이🌄",
+      "grade": 4,
+      "minTenths": 350,
+      "maxTenths": 2100,
+      "largeTenths": 1750,
+      "giantTenths": 2013,
+      "special": true
+    },
+    {
+      "id": "D1827",
+      "name": "스페셜 사막의 황금상인 호월이🏺",
+      "grade": 4,
+      "minTenths": 350,
+      "maxTenths": 2100,
+      "largeTenths": 1750,
+      "giantTenths": 2013,
+      "special": true
+    },
+    {
+      "id": "D1828",
+      "name": "스페셜 천상의 지휘자 호월이🎼",
+      "grade": 4,
+      "minTenths": 350,
+      "maxTenths": 2100,
+      "largeTenths": 1750,
+      "giantTenths": 2013,
+      "special": true
+    },
+    {
+      "id": "D1829",
+      "name": "스페셜 만년설의 여왕 호월이❄️",
+      "grade": 4,
+      "minTenths": 350,
+      "maxTenths": 2100,
+      "largeTenths": 1750,
+      "giantTenths": 2013,
+      "special": true
+    },
+    {
+      "id": "D1830",
+      "name": "스페셜 별의 대장장이 호월이🔨",
+      "grade": 4,
+      "minTenths": 350,
+      "maxTenths": 2100,
+      "largeTenths": 1750,
+      "giantTenths": 2013,
+      "special": true
+    },
+    {
+      "id": "D1831",
+      "name": "스페셜 불사조와 춤추는 호월이🔥",
+      "grade": 4,
+      "minTenths": 350,
+      "maxTenths": 2100,
+      "largeTenths": 1750,
+      "giantTenths": 2013,
+      "special": true
+    },
+    {
+      "id": "D1832",
+      "name": "스페셜 달토끼의 스승 호월이🐇",
+      "grade": 5,
+      "minTenths": 400,
+      "maxTenths": 2760,
+      "largeTenths": 2288,
+      "giantTenths": 2642,
+      "special": true
+    },
+    {
+      "id": "D1833",
+      "name": "스페셜 바다를 잠재운 호월이🌊",
+      "grade": 5,
+      "minTenths": 400,
+      "maxTenths": 2760,
+      "largeTenths": 2288,
+      "giantTenths": 2642,
+      "special": true
+    },
+    {
+      "id": "D1834",
+      "name": "스페셜 구름 위 신선 호월이☁️",
+      "grade": 5,
+      "minTenths": 400,
+      "maxTenths": 2760,
+      "largeTenths": 2288,
+      "giantTenths": 2642,
+      "special": true
+    },
+    {
+      "id": "D1835",
+      "name": "스페셜 백야의 태양 호월이☀️",
+      "grade": 5,
+      "minTenths": 400,
+      "maxTenths": 2760,
+      "largeTenths": 2288,
+      "giantTenths": 2642,
+      "special": true
+    },
+    {
+      "id": "D1836",
+      "name": "스페셜 여명에 깨어난 호월이🪷",
+      "grade": 5,
+      "minTenths": 400,
+      "maxTenths": 2760,
+      "largeTenths": 2288,
+      "giantTenths": 2642,
+      "special": true
+    },
+    {
+      "id": "D1837",
+      "name": "스페셜 천년 나무의 벗 호월이🌳",
+      "grade": 5,
+      "minTenths": 400,
+      "maxTenths": 2760,
+      "largeTenths": 2288,
+      "giantTenths": 2642,
+      "special": true
+    },
+    {
+      "id": "D1838",
+      "name": "스페셜 은하를 수놓은 호월이🌌",
+      "grade": 5,
+      "minTenths": 400,
+      "maxTenths": 2760,
+      "largeTenths": 2288,
+      "giantTenths": 2642,
+      "special": true
+    },
+    {
+      "id": "D1839",
+      "name": "스페셜 사계절의 사자 호월이🍁",
+      "grade": 5,
+      "minTenths": 400,
+      "maxTenths": 2760,
+      "largeTenths": 2288,
+      "giantTenths": 2642,
+      "special": true
+    },
+    {
+      "id": "D1840",
+      "name": "스페셜 신들의 연회장 호월이🍇",
+      "grade": 5,
+      "minTenths": 400,
+      "maxTenths": 2760,
+      "largeTenths": 2288,
+      "giantTenths": 2642,
+      "special": true
+    },
+    {
+      "id": "D1841",
+      "name": "스페셜 잠든 시간을 감는 호월이⏳",
+      "grade": 6,
+      "minTenths": 450,
+      "maxTenths": 3150,
+      "largeTenths": 2610,
+      "giantTenths": 3015,
+      "special": true
+    },
+    {
+      "id": "D1842",
+      "name": "스페셜 중력을 벗어난 호월이🪐",
+      "grade": 6,
+      "minTenths": 450,
+      "maxTenths": 3150,
+      "largeTenths": 2610,
+      "giantTenths": 3015,
+      "special": true
+    },
+    {
+      "id": "D1843",
+      "name": "스페셜 밤하늘 재단사 호월이✂️",
+      "grade": 6,
+      "minTenths": 450,
+      "maxTenths": 3150,
+      "largeTenths": 2610,
+      "giantTenths": 3015,
+      "special": true
+    },
+    {
+      "id": "D1844",
+      "name": "스페셜 거울 너머의 호월이🪞",
+      "grade": 6,
+      "minTenths": 450,
+      "maxTenths": 3150,
+      "largeTenths": 2610,
+      "giantTenths": 3015,
+      "special": true
+    },
+    {
+      "id": "D1845",
+      "name": "스페셜 운석을 타는 호월이☄️",
+      "grade": 6,
+      "minTenths": 450,
+      "maxTenths": 3150,
+      "largeTenths": 2610,
+      "giantTenths": 3015,
+      "special": true
+    },
+    {
+      "id": "D1846",
+      "name": "스페셜 평행세계의 길잡이 호월이🧭",
+      "grade": 6,
+      "minTenths": 450,
+      "maxTenths": 3150,
+      "largeTenths": 2610,
+      "giantTenths": 3015,
+      "special": true
+    },
+    {
+      "id": "D1847",
+      "name": "스페셜 무한궤도 항해사 호월이🚀",
+      "grade": 6,
+      "minTenths": 450,
+      "maxTenths": 3150,
+      "largeTenths": 2610,
+      "giantTenths": 3015,
+      "special": true
+    },
+    {
+      "id": "D1848",
+      "name": "스페셜 기억의 문지기 호월이🗝️",
+      "grade": 6,
+      "minTenths": 450,
+      "maxTenths": 3150,
+      "largeTenths": 2610,
+      "giantTenths": 3015,
+      "special": true
+    },
+    {
+      "id": "D1849",
+      "name": "스페셜 차원의 벽을 접는 호월이🌀",
+      "grade": 6,
+      "minTenths": 450,
+      "maxTenths": 3150,
+      "largeTenths": 2610,
+      "giantTenths": 3015,
+      "special": true
+    },
+    {
+      "id": "D1850",
+      "name": "스페셜 아침을 여는 호월이🌤️",
+      "grade": 7,
+      "minTenths": 500,
+      "maxTenths": 3800,
+      "largeTenths": 3140,
+      "giantTenths": 3635,
+      "special": true
+    },
+    {
+      "id": "D1851",
+      "name": "스페셜 첫 파도를 일으킨 호월이🐬",
+      "grade": 7,
+      "minTenths": 500,
+      "maxTenths": 3800,
+      "largeTenths": 3140,
+      "giantTenths": 3635,
+      "special": true
+    },
+    {
+      "id": "D1852",
+      "name": "스페셜 하늘에 길을 낸 호월이🌈",
+      "grade": 7,
+      "minTenths": 500,
+      "maxTenths": 3800,
+      "largeTenths": 3140,
+      "giantTenths": 3635,
+      "special": true
+    },
+    {
+      "id": "D1853",
+      "name": "스페셜 별자리의 이름을 지은 호월이⭐",
+      "grade": 7,
+      "minTenths": 500,
+      "maxTenths": 3800,
+      "largeTenths": 3140,
+      "giantTenths": 3635,
+      "special": true
+    },
+    {
+      "id": "D1854",
+      "name": "스페셜 최초의 불씨 호월이🕯️",
+      "grade": 7,
+      "minTenths": 500,
+      "maxTenths": 3800,
+      "largeTenths": 3140,
+      "giantTenths": 3635,
+      "special": true
+    },
+    {
+      "id": "D1855",
+      "name": "스페셜 세상의 봄을 깨운 호월이🌸",
+      "grade": 7,
+      "minTenths": 500,
+      "maxTenths": 3800,
+      "largeTenths": 3140,
+      "giantTenths": 3635,
+      "special": true
+    },
+    {
+      "id": "D1856",
+      "name": "스페셜 태초의 바람 호월이🍃",
+      "grade": 7,
+      "minTenths": 500,
+      "maxTenths": 3800,
+      "largeTenths": 3140,
+      "giantTenths": 3635,
+      "special": true
+    },
+    {
+      "id": "D1857",
+      "name": "스페셜 새벽을 그린 호월이🎨",
+      "grade": 7,
+      "minTenths": 500,
+      "maxTenths": 3800,
+      "largeTenths": 3140,
+      "giantTenths": 3635,
+      "special": true
+    },
+    {
+      "id": "D1858",
+      "name": "스페셜 첫눈을 빚은 호월이☃️",
+      "grade": 7,
+      "minTenths": 500,
+      "maxTenths": 3800,
+      "largeTenths": 3140,
+      "giantTenths": 3635,
+      "special": true
+    },
+    {
+      "id": "D1859",
+      "name": "스페셜 별의 요람을 엮는 호월이🧺",
+      "grade": 8,
+      "minTenths": 600,
+      "maxTenths": 4500,
+      "largeTenths": 3720,
+      "giantTenths": 4305,
+      "special": true
+    },
+    {
+      "id": "D1860",
+      "name": "스페셜 낮과 밤을 가른 호월이🌗",
+      "grade": 8,
+      "minTenths": 600,
+      "maxTenths": 4500,
+      "largeTenths": 3720,
+      "giantTenths": 4305,
+      "special": true
+    },
+    {
+      "id": "D1861",
+      "name": "스페셜 무지개를 조율하는 호월이🎹",
+      "grade": 8,
+      "minTenths": 600,
+      "maxTenths": 4500,
+      "largeTenths": 3720,
+      "giantTenths": 4305,
+      "special": true
+    },
+    {
+      "id": "D1862",
+      "name": "스페셜 꿈의 씨앗을 뿌린 호월이🌰",
+      "grade": 8,
+      "minTenths": 600,
+      "maxTenths": 4500,
+      "largeTenths": 3720,
+      "giantTenths": 4305,
+      "special": true
+    },
+    {
+      "id": "D1863",
+      "name": "스페셜 구름 바다를 지은 호월이🌫️",
+      "grade": 8,
+      "minTenths": 600,
+      "maxTenths": 4500,
+      "largeTenths": 3720,
+      "giantTenths": 4305,
+      "special": true
+    },
+    {
+      "id": "D1864",
+      "name": "스페셜 행성의 고리를 빚는 호월이💫",
+      "grade": 8,
+      "minTenths": 600,
+      "maxTenths": 4500,
+      "largeTenths": 3720,
+      "giantTenths": 4305,
+      "special": true
+    },
+    {
+      "id": "D1865",
+      "name": "스페셜 빛의 정원을 가꾼 호월이🌷",
+      "grade": 8,
+      "minTenths": 600,
+      "maxTenths": 4500,
+      "largeTenths": 3720,
+      "giantTenths": 4305,
+      "special": true
+    },
+    {
+      "id": "D1866",
+      "name": "스페셜 월식의 막을 올린 호월이🌑",
+      "grade": 8,
+      "minTenths": 600,
+      "maxTenths": 4500,
+      "largeTenths": 3720,
+      "giantTenths": 4305,
+      "special": true
+    },
+    {
+      "id": "D1867",
+      "name": "스페셜 별빛을 새기는 호월이🖋️",
+      "grade": 8,
+      "minTenths": 600,
+      "maxTenths": 4500,
+      "largeTenths": 3720,
+      "giantTenths": 4305,
+      "special": true
+    },
+    {
+      "id": "D1868",
+      "name": "스페셜 왕관을 쓴 달지기 호월이👑",
+      "grade": 9,
+      "minTenths": 1000,
+      "maxTenths": 7000,
+      "largeTenths": 5800,
+      "giantTenths": 6700,
+      "special": true
+    },
+    {
+      "id": "D1869",
+      "name": "스페셜 은하의 심판자 호월이⚖️",
+      "grade": 9,
+      "minTenths": 1000,
+      "maxTenths": 7000,
+      "largeTenths": 5800,
+      "giantTenths": 6700,
+      "special": true
+    },
+    {
+      "id": "D1870",
+      "name": "스페셜 시간의 계약자 호월이📜",
+      "grade": 9,
+      "minTenths": 1000,
+      "maxTenths": 7000,
+      "largeTenths": 5800,
+      "giantTenths": 6700,
+      "special": true
+    },
+    {
+      "id": "D1871",
+      "name": "스페셜 천상의 열쇠를 쥔 호월이🔑",
+      "grade": 9,
+      "minTenths": 1000,
+      "maxTenths": 7000,
+      "largeTenths": 5800,
+      "giantTenths": 6700,
+      "special": true
+    },
+    {
+      "id": "D1872",
+      "name": "스페셜 아홉 하늘의 주인 호월이🌠",
+      "grade": 9,
+      "minTenths": 1000,
+      "maxTenths": 7000,
+      "largeTenths": 5800,
+      "giantTenths": 6700,
+      "special": true
+    },
+    {
+      "id": "D1873",
+      "name": "스페셜 영원의 도서관장 호월이📚",
+      "grade": 9,
+      "minTenths": 1000,
+      "maxTenths": 7000,
+      "largeTenths": 5800,
+      "giantTenths": 6700,
+      "special": true
+    },
+    {
+      "id": "D1874",
+      "name": "스페셜 운명의 지휘자 호월이🎵",
+      "grade": 9,
+      "minTenths": 1000,
+      "maxTenths": 7000,
+      "largeTenths": 5800,
+      "giantTenths": 6700,
+      "special": true
+    },
+    {
+      "id": "D1875",
+      "name": "스페셜 만월의 대관식 호월이🌕",
+      "grade": 9,
+      "minTenths": 1000,
+      "maxTenths": 7000,
+      "largeTenths": 5800,
+      "giantTenths": 6700,
+      "special": true
+    },
+    {
+      "id": "D1876",
+      "name": "스페셜 우주 끝의 등불 호월이🏮",
+      "grade": 9,
+      "minTenths": 1000,
+      "maxTenths": 7000,
+      "largeTenths": 5800,
+      "giantTenths": 6700,
+      "special": true
     }
   ]
 }

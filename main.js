@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "2.961"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "2.962"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -1114,13 +1114,13 @@ const HOI_GUIDE_COPY = {
         "🧸 인형 가이드 · 1/12\n【 🎟️ 이용 방법·이용권·패스 】[ALLSEE]\n━━━━━━━━━━━━\n🧸 /인형뽑기\n한 번 입력하면 인형뽑기이용권🧸 1개로\n인형뽑기를 1회 진행해요.\n\n성공·실패 모두 이용권 1개를 사용해요.\n이용권이 없으면 뽑기를 진행할 수 없어요.\n포인트로 대신 뽑는 기능은 없어요.\n사용하지 않은 이용권은 누적돼요.\n━━━━━━━━━━━━\n🎁 이용권·패스 보상\n👑 호이패스 프리미엄: 매일 이용권 1개\n📋 일일퀘스트 완료: 이용권 1개\n🧸 인형뽑기패스: 매일 아래 보상\n├ 인형뽑기이용권🧸 3개\n└ 인형뽑기확률UP🧸(20%) 3개\n\n유효한 인형뽑기패스의 일일 보상은\n/자동출첵 때 하루 한 번 지급돼요.\n기간형·영구권 모두 유효한 패스 기준으로 적용돼요.\n━━━━━━━━━━━━\n📖 /인형도감: 수집 현황\n🏆 /인형순위: 대표 인형 순위\n📘 /인형가이드: 이용 안내\n도감·순위·가이드 조회는 무료예요.\n\n📚 목차: /인형가이드 · 전체: /가이드",
         "🧸 인형 가이드 · 2/12\n【 🎯 성공률·티어 】\n━━━━━━━━━━━━\n새싹 5%에서 시작해\n티어가 한 단계 오를 때마다 +1%p예요.\n\n🌱 새싹 5% · 👑 킹 15% · 호월신 55%\n\n확률UP은 현재 티어의 성공률에 더해요.\n예: 성공률 20% + 확률UP(50%) = 70%\n최종 성공률은 최대 100%예요.\n\n성공한 뒤 인형 등급·종류·크기를 뽑아요.\n성공률과 성공 후 등급 확률은 서로 달라요.\n━━━━━━━━━━━━\n📈 확률UP: /인형가이드 3\n🎲 등급 확률: /인형가이드 4\n📚 목차: /인형가이드 · 전체: /가이드",
         "🧸 인형 가이드 · 3/12\n【 📈 확률UP·자동 소모 】[ALLSEE]\n━━━━━━━━━━━━\n인형뽑기확률UP🧸을 /가방에 보유하면\n/인형뽑기 실행 때 자동으로 사용해요.\n\n사용 순서: 50% → 40% → 30% → 20% → 10%\n가장 높은 수치의 아이템 1개를 사용해요.\n여러 종류·여러 개의 효과를 합치지 않아요.\n\n아이템 수치는 성공률에 그대로 더해요.\n예: 20% + 확률UP(20%) = 40%\n최종 성공률은 최대 100%예요.\n━━━━━━━━━━━━\n성공·실패 모두 적용한 확률UP 1개를 소모해요.\n이용권도 별도로 1개 사용해요.\n이용권 부족·연속 입력 제한으로 실행되지 않으면\n이용권과 확률UP 모두 소모되지 않아요.\n\n확률UP이 없으면 현재 티어의 성공률로 진행해요.\n확률UP은 뽑기 성공 여부에만 적용돼요.\n등급·크기·경험치·매력·판매가는 바꾸지 않아요.\n━━━━━━━━━━━━\n📚 목차: /인형가이드 · 전체: /가이드",
-        "🧸 인형 가이드 · 4/12\n【 🎲 등급 확률·추첨 순서 】[ALLSEE]\n━━━━━━━━━━━━\n아래 확률은 뽑기에 성공한 뒤 적용돼요.\n\n⚪ 일반 40%\n🟢 고급 25%\n🔵 희귀 15%\n🟣 영웅 10%\n🟡 전설 5%\n🔴 신화 2.5%\n🌌 초월 1.5%\n🌠 창세 0.7%\n👑 창조 0.29%\n✡️ 엘리트 0.01%\n━━━━━━━━━━━━\n성공 여부 → 등급 → 인형 종류 → 크기 순서예요.\n등급이 정해지면 스페셜을 포함한\n해당 등급의 전체 인형을 같은 확률로 뽑아요.\n\n엘리트는 총 5종이므로 등급이 엘리트일 때\n각 인형이 선택될 확률은 20%예요.\n성공한 뽑기 기준으로는 각 0.002%예요.\n\n뽑기 1회의 특정 인형 획득 확률은\n실제 성공률 × 등급 확률 ÷ 해당 등급 종수예요.\n━━━━━━━━━━━━\n🌟 스페셜: /인형가이드 10\n📚 목차: /인형가이드 · 전체: /가이드",
-        "🧸 인형 가이드 · 5/12\n【 💞 수집 매력·누적 효과 】[ALLSEE]\n━━━━━━━━━━━━\n처음 얻으면 최초 수집 매력 100%,\n같은 인형을 다시 얻으면 그 매력의 1%를 받아요.\n별도 장착 없이 캐슬·레이드에 절반씩 누적돼요.\n기본 매력에 합산한 뒤 퍼센트 보너스를 적용해요.\n\n등급별 최초 / 중복 종합매력\n⚪ 일반: +2,500 / +25💞\n🟢 고급: +5,000 / +50💞\n🔵 희귀: +15,000 / +150💞\n🟣 영웅: +30,000 / +300💞\n🟡 전설: +125,000 / +1,250💞\n🔴 신화: +250,000 / +2,500💞\n🌌 초월: +650,000 / +6,500💞\n🌠 창세: +1,250,000 / +12,500💞\n👑 창조: +2,500,000 / +25,000💞\n✡️ 엘리트: +10,000,000 / +100,000💞\n\n스페셜은 위 수집 매력의 2배예요.\n크기와 최고 기록 갱신으로 매력이 더 붙지는 않아요.\n━━━━━━━━━━━━\n📚 1,344종 최초 수집 기본 매력 합계\n💞 종합매력 +287,655,000\n├ ⚔️ 캐슬 +143,827,500\n└ 👾 레이드 +143,827,500\n\n스페셜 10종의 2배 매력이 포함된 합계예요.\n중복 매력과 개인 퍼센트 보너스는 별도예요.\n업데이트만으로 지급되는 보상은 아니에요.\n━━━━━━━━━━━━\n📚 목차: /인형가이드 · 전체: /가이드",
+        "🧸 인형 가이드 · 4/12\n【 🎲 등급 확률·추첨 순서 】[ALLSEE]\n━━━━━━━━━━━━\n아래 확률은 뽑기에 성공한 뒤 적용돼요.\n\n⚪ 일반 40%\n🟢 고급 25%\n🔵 희귀 15%\n🟣 영웅 10%\n🟡 전설 5%\n🔴 신화 2.5%\n🌌 초월 1.5%\n🌠 창세 0.7%\n👑 창조 0.29%\n✡️ 엘리트 0.01%\n━━━━━━━━━━━━\n성공 여부 → 등급 → 인형 종류 → 크기 순서예요.\n등급이 정해지면 스페셜을 포함한\n해당 등급의 전체 인형을 같은 확률로 뽑아요.\n\n엘리트 14종 중 스페셜은 10종이에요.\n엘리트가 나오면 특정 한 종의 확률은 1/14,\n약 7.14%예요. 뽑기 성공 기준으로는\n특정 엘리트 한 종당 약 0.000714%예요.\n\n뽑기 1회의 특정 인형 획득 확률은\n실제 성공률 × 등급 확률 ÷ 해당 등급 종수예요.\n━━━━━━━━━━━━\n🌟 스페셜: /인형가이드 10\n📚 목차: /인형가이드 · 전체: /가이드",
+        "🧸 인형 가이드 · 5/12\n【 💞 수집 매력·누적 효과 】[ALLSEE]\n━━━━━━━━━━━━\n처음 얻으면 최초 수집 매력 100%,\n같은 인형을 다시 얻으면 그 매력의 1%를 받아요.\n별도 장착 없이 캐슬·레이드에 절반씩 누적돼요.\n기본 매력에 합산한 뒤 퍼센트 보너스를 적용해요.\n\n등급별 최초 / 중복 종합매력\n⚪ 일반: +2,500 / +25💞\n🟢 고급: +5,000 / +50💞\n🔵 희귀: +15,000 / +150💞\n🟣 영웅: +30,000 / +300💞\n🟡 전설: +125,000 / +1,250💞\n🔴 신화: +250,000 / +2,500💞\n🌌 초월: +650,000 / +6,500💞\n🌠 창세: +1,250,000 / +12,500💞\n👑 창조: +2,500,000 / +25,000💞\n✡️ 엘리트: +10,000,000 / +100,000💞\n\n스페셜은 위 수집 매력의 2배예요.\n크기와 최고 기록 갱신으로 매력이 더 붙지는 않아요.\n━━━━━━━━━━━━\n📚 1,876종 최초 수집 기본 매력 합계\n💞 종합매력 +631,125,000\n├ ⚔️ 캐슬 +315,562,500\n└ 👾 레이드 +315,562,500\n\n스페셜 100종의 2배 매력이 포함된 합계예요.\n중복 매력과 개인 퍼센트 보너스는 별도예요.\n업데이트만으로 지급되는 보상은 아니에요.\n━━━━━━━━━━━━\n📚 목차: /인형가이드 · 전체: /가이드",
         "🧸 인형 가이드 · 6/12\n【 💰 중복·자동 판매 】[ALLSEE]\n━━━━━━━━━━━━\n✨ 처음 획득\n도감 등록 + 경험치 + 최초 수집 매력을 받아요.\n판매 포인트는 지급되지 않아요.\n\n🔁 중복 획득\n경험치 + 중복 매력 + 자동 판매 포인트를 받아요.\n도감·최고 크기·획득 횟수·누적 매력은 유지돼요.\n━━━━━━━━━━━━\n보통 크기의 중복 판매 포인트\n⚪ 일반 100만\n🟢 고급 200만\n🔵 희귀 500만\n🟣 영웅 1,000만\n🟡 전설 3,000만\n🔴 신화 1억\n🌌 초월 3억\n🌠 창세 10억\n👑 창조 30억\n✡️ 엘리트 100억\n\n보통 ×1 · 대형 ×1.5 · 초대형 ×2\n이번에 얻은 크기로 판매가를 계산해요.\n개인 최고 크기를 판매가에 대신 쓰지 않아요.\n스페셜도 같은 등급의 판매가를 적용해요.\n━━━━━━━━━━━━\n📏 크기 기준: /인형가이드 7\n📚 목차: /인형가이드 · 전체: /가이드",
         "🧸 인형 가이드 · 7/12\n【 📏 크기·최고 기록 】[ALLSEE]\n━━━━━━━━━━━━\n크기 구분 확률\n📏 보통 85% · 대형 14% · 초대형 1%\n\n크기 구분을 먼저 뽑고,\n그 구간 안에서 실제 크기를 0.1cm 단위로 뽑아요.\n대형·초대형 기준 cm는 인형마다 달라요.\n내 최고 기록과 비교해 크기 등급을 정하지 않아요.\n━━━━━━━━━━━━\n💰 중복 판매가 배율\n보통 ×1 · 대형 ×1.5 · 초대형 ×2\n크기가 수집 매력·경험치를 늘리지는 않아요.\n\n🏅 개인 최고 기록\n같은 인형의 기존 기록보다 크면 갱신해요.\n같거나 작으면 이전 최고 크기를 유지해요.\n기록 갱신 자체의 추가 포인트·매력·경험치는 없어요.\n중복 인형은 최고 기록을 갱신해도 자동 판매돼요.\n━━━━━━━━━━━━\n📚 목차: /인형가이드 · 전체: /가이드",
         "🧸 인형 가이드 · 8/12\n【 📊 경험치·가호 】[ALLSEE]\n━━━━━━━━━━━━\n획득 경험치 = 인형 기본 EXP + 현재 티어 보너스\n신규·중복 모두 같은 방식으로 계산해요.\n\n등급별 기본 EXP\n⚪ 일반 8 · 🟢 고급 15 · 🔵 희귀 23\n🟣 영웅 77 · 🟡 전설 231 · 🔴 신화 385\n🌌 초월 770 · 🌠 창세 1,540\n👑 창조 3,850 · ✡️ 엘리트 11,550\n\n스페셜은 같은 등급의 기본 경험치를 받아요.\n크기·최고 기록 갱신으로 경험치가 늘지는 않아요.\n━━━━━━━━━━━━\n✨ 호월신의 가호\n가호가 충분하면 기본+티어 합계의 3배를 받아요.\n추가된 경험치만큼 가호를 1:1로 사용해요.\n부족하면 남은 가호 수량만큼 추가 경험치를 받아요.\n\n예: 기본 15 + 티어 30 = 45exp\n가호가 충분하면 총 135exp를 받고,\n추가된 90exp만큼 가호 90개를 사용해요.\n\n뽑기에 실패하면 경험치를 받지 않으며\n가호도 사용하지 않아요.\n━━━━━━━━━━━━\n📚 목차: /인형가이드 · 전체: /가이드",
-        "🧸 인형 가이드 · 9/12\n【 📖 도감·페이지 조회 】[ALLSEE]\n━━━━━━━━━━━━\n📖 /인형도감\n전체·등급별 수집 현황과 누적 매력을 확인해요.\n총 1,344종에 스페셜 10종이 포함돼 있어요.\n스페셜 수집 수를 전체 종수에 다시 더하지 않아요.\n\n등급별 종수\n⚪ 일반 361 · 🟢 고급 261 · 🔵 희귀 201\n🟣 영웅 161 · 🟡 전설 121 · 🔴 신화 91\n🌌 초월 71 · 🌠 창세 41 · 👑 창조 31\n✡️ 엘리트 5\n━━━━━━━━━━━━\n일반·고급·희귀는 1~3페이지로 나뉘어요.\n⚪ 일반: 150 / 150 / 61종\n🟢 고급: 110 / 110 / 41종\n🔵 희귀: 85 / 85 / 31종\n\n예: /인형도감 일반1\n예: /인형도감 일반3\n예: /인형도감 고급2\n예: /인형도감 희귀3\n\n영웅~엘리트는 등급명만 입력해요.\n예: /인형도감 영웅\n예: /인형도감 엘리트\n🌟 /인형도감 스페셜: 스페셜 10종 모아 보기\n━━━━━━━━━━━━\n수집한 인형 먼저 → 최고 크기순 → 도감 번호순\n미발견 인형은 뒤에 도감 번호순으로 표시해요.\nNo.는 순위가 아닌 고정 도감 번호예요.\n중복 획득으로 수집 종수는 늘어나지 않아요.\n\n📚 목차: /인형가이드 · 전체: /가이드",
-        "🧸 인형 가이드 · 10/12\n【 🌟 스페셜·전체알림 】[ALLSEE]\n━━━━━━━━━━━━\n일반~엘리트에 각 1종씩, 총 10종이에요.\n별도 등급이 아니며 이름 앞에 ‘스페셜’이 붙어요.\n최초·중복 수집 매력은 같은 등급 인형의 2배예요.\n경험치·판매가·크기 규칙은 같은 등급과 같아요.\n\n스페셜 최초 / 중복 종합매력\n⚪ 일반: +5,000 / +50💞\n🟢 고급: +10,000 / +100💞\n🔵 희귀: +30,000 / +300💞\n🟣 영웅: +60,000 / +600💞\n🟡 전설: +250,000 / +2,500💞\n🔴 신화: +500,000 / +5,000💞\n🌌 초월: +1,300,000 / +13,000💞\n🌠 창세: +2,500,000 / +25,000💞\n👑 창조: +5,000,000 / +50,000💞\n✡️ 엘리트: +20,000,000 / +200,000💞\n━━━━━━━━━━━━\n도감의 ☆ 0/1이 수집하면 🌟 1/1로 바뀌어요.\n중복 획득으로 수집 종수·별 개수는 늘지 않아요.\n스페셜 전용 재추첨·확정 천장은 없어요.\n\n📢 전체알림\n스페셜: 모든 등급에서 최초·중복 모두 알림\n일반형: 초월·창세·창조·엘리트 획득 시 알림\n스페셜 엘리트처럼 조건이 겹쳐도 알림은 한 번이에요.\n━━━━━━━━━━━━\n🌟 수집 현황: /인형도감 스페셜\n📚 목차: /인형가이드 · 전체: /가이드",
+        "🧸 인형 가이드 · 9/12\n【 📖 도감·페이지 조회 】[ALLSEE]\n━━━━━━━━━━━━\n📖 /인형도감\n전체·등급별 수집 현황과 누적 매력을 확인해요.\n총 1,876종에 스페셜 100종이 포함돼 있어요.\n\n⚪ 일반 500 · 🟢 고급 400 · 🔵 희귀 300\n🟣 영웅 170 · 🟡 전설 150 · 🔴 신화 120\n🌌 초월 100 · 🌠 창세 71 · 👑 창조 51\n✡️ 엘리트 14\n━━━━━━━━━━━━\n일반·고급·희귀는 4페이지까지 있어요.\n⚪ 일반 150 / 150 / 150 / 50종\n🟢 고급 110 / 110 / 110 / 70종\n🔵 희귀 85 / 85 / 85 / 45종\n\n👉 /인형도감 일반4\n👉 /인형도감 고급4\n👉 /인형도감 희귀4\n\n영웅부터 엘리트까지는 등급명만 입력해요.\n👉 /인형도감 영웅\n👉 /인형도감 엘리트\n\n🌟 스페셜 현황은 /인형도감 스페셜\n등급별 10종은 등급명을 붙여서 확인해요.\n👉 /인형도감 스페셜 일반\n━━━━━━━━━━━━\n수집한 인형 먼저 → 최고 크기순 → 도감 번호순\n미발견 인형은 뒤에 도감 번호순으로 표시해요.\nNo.는 고정 도감 번호예요.\n중복 획득으로 수집 종수는 늘어나지 않아요.\n\n📚 목차: /인형가이드 · 전체: /가이드",
+        "🧸 인형 가이드 · 10/12\n【 🌟 스페셜·전체알림 】[ALLSEE]\n━━━━━━━━━━━━\n일반부터 엘리트까지 각 10종씩 총 100종이에요.\n스페셜은 소속 등급에 포함되며\n이름 앞에 ‘스페셜’이 붙어요.\n최초·중복 수집 매력은 같은 등급 인형의 2배예요.\n경험치·판매가·크기 규칙은 같은 등급과 같아요.\n\n스페셜 최초 / 중복 종합매력\n⚪ 일반: +5,000 / +50💞\n🟢 고급: +10,000 / +100💞\n🔵 희귀: +30,000 / +300💞\n🟣 영웅: +60,000 / +600💞\n🟡 전설: +250,000 / +2,500💞\n🔴 신화: +500,000 / +5,000💞\n🌌 초월: +1,300,000 / +13,000💞\n🌠 창세: +2,500,000 / +25,000💞\n👑 창조: +5,000,000 / +50,000💞\n✡️ 엘리트: +20,000,000 / +200,000💞\n━━━━━━━━━━━━\n☆ 0/10 미수집 · ⭐ 1~9/10 수집 중\n🌟 10/10 해당 등급 스페셜 수집 완료\n중복 획득으로 수집 종수·별 개수는 늘지 않아요.\n기존에 모은 스페셜도 그대로 인정돼요.\n\n📢 전체알림\n스페셜: 모든 등급에서 최초·중복 모두 알림\n일반형: 초월·창세·창조·엘리트 획득 시 알림\n스페셜 엘리트처럼 조건이 겹쳐도 알림은 한 번이에요.\n━━━━━━━━━━━━\n🌟 수집 현황: /인형도감 스페셜\n👉 /인형도감 스페셜 엘리트\n📚 목차: /인형가이드 · 전체: /가이드",
         "🧸 인형 가이드 · 11/12\n【 🏆 대표 인형·순위 】[ALLSEE]\n━━━━━━━━━━━━\n🏆 /인형순위\n계정마다 대표 인형 1종을 골라 비교해요.\n\n순위 기준\n1. 🏅 인형 등급이 높은 순\n2. 📏 같으면 개인 최고 크기가 큰 순\n3. 🔁 같으면 해당 인형 획득 횟수가 많은 순\n\n✡️ 엘리트는 창조보다 높은 최상위 등급이에요.\n스페셜도 소속 등급으로 비교해요.\n스페셜이라는 이유로 순위가 더 오르지는 않아요.\n━━━━━━━━━━━━\n공개 명단: 전체 10등까지\n내 순위: 100등까지 정확한 등수 표시\n100등 밖: ‘100등 밖’ 표시\n아직 인형이 없으면 ‘미참여’ 표시\n\n수집 종수나 종합매력으로 정하는 순위가 아니에요.\n공동 등수·기간 초기화·순위 보상은 없어요.\n━━━━━━━━━━━━\n📚 목차: /인형가이드 · 전체: /가이드",
         "🧸 인형 가이드 · 12/12\n【 📦 인형상자·다중 개봉 】[ALLSEE]\n━━━━━━━━━━━━\n인형상자 1개로 해당 등급 인형 1개를 얻어요.\n실패 없이 상자에 적힌 등급을 확정 획득해요.\n그 등급의 전체 인형 중 같은 확률로 뽑으므로\n스페셜과 이미 보유한 인형도 나올 수 있어요.\n\n사용법: /인형상자오픈등급 숫자\n예: /인형상자오픈고급 10\n예: /인형상자오픈엘리트 1\n수량을 생략하면 1개를 열어요.\n\n사용 가능 등급\n일반·고급·희귀·영웅·전설\n신화·초월·창세·창조·엘리트\n━━━━━━━━━━━━\n수량은 1 이상의 정수로 입력해요.\n요청한 수량보다 상자가 부족하면 열리지 않아요.\n상자 대신 이용권·확률UP·포인트를 쓰지 않아요.\n뽑기 성공률과 확률UP은 상자에 영향을 주지 않아요.\n\n신규·중복·크기·도감·매력·자동 판매는\n인형을 뽑아 얻었을 때와 같은 규칙을 적용해요.\n경험치의 티어 보너스와 가호도 적용돼요.\n━━━━━━━━━━━━\n여러 개를 열면 각각 따로 추첨해요.\n같은 미보유 인형이 3번 나오면\n첫 1개는 신규, 나머지 2개는 중복이에요.\n\n상자 개봉은 일퀘의 /인형뽑기 1회를 대신하지 않아요.\n인형뽑기 일퀘는 /인형뽑기로 진행해주세요.\n━━━━━━━━━━━━\n📚 목차: /인형가이드 · 전체: /가이드"
     ],
@@ -2450,11 +2450,11 @@ const GLOBAL_CONFIG = {
         dailyPassTickets: 3, broadcastMinGrade: 6,
         probabilityUp: { itemPrefix: "인형뽑기확률UP🧸", percents: [50,40,30,20,10], maxSuccessPercent: 100, dailyPassPercent: 20, dailyPassCount: 3 },
         rates: { baseSuccessPercent: 5, tierStepPercent: 1, sizeWeights: [85,14,1] },
-        limits: { catalogSize: 1344, publicRanks: 10, personalRanks: 100 },
+        limits: { catalogSize: 1876, specialsPerGrade: 10, publicRanks: 10, personalRanks: 100 },
         pageSizes: [150,110,85], specialMultiplier: 2,
         grades: ["일반", "고급", "희귀", "영웅", "전설", "신화", "초월", "창세", "창조", "엘리트"],
         emojis: ["⚪", "🟢", "🔵", "🟣", "🟡", "🔴", "🌌", "🌠", "👑", "✡️"],
-        counts: [361,261,201,161,121,91,71,41,31,5], weights: [4000,2500,1500,1000,500,250,150,70,29,1],
+        counts: [500,400,300,170,150,120,100,71,51,14], weights: [4000,2500,1500,1000,500,250,150,70,29,1],
         experience: [8,15,23,77,231,385,770,1540,3850,11550],
         charm: [2500,5000,15000,30000,125000,250000,650000,1250000,2500000,10000000],
         sale: [1000000,2000000,5000000,10000000,30000000,100000000,300000000,1000000000,3000000000,10000000000]
@@ -7032,7 +7032,8 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                 return;
             }
             if (dollRequest.kind === "invalid") {
-                replier.reply(dollTitle(data, petData, guildData, sender, "인형도감") + "\n🔎 조회할 인형 도감을 입력해 주세요.\n👉 예시: /인형도감 고급1\n📖 조회 목록·명령어" + allsee + "\n일반1 · 일반2 · 일반3\n고급1 · 고급2 · 고급3\n희귀1 · 희귀2 · 희귀3\n영웅 · 전설 · 신화 · 초월 · 창세 · 창조 · 엘리트\n스페셜\n👉 등급 선택: /인형도감 고급\n━━━━━━━━━━━━\n" + dollCommandFooter());
+                replier.reply(dollRequest.special ? "👉 /인형도감 스페셜 일반\n👉 /인형도감 스페셜 엘리트" :
+                    dollTitle(data, petData, guildData, sender, "인형도감") + "\n🔎 조회할 인형 도감을 입력해 주세요.\n👉 예시: /인형도감 고급1\n📖 조회 목록·명령어" + allsee + "\n일반1 · 일반2 · 일반3 · 일반4\n고급1 · 고급2 · 고급3 · 고급4\n희귀1 · 희귀2 · 희귀3 · 희귀4\n영웅 · 전설 · 신화 · 초월 · 창세 · 창조 · 엘리트\n스페셜\n👉 등급 선택: /인형도감 고급\n━━━━━━━━━━━━\n" + dollCommandFooter());
                 return;
             }
             if (dollRequest.kind === "guide") {
@@ -68323,11 +68324,19 @@ function getDollRequest(msg) {
     if (/^\/인형가이드(?:\s|$)/.test(msg)) return { kind: "guide" };
     if (msg === "/인형도감") return { kind: "collection", grade: -1, page: 0 };
     if (msg === "/인형도감 스페셜") return { kind: "collection", special: true, grade: -1, page: 0 };
-    var m = String(msg).match(/^\/인형도감\s+(일반|고급|희귀|영웅|전설|신화|초월|창세|창조|엘리트)([123])?$/);
-    if (m) {
-        var g = GLOBAL_CONFIG.doll.grades.indexOf(m[1]);
-        if (m[2] && g > 2) return { kind: "invalid" };
-        return { kind: "collection", grade: g, page: m[2] ? Number(m[2]) : 0 };
+    var cfg = GLOBAL_CONFIG.doll;
+    var special = /^\/인형도감[ \t]+스페셜[ \t]+([^\s]+)$/.exec(msg);
+    if (special && special[0] === msg) {
+        var specialGrade = cfg.grades.indexOf(special[1]);
+        return specialGrade === -1 ? { kind: "invalid", special: true } :
+            { kind: "collection", special: true, grade: specialGrade, page: 0 };
+    }
+    if (/^\/인형도감[ \t]+스페셜(?:\s|$)/.test(msg)) return { kind: "invalid", special: true };
+    var m = String(msg).match(/^\/인형도감[ \t]+(일반|고급|희귀|영웅|전설|신화|초월|창세|창조|엘리트)([1-9]\d*)?$/);
+    if (m && m[0] === msg) {
+        var g = cfg.grades.indexOf(m[1]), page = m[2] ? Number(m[2]) : 0;
+        if (page && (g >= cfg.pageSizes.length || page > Math.ceil(cfg.counts[g] / cfg.pageSizes[g]))) return { kind: "invalid" };
+        return { kind: "collection", grade: g, page: page };
     }
     if (/^\/인형도감(?:\s+[\s\S]*)?$/.test(String(msg))) return { kind: "invalid" };
     return null;
@@ -68389,7 +68398,7 @@ function validateDollCatalog(catalog) {
         names["$" + d.name] = true; counts[d.grade]++;
         if (d.special === true) specials[d.grade]++;
     }
-    for (var c = 0; c < counts.length; c++) if (counts[c] !== cfg.counts[c] || specials[c] !== 1) throw new Error("인형 등급 종수 오류");
+    for (var c = 0; c < counts.length; c++) if (counts[c] !== cfg.counts[c] || specials[c] !== cfg.limits.specialsPerGrade) throw new Error("인형 등급 종수 오류");
     return catalog;
 }
 // 인형 계정별 저장소의 형식을 검사하는 함수
@@ -68685,35 +68694,47 @@ function getDollCollectionCommand(catalog,record,id) {
     if(grade<3){var rows=getDollCollectionRows(catalog,record,grade),pos=0;while(rows[pos].id!==id)pos++;suffix+=String(Math.floor(pos/GLOBAL_CONFIG.doll.pageSizes[grade])+1);}
     return "/인형도감 "+suffix;
 }
+// 등급별 스페셜 수집 여부를 세 단계 별과 수량으로 표시하는 함수
+function formatDollSpecialProgress(count, total) {
+    return (count === total ? "🌟 " : count > 0 ? "⭐ " : "☆ ") + count + "/" + total;
+}
+
 // 전체·등급별 도감 요약 및 상세 목록을 출력하는 함수
 function buildDollCollectionMessage(data,petData,guildData,catalog,record,user,request) {
     var cfg=GLOBAL_CONFIG.doll,catches=record ? record.catches : {},counts=[],totals=[],charms=[],specials=[];
     for(var a=0;a<cfg.grades.length;a++){counts[a]=0;totals[a]=0;charms[a]=0;specials[a]=0;}
     for(var id in catches){if(!Object.prototype.hasOwnProperty.call(catches,id))continue;var d=catalog.dolls[Number(id.substring(1))-1];if(!d||d.id!==id)throw new Error("인형 도감 ID 오류");counts[d.grade]++;totals[d.grade]+=catches[id].count;charms[d.grade]+=getDollRecordCharm(d,catches[id]);if(d.special===true)specials[d.grade]++;}
     var g=request.grade,lines=[],specialCount=getDollSpecialCount(catalog,record);
+    var perGrade = cfg.limits.specialsPerGrade, specialTotal = perGrade * cfg.grades.length; // 검증된 등급별 목록과 전체 목록의 스페셜 분모
     if(request.special){
-        lines.push(dollTitle(data,petData,guildData,user,"인형도감 스페셜"),"🌟 스페셜 수집 "+specialCount+"/"+cfg.grades.length+"종","━━━━━━━━━━━━");
-        for(var sg=0;sg<cfg.grades.length;sg++){
-            var group=getDollGradeRows(catalog,sg);
-            for(var si=0;si<group.length;si++)if(group[si].special===true){var item=group[si],r=catches[item.id];lines.push((r?"🌟 ":"☆ ")+cfg.emojis[sg]+" "+cfg.grades[sg]+" · "+item.name);if(r)lines.push("📏 최고 "+(r.max/10).toFixed(1)+"cm · 🧸 획득 "+numberWithCommas(r.count)+"회");}
+        if (g < 0) {
+            lines.push(dollTitle(data,petData,guildData,user,"인형도감 스페셜"),"🌟 스페셜 수집 "+specialCount+"/"+specialTotal+"종");
+            for (var sg=0;sg<cfg.grades.length;sg++) lines.push(cfg.emojis[sg]+" "+cfg.grades[sg]+" · "+formatDollSpecialProgress(specials[sg],perGrade));
+            lines.push("━━━━━━━━━━━━","📖 등급명을 붙이면 "+perGrade+"종씩 볼 수 있어요.","👉 /인형도감 스페셜 일반","👉 /인형도감 스페셜 엘리트");
+        } else {
+            lines.push(dollTitle(data,petData,guildData,user,cfg.grades[g]+" 스페셜"),cfg.emojis[g]+" "+cfg.grades[g]+" · "+formatDollSpecialProgress(specials[g],perGrade)+"종","📖 스페셜 인형 목록\n"+allsee);
+            var group = getDollCollectionRows(catalog,record,g).filter(function (item) { return item.special === true; });
+            for (var si=0;si<group.length;si++) {
+                var item=group[si],r=catches[item.id];
+                lines.push((r?"🌟 ":"☆ ")+item.name);
+                if(r)lines.push("└ 📏 최고 "+(r.max/10).toFixed(1)+"cm · 🧸 획득 "+numberWithCommas(r.count)+"회");
+            }
+            lines.push("━━━━━━━━━━━━","👉 /인형도감 스페셜");
         }
-        lines.push("━━━━━━━━━━━━",dollCommandFooter());return lines.join("\n");
+        return lines.join("\n");
     }
     if(g<0){
         var discovered=Object.keys(catches).length,sum=0;
-        lines.push(dollTitle(data,petData,guildData,user,"인형도감"),"📚 수집 "+numberWithCommas(discovered)+"/"+numberWithCommas(catalog.dolls.length)+"종 · "+(discovered/catalog.dolls.length*100).toFixed(1)+"%","🌟 스페셜 수집 "+specialCount+"/"+cfg.grades.length+"종","");
-        for(var b=0;b<cfg.grades.length;b++){lines.push(cfg.emojis[b]+" "+cfg.grades[b]+"｜"+counts[b]+"/"+cfg.counts[b]+"종 · "+(specials[b]?"🌟 1/1":"☆ 0/1"));sum+=charms[b];}
-        lines.push("","☆ 스페셜 미수집 · 🌟 스페셜 수집 완료","━━━━━━━━━━━━","💞 종매 +"+numberWithCommas(sum),"├ ⚔️ 캐슬 +"+numberWithCommas(sum/2),"└ 👾 레이드 +"+numberWithCommas(sum/2),"━━━━━━━━━━━━","📖 등급별 목록·명령어\n"+allsee,"","🌟 /인형도감 스페셜","└ 등급별 스페셜 10종 수집 현황","");
+        lines.push(dollTitle(data,petData,guildData,user,"인형도감"),"📚 수집 "+numberWithCommas(discovered)+"/"+numberWithCommas(catalog.dolls.length)+"종 · "+(discovered/catalog.dolls.length*100).toFixed(1)+"%","🌟 스페셜 수집 "+specialCount+"/"+specialTotal+"종","");
+        for(var b=0;b<cfg.grades.length;b++){lines.push(cfg.emojis[b]+" "+cfg.grades[b]+"｜"+counts[b]+"/"+cfg.counts[b]+"종 · "+formatDollSpecialProgress(specials[b],perGrade));sum+=charms[b];}
+        lines.push("","☆ 미수집 · ⭐ 수집 중 · 🌟 "+perGrade+"종 완료","━━━━━━━━━━━━","💞 종매 +"+numberWithCommas(sum),"├ ⚔️ 캐슬 +"+numberWithCommas(sum/2),"└ 👾 레이드 +"+numberWithCommas(sum/2),"━━━━━━━━━━━━","📖 등급별 목록·명령어\n"+allsee,"🌟 /인형도감 스페셜","└ 등급별 스페셜 수집 현황","");
         for(var c=0;c<cfg.grades.length;c++){
             if(c<cfg.pageSizes.length){
-                var pages=Math.ceil(cfg.counts[c]/cfg.pageSizes[c]),labels=[];
-                for(var page=1;page<=pages;page++)labels.push(page+"페이지 "+Math.min(cfg.pageSizes[c],cfg.counts[c]-(page-1)*cfg.pageSizes[c])+"종");
-                lines.push(cfg.emojis[c]+" "+cfg.grades[c]+" · "+labels.join(" / "));
-                for(var pn=1;pn<=pages;pn++)lines.push("/인형도감 "+cfg.grades[c]+pn);
-                lines.push("");
+                var pages=Math.ceil(cfg.counts[c]/cfg.pageSizes[c]);
+                lines.push(cfg.emojis[c]+" /인형도감 "+cfg.grades[c]+"1 ~ "+cfg.grades[c]+pages);
             }else lines.push(cfg.emojis[c]+" /인형도감 "+cfg.grades[c]);
         }
-        lines.push("━━━━━━━━━━━━",dollCommandFooter(false));
+        lines.push("━━━━━━━━━━━━","🧸 /인형뽑기","🏆 /인형순위","📘 /인형가이드");
     }else{
         var label=cfg.grades[g]+(request.page||"");
         lines.push(dollTitle(data,petData,guildData,user,label+" 인형도감"),"📚 "+cfg.grades[g]+" 전체 수집 "+counts[g]+"/"+cfg.counts[g]+"종","🧸 "+cfg.grades[g]+" 총 획득 "+numberWithCommas(totals[g])+"회");
@@ -68753,19 +68774,7 @@ function buildDollRankingMessage(data,petData,guildData,catalog,index,user) {
 }
 // 인형 이용 방법·확률·판매·수집효과를 안내하는 함수
 function buildDollGuideMessage(message) {
-    var text = buildHoiNumberedGuide(message, "/인형가이드", HOI_GUIDE_COPY.doll);
-    if (!/1,344종|스페셜 10종|총 10종|287,655,000/.test(text)) return text;
-    if (dollCatalogCache === null) dollCatalogCache = validateDollCatalog(loadJsonFile(DATA_ROOT_PATH + "dollCatalog.json"));
-    var cfg = GLOBAL_CONFIG.doll, specials = 0, total = 0;
-    for (var i = 0; i < dollCatalogCache.dolls.length; i++) {
-        var doll = dollCatalogCache.dolls[i];
-        if (doll.special === true) specials++;
-        total += cfg.charm[doll.grade] * (doll.special === true ? cfg.specialMultiplier : 1);
-    }
-    return text.replace(/1,344(?=종)/g, numberWithCommas(dollCatalogCache.dolls.length))
-        .replace(/(스페셜 |총 )10종/g, "$1" + numberWithCommas(specials) + "종")
-        .replace("287,655,000", numberWithCommas(total))
-        .replace(/143,827,500/g, numberWithCommas(total / 2));
+    return buildHoiNumberedGuide(message, "/인형가이드", HOI_GUIDE_COPY.doll);
 }
 
 //인증순위
