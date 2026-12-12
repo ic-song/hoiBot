@@ -7773,6 +7773,8 @@ Status: VERIFIED
 
 - `main.js`: 튜토리얼 진행·보상·타이틀·매력 반영
 - `Info.js`: `/상점` 화면과 `/레벨` 퀘스트 표시
+- 진행·완료 화면은 행동 안내 뒤에 `appendAdventureQuestCompletionRewards`로 보상 세 줄을 접는다. 미완료·종료 조회에는 보상 영역을 붙이지 않는다.
+- 9·10·13단계의 추가 안내는 진행 화면의 명령과 보상 영역 사이에 표시한다.
 
 ## Related Helpers
 

@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "2.958"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "2.959"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -3729,6 +3729,11 @@ blockedNicknameTerms: [
         tierTicketItemName: "티어 승급티켓🎟",
         starterSkillBookCount: 1,
         homeBadgeCubeCount: 100,
+        stageGuidance: {
+            9: "평수가 늘면 매력 효과도 달라진다냥. /가구정보에서 현재 평수와 매력을 확인해봐.",
+            10: "가구 장착 매력과 평수 보너스는 따로 확인해봐. 가방번호와 장착번호를 구분하고 /가구정보에서 배치 상태를 살펴보라냥.",
+            13: "상품번호·가격·구매 한도를 확인하라냥. 구매 묶음 수와 실제 받는 아이템 개수는 다를 수 있어."
+        },
         petStartReactions: [
             "처음 만난 너를 조심스레 올려다본다. 🐾", "티어 표식을 신기한 듯 바라본다. 🎟️", "작은 선수들을 향해 열심히 응원한다. 🐹", "캐슬대전 이야기에 당당하게 자세를 잡는다. 🏰",
             "시련의탑 설명을 듣고 네 곁에 바짝 붙는다. 🗼", "지도를 찬찬히 살펴보다가, 가고 싶은 곳을 콕 짚는다. 🗺️", "잔뜩 쌓인 먹이를 보고 눈을 반짝인다. 🍼", "펼쳐진 책 옆에서 제법 진지한 표정을 짓는다. 📙",
@@ -61187,6 +61192,12 @@ function getAdventureQuestNextStageMessage(data, user) {
     return level < 17 ? "🔒 다음 퀘스트: 17단계 · Lv.17부터 진행 가능 (본편 공개 대기)" : "🔒 다음 퀘스트: 17단계 · 본편 공개 대기";
 }
 
+// 진행·완료 화면의 마지막에 승인된 보상 제목과 3줄을 붙이는 함수
+function appendAdventureQuestCompletionRewards(lines, diamondBoxes) {
+    lines.push("━━━━━━━━━━━━", "🎁 완료 보상 안내" + allsee,
+        "캐슬⚔️ +0.005%  레이드👾 +0.005%", "💎 다이아상자 ×" + diamondBoxes + "개", "📊 획득 경험치 +1,000 EXP");
+}
+
 // 현재 모험가 퀘스트 전체 화면을 생성하는 함수
 function buildAdventureQuestMessage(data, petData, petSkillData, guildData, homeData, exploreData, activityData, user) {
     var state = getAdventureQuestState(data, user, false);
@@ -61198,9 +61209,12 @@ function buildAdventureQuestMessage(data, petData, petSkillData, guildData, home
     lines = lines.concat(getAdventureQuestPreparationLines(state));
     lines.push("🎯 퀘스트 목표");
     lines = lines.concat(getAdventureQuestGoalLines(state, check));
-    lines.push("━━━━━━━━━━━━", "🎁 완료 보상", "캐슬⚔️ +0.005%  레이드👾 +0.005%", "💎 다이아상자 ×" + (config.number * 5) + "개", "📊 획득 경험치 +1,000 EXP", "━━━━━━━━━━━━");
+    lines.push("━━━━━━━━━━━━");
     var commands = config.commands.split(" → ");
     for (var i = 0; i < commands.length; i++) lines.push("👉 " + commands[i]);
+    var guidance = GLOBAL_CONFIG.adventureQuest.stageGuidance[config.number]; // 현재 단계에서만 안내할 승인 문구
+    if (guidance) lines.push(guidance);
+    appendAdventureQuestCompletionRewards(lines, config.number * 5);
     return lines.join("\n");
 }
 
@@ -61223,9 +61237,10 @@ function buildAdventureQuestIncompleteMessage(data, petData, guildData, user, ch
 
 // 모험가 퀘스트 완료 성공 화면을 생성하는 함수
 function buildAdventureQuestCompleteMessage(data, petData, guildData, user, result, autoCompletedStage9) {
-    var lines = ["✅ [" + checkRank(data, petData, guildData, user) + "] 님 " + result.stage + "단계 퀘스트 완료!", "━━━━━━━━━━━━", "【" + result.stage + "단계 · NPC 호식이😺】", "📜 " + result.config.title, "", "“" + result.config.npcComplete + "”", "", "나의 펫 [" + getAdventureQuestPetLabel(petData, user) + "]", GLOBAL_CONFIG.adventureQuest.petCompleteReactions[result.stage - 1], "━━━━━━━━━━━━", "🎁 완료 보상", "캐슬⚔️ +0.005%  레이드👾 +0.005%", "💎 다이아상자 ×" + result.diamondBoxes + "개", "📊 획득 경험치 +1,000 EXP", "━━━━━━━━━━━━"];
+    var lines = ["✅ [" + checkRank(data, petData, guildData, user) + "] 님 " + result.stage + "단계 퀘스트 완료!", "━━━━━━━━━━━━", "【" + result.stage + "단계 · NPC 호식이😺】", "📜 " + result.config.title, "", "“" + result.config.npcComplete + "”", "", "나의 펫 [" + getAdventureQuestPetLabel(petData, user) + "]", GLOBAL_CONFIG.adventureQuest.petCompleteReactions[result.stage - 1], "━━━━━━━━━━━━"];
     if (autoCompletedStage9) lines.push("🏠 최대 평수 보유로 자동 완료했어요.");
     lines.push(result.stage === 16 ? getAdventureQuestNextStageMessage(data, user) : "👉 다음 퀘스트 /모험가퀘스트");
+    appendAdventureQuestCompletionRewards(lines, result.diamondBoxes);
     return lines.join("\n");
 }
 
