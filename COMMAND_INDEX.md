@@ -9243,7 +9243,7 @@ Status: VERIFIED
 - `planSupportCouponDraw`는 일반 80%·희귀 15%·전설 5%를 적용한다. 등급 재고가 소진되면 남은 아이템은 사용하지 않는다. 재고가 20% 이하로 내려가거나 소진되면 관리자방에 알린다.
 - `openSupportCoupons`는 가방 차감과 `member.json`의 `supportCouponBook` 발급 기록을 일괄 저장한 뒤 응답한다. 원장은 배치 인덱스만 보관한다. 전송 실패 시 같은 방에서 다시 입력하면 미전송 결과부터 이어지며 번호나 재화를 추가 발급·차감하지 않는다.
 
-# /슬롯 · /슬롯사냥터 · /득템오픈 · /몬스터슬롯가이드
+# /슬롯 · /슬롯사냥터 · /득템오픈 · /몬스터슬롯가이드 · /몬스터슬롯도감
 
 - `/슬롯사냥터 번호`로 다른 사냥터 이동이 저장되면 `appendMonsterSlotRegionView`가 완료 응답 끝에 전경 주소를 붙인다.
 
@@ -9261,7 +9261,8 @@ Status: VERIFIED
 - applyMonsterSlotHunt, classifyMonsterSlot, pickMonsterSlotWeighted, scaleMonsterSlotInteger
 - applyMonsterSlotBox, grantMonsterSlotItem
 - buildMonsterSlotRegions, buildMonsterSlotResult, buildMonsterSlotLocked, buildMonsterSlotJackpotNotice
-- buildMonsterSlotResult는 현재 펫 외형과 이름을 동행 펫 줄 및 일반 WIN 성공 문구에 동일하게 표시한다.
+- buildMonsterSlotResult는 동행 펫과 실제 처치 몬스터의 조각·보상 상태를 표시한다.
+- applyMonsterSlotCodexHunt, buildMonsterSlotCodexMessage, getMonsterSlotCodexScore, recordMonsterSlotAdventureQuest
 - 상위 사냥터 입장 조건을 충족하는 동안 매 사냥 결과의 동행 펫과 현재 사냥터 사이에 이동 안내를 표시한다. 조회·이동·사냥은 현재 레이드매력과 장착 스킬을 기준으로 입장 가능 지역을 계산한다.
 - buildAdventureLevelUpMessage (사냥 결과 뒤 공통 레벨업 안내)
 - blockMatzangFieldCommand, getMonsterSlotDelivery, publishMonsterSlotDelivery, rememberMonsterSlotEvent
@@ -9271,7 +9272,8 @@ Status: VERIFIED
 
 ## Data Usage
 
-- GLOBAL_CONFIG.monsterSlot: 사냥터 19·몬스터 95·추첨·보상·가이드 원고
+- GLOBAL_CONFIG.monsterSlot 및 monsterSlotCodex: 기존 사냥터 19곳, 추가 사냥터 36곳, 몬스터 275종, 단계 보상·가이드 원고
+- data.member[sender].monsterSlotCodex: 이동 번호·몬스터별 누적 조각과 단계 점수·완성 수. 첫 단계 지급과 조각 변경은 같은 회원 저장에서 확정한다.
 - 이관 전 data.member[sender].monsterSlot, 이관 후 monsterSlot.json의 users["$" + serverRaidAccount.id]: version, day, region, used, fever, notices, receipts, 선택적 deliveryKey·pendingReply·pendingBoxReply
 - data.monsterSlotStorage.version = 1: 명시적 이관 완료 표식. 분리 파일이 없거나 잘못되면 기존 회원 필드나 빈 상태로 복구하지 않는다.
 - monsterSlotDeliveryAcks.json: 유지된 각 지급 회차의 개인 응답 전송 상태와 재요청 콜백 기록

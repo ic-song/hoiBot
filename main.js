@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "2.962"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "2.963"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -1260,6 +1260,8 @@ const GLOBAL_CONFIG = {
     monsterSlotCodex: {
         fragments: [1, 1, 3, 10, 25], stages: [10, 30, 60, 100], totalScore: 27500, charmReward: 10000,
         pointBox: "1억포인트상자🪙(/포인트상자오픈)",
+        guideOverview: "도감은 단계별 아이템 보상과 영구 매력을 함께 쌓는 수집 콘텐츠예요.\n아이템은 가방에서 개봉하고, 캐슬·레이드 % 효과는 자동 적용돼요.\n📖 보상·영구 효과 안내: /몬스터슬롯가이드 8",
+        guideRewards: "🧩 몬스터 도감 조각\n사냥에 성공하면 처치한 몬스터의 조각을 받아요.\n사냥터 목록 1·2·3·4·5번 순서로\n1·1·3·10·25개를 받아요.\n누적 10·30·60·100개에 단계 보상을 받아요.\n\n🎁 단계마다 받는 아이템\n1억포인트상자🪙·다이아상자💎와\n레이드매력👾·캐슬매력⚔️ 아이템을 받아요.\n매 단계 레이드·캐슬 매력 아이템은 각각 10,000개!\n1종 완성까지 각각 40,000개를 누적해서 받아요.\n상자 수량은 사냥터와 단계에 따라 달라요.\n각 단계 보상은 몬스터마다 처음 한 번만 받아요.\n아이템은 /가방에서 확인하고 기존 오픈 명령으로 사용해요.\n\n✨ 수집으로 쌓이는 영구 효과\n단계를 달성할 때마다 캐슬·레이드 % 효과도 자동으로 올라가요.\n아이템 개봉·별도 장착 없이 적용돼요.\n전체 275종 완성 시 캐슬 +100% · 레이드 +100%!\n사냥터를 옮기거나 날짜가 바뀌어도 기록과 효과는 유지돼요.\n아이템을 개봉해도 도감의 영구 효과는 줄지 않아요.\n\n100개면 완성! 완성한 몬스터는 추가 조각·도감 보상이 없어요.\n기존 슬롯의 사냥 보상은 그대로 받아요.\n📖 단계별 보상·영구 효과: /몬스터슬롯도감",
         rewards: [ // 기존·추가 사냥터의 이동 번호순, 포인트상자와 다이아상자의 단계별 수량
             [[18, 36, 54, 72], [3, 3, 6, 6]], // 1. 🌲 고블린 숲
             [[18, 36, 54, 72], [3, 3, 6, 6]], // 2. ⛏️ 폐광 동굴
@@ -5983,6 +5985,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
             if (monsterSlotSplit && monsterSlotStoredState !== undefined) data.member[sender].monsterSlot = monsterSlotStoredState;
             try {
                 monsterSlotResult = executeMonsterSlotRequest(data, monsterSlotPets, monsterSlotHomes, monsterSlotGuilds, monsterSlotSkills, sender, checkRank(data, monsterSlotPets, monsterSlotGuilds, sender, true), monsterSlotRequest, monsterSlotNow, monsterSlotEventId);
+                var monsterSlotQuestChanged = recordMonsterSlotAdventureQuest(data, sender, monsterSlotRequest, monsterSlotResult);
                 if (monsterSlotResult.changed) {
                     if (monsterSlotPrevious && monsterSlotResult.pendingReply) {
                         var monsterSlotPreviousEvents = monsterSlotPrevious.progress.events;
@@ -5997,9 +6000,12 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         runMonsterSlotStoragePublishEntry(data, monsterSlotStore, monsterSlotStoreText);
                     } else saveJsonFile(data, filePath);
                 }
-                else data.member[sender] = monsterSlotOriginal;
+                else if (monsterSlotQuestChanged) {
+                    if (monsterSlotSplit) delete data.member[sender].monsterSlot;
+                    saveJsonFile(data, filePath);
+                } else data.member[sender] = monsterSlotOriginal;
             } catch (monsterSlotError) { data.member[sender] = monsterSlotOriginal; throw monsterSlotError; }
-            if (monsterSlotResult.changed) { endDataSaveTransaction(); beginDataSaveTransaction(); } // 지급 확정 후 전송 오류로 보상·판수를 되돌리지 않음
+            if (monsterSlotResult.changed || monsterSlotQuestChanged) { endDataSaveTransaction(); beginDataSaveTransaction(); } // 지급 확정 후 전송 오류로 보상·판수를 되돌리지 않음
             if (monsterSlotResult.pendingReply) {
                 var monsterSlotDelivery = getMonsterSlotDelivery(monsterSlotNextState, sender, monsterSlotKind, monsterSlotDeliveryStore);
                 publishMonsterSlotDelivery(replier, monsterSlotDelivery, monsterSlotDeliveryStore, monsterSlotDeliveryFile, monsterSlotEventId);
@@ -42313,12 +42319,14 @@ function buildAdventureExperienceEditMessage(data, petData, guildData, user, bef
 }
 
 // 0.01% 정수 단위로 비율을 적용해 부동소수점 내림 오차를 막는 함수
-function applyPercentWithExactFloor(value, percent) {
+function applyPercentWithExactFloor(value, percent, codexScore) {
     var baseValue = Math.max(0, Math.floor(Number(value) || 0));
     var thousandthPercent = Math.round((Number(percent) || 0) * 1000); // 1 = 0.001%
-    var wholeUnits = Math.floor(baseValue / 100000); // 큰 수 곱셈을 피하기 위한 100000 단위 몫
-    var remainder = baseValue - wholeUnits * 100000; // 100000 미만 나머지
-    return baseValue + wholeUnits * thousandthPercent + Math.floor(remainder * thousandthPercent / 100000);
+    var denominator = codexScore ? 1100000 : 100000; // 기존 0.001%와 도감 1/27500의 공통 분모
+    var numerator = codexScore ? thousandthPercent * 11 + codexScore * 40 : thousandthPercent;
+    var wholeUnits = Math.floor(baseValue / denominator);
+    var remainder = baseValue - wholeUnits * denominator;
+    return baseValue + wholeUnits * numerator + Math.floor(remainder * numerator / denominator);
 }
 
 // 적용된 0.001% 비율을 정수 연산으로 역산하는 함수
@@ -51448,7 +51456,7 @@ function calculateCastleExp(memberName, data, petData, homeData, petSkillData, e
     if (typeof dollCharm !== "number" || !isFinite(dollCharm) || dollCharm < 0 || Math.floor(dollCharm) !== dollCharm || dollCharm > 9007199254740991) throw new Error("인형 매력 값 오류");
     var castleTotal = castleItem + itemInfo.castleExp + petExp + miniPetExp + homeExp + intimacyExp + skillExp + dollCharm / 2; // 큐브 적용 전 캐슬 매력 합계
     var castleCubePercent = getPetModeCharmPercent(memberName, data, guildData, "castle", excludeHomeBadgeCube);
-    var castleResult = applyPercentWithExactFloor(castleTotal, castleCubePercent);
+    var castleResult = applyPercentWithExactFloor(castleTotal, castleCubePercent, getMonsterSlotCodexScore(data.member[memberName]));
     if (commonCalculation && !commonInputs) commonCalculation.inputs = { mode: "castle", user: memberName, data: data, petData: petData, homeData: homeData, itemInfo: rawItemInfo, miniPetExp: miniPetExp, homeExp: commonHomeExp };
     return castleResult;
 }
@@ -51485,7 +51493,7 @@ function calculateRaidExp(memberName, data, petData, homeData, petSkillData, exc
     if (typeof dollCharm !== "number" || !isFinite(dollCharm) || dollCharm < 0 || Math.floor(dollCharm) !== dollCharm || dollCharm > 9007199254740991) throw new Error("인형 매력 값 오류");
     var raidTotal = itemInfo.raidExp + petExp + miniPetExp + homeExp + skillExp + dollCharm / 2; // 큐브 적용 전 레이드 매력 합계
     var raidCubePercent = getPetModeCharmPercent(memberName, data, guildData, "raid", excludeHomeBadgeCube);
-    var raidResult = applyPercentWithExactFloor(raidTotal, raidCubePercent);
+    var raidResult = applyPercentWithExactFloor(raidTotal, raidCubePercent, getMonsterSlotCodexScore(data.member[memberName]));
     if (commonCalculation && !commonInputs) commonCalculation.inputs = { mode: "raid", user: memberName, data: data, petData: petData, homeData: homeData, itemInfo: rawItemInfo, miniPetExp: miniPetExp, homeExp: commonHomeExp };
     return raidResult;
 }
@@ -51500,7 +51508,6 @@ function getPetModeCharmPercent(memberName, data, guildData, mode, excludeHomeBa
     var questState = member ? member.adventureQuest : null;
     var questPercentKey = mode === "castle" ? "castlePercent" : "raidPercent"; // 콘텐츠별 누적 퀘스트 보너스
     percent += questState && questState.totals ? Number(questState.totals[questPercentKey]) || 0 : 0;
-    percent += getMonsterSlotCodexCharmPercent(member);
     return percent;
 }
 
@@ -57172,8 +57179,9 @@ function buildCharmBuffDebugMessage(data, petData, homeData, petSkillData, guild
     var castleStatPercent = getAdventureStatBonus(statMember, 0), raidStatPercent = getAdventureStatBonus(statMember, 1); // 완료한 힘·집중의 모드별 누적 보너스
     var castleTotalPercent = adventureLevelPercent + castleStatPercent + castleHomeDetail.appliedPercent + guildCastlePercent + castleQuestPercent; // 캐슬의 모든 합산 퍼센트
     var raidTotalPercent = adventureLevelPercent + raidStatPercent + raidHomeDetail.appliedPercent + guildRaidPercent + raidQuestPercent; // 레이드의 모든 합산 퍼센트
-    var expectedCastle = applyPercentWithExactFloor(castleBase, castleTotalPercent); // 표시 수식으로 재계산한 캐슬매력
-    var expectedRaid = applyPercentWithExactFloor(raidBase, raidTotalPercent); // 표시 수식으로 재계산한 레이드매력
+    var codexScore = getMonsterSlotCodexScore(statMember);
+    var expectedCastle = applyPercentWithExactFloor(castleBase, castleTotalPercent, codexScore); // 표시 수식으로 재계산한 캐슬매력
+    var expectedRaid = applyPercentWithExactFloor(raidBase, raidTotalPercent, codexScore); // 표시 수식으로 재계산한 레이드매력
     var actualCastle = calculateCastleExp(user, data, petData, homeData, petSkillData, false, guildData);
     var actualRaid = calculateRaidExp(user, data, petData, homeData, petSkillData, false, guildData);
     var baseUpgradeLevel = parseInt(pet.upgrade, 10) || 0;
@@ -57212,8 +57220,9 @@ function buildCharmBuffDebugMessage(data, petData, homeData, petSkillData, guild
     lines.push("퀘스트: +" + formatAdventureQuestPercent(castleQuestPercent) + "%");
     lines.push("홈뱃지: " + formatHomeBadgeCubeDebugOptionFormula(castleHomeDetail));
     lines.push("길드큐브: +" + formatHomeBadgeCubeCardPercent(guildCastlePercent));
-    lines.push("합산 버프: +" + formatAdventureQuestPercent(castleTotalPercent) + "%");
-    lines.push("계산식: 내림(" + numberWithCommas(castleBase) + " × (1 + " + formatAdventureQuestPercent(castleTotalPercent) + " / 100))");
+    if (codexScore) lines.push("몬스터슬롯 도감: +" + getMonsterSlotCodexCharmPercent(statMember).toFixed(2) + "%");
+    lines.push("합산 버프: +" + formatAdventureQuestPercent(castleTotalPercent + getMonsterSlotCodexCharmPercent(statMember)) + "%");
+    lines.push("계산식: 내림(" + numberWithCommas(castleBase) + " × (1 + " + formatAdventureQuestPercent(castleTotalPercent) + " / 100" + (codexScore ? " + " + codexScore + "/" + GLOBAL_CONFIG.monsterSlotCodex.totalScore : "") + "))");
     lines.push("계산 검증: " + numberWithCommas(expectedCastle) + " / 공용함수 " + numberWithCommas(actualCastle) + (expectedCastle === actualCastle ? " [✅일치]" : " [❌불일치]"));
     lines.push("");
     lines.push("[레이드매력]");
@@ -57223,8 +57232,9 @@ function buildCharmBuffDebugMessage(data, petData, homeData, petSkillData, guild
     lines.push("퀘스트: +" + formatAdventureQuestPercent(raidQuestPercent) + "%");
     lines.push("홈뱃지: " + formatHomeBadgeCubeDebugOptionFormula(raidHomeDetail));
     lines.push("길드큐브: +" + formatHomeBadgeCubeCardPercent(guildRaidPercent));
-    lines.push("합산 버프: +" + formatAdventureQuestPercent(raidTotalPercent) + "%");
-    lines.push("계산식: 내림(" + numberWithCommas(raidBase) + " × (1 + " + formatAdventureQuestPercent(raidTotalPercent) + " / 100))");
+    if (codexScore) lines.push("몬스터슬롯 도감: +" + getMonsterSlotCodexCharmPercent(statMember).toFixed(2) + "%");
+    lines.push("합산 버프: +" + formatAdventureQuestPercent(raidTotalPercent + getMonsterSlotCodexCharmPercent(statMember)) + "%");
+    lines.push("계산식: 내림(" + numberWithCommas(raidBase) + " × (1 + " + formatAdventureQuestPercent(raidTotalPercent) + " / 100" + (codexScore ? " + " + codexScore + "/" + GLOBAL_CONFIG.monsterSlotCodex.totalScore : "") + "))");
     lines.push("계산 검증: " + numberWithCommas(expectedRaid) + " / 공용함수 " + numberWithCommas(actualRaid) + (expectedRaid === actualRaid ? " [✅일치]" : " [❌불일치]"));
     lines.push("");
     lines.push("[종합매력]");
@@ -60215,10 +60225,10 @@ function buildTotalExpTimeCheckDetail(sender, data, petData, homeData, petSkillD
     });
     var raidBase = raidEquipmentExp + raidPetExp + raidMiniPetExp + raidHomeExp + raidSkillExp + (petData[sender].dollCharm === undefined ? 0 : petData[sender].dollCharm / 2); // 퍼센트 적용 전 진단 합계
     var castleTotal = measure("캐슬-최종합계", function () {
-        return applyPercentWithExactFloor(castleBase, getPetModeCharmPercent(sender, data, guildData, "castle", false));
+        return applyPercentWithExactFloor(castleBase, getPetModeCharmPercent(sender, data, guildData, "castle", false), getMonsterSlotCodexScore(data.member[sender]));
     });
     var raidTotal = measure("레이드-최종합계", function () {
-        return applyPercentWithExactFloor(raidBase, getPetModeCharmPercent(sender, data, guildData, "raid", false));
+        return applyPercentWithExactFloor(raidBase, getPetModeCharmPercent(sender, data, guildData, "raid", false), getMonsterSlotCodexScore(data.member[sender]));
     });
     var upgradeBonus = measure("강화 보너스", function () {
         return calculatePetUpgradeCharm(sender, data, petData);
@@ -76662,7 +76672,18 @@ function runMonsterSlotStoragePublishEntry(data, store, previousSlotText) {
     } finally { monsterSlotPublishingThread.set(previous); }
 }
 
-// 메신저봇전용: /슬롯, /슬롯사냥터, /득템오픈, /몬스터슬롯가이드와 재시도 인자를 구분하는 함수
+// 공개된 19단계의 정상 사냥터 목록·사냥·전체 도감 조회만 각각 한 번 기록하는 함수
+function recordMonsterSlotAdventureQuest(data, user, request, result) {
+    var quest = data.member[user].adventureQuest;
+    if (!quest || quest.currentStage !== 19 || !getAdventureQuestStageConfig(19) || result.silent) return false;
+    var key = request.kind === "regions" ? "monsterSlotRegionsViewed" :
+        request.kind === "hunt" && result.changed && result.pendingReply ? "monsterSlotHunted" :
+        request.kind === "codex" && request.no === 0 ? "monsterSlotCodexViewed" : "";
+    if (!key || quest.progress && quest.progress[key]) return false;
+    return recordAdventureQuestAction(data, user, 19, key, 0);
+}
+
+// 슬롯 명령, 도감 조회 및 사냥·개봉 재시도 인자를 구분하는 함수
 function getMonsterSlotRequest(msg) {
     if (msg === "/슬롯") return { kind: "hunt" };
     if (msg === "/슬롯 새판") return { kind: "hunt", startNew: true };
@@ -76847,13 +76868,19 @@ function grantMonsterSlotItem(data, user, item, count) {
     addItem(data, user, item, count);
 }
 
-// 수집률과 별개인 도감 단계 점수로 반올림 전 영구 매력 비율을 계산하는 함수
-function getMonsterSlotCodexCharmPercent(member) {
+// 수집률과 별개인 도감 단계 점수 원본을 읽는 함수
+function getMonsterSlotCodexScore(member) {
     if (!member || member.monsterSlotCodex === undefined) return 0;
     var totalScore = GLOBAL_CONFIG.monsterSlotCodex.totalScore;
+    if (!member.monsterSlotCodex || member.monsterSlotCodex.version !== 1) throw new Error("몬스터 슬롯 도감 버전 확인 필요");
     var score = requireMonsterSlotInteger(member.monsterSlotCodex.score);
     if (score > totalScore) throw new Error("몬스터 슬롯 도감 누적 점수 원본 확인 필요");
-    return score * 100 / totalScore;
+    return score;
+}
+
+// 도감 단계 점수를 화면 표시용 영구 매력 비율로 변환하는 함수
+function getMonsterSlotCodexCharmPercent(member) {
+    return getMonsterSlotCodexScore(member) * 100 / GLOBAL_CONFIG.monsterSlotCodex.totalScore;
 }
 
 // 조각 누적량에서 달성한 단계 수를 반환하는 함수
@@ -76869,8 +76896,8 @@ function applyMonsterSlotCodexHunt(data, user, regionNo, symbol) {
     var cfg = GLOBAL_CONFIG.monsterSlotCodex, member = data.member[user];
     var codex = member.monsterSlotCodex;
     if (!cfg.rewards[regionNo - 1] || !cfg.fragments[symbol]) throw new Error("몬스터 슬롯 도감 지역 또는 몬스터 확인 필요");
-    if (codex === undefined) codex = { fragments: {}, score: 0, complete: 0 };
-    if (!codex || !codex.fragments || typeof codex.fragments !== "object" || Array.isArray(codex.fragments) ||
+    if (codex === undefined) codex = { version: 1, fragments: {}, score: 0, complete: 0 };
+    if (!codex || codex.version !== 1 || !codex.fragments || typeof codex.fragments !== "object" || Array.isArray(codex.fragments) ||
             requireMonsterSlotInteger(codex.score) > cfg.totalScore ||
             requireMonsterSlotInteger(codex.complete) > cfg.rewards.length * cfg.fragments.length) {
         throw new Error("몬스터 슬롯 도감 원본 확인 필요");
@@ -77185,11 +77212,17 @@ function buildHoiNumberedGuide(message, command, pages, usage) {
 // 대전권과 펫스킬의 후속 원고를 기존 슬롯 가이드에 연결하는 함수
 function buildMonsterSlotGuideCopy(no, nickname) {
     var text = no === 1 ? HOI_GUIDE_COPY.slot[0] : no === 2 ? HOI_GUIDE_COPY.slot[1] : no === 9 ? HOI_GUIDE_COPY.slot[2] : GLOBAL_CONFIG.monsterSlot.guides[no];
+    var codexGuide = GLOBAL_CONFIG.monsterSlotCodex;
+    if (no === 1) text = text.replace("직접 이동: /슬롯사냥터 [번호]", "직접 이동: /슬롯사냥터 [번호]\n지역 도감: /몬스터슬롯도감 [번호]\n" + codexGuide.guideOverview);
+    if (no === 2) text = text.replace("총 19개 사냥터", "총 " + getMonsterSlotRegionCount() + "개 사냥터")
+        .replace("장착 중에만 적용되며 최대 Lv.19까지예요.", "기존 Lv.19가 최종 상한이며, 그 범위 안 신규 지역에도 적용돼요.")
+        .replace("전체 조건과 몬스터: /슬롯사냥터", "전체 조건과 몬스터: /슬롯사냥터\n📖 사냥터별 수집 현황: /몬스터슬롯도감");
     if (no === 3) text = text.replace("사냥터·프리미엄·피버판에서도 조합 확률은 같아요.", "사냥터·프리미엄 여부와 기본판·피버판·대전권판에 관계없이 조합 확률은 같아요.")
         .replace("🔥 피버는 별도 기본판당 2%: /몬스터슬롯가이드 9", "🔥 기본판·대전권판마다 피버 2%: /몬스터슬롯가이드 9");
     if (no === 5) text = text.replace("피버판에도 같은 방식으로 적용돼요.", "피버판·대전권판에도 같은 방식으로 적용돼요.");
     if (no === 8) text = text.replace("기본판·피버판 모두 같고 꽝에서도 나와요.", "기본판·피버판·대전권판 모두 같고 꽝에서도 나와요.")
-        .replace("개봉은 사냥 판수·충전 가호를 사용하지 않아요.", "개봉은 사냥 판수·대전권·충전 가호를 사용하지 않아요.");
+        .replace("개봉은 사냥 판수·충전 가호를 사용하지 않아요.", "개봉은 사냥 판수·대전권·충전 가호를 사용하지 않아요.")
+        .replace("📚 목차: /몬스터슬롯가이드", codexGuide.guideRewards + "\n━━━━━━━━━━━━\n📚 목차: /몬스터슬롯가이드");
     return renderHoiGuideCopy(text.replace(/\/\/ALLSEE/g, "[ALLSEE]"), nickname);
 }
 
@@ -77220,6 +77253,7 @@ function buildMonsterSlotCodexMessage(member, state, nickname, premium, selected
     var ceiling = cfg.stages[cfg.stages.length - 1], monsterCount = cfg.fragments.length;
     var maxPerArea = ceiling * monsterCount, areas = getMonsterSlotRegionCount();
     var lines = [head], stageCounts = [0, 0, 0, 0, 0], total = 0, point = 0, diamond = 0, maxPoint = 0, maxDiamond = 0;
+    if (!fragments || typeof fragments !== "object" || Array.isArray(fragments)) throw new Error("몬스터 슬롯 도감 조각 원본 확인 필요");
     var summaries = [];
     for (var regionNo = 1; regionNo <= areas; regionNo++) {
         var row = cfg.rewards[regionNo - 1], area = { fragments: 0, complete: 0, counts: [] };
@@ -77243,6 +77277,11 @@ function buildMonsterSlotCodexMessage(member, state, nickname, premium, selected
         }
         total += area.fragments;
         summaries.push(area);
+    }
+    if (own) {
+        var score = 0; // 실제 조각에서 재계산한 영구 효과 점수
+        for (var levelIndex = 1; levelIndex < stageCounts.length; levelIndex++) score += stageCounts[levelIndex] * cfg.stages[levelIndex - 1];
+        if (score !== own.score || stageCounts[cfg.stages.length] !== own.complete) throw new Error("몬스터 슬롯 도감 요약 원본 확인 필요");
     }
     if (selected) {
         var target = getMonsterSlotRegion(selected), details = summaries[selected - 1], reward = cfg.rewards[selected - 1];

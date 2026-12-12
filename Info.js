@@ -22,6 +22,44 @@ const GLOBAL_CONFIG = {
 
     guildWar: { lordTaxRate: 20 },
     adventurePublication: { pendingName: "adventureGrowthPending.json" },
+    monsterSlotExpansion: [ // MAIN의 이동 번호 20~55의 표시 기준
+        { name: "🍄 포자 골짜기", minimum: 1500000, pointRate: 4500, expRate: 10250 },
+        { name: "💎 수정 갱도", minimum: 4000000, pointRate: 7500, expRate: 10750 },
+        { name: "🏞️ 메마른 협곡", minimum: 7500000, pointRate: 10500, expRate: 11250 },
+        { name: "🏺 황혼 사원", minimum: 15000000, pointRate: 13500, expRate: 11750 },
+        { name: "🧊 서리 동굴", minimum: 27500000, pointRate: 16500, expRate: 12250 },
+        { name: "🪨 흑요석 성벽", minimum: 42500000, pointRate: 19500, expRate: 12750 },
+        { name: "🕯️ 잊힌 수도원", minimum: 62500000, pointRate: 22500, expRate: 13250 },
+        { name: "🪸 산호 왕궁", minimum: 87500000, pointRate: 25500, expRate: 13750 },
+        { name: "🌩️ 뇌운 요새", minimum: 125000000, pointRate: 28500, expRate: 14250 },
+        { name: "🚪 심연 관문", minimum: 225000000, pointRate: 31500, expRate: 14750 },
+        { name: "🔩 폐기된 공장", minimum: 350000000, pointRate: 34500, expRate: 15250 },
+        { name: "🧩 환영 공방", minimum: 450000000, pointRate: 37500, expRate: 15750 },
+        { name: "🌒 뒤틀린 꿈길", minimum: 750000000, pointRate: 40500, expRate: 16250 },
+        { name: "🌹 가시 장미궁", minimum: 1250000000, pointRate: 43500, expRate: 16750 },
+        { name: "✨ 별빛 호수", minimum: 1750000000, pointRate: 46500, expRate: 17250 },
+        { name: "🌌 은하 나루", minimum: 2500000000, pointRate: 49500, expRate: 17750 },
+        { name: "💫 운석 분지", minimum: 3500000000, pointRate: 52500, expRate: 18250 },
+        { name: "🏛️ 운명의 회랑", minimum: 4500000000, pointRate: 55500, expRate: 18750 },
+        { name: "🫧 유리 정원", minimum: 600000000, pointRate: 39600, expRate: 16100 },
+        { name: "🪞 거울 회랑", minimum: 700000000, pointRate: 40200, expRate: 16200 },
+        { name: "🌫️ 그림자 골목", minimum: 800000000, pointRate: 40800, expRate: 16300 },
+        { name: "🕸️ 저주 무대", minimum: 900000000, pointRate: 41400, expRate: 16400 },
+        { name: "🎟️ 가면 거리", minimum: 1100000000, pointRate: 42600, expRate: 16600 },
+        { name: "🕯️ 잿빛 저택", minimum: 1200000000, pointRate: 43200, expRate: 16700 },
+        { name: "🥀 검은 온실", minimum: 1300000000, pointRate: 43800, expRate: 16800 },
+        { name: "🌿 덩굴 미로", minimum: 1400000000, pointRate: 44400, expRate: 16900 },
+        { name: "🌾 황금 들판", minimum: 1600000000, pointRate: 45600, expRate: 17100 },
+        { name: "✨ 빛의 성역", minimum: 1700000000, pointRate: 46200, expRate: 17200 },
+        { name: "🌙 초승달 언덕", minimum: 1800000000, pointRate: 46800, expRate: 17300 },
+        { name: "🪷 월광 연못", minimum: 1900000000, pointRate: 47400, expRate: 17400 },
+        { name: "🌉 별빛 다리", minimum: 2250000000, pointRate: 48750, expRate: 17625 },
+        { name: "🌌 성운 관측소", minimum: 2750000000, pointRate: 50250, expRate: 17875 },
+        { name: "☄️ 혜성 협곡", minimum: 3250000000, pointRate: 51750, expRate: 18125 },
+        { name: "🕳️ 시공 동굴", minimum: 3750000000, pointRate: 53250, expRate: 18375 },
+        { name: "🧭 잊힌 시간탑", minimum: 4250000000, pointRate: 54750, expRate: 18625 },
+        { name: "⚖️ 심판의 문", minimum: 4750000000, pointRate: 56250, expRate: 18875 }
+    ],
     monsterSlotStorage: { fileName: "monsterSlot.json", pendingName: "monsterSlotPending.json" },
     guildCombatItems: {
         maxSafe: 9007199254740991,
@@ -436,12 +474,14 @@ function formatInfoAdventureLevelPercent(value) {
 }
 
 // Info 매력 계산에서 0.001% 정수 단위로 비율을 적용하는 함수
-function applyInfoPercentWithExactFloor(value, percent) {
+function applyInfoPercentWithExactFloor(value, percent, codexScore) {
 	var baseValue = Math.max(0, Math.floor(Number(value) || 0));
 	var thousandthPercent = Math.round((Number(percent) || 0) * 1000); // 1 = 0.001%
-	var wholeUnits = Math.floor(baseValue / 100000); // 큰 수 곱셈을 피하기 위한 100000 단위 몫
-	var remainder = baseValue - wholeUnits * 100000; // 100000 미만 나머지
-	return baseValue + wholeUnits * thousandthPercent + Math.floor(remainder * thousandthPercent / 100000);
+	var denominator = codexScore ? 1100000 : 100000; // MAIN과 같은 0.001% 및 도감 점수의 공통 분모
+	var numerator = codexScore ? thousandthPercent * 11 + codexScore * 40 : thousandthPercent;
+	var wholeUnits = Math.floor(baseValue / denominator);
+	var remainder = baseValue - wholeUnits * denominator;
+	return baseValue + wholeUnits * numerator + Math.floor(remainder * numerator / denominator);
 }
 
 // 회원의 스탯 잔고와 여섯 진행값을 저장 없이 검증·복사하는 함수
@@ -2452,14 +2492,15 @@ function getMiniPetModeCharm(user, petData) {
 }
 
 // 회원에 저장한 몬스터슬롯 도감 단계 점수를 MAIN과 같은 영구 비율로 계산하는 함수
-function getMonsterSlotCodexCharmPercent(member) {
+function getMonsterSlotCodexScore(member) {
 	if (!member || member.monsterSlotCodex === undefined) return 0;
 	var totalScore = 27500; // 전체 275종의 마지막 단계 점수 합계
+	if (!member.monsterSlotCodex || member.monsterSlotCodex.version !== 1) throw new Error("몬스터 슬롯 도감 버전 확인 필요");
 	var score = member.monsterSlotCodex.score;
 	if (typeof score !== "number" || !isFinite(score) || score < 0 || score > totalScore || Math.floor(score) !== score) {
 		throw new Error("몬스터 슬롯 도감 누적 점수 원본 확인 필요");
 	}
-	return score * 100 / totalScore;
+	return score;
 }
 
 // 정보 화면의 캐슬 기본 매력과 퍼센트 보너스를 계산하는 함수
@@ -2504,8 +2545,7 @@ function calculateCastleExp(memberName, data, petData, homeData, petSkillData, e
 	castleCubePercent += getAdventureStatBonus(data && data.member ? data.member[memberName] : null, 0);
 	var castleQuestState = data && data.member && data.member[memberName] ? data.member[memberName].adventureQuest : null;
 	castleCubePercent += castleQuestState && castleQuestState.totals ? Number(castleQuestState.totals.castlePercent) || 0 : 0;
-	castleCubePercent += getMonsterSlotCodexCharmPercent(data && data.member ? data.member[memberName] : null);
-	var castleResult = applyInfoPercentWithExactFloor(castleTotal, castleCubePercent);
+	var castleResult = applyInfoPercentWithExactFloor(castleTotal, castleCubePercent, getMonsterSlotCodexScore(data && data.member ? data.member[memberName] : null));
 	if (commonCalculation && !commonInputs) commonCalculation.inputs = { mode: "castle", user: memberName, data: data, petData: petData, homeData: homeData, itemInfo: rawItemInfo, miniPetExp: miniPetExp, homeExp: commonHomeExp };
 	return castleResult;
 }
@@ -2547,8 +2587,7 @@ function calculateRaidExp(memberName, data, petData, homeData, petSkillData, exc
 	raidCubePercent += getAdventureStatBonus(data && data.member ? data.member[memberName] : null, 1);
 	var raidQuestState = data && data.member && data.member[memberName] ? data.member[memberName].adventureQuest : null;
 	raidCubePercent += raidQuestState && raidQuestState.totals ? Number(raidQuestState.totals.raidPercent) || 0 : 0;
-	raidCubePercent += getMonsterSlotCodexCharmPercent(data && data.member ? data.member[memberName] : null);
-	var raidResult = applyInfoPercentWithExactFloor(raidTotal, raidCubePercent);
+	var raidResult = applyInfoPercentWithExactFloor(raidTotal, raidCubePercent, getMonsterSlotCodexScore(data && data.member ? data.member[memberName] : null));
 	if (commonCalculation && !commonInputs) commonCalculation.inputs = { mode: "raid", user: memberName, data: data, petData: petData, homeData: homeData, itemInfo: rawItemInfo, miniPetExp: miniPetExp, homeExp: commonHomeExp };
 	return raidResult;
 }
@@ -5250,13 +5289,26 @@ function buildInfoCharmRankingRow(row, rank, data, petData, guildData, raidMode)
 // 회원의 선택 사냥터와 다음 입장 목표·유효 치명타·티어 경험치를 읽기만 하는 함수
 function buildInfoMonsterSlotRanking(member, pet, raid, effectiveUpgrade, equipped, storedSlotState) {
     var cfg = GLOBAL_CONFIG.monsterSlot, saved = storedSlotState === undefined ? member.monsterSlot : storedSlotState, no = saved === undefined ? 1 : saved && saved.region;
-    if (saved !== undefined && (!saved || saved.version !== 1 || typeof no !== "number" || Math.floor(no) !== no || no < 1 || no > cfg.regions.length)) return "";
-    var region = cfg.regions[no - 1], highest = 1; // 선택 지역과 최고 입장 가능 지역은 서로 구분
-    for (var i = 1; i < cfg.regions.length; i++) if (raid >= cfg.regions[i].minimum) highest = i + 1;
-    var normal = highest;
-    if (equipped.indexOf("한 걸음 더") !== -1) highest = Math.min(cfg.regions.length, highest + 1);
-    var text = "📍 선택 사냥터: " + region.name + " Lv" + no + "." + (no > highest ? " · 입장 불가" : no > normal ? " · 👣 한 걸음 더📙" : "") + "\n🅟 포인트 ×" + (no * cfg.pointStep / cfg.pointScale).toFixed(1) + "🔺 · 📊 경험치 ×" + ((cfg.experienceStart + (no - 1) * cfg.experienceStep) / cfg.experienceScale).toFixed(2) + "🔺\n";
-    text += highest < cfg.regions.length ? "다음 입장 목표 Lv" + (highest + 1) + "까지 👾+" + numberWithCommas(cfg.regions[normal].minimum - raid) + "\n" : "모든 사냥터 입장 가능\n";
+    var original = cfg.regions, added = GLOBAL_CONFIG.monsterSlotExpansion;
+    if (saved !== undefined && (!saved || saved.version !== 1 || typeof no !== "number" || Math.floor(no) !== no || no < 1 || no > original.length + added.length)) return "";
+    var legacy = no <= original.length, region = legacy ? original[no - 1] : added[no - original.length - 1];
+    var normal = 1, next = null; // 일반 입장 최고 기존 레벨과 다음 정상 입장 지역
+    for (var i = 1; i < original.length; i++) {
+        if (raid >= original[i].minimum) normal = i + 1;
+        else if (!next) next = { minimum: original[i].minimum, name: "Lv" + (i + 1) };
+    }
+    var step = equipped.indexOf("한 걸음 더") !== -1;
+    var limit = step ? Math.max(raid, original[Math.min(normal, original.length - 1)].minimum) : raid;
+    if (step) next = normal + 2 <= original.length ? { minimum: original[normal].minimum, name: "Lv" + (normal + 2) } : null;
+    else {
+        for (var j = 0; j < added.length; j++) {
+            if (added[j].minimum > raid && (!next || added[j].minimum < next.minimum)) next = added[j];
+        }
+    }
+    var point = legacy ? (no * cfg.pointStep / cfg.pointScale).toFixed(1) : String(region.pointRate / 10000);
+    var exp = legacy ? ((cfg.experienceStart + (no - 1) * cfg.experienceStep) / cfg.experienceScale).toFixed(2) : String(region.expRate / 10000);
+    var text = "📍 선택 사냥터: " + region.name + (legacy ? " Lv" + no + "." : "") + (region.minimum > limit ? " · 입장 불가" : region.minimum > raid ? " · 👣 한 걸음 더📙" : "") + "\n🅟 포인트 ×" + point + "🔺 · 📊 경험치 ×" + exp + "🔺\n";
+    text += next ? "다음 입장 목표 " + next.name + "까지 👾+" + numberWithCommas(next.minimum - raid) + "\n" : "모든 사냥터 입장 가능\n";
     text += "⭐ 실제 " + (pet.upgrade || 0) + "강 · 💥" + getCritChance(effectiveUpgrade) + "% · " + getCritMultiplier(effectiveUpgrade).toFixed(2) + "배\n";
     var tierName = member.rank && member.rank.tier ? member.rank.tier : "새싹", tier = ticketTierData[tierName === "벚꽃" ? "벛꽃" : tierName];
     return text + "🎖️ " + (tier ? tier.emoji : "") + tierName + " · 티어 경험치 +" + (tier && tier.experienceBonus ? tier.experienceBonus : 0) + "exp\n";
