@@ -10256,6 +10256,22 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         saveJsonFile(resetMarket, freeMarketPath);
                         endDataSaveTransaction(); beginDataSaveTransaction();
                     }
+                    if (GLOBAL_CONFIG.petChallenge.enabled && data.petChallenge) {
+                        var petResetSnapshot = JSON.stringify(data.petChallenge);
+                        try {
+                            var petResetRooms = getNoticeTargetRooms(ctx).filter(function (name) { return !isRetiredHoiRoom(name); });
+                            if (advancePetChallengeGame(data.petChallenge, getPetChallengeDay(resetWarNow), petResetRooms)) {
+                                saveJsonFile(data, filePath);
+                                endDataSaveTransaction(); beginDataSaveTransaction();
+                            }
+                            schedulePetChallengeWork(ctx, data.petChallenge, false);
+                        } catch (petResetError) {
+                            data.petChallenge = JSON.parse(petResetSnapshot);
+                            try { rollbackDataSaveTransaction(); }
+                            finally { endDataSaveTransaction(); beginDataSaveTransaction(); }
+                            debuggerLog("[펫 챌린지 일일 마감 보류] " + petResetError);
+                        }
+                    }
                     scheduleGuildWarWork(ctx);
                     if (miniGameResetWrites.length) scheduleMiniGameWork(ctx, 1);
                     if (resetMarbleResult) replier.reply("🎲 길드마블 정리: 경기 " + resetMarbleResult.closed + "개 종료 · 모집 " + resetMarbleResult.cancelled + "개 취소 · 정산 대기 " + resetMarbleResult.pending + "개");
@@ -60206,8 +60222,27 @@ function buildPetChallengeRanking(game, rank, day) {
     return lines.join("\n") + (rest.length ? "\n📖 나머지 등수" + allsee + "\n" + rest.join("\n") : "");
 }
 
-// 열려 있는 회차를 초기화하고 이전 회차의 진행·우승을 같은 저장 경계에서 확정하는 함수
-function advancePetChallengeGame(game, day) {
+// 확정 결과의 우승자 호명과 등수를 기본 전체알림 문구로 만드는 함수
+function buildPetChallengeFinalNotice(final) {
+    var closed = getPetChallengeCalendar(final.day), next = getPetChallengeCalendar(final.day + 1);
+    if (!final.rows.length) return ["🏆 펫 챌린지 결과 안내", closed.name + " 기록", "🕛 " + next.name + " 00:01 마감", "━━━━━━━━━━━━",
+        "참여 기록이 없어 오늘의 우승자가 없어요.", "🔄 " + next.name + " 도전이 열렸어요."].join("\n");
+    var winners = final.rows.filter(function (row) { return row.rank === 1; });
+    var names = winners.map(function (row) { return "[" + row.record.rankName + "] 님"; });
+    var lines = ["🏆 " + names.join(" · ") + (winners.length > 1 ? ", 공동 우승!" : ", 우승!"),
+        "펫 챌린지 우승자 발표", closed.boss + " · " + closed.name + " 기록", "🕛 " + next.name + " 00:01 마감", "━━━━━━━━━━━━"];
+    var rest = [], medals = ["🏆 ", "🥈 ", "🥉 "];
+    for (var i = 0; i < final.rows.length; i++) {
+        var row = final.rows[i], target = row.rank <= 3 ? lines : rest;
+        target.push((medals[row.rank - 1] || "") + (row.tied ? "공동 " : "") + row.rank + "등 [" + row.record.rankName + "] [(" + row.record.guild + "]",
+            "└ 👾 " + numberWithCommas(row.record.attack));
+    }
+    lines.push("━━━━━━━━━━━━", "🎉 공동 1등을 포함한 모든 1등이 우승!", "🔄 " + next.name + " 도전이 열렸어요.", "이전 요일의 기록과 도전 횟수는 초기화됐어요.");
+    return lines.join("\n") + (rest.length ? "\n📖 나머지 등수" + allsee + "\n" + rest.join("\n") : "");
+}
+
+// 기존 리셋에서 회차·우승을 확정하고 그 결과와 방별 발송 대기를 함께 보존하는 함수
+function advancePetChallengeGame(game, day, rooms) {
     if (day <= game.day) return false;
     var ids = Object.keys(game.players);
     for (var i = 0; i < ids.length; i++) {
@@ -60223,6 +60258,13 @@ function advancePetChallengeGame(game, day) {
         winner.wins++;
     }
     game.lastFinal = { day: game.day, rows: finalRows };
+    if (rooms.length) {
+        var deliveries = rooms.filter(function (room, index) { return rooms.indexOf(room) === index; }).map(function (room) {
+            return { room: room, status: "pending" };
+        });
+        if (!game.finalNotices) game.finalNotices = [];
+        game.finalNotices.push({ day: game.day, text: buildPetChallengeFinalNotice(game.lastFinal), deliveries: deliveries });
+    }
     game.day = day;
     game.records = {};
     return true;
@@ -60241,8 +60283,8 @@ function applyPetChallengeRequest(data, args, deps) {
         throw new Error("펫 챌린지 저장 원본 확인 필요");
     }
     if (day < game.day && args.command !== "rank") return { changed: false };
-    changed = advancePetChallengeGame(game, day) || changed;
     if (args.command === "rank") return { changed: changed, text: buildPetChallengeRanking(game, args.rank, game.day) };
+    if (args.command === "start" && day > game.day) return { changed: changed, text: renderPetChallengeCopy(HOI_GUIDE_COPY.petChallengeClosing, args.rank) };
     var key = "$" + args.account;
     var player = game.players[key];
     if (args.command === "answer" && (!player || !player.active || player.active.room !== args.room)) return { changed: changed };
@@ -60288,7 +60330,7 @@ function applyPetChallengeRequest(data, args, deps) {
         return { changed: changed, text: renderPetChallengeCopy(HOI_GUIDE_COPY.petChallengeLimit, args.rank) };
     } else {
         var calendar = getPetChallengeCalendar(game.day);
-        if (calendar.closesAt - args.now <= config.stageMs * (calendar.weekday === 0 ? 2 : 1)) {
+        if (calendar.closesAt - args.now <= config.closeOffsetMs) {
             return { changed: changed, text: renderPetChallengeCopy(HOI_GUIDE_COPY.petChallengeClosing, args.rank) };
         }
         var firstBank = deps.bank(calendar.bank), attack = deps.attack();
@@ -60307,14 +60349,17 @@ function applyPetChallengeRequest(data, args, deps) {
     return { changed: true, text: text };
 }
 
-// 저장된 도전의 만료 시각과 00:01 중 먼저 처리할 시각을 반환하는 함수
+// 저장된 도전 만료 또는 확정 공지 발송의 다음 시각을 반환하는 함수
 function getPetChallengeWorkAt(game) {
     if (!game) return 0;
-    var at = getPetChallengeCalendar(game.day).closesAt;
+    if ((game.finalNotices || []).some(function (notice) {
+        return notice.deliveries.some(function (row) { return row.status === "pending" || row.status === "sending"; });
+    })) return 1;
+    var at = 0;
     var keys = Object.keys(game.players);
     for (var i = 0; i < keys.length; i++) {
         var active = game.players[keys[i]].active;
-        if (active) at = Math.min(at, active.deadline);
+        if (active && (!at || active.deadline < at)) at = active.deadline;
     }
     return at;
 }
@@ -60346,7 +60391,7 @@ function schedulePetChallengeWork(ctx, game, retry) {
     }, Math.max(1, due - Date.now()));
 }
 
-// 도착한 답이 없는 도전을 확정하고 회차 전환 결과와 함께 같은 저장 경계에 반영하는 함수
+// 제한 시간이 지났고 아직 결과가 없는 도전을 확정하는 함수
 function settlePetChallengeDue(game, now) {
     var notices = [], keys = Object.keys(game.players);
     for (var i = 0; i < keys.length; i++) {
@@ -60355,8 +60400,21 @@ function settlePetChallengeDue(game, now) {
         var outcome = finishPetChallengeAttempt(game, player, key, null, "timeout");
         notices.push({ room: active.room, text: buildPetChallengeResult(outcome) });
     }
-    var rolled = advancePetChallengeGame(game, getPetChallengeDay(now));
-    return { changed: notices.length > 0 || rolled, notices: notices };
+    return { changed: notices.length > 0, notices: notices };
+}
+
+// 재시작 시 이미 호출했을 수 있는 공지는 재발송하지 않고, 다음 방 하나만 발송 대기로 확정하는 함수
+function reservePetChallengeFinalNotice(game) {
+    var rows = game.finalNotices || [], selected = null, changed = false;
+    for (var i = 0; i < rows.length; i++) for (var j = 0; j < rows[i].deliveries.length; j++) {
+        var delivery = rows[i].deliveries[j];
+        if (delivery.status === "sending") { delivery.status = "uncertain"; changed = true; }
+        else if (!selected && delivery.status === "pending") {
+            delivery.status = "sending"; changed = true;
+            selected = { delivery: delivery, text: rows[i].text };
+        }
+    }
+    return { changed: changed, selected: selected };
 }
 
 // 게임 큐에서 최신 회원 원본을 다시 읽어 만료를 확정한 뒤 참여 방에 결과를 보내는 함수
@@ -60374,7 +60432,8 @@ function runScheduledPetChallengeWork(ctx, receivedAt) {
             throw new Error("펫 챌린지 저장 원본 확인 필요");
         }
         var result = settlePetChallengeDue(data.petChallenge, receivedAt);
-        if (result.changed) {
+        var finalNotice = reservePetChallengeFinalNotice(data.petChallenge);
+        if (result.changed || finalNotice.changed) {
             saveJsonFile(data, filePath);
             endDataSaveTransaction(); beginDataSaveTransaction();
         }
@@ -60382,6 +60441,17 @@ function runScheduledPetChallengeWork(ctx, receivedAt) {
             var notice = result.notices[i];
             try { Api.replyRoom(notice.room, ctx.header(notice.text)); }
             catch (noticeError) { debuggerLog("[펫 챌린지 제한 시간 안내 실패] " + noticeError); }
+        }
+        if (finalNotice.selected) {
+            var selected = finalNotice.selected, status = "uncertain";
+            try { status = noticeMsg(selected.text, [selected.delivery.room]) === false ? "pending" : "sent"; }
+            catch (finalNoticeError) { debuggerLog("[펫 챌린지 결과 공지 확인 필요] " + finalNoticeError); }
+            selected.delivery.status = status;
+            data.petChallenge.finalNotices = data.petChallenge.finalNotices.filter(function (notice) {
+                return notice.deliveries.some(function (delivery) { return delivery.status !== "sent"; });
+            });
+            saveJsonFile(data, filePath);
+            failed = status === "pending";
         }
     } catch (error) {
         failed = true;
