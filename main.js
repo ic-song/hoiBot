@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "2.968"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "2.969"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -5494,6 +5494,7 @@ blockedNicknameTerms: [
         rewardName: "레이드타격대인장👑(+600👾)"
     },
     itemCombination: {
+        catalogEnabled: true,
         petFoodBox: { material: "잡템☠️", units: 300, points: 25000000 },
         advancedTierTicket: { reserve: 2550, ticket: 250, stone: 2, petStone: 150 },
         castleReset: { material: "양념치킨🐔", units: 6 },
@@ -7461,7 +7462,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
             return;
         }
         if (/^\/가이드(?:\s|$)/.test(msg)) {
-            var portalReply = replier.reply(buildHoiGuidePortal(msg, ctx.isDev));
+            var portalReply = replier.reply(buildHoiGuidePortal(msg, ctx.isDev || GLOBAL_CONFIG.itemCombination.catalogEnabled));
             if (msg === "/가이드" && portalReply !== false && recordAdventureQuestActivity(data, sender, 24, "portalViewed")) saveJsonFile(data, filePath);
             return;
         }
@@ -9564,9 +9565,9 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                 return;
             }
         }
-        if (ctx.isDev && data.member[sender] && /^\/아이템조합[ \t]+(?:[789]|미니펫|엘리트|마스터)(?:[ \t]|$)/.test(msg)) {
+        if ((ctx.isDev || GLOBAL_CONFIG.itemCombination.catalogEnabled) && data.member[sender] && /^\/아이템조합[ \t]+(?:[789]|미니펫|엘리트|마스터)(?:[ \t]|$)/.test(msg)) {
             var miniPetCraftRank = checkRank(data, petData, guildData, sender, true);
-            var miniPetCraftText = buildItemCombinationMiniPetPreview(msg, data.member[sender], petData[sender], miniPetCraftRank);
+            var miniPetCraftText = buildItemCombinationMiniPetPreview(msg, data.member[sender], petData[sender], miniPetCraftRank, ctx.isDev);
             if (miniPetCraftText) { replier.reply(miniPetCraftText); return; }
         }
         if (/^\/미니펫조합엘리트(\s|$)/.test(msg)) {
@@ -19259,14 +19260,14 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     }
                 }
 
-                if (ctx.isDev && data.member && data.member[sender]) {
+                if ((ctx.isDev || GLOBAL_CONFIG.itemCombination.catalogEnabled) && data.member && data.member[sender]) {
                     var oldCombinationLink = getItemCombinationLegacyLink(msg);
                     if (oldCombinationLink) {
                         replier.reply(buildItemCombinationLegacyGuide(checkRank(data, petData, guildData, sender, true), oldCombinationLink));
                         return;
                     }
                 }
-                if (ctx.isDev && (msg === "아이템조합" || /^\/아이템조합(?:[ \t]+[^\r\n]+)?$/.test(msg)) && data.member && data.member[sender]) {
+                if ((ctx.isDev || GLOBAL_CONFIG.itemCombination.catalogEnabled) && (msg === "아이템조합" || /^\/아이템조합(?:[ \t]+[^\r\n]+)?$/.test(msg)) && data.member && data.member[sender]) {
                     var combinationRank = checkRank(data, petData, guildData, sender, true);
                     var combinationSpecial = /^\/아이템조합[ \t]+(5|17|18|19)(?:[ \t]+([1-9]\d*))?$/.exec(msg);
                     var combinationPreview = null;
@@ -37919,10 +37920,16 @@ function buildGmEducationStatus(store, data, user, context) {
 function buildGmEducationManual(chapter) {
     var row = GLOBAL_CONFIG.gmEducation.chapters[chapter - 1];
     var growth = HOI_GUIDE_COPY.educationGrowth[chapter - 1]; // 교육 챕터별 성장 팁과 바로가기
+    var context = getCurrentContext(), combination = GLOBAL_CONFIG.itemCombination;
+    var showCatalog = context.isDev || combination.catalogEnabled;
+    var manualGuide = chapter === 6 && showCatalog ? growth.indexOf("\n📖 미니펫 조합 안내:") : -1;
+    var manual = manualGuide >= 0 ? growth.substring(manualGuide) : "";
+    if (manual) growth = growth.substring(0, manualGuide);
     if (arePetChallengeBanksInstalled()) growth += "\n" + GLOBAL_CONFIG.petChallenge.educationLinks[chapter - 1];
-    var context = getCurrentContext();
-    var combinationLink = context && context.isDev ? GLOBAL_CONFIG.itemCombination.educationLinks[chapter - 1] : "";
-    if (combinationLink) growth += "\n" + combinationLink;
+    if (showCatalog) {
+        var combinationLink = chapter === 6 && !context.isDev ? "🐹 미니펫 조합 조건 확인 /아이템조합 미니펫" : combination.educationLinks[chapter - 1];
+        growth += "\n" + combinationLink + manual;
+    }
     if (row.manualTop) {
         var body = row.manualBody;
         var start = body.search(/📖 (?:배울 내용|대전 기본 안내|공식 후원 안내)|🏅 홈뱃지 확인·장착/);
@@ -61518,12 +61525,14 @@ function getMiniPetAutoCandidates(view, config, excluded) {
 }
 
 // 일반·엘리트·마스터의 기존 조합식을 안내하고 상위 등급은 사용자가 고른 개체만 미리 보는 함수
-function buildItemCombinationMiniPetPreview(message, member, owner, rank) {
+function buildItemCombinationMiniPetPreview(message, member, owner, rank, showAutoCombination) {
     var divider = "━━━━━━━━━━━━";
     if (/^\/아이템조합[ \t]+(?:7|미니펫)$/.test(message)) {
-        return ["🐹 [" + rank + "] 님의 미니펫 조합", divider, "7. 일반 · 한 단계씩 자동조합", "👉 /미니펫자동조합",
+        var general = showAutoCombination ? ["7. 일반 · 한 단계씩 자동조합", "👉 /미니펫자동조합"] :
+            ["7. 🧩 일반 미니펫 조합", "일반 조합 안내: /미니펫가이드 14"];
+        return ["🐹 [" + rank + "] 님의 미니펫 조합", divider].concat(general, [
             "8. 🌌 엘리트 · 창조 2마리 직접 선택", "👉 /아이템조합 엘리트", "9. 👑 마스터 · 엘리트 5마리 직접 선택",
-            "👉 /아이템조합 마스터", divider, "🎟️ 뽑기권 교환 /아이템조합 미니펫뽑기"].join("\n");
+            "👉 /아이템조합 마스터", divider, "🎟️ 뽑기권 교환 /아이템조합 미니펫뽑기"]).join("\n");
     }
     var match = /^\/아이템조합[ \t]+(8|9|엘리트|마스터)(?:[ \t]+(재료|[1-9]\d*(?:[ \t]+[1-9]\d*)*))?$/.exec(message);
     if (!match) return null;
@@ -68947,13 +68956,18 @@ function buildItemCombinationPreview(message, member, rank, siegeActive) {
 function getItemCombinationDiamondPricing(data, skillData, user, userState, ctx) {
     var path = DATA_ROOT_PATH + GLOBAL_CONFIG.diamondLive.baselineFile;
     if (!new java.io.File(resolveActiveDataPath(path)).isFile()) return null;
-    var receipt = loadJsonFile(path);
-    verifyDiamondLiveReceipt(data, receipt);
-    var state = requireDiamondLiveState(data);
-    var market = requireFreeMarketSource(loadJsonFile(freeMarketPath));
-    var snapshot = getDiamondLiveSnapshot(data, market, userState, ctx.rootPath, Date.now(), ctx.diamondLiveMemberText);
-    var price = calculateDiamondLivePrice(state.baseline, snapshot, GLOBAL_CONFIG.diamondLive.correctionPercent);
-    return getDiamondLiveConversionPrice(price, skillData, user);
+    try {
+        var receipt = loadJsonFile(path);
+        verifyDiamondLiveReceipt(data, receipt);
+        var state = requireDiamondLiveState(data);
+        var market = requireFreeMarketSource(loadJsonFile(freeMarketPath));
+        var snapshot = getDiamondLiveSnapshot(data, market, userState, ctx.rootPath, Date.now(), ctx.diamondLiveMemberText);
+        var price = calculateDiamondLivePrice(state.baseline, snapshot, GLOBAL_CONFIG.diamondLive.correctionPercent);
+        return getDiamondLiveConversionPrice(price, skillData, user);
+    } catch (error) {
+        debuggerLog("[아이템조합 다이아 시세 확인 보류] " + error);
+        return null;
+    }
 }
 
 // 보유 전돌·포인트와 실시간 가격으로 한 개 이상 제작 가능한지 확인하는 함수
@@ -69045,7 +69059,7 @@ function getItemCombinationCatalog() {
         [4, "🐶", "캐슬대전 리셋권", [[cfg.castleReset.material, cfg.castleReset.units]], 0, "/캐슬대전조합", "양념치킨", "/탐 4 성공 → /양계장박스오픈 1 → /치킨오픈 10"],
         [5, "💎", "다이아상자", null, 0, "/다이아조합법", "전돌·다이아", "/탐 3 성공 후 /전도르박스오픈 1"],
         [6, "📙", "펫스킬북", [[fragments.fragmentItemName, fragments.fragmentNeedCount]], 0, "/펫스킬북조합", "조각·펫스킬북", "시련의탑 또는 /탐 6 성공. 탐험은 미궁 입장권·정산 시 종합 1~20등 필요"],
-        [7, "🐹", "일반 미니펫", null, 0, "/미니펫자동조합", "미니펫", "/미니펫가이드 14"],
+        [7, "🐹", "일반 미니펫", null, 0, "/미니펫가이드 14", "미니펫", "/미니펫가이드 14"],
         [8, "🌌", "엘리트 미니펫", null, 0, "/아이템조합 엘리트 재료", "미니펫", "/미니펫가이드 9"],
         [9, "👑", "마스터 미니펫", null, 0, "/아이템조합 마스터 재료", "미니펫", "/미니펫가이드 10"],
         [10, "🎫", "펫 이름변경권", [[cfg.petFoodBox.material, cfg.petRename.units]], cfg.petRename.points, "/펫이름조합", "잡템", "잡템상자 보유 시 /잡템오픈 1 또는 미니펫대전 무작위 보상", true],
