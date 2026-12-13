@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "3.017"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "3.018"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -23092,97 +23092,9 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         data.member[sender].battle.tierPoint = 1;
                         myTier = 1;
                     }
-                    let matchingGroup = [];
-                    let matchingBonus = [];
-                    let randomMatchPoint = Math.random();
-                    if (matchingGroup.length < 1) {
-                        if (randomMatchPoint >= 0 && randomMatchPoint <= 0.4) {
-                            //same 40%
-                            Object.keys(data.member).forEach((member) => {
-                                if (sender != member) {
-                                    if (petData[member] && petData[member].petexp > 499 && data.member[member].battle.tierPoint == myTier) {
-                                        matchingGroup.push(member);
-                                        matchingBonus.push(2);
-                                    }
-                                }
-                            });
-                        } else if (randomMatchPoint > 0.4 && randomMatchPoint <= 0.6) {
-                            //up +1 20%
-                            Object.keys(data.member).forEach((member) => {
-                                if (sender != member) {
-                                    if (petData[member] && petData[member].petexp > 499 && data.member[member].battle.tierPoint == myTier + 1) {
-                                        matchingGroup.push(member);
-                                        matchingBonus.push(3);
-                                    }
-                                }
-                            });
-                        } else if (randomMatchPoint > 0.6 && randomMatchPoint <= 1) {
-                            //down +1 40%
-                            if (myTier <= 1) {
-                                Object.keys(data.member).forEach((member) => {
-                                    if (sender != member) {
-                                        if (petData[member] && petData[member].petexp > 499 && data.member[member].battle.tierPoint == myTier) {
-                                            matchingGroup.push(member);
-                                            matchingBonus.push(2);
-                                        }
-                                    }
-                                });
-                            } else {
-                                Object.keys(data.member).forEach((member) => {
-                                    if (sender != member) {
-                                        if (petData[member] && petData[member].petexp > 499 && myTier > 1 && data.member[member].battle.tierPoint == myTier - 1) {
-                                            matchingGroup.push(member);
-                                            matchingBonus.push(1);
-                                        }
-                                    }
-                                });
-                            }
-                        }
-                        if (matchingGroup.length < 1) {
-                            // 동급이나 윗등급 매칭인데 안 잡혔을 경우 아래-1 보기
-                            if (randomMatchPoint >= 0 && randomMatchPoint <= 0.6) {
-                                Object.keys(data.member).forEach((member) => {
-                                    if (sender != member) {
-                                        if (petData[member] && petData[member].petexp > 499 && myTier > 1 && data.member[member].battle.tierPoint == myTier - 1) {
-                                            matchingGroup.push(member);
-                                            matchingBonus.push(1);
-                                        }
-                                    }
-                                });
-                            } else {
-                                //그래도 아니면 이거 타
-                                Object.keys(data.member).forEach((member) => {
-                                    if (sender != member) {
-                                        if (petData[member] && petData[member].petexp > 499 && data.member[member].battle.tierPoint == myTier) {
-                                            matchingGroup.push(member);
-                                            matchingBonus.push(2);
-                                        }
-                                    }
-                                });
-                            }
-                        }
-                    }
+                    var castleMatch = findCastleBattleCandidates(data.member, petData, sender, myTier, Math.random());
+                    var matchingGroup = castleMatch.users;
                     let result = "";
-                    if (matchingGroup.length < 1) {
-                        //더 아래 -2 ~
-                        var pointChk = 2;
-                        var matchingChk = true;
-                        for (var j = pointChk; j < myTier; j++) {
-                            if (matchingChk) {
-                                Object.keys(data.member).forEach((member) => {
-                                    if (sender != member) {
-                                        if (petData[member] && petData[member].petexp > 499 && data.member[member].battle.tierPoint == myTier - j) {
-                                            matchingGroup.push(member);
-                                            matchingBonus.push(1);
-                                            matchingChk = false;
-                                        }
-                                    }
-                                });
-                            } else {
-                                break;
-                            }
-                        }
-                    }
                     if (matchingGroup.length < 1) {
                         replier.reply(result + "매칭 상대가 없습니다.");
                         return;
@@ -23214,7 +23126,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     awardDailyBattlePoints(data, sender);
                     let matchingIndex = Math.floor(Math.random() * matchingGroup.length);
                     let randomMemberName = matchingGroup[matchingIndex];
-                    let matchingBonusNum = matchingBonus[matchingIndex];
+                    let matchingBonusNum = castleMatch.bonus;
                     // 대전로직
                     let attackerName = sender; // 공격자명
                     let defenderName = randomMemberName; // 방어자명
@@ -43575,6 +43487,40 @@ function getCastleBattleRankEmoji2(score, castleBattleData) {
     }
     return rankName;
 }
+// 우선 등급과 차선 등급, 가장 가까운 하위 등급의 대전 후보를 한 번에 모으는 함수
+function findCastleBattleCandidates(members, petData, sender, myTier, roll) {
+    var preferredBonus = roll <= 0.4 || (roll > 0.6 && myTier <= 1) ? 2 : roll <= 0.6 ? 3 : 1;
+    var preferredTier = preferredBonus === 2 ? myTier : preferredBonus === 3 ? myTier + 1 : myTier - 1;
+    var alternateBonus = roll <= 0.6 ? 1 : 2;
+    var alternateTier = alternateBonus === 1 ? myTier - 1 : myTier;
+    var preferred = [], alternate = [], lower = [];
+    var nearestGap = Number(myTier); // 순회 중 확인한 하위 등급 거리의 최솟값
+    var users = Object.keys(members);
+    for (var i = 0; i < users.length; i++) {
+        var user = users[i];
+        var pet = petData[user];
+        if (user === sender || !pet || !(pet.petexp > 499)) continue;
+        var tier = members[user].battle.tierPoint;
+        if (tier == preferredTier) {
+            preferred.push(user);
+        } else if ((alternateBonus !== 1 || myTier > 1) && tier == alternateTier) {
+            alternate.push(user);
+        } else if (!preferred.length && !alternate.length) {
+            var gap = myTier - tier;
+            if (gap >= 2 && gap === Math.floor(gap) && gap < myTier && tier == myTier - gap) {
+                if (gap < nearestGap) {
+                    nearestGap = gap;
+                    lower = [];
+                }
+                if (gap === nearestGap) lower.push(user);
+            }
+        }
+    }
+    if (preferred.length) return { users: preferred, bonus: preferredBonus };
+    if (alternate.length) return { users: alternate, bonus: alternateBonus };
+    return { users: lower, bonus: 1 };
+}
+
 // 캐슬대전 전적 필드를 숫자 기본값으로 보정하는 함수
 function ensureCastleBattleRecord(data, userName) {
     if (!data || !data.member || !data.member[userName]) return null;
