@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "3.006"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "3.007"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -11882,13 +11882,20 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                 }
 
                 var legacyMentReplies = getGroupPremiumMentReplies(data, room, sender, request.msg, request.callbackEvent, ctx, isGroupChat);
+                var combineChatWithPetUpgrade = false;
                 if (msg.length > 3) {
                     updateResponseQueueStage(request, "채팅 집계");
                     var legacyChatStartedAt = Date.now();
                     data.member[sender].point++;
                     data.member[sender].chatcnt0++;
                     var chatExpResult = hasAttendedToday(data, sender) ? awardDailyChatExperience(data, sender) : null; // 출석 후 남은 일일 한도 안에서 실제 지급한 채팅 경험치
-                    if (!legacyMentReplies && chatExpResult && chatExpResult.total > 0) saveJsonFile(data, filePath);
+                    if (!legacyMentReplies && chatExpResult && chatExpResult.total > 0) {
+                        // 별도 채팅 알림이 없는 정상 강화만 회원 저장을 합친다.
+                        combineChatWithPetUpgrade = !!data.member[sender].agree && !castleSiegeFlag && !!petData[sender] &&
+                            getPetUpgradeRequestCount(msg) > 0 && !chatExpResult.levelUps.length && !chatExpResult.reachedLimit &&
+                            !(chatExpResult.boosterResult.usedBooster > 0 && Number(data.member[sender].boostercnt) === 0);
+                        if (!combineChatWithPetUpgrade) saveJsonFile(data, filePath);
+                    }
                     //서버데이터 넣기
                     if (!data.member[sender].server) {
                         if (roomToServer[room]) {
@@ -11905,6 +11912,10 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                 if (!data.member[sender].agree && !isGlobalOperatorCommandAllowed(sender, msg) && !isOrderLogRoomBot(sender)) {
                     // 약관동의 안할 시 사용불가
                     saveJsonFile(data, filePath);
+                    return;
+                }
+                if (combineChatWithPetUpgrade) {
+                    runPetUpgradeCommand(msg, sender, data, petData, guildData, petSkillData, replier);
                     return;
                 }
                 if (msg === "/상점") {
@@ -20447,7 +20458,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                 }
 
                 if (msg === "/내정보 전체") {
-                    if (data.member && data.member[sender]) runSelfFullEntry(data, petData, guildData, petSkillData, sender, ctx, replier);
+                    if (data.member && data.member[sender]) runSelfFullEntry(data, petData, guildData, petSkillData, sender, ctx, replier, addResponseTiming);
                     return;
                 }
                 if (msg === "/내정보 혜택") {
@@ -21361,30 +21372,8 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         }
                     }
                 }
-                if (msg === "/펫강화" || /^\/펫강화\s+\d+$/.test(msg)) {
-                    if (castleSiegeFlag) return;
-                    if (!petData[sender]) {
-                        replier.reply("펫이 없습니다.");
-                        return;
-                    }
-                    var petUpgradeArgs = msg.trim().split(/\s+/);
-                    var petUpgradeCount = 1;
-                    if (petUpgradeArgs.length >= 2) {
-                        petUpgradeCount = parseInt(petUpgradeArgs[1], 10);
-                    }
-                    if (!petUpgradeCount || petUpgradeCount < 1) {
-                        replier.reply("사용법: /펫강화 [횟수]");
-                        return;
-                    }
-                    if (petUpgradeCount > 100) {
-                        replier.reply("펫강화는 최대 100회까지만 가능합니다. 100회로 진행합니다.");
-                        petUpgradeCount = 100;
-                    }
-                    var petUpgradePointBefore = Number(data.member[sender].point) || 0;
-                    replier.reply(runRepeatPetUpgrade(sender, data, petData, guildData, petSkillData, petUpgradeCount));
-                    if ((Number(data.member[sender].point) || 0) < petUpgradePointBefore) recordAdventureQuestAction(data, sender, 15, "petUpgradeAttempt", 0);
-                    saveJsonFile(data, filePath);
-                    saveJsonFile(petData, memberPetPath);
+                if (getPetUpgradeRequestCount(msg) !== null) {
+                    if (!castleSiegeFlag) runPetUpgradeCommand(msg, sender, data, petData, guildData, petSkillData, replier);
                     return;
                 }
                 if (msg.startsWith("/미니펫강화속성 ") && (sender == "호이 남" || isOrderLogRoomBot(sender))) {
@@ -49377,6 +49366,36 @@ function getDollDrawChanceParts(member) {
     return { tier: tier, base: base, boost: boost, items: items, total: Math.min(up.maxSuccessPercent, base + (boost ? boost.addPct : 0)) };
 }
 
+// 단일·연속 강화 요청의 수량을 확인하는 함수
+function getPetUpgradeRequestCount(message) {
+    if (message === "/펫강화") return 1;
+    var match = /^\/펫강화\s+(\d+)$/.exec(message);
+    return match ? parseInt(match[1], 10) : null;
+}
+
+// 채팅 집계와 강화 결과를 기존 회원·펫 저장 트랜잭션에 함께 확정하는 함수
+function runPetUpgradeCommand(message, sender, data, petData, guildData, petSkillData, replier) {
+    if (!petData[sender]) {
+        replier.reply("펫이 없습니다.");
+        return;
+    }
+    var count = getPetUpgradeRequestCount(message);
+    if (!count || count < 1) {
+        replier.reply("사용법: /펫강화 [횟수]");
+        return;
+    }
+    if (count > 100) {
+        replier.reply("펫강화는 최대 100회까지만 가능합니다. 100회로 진행합니다.");
+        count = 100;
+    }
+    var pointBefore = Number(data.member[sender].point) || 0;
+    var result = runRepeatPetUpgrade(sender, data, petData, guildData, petSkillData, count);
+    if ((Number(data.member[sender].point) || 0) < pointBefore) recordAdventureQuestAction(data, sender, 15, "petUpgradeAttempt", 0);
+    saveJsonFile(data, filePath);
+    saveJsonFile(petData, memberPetPath, false, null, true);
+    replier.reply(result);
+}
+
 // 펫 강화 1회를 처리하고 기존 재화·시도 결과를 저장 흐름에 반환하는 함수
 function runPetUpgradeOnce(sender, data, petData, guildData, petSkillData, boostSelection) {
     var user = data.member[sender];
@@ -63061,7 +63080,15 @@ function runScheduledPetChallengeWork(ctx, receivedAt) {
     delete petChallengeWorkTimers[ctx.key()];
     if (!GLOBAL_CONFIG.petChallenge.enabled) return;
     var previous = enterCommandContext(ctx), lock = commandDataFlowLock.writeLock(), data = null, failed = false;
+    var startedAt = Date.now(), replyMs = 0, writeMs = 0;
     lock.lock(); dataTransactionLock.lock(); beginDataSaveTransaction();
+    var lockStartedAt = Date.now();
+    // 이미 저장된 데이터의 변경 여부와 전송 분리 효과를 판단할 수 있게 단계별로 측정
+    function saveChallengeWork() {
+        var writeStartedAt = Date.now();
+        try { saveJsonFile(data, filePath); }
+        finally { writeMs += Date.now() - writeStartedAt; }
+    }
     try {
         recoverGuildWarPublication(); recoverAdventurePublication(); recoverHowolDramaPending(); recoverPackageGrantPending();
         recoverDailyRankingPending(); recoverAdventureRecordPending(false); recoverMemberSplitPublication();
@@ -63081,29 +63108,36 @@ function runScheduledPetChallengeWork(ctx, receivedAt) {
         }
         var finalNotice = reservePetChallengeFinalNotice(game);
         if (result.changed || finalNotice.changed || advanced || rewardChanged) {
-            saveJsonFile(data, filePath);
+            saveChallengeWork();
             endDataSaveTransaction(); beginDataSaveTransaction();
         }
         for (var i = 0; i < result.notices.length; i++) {
             var notice = result.notices[i];
             try {
-                if (Api.replyRoom(notice.message.room, ctx.header(notice.message.text)) === true) {
+                var replyStartedAt = Date.now(), sent;
+                try { sent = Api.replyRoom(notice.message.room, ctx.header(notice.message.text)) === true; }
+                finally { replyMs += Date.now() - replyStartedAt; }
+                if (sent) {
                     delete notice.player.pendingResult;
-                    saveJsonFile(data, filePath);
+                    saveChallengeWork();
                     endDataSaveTransaction(); beginDataSaveTransaction();
-                    replyPetChallengeResultCard({ reply: function (url) { return Api.replyRoom(notice.message.room, url); } }, notice.message);
+                    replyStartedAt = Date.now();
+                    try { replyPetChallengeResultCard({ reply: function (url) { return Api.replyRoom(notice.message.room, url); } }, notice.message); }
+                    finally { replyMs += Date.now() - replyStartedAt; }
                 }
             } catch (noticeError) { debuggerLog("[펫 챌린지 제한 시간 안내 확인 필요] " + noticeError); }
         }
         if (finalNotice.selected) {
             var selected = finalNotice.selected, status = "uncertain";
+            var noticeStartedAt = Date.now();
             try { status = noticeMsg(selected.text, [selected.delivery.room]) === false ? "pending" : "sent"; }
             catch (finalNoticeError) { debuggerLog("[펫 챌린지 결과 공지 확인 필요] " + finalNoticeError); }
+            finally { replyMs += Date.now() - noticeStartedAt; }
             selected.delivery.status = status;
             data.petChallenge.finalNotices = data.petChallenge.finalNotices.filter(function (notice) {
                 return notice.deliveries.some(function (delivery) { return delivery.status !== "sent"; });
             });
-            saveJsonFile(data, filePath);
+            saveChallengeWork();
             failed = status === "pending";
         }
     } catch (error) {
@@ -63111,7 +63145,15 @@ function runScheduledPetChallengeWork(ctx, receivedAt) {
         try { rollbackDataSaveTransaction(); } catch (rollbackError) { debuggerLog("[펫 챌린지 복구 실패] " + rollbackError); }
         debuggerLog("[펫 챌린지 자동 처리 보류] " + error);
     } finally {
+        var lockHeldMs = Date.now() - lockStartedAt;
         endDataSaveTransaction(); dataTransactionLock.unlock(); lock.unlock();
+        try {
+            if (advanced || lockHeldMs >= GLOBAL_CONFIG.diagnostics.slowWorkMs) {
+                emitMainDiagnostic(ctx, { kind: "PET_CHALLENGE_TIMING", command: "펫 챌린지 자동 처리",
+                    queueMs: Math.max(0, startedAt - receivedAt), workMs: lockHeldMs, lockWaitMs: lockStartedAt - startedAt,
+                    dataLockHeldMs: lockHeldMs, verifiedWriteMs: writeMs, replyMs: replyMs });
+            }
+        } catch (ignoredDiagnosticError) {}
         try { schedulePetChallengeWork(ctx, data && data.petChallenge, failed); }
         finally { exitCommandContext(previous); }
     }
@@ -79728,9 +79770,9 @@ function getSelfPassTerm(pass) {
 }
 
 // 기존 슬롯과 동일한 레이드매력·입장·추가판 규칙으로 혜택을 표시하는 함수
-function buildSelfMonsterSlotBenefit(data, pets, skills, guilds, homes, user, premium) {
+function buildSelfMonsterSlotBenefit(data, pets, skills, guilds, homes, user, premium, raidCharm) {
     if (!pets[user] || !pets[user].petname) return "";
-    var raid = calculateRaidExp(user, data, pets, homes, skills, false, guilds);
+    var raid = raidCharm === undefined ? calculateRaidExp(user, data, pets, homes, skills, false, guilds) : raidCharm;
     var access = getMonsterSlotAccess(skills, user, raid), config = GLOBAL_CONFIG.monsterSlot;
     var region = getMonsterSlotRegion(access.highest);
     var highest = (region.id ? "" : "Lv." + access.highest + " ") + region.name;
@@ -79765,7 +79807,7 @@ function loadSelfBenefitDiamond(data, skills, sender, ctx) {
 }
 
 // 기존 사용 규칙을 적용해 패스·가호·공간·일일 한도·수수료를 조회하는 함수
-function buildSelfBenefitBlocks(data, pets, skills, guilds, homes, activity, titles, placed, sender, diamondPrice) {
+function buildSelfBenefitBlocks(data, pets, skills, guilds, homes, activity, titles, placed, sender, diamondPrice, raidCharm) {
     var member = data.member[sender], pet = pets[sender] || {}, home = homes[sender] || {};
     var passes = member.pass || {}, premium = isHoiPassPremiumActive(data, sender);
     var hoi = isSupportPassActive(data, sender, "hoi"), storedPremium = passes.premium;
@@ -79846,7 +79888,7 @@ function buildSelfBenefitBlocks(data, pets, skills, guilds, homes, activity, tit
     var blocks = [passLines.join("\n"), boosterLines.join("\n"),
         ["━━━━━━━━━━━━", autoHeading].concat(automation.details.length ? [automation.details.join("\n\n")] : []).join("\n"),
         spaceLines.join("\n"), dailyLines.join("\n"), tradeLines.join("\n")];
-    var monsterSlot = buildSelfMonsterSlotBenefit(data, pets, skills, guilds, homes, sender, premium);
+    var monsterSlot = buildSelfMonsterSlotBenefit(data, pets, skills, guilds, homes, sender, premium, raidCharm);
     if (monsterSlot) blocks.push(monsterSlot);
     rewards.forEach(function (row, i) {
         var prefix = "━━━━━━━━━━━━\n" + (i === 0 ? "🎁 오늘의 패스 보상\n" : "") + row.label + "\n" + row.status + "\n\n";
@@ -80227,7 +80269,7 @@ function buildSelfFullBlocks(data, pets, guilds, skills, sender, sources) {
         "좋아요💕 ×" + likes + " · 누적 " + (likes + (member.like0 || 0)), "🏷️ 타이틀 " + titleCount + "개 · 펫타이틀 " + petTitleCount + "개"].join("\n");
     var gear = buildSelfEquipmentBlocks(data, pets, guilds, skills, sources.home, sources.activity, sources.placed, sources.gems, sources.titles, sources.petTitles, sender);
     var probability = buildSelfProbabilityBlocks(data, pets, sources.home, skills, guilds, sources.titles, sender);
-    var benefits = buildSelfBenefitBlocks(data, pets, skills, guilds, sources.home, sources.activity, sources.titles, sources.placed, sender, sources.diamond);
+    var benefits = buildSelfBenefitBlocks(data, pets, skills, guilds, sources.home, sources.activity, sources.titles, sources.placed, sender, sources.diamond, charm.raid);
     return [header.join("\n"), activity].concat(charm.parts, getSelfViewFullBlocks("💟 장비·스킬", gear),
         getSelfFullSection("🎯 성공확률·조건", probability, headerLength), getSelfViewFullBlocks("👑 혜택·이용 기간", benefits),
         "━━━━━━━━━━━━\n📖 요약으로: /내정보");
@@ -80259,25 +80301,40 @@ function replySelfFullBlocks(replier, blocks) {
 }
 
 // 기존 계정·펫홈·보석·교육 데이터를 읽어 전체 조회를 한 경로에서 전송하는 함수
-function runSelfFullEntry(data, pets, guilds, skills, sender, ctx, replier) {
+function runSelfFullEntry(data, pets, guilds, skills, sender, ctx, replier, addTiming) {
+    var startedAt = Date.now();
     var home = loadJsonFile(homeDataFile);
     var activity = null;
     try { activity = requirePetHomeActivityData(loadJsonFile(petHomeActivityFile)); }
     catch (error) { debuggerLog("[내정보 전체 펫홈 활동 조회 실패] " + error); } // 장비 화면에 승인된 조회 실패를 표시하고 나머지 출처는 유지
     var owner = getAdventureGemAccountId(data, sender);
     var gemPath = getAdventureGemReadPath(owner, data.member[sender].adventureGemInitialized);
+    addTiming("내정보 전체 펫홈·보석 경로", startedAt);
+    startedAt = Date.now();
     var educationPath = DATA_ROOT_PATH + GLOBAL_CONFIG.gmEducation.fileName;
     var education = new java.io.File(resolveActiveDataPath(educationPath)).exists() ? requireGmEducationStore(loadJsonFile(educationPath)) : { version: 1, users: {} };
     var pending = new java.io.File(resolveActiveDataPath(DATA_ROOT_PATH + GLOBAL_CONFIG.gmEducation.pendingName)).exists();
+    var educationProgress = getGmEducationProgress(education, data.member[sender], pending);
+    addTiming("내정보 전체 교육 조회·검증", startedAt);
+    startedAt = Date.now();
     var sources = { home: home, activity: activity, placed: getSelfPlacedFurniture(home, sender),
         gems: gemPath ? requireAdventureGemState(loadJsonFile(gemPath), owner) : createAdventureGemState(owner),
         titles: loadJsonFile(memberTitlePath), petTitles: loadJsonFile(petTitlePath),
-        education: getGmEducationProgress(education, data.member[sender], pending), diamond: loadSelfBenefitDiamond(data, skills, sender, ctx) };
+        education: educationProgress };
+    addTiming("내정보 전체 가구·보석·타이틀", startedAt);
+    startedAt = Date.now();
+    sources.diamond = loadSelfBenefitDiamond(data, skills, sender, ctx);
+    addTiming("내정보 전체 다이아 시세", startedAt);
+    startedAt = Date.now();
     if (new java.io.File(resolveActiveDataPath(DATA_ROOT_PATH + "dollIndex.json")).exists()) {
         sources.catalog = validateDollCatalog(loadJsonFile(DATA_ROOT_PATH + "dollCatalog.json"));
         sources.dolls = requireDollStore(loadJsonFile(DATA_ROOT_PATH + "dollRecords_" + getDollShard(sender) + ".json"));
     }
-    replySelfFullBlocks(replier, buildSelfFullBlocks(data, pets, guilds, skills, sender, sources));
+    addTiming("내정보 전체 인형도감", startedAt);
+    startedAt = Date.now();
+    var blocks = buildSelfFullBlocks(data, pets, guilds, skills, sender, sources);
+    addTiming("내정보 전체 본문 계산", startedAt);
+    replySelfFullBlocks(replier, blocks);
 }
 
 // 보석 반환의 성공·빈 슬롯 응답을 승인된 형식으로 표시하는 함수
