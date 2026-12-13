@@ -9381,6 +9381,16 @@ Status: VERIFIED
 - /개새끼처벌, /집행, /개새끼캐슬복구와 이전 계정 복구 게시 코드는 제거됐다. 사고 당시의 복구 파일은 보존한다.
 
 
+# /데이터이관 · /데이터이관 확인 · /데이터이관 승인 · /데이터이관 취소
+
+Status: VERIFIED
+
+- 서버관리자·팻 테스트방의 Admin/Master만 실행한다. 같은 환경·사용자·방·그룹 유형에서 `/데이터이관` → `/데이터이관 확인` → `/데이터이관 승인` 순서로 진행한다. 단계마다 60초이며 출제 이력이 바뀌거나 대기가 만료되면 다시 확인한다.
+- `getLegacyPetChallengeQuestionHistory`는 계정별 미출제 배열과 최근·직전 회차 출제 순서를 검증하고 그대로 옮긴다. `petChallengeQuestionHistory.json`은 승인으로 생성되며 `member.json`에는 진행 문제·마감·횟수·순위 및 이관 표식을 둔다. 중복 이관이나 원본·표식 불일치 시 중단한다.
+- `runPetChallengeEntry`는 새 문제를 뽑을 때만 전용 파일을 읽는다. `publishPetChallengeQuestionHistory`가 출제 파일과 진행 상태를 `publishOperationalRows`의 확정 저널로 함께 게시하며, 중단되면 같은 원문을 복구한다. 일반 채팅과 읽기 전용 순위는 전용 파일을 읽지 않는다. `/글자수통계`는 이관 후 전용 파일을 집계한다.
+
+---
+
 # /데이터분리 · /분리 · /취소
 
 Status: VERIFIED

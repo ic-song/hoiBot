@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "3.014"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "3.015"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -5680,6 +5680,8 @@ blockedNicknameTerms: [
     petChallenge: {
         enabled: true, // 문제은행이 설치된 경로에서 가이드·도전·25단계를 함께 공개
         bankDir: "petChallengeBanks/",
+        questionHistoryFile: "petChallengeQuestionHistory.json",
+        migrationTimeoutMs: 60000,
         bankSize: 500,
         stageMs: 15000,
         deliveryMs: 10000,
@@ -6401,6 +6403,7 @@ var manualResetSessions = {}; // 확인 대기는 컴파일 시 소멸하며 디
 var miniPetEditSessions = {}; // 환경·실제 계정별 하나의 이름/외형 변경 대기
 var dataCleanupSessions = {}; // 환경·사용자·방별 데이터 정리 확인 대기만 메모리에 보관
 var monsterSlotSplitSessions = {}; // 환경·사용자·방별 슬롯 분리 확인 대기
+var petChallengeHistoryMigrationSessions = {}; // 환경·사용자·방별 이관 확인 및 승인 대기
 var messageFilterCaches = {};
 var miniGameTimers = {};
 var miniGameCatalogCaches = {};
@@ -7301,6 +7304,13 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
         else if (String(msg).replace(/^[ \t]+/, "").charAt(0) === "/") delete howolDramaSessions[dramaSessionKey];
         if (!slotSplitAction && msg.charAt(0) === "/") delete monsterSlotSplitSessions[dataCleanupKey];
         if (!dataCleanupAction && msg.charAt(0) === "/") delete dataCleanupSessions[dataCleanupKey]; // 다른 명령으로 넘어가면 숫자 확인 대기를 해제
+        var historyMigrationCommand = /^\/데이터이관(?:[ \t]+(확인|승인|취소))?$/.exec(msg);
+        if (historyMigrationCommand) {
+            if (isManualResetRoom(room) && (isAdmin(sender) || isMaster(sender))) {
+                runPetChallengeHistoryMigration(data, dataCleanupKey, historyMigrationCommand[1] || "", replier);
+            } else replier.reply("⛔ 사용 권한이 없습니다.");
+            return;
+        }
         // 숫자·화면 선택 문구 모두 원래 스탯 명령의 방·출석·정지 검사를 그대로 통과시킨다.
         var adventureStatAnswer = null, adventureStatKey = getAdventureStatSessionKey(sender, room, ctx.isDev);
         var adventureStatPending = adventureStatSessions[adventureStatKey];
@@ -8186,6 +8196,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
         if (msg == "/글자수통계" && (sender == "호이 남" || isOrderLogRoomBot(sender))) {
             var out = "📊 글자수 통계\n\n[핵심 데이터]\n";
             var memberStatsSplitMarker = null; // 현재 회원이 참조하는 레이드·운영 로그 차수
+            var memberStatsHasChallengeHistory = false;
 
             // 멤버
             var activePath1 = resolveActiveDataPath(filePath);
@@ -8196,6 +8207,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                 var c1 = FileStream.read(activePath1, "utf-8");
                 var parsedMemberForStats = parseJsonContent(c1, activePath1);
                 memberStatsSplitMarker = getMemberSplitMarker(parsedMemberForStats);
+                memberStatsHasChallengeHistory = isPetChallengeQuestionHistorySplit(parsedMemberForStats);
                 var memberStatsUserCount = parsedMemberForStats.member ? Object.keys(parsedMemberForStats.member).length : 0;
                 out += "- 멤버: " + numberWithCommas(c1.length) + "자 / " + numberWithCommas(memberStatsUserCount) + "명\n";
                 out += "  ↳ 동기화: /길드데이터동기화, /전체동기화\n";
@@ -8462,6 +8474,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                 { path: DATA_ROOT_PATH + GLOBAL_CONFIG.monsterSlotStorage.pendingName, kind: "pending" },
                 { path: monsterSlotDeliveryPath, kind: "delivery" }
             ];
+            if (memberStatsHasChallengeHistory) extraStatsFiles.push({ path: DATA_ROOT_PATH + GLOBAL_CONFIG.petChallenge.questionHistoryFile, kind: "challengeHistory" });
             if (memberStatsSplitMarker && memberStatsSplitMarker.phase === "COMPLETE") {
                 extraStatsFiles.push({ path: getMemberSplitStorePath("raid", memberStatsSplitMarker.raidRevision), kind: "raid" });
                 extraStatsFiles.push({ path: getMemberSplitStorePath("logs", memberStatsSplitMarker.logsRevision), kind: "logs" });
@@ -8473,6 +8486,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                 var extraStatsText = FileStream.read(extraStatsPath, "utf-8"), extraStatsData = parseJsonContent(extraStatsText, extraStatsPath);
                 var extraStatsCount = null; // 계정 수를 가진 슬롯 본문만 인원으로 표시
                 if (extraStatsSpec.kind === "slot") extraStatsCount = Object.keys(requireMonsterSlotStorage(extraStatsData).users).length;
+                else if (extraStatsSpec.kind === "challengeHistory") extraStatsCount = Object.keys(requirePetChallengeQuestionHistory(extraStatsData).users).length;
                 else if (extraStatsSpec.kind === "delivery") requireMonsterSlotDeliveryStore(extraStatsData);
                 else if (extraStatsSpec.kind === "pending") requireMonsterSlotStoragePending(extraStatsData);
                 else requireMemberSplitStore(extraStatsData, extraStatsSpec.kind);
@@ -35621,6 +35635,7 @@ function getMissingDevDataFiles() {
         var fileName = String(sourceFile.getName());
         if (COMMON_DATA_FILE_MAP[fileName] || /\.tmp$/.test(fileName)) continue;
         if (/^monsterSlot(?:Pending)?\.json(?:\.rollback)?$/.test(fileName)) continue; // DEV는 자체 이관 표식에 따라 슬롯 파일을 요구
+        if (/^petChallengeQuestionHistory(?:_back2?)?\.json(?:\.rollback)?$/.test(fileName)) continue; // DEV의 자체 이관 표식에 따름
         if (DATA_ROOT_PATH + fileName === monsterSlotDeliveryPath || DATA_ROOT_PATH + fileName === monsterSlotDeliveryPath + ".rollback") continue; // 환경별 선택적 전송 기록
         var devFile = new java.io.File(DEV_DATA_ROOT_PATH + fileName);
         if (!devFile.exists()) missing.push(fileName);
@@ -36080,6 +36095,7 @@ function getManagedJsonBackupPath(path) {
     if (fileName === "packageGrantStats.json") backupFileName = "packageGrantStats_back.json";
     if (fileName === "dailyRankingPayout.json") backupFileName = "dailyRankingPayout_back.json";
     if (fileName === "howolDrama.json") backupFileName = "howolDrama_back.json";
+    if (fileName === GLOBAL_CONFIG.petChallenge.questionHistoryFile) backupFileName = "petChallengeQuestionHistory_back.json";
     if (fileName === "guildData.json") backupFileName = "guildData_back.json";
     if (/^(?:adventureGemAccount|adventureGemReceipt)_[a-f0-9]{64}\.json$/.test(fileName) || fileName === "adventureGemNotices.json") backupFileName = fileName.replace(/\.json$/, "_back.json");
     if (!backupFileName) return null;
@@ -36099,6 +36115,7 @@ function getManagedJsonSecondaryBackupPath(path) {
     if (fileName === "packageGrantStats.json") backupFileName = "packageGrantStats_back2.json";
     if (fileName === "dailyRankingPayout.json") backupFileName = "dailyRankingPayout_back2.json";
     if (fileName === "howolDrama.json") backupFileName = "howolDrama_back2.json";
+    if (fileName === GLOBAL_CONFIG.petChallenge.questionHistoryFile) backupFileName = "petChallengeQuestionHistory_back2.json";
     if (fileName === "guildData.json") backupFileName = "guildData_back2.json";
     if (/^(?:adventureGemAccount|adventureGemReceipt)_[a-f0-9]{64}\.json$/.test(fileName) || fileName === "adventureGemNotices.json") backupFileName = fileName.replace(/\.json$/, "_back2.json");
     if (!backupFileName) return null;
@@ -36272,6 +36289,7 @@ function validateManagedJsonValue(parsedData, path) {
     if (splitFileName === "dailyRankingPayoutPending.json") { validateDailyRankingPending(parsedData); return parsedData; }
     if (/^packageGrantStats(?:_back2?)?\.json$/.test(splitFileName)) return requirePackageGrantStore(parsedData);
     if (splitFileName === "adventureGrowthPending.json") { validateAdventurePublication(parsedData); return parsedData; }
+    if (/^petChallengeQuestionHistory(?:_back2?)?\.json$/.test(splitFileName)) return requirePetChallengeQuestionHistory(parsedData);
     if (splitFileName === "packageGrantPending.json") { validatePackageGrantPending(parsedData); return parsedData; }
     if (splitFileName === "serverRaidNoticeReceipts.json") return requireServerRaidNoticeReceipts(parsedData);
     if (/^adventureQuestHistory(?:_legacy)?\.json$/.test(splitFileName)) return requireAdventureRecordStore(parsedData);
@@ -57321,10 +57339,10 @@ function publishOperationalRows(rows) {
 function validateAdventurePublication(journal) {
     if (!journal || journal.version !== 1 || !Object.prototype.hasOwnProperty.call(journal, "pending") || journal.pending !== null && !Array.isArray(journal.pending)) throw new Error("모험가 성장 복구 기록 오류");
     if (journal.pending === null) return;
-    var seen = {};
+    var seen = {}, challengeHistoryMember = null, challengeHistoryStore = null;
     for (var i = 0; i < journal.pending.length; i++) {
         var row = journal.pending[i];
-        if (!row || typeof row.name !== "string" || !/^(?:diamondLiveBaseline|adventureGemAccount_[a-f0-9]{64}|adventureGemReceipt_[a-f0-9]{64}|adventureGemNotices|guildData|member|member_title|member_pet|petSweetHomeData|petHomeActivityData|petExploreData|petSkillData|freeMarket|currencyLog|packageLog|halloweenEvent|halloweenAccount_[A-Za-z0-9_-]{1,128}|serverRaidData(?:_next)?|memberOperationLogs(?:_next)?)\.json$/.test(row.name) || seen[row.name] || typeof row.text !== "string") throw new Error("모험가 성장 복구 대상 오류");
+        if (!row || typeof row.name !== "string" || !/^(?:petChallengeQuestionHistory|diamondLiveBaseline|adventureGemAccount_[a-f0-9]{64}|adventureGemReceipt_[a-f0-9]{64}|adventureGemNotices|guildData|member|member_title|member_pet|petSweetHomeData|petHomeActivityData|petExploreData|petSkillData|freeMarket|currencyLog|packageLog|halloweenEvent|halloweenAccount_[A-Za-z0-9_-]{1,128}|serverRaidData(?:_next)?|memberOperationLogs(?:_next)?)\.json$/.test(row.name) || seen[row.name] || typeof row.text !== "string") throw new Error("모험가 성장 복구 대상 오류");
         seen[row.name] = true;
         var parsed = parseJsonContent(row.text, row.name);
         if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("모험가 성장 원본 형식 오류");
@@ -57339,10 +57357,13 @@ function validateAdventurePublication(journal) {
         }
         if (row.name === GLOBAL_CONFIG.adventureGem.noticeName) requireAdventureGemNotices(parsed);
         if (row.name === "packageLog.json") assertPackageLogData(parsed);
+        if (row.name === "member.json") challengeHistoryMember = parsed;
+        if (row.name === GLOBAL_CONFIG.petChallenge.questionHistoryFile) challengeHistoryStore = requirePetChallengeQuestionHistory(parsed);
         if (/^halloweenAccount_/.test(row.name)) requireHalloweenAccount(parsed, parsed.id);
         if (row.name === GLOBAL_CONFIG.halloween.stateName) requireHalloweenState(parsed);
         if (/^(serverRaidData|memberOperationLogs)/.test(row.name)) requireMemberSplitStore(parsed, row.name.indexOf("serverRaidData") === 0 ? "raid" : "logs");
     }
+    if (challengeHistoryStore) validatePetChallengeQuestionHistoryMember(challengeHistoryMember, challengeHistoryStore);
     if (!journal.pending.length) throw new Error("확정 게시 원본 누락");
 }
 
@@ -57366,9 +57387,18 @@ function recoverAdventurePublication() {
             publicationTransaction = true;
         }
         adventurePublishingThread.set(java.lang.Boolean.TRUE);
+        var challengePublication = journal.pending.some(function (row) { return row.name === GLOBAL_CONFIG.petChallenge.questionHistoryFile; });
         for (var i = 0; i < journal.pending.length; i++) {
-            var target = resolveActiveDataPath(DATA_ROOT_PATH + journal.pending[i].name);
-            if (!new java.io.File(target).exists() || String(FileStream.read(target, "utf-8")) !== journal.pending[i].text) writeVerifiedJsonFile(target, journal.pending[i].text, false);
+            var row = journal.pending[i], target = resolveActiveDataPath(DATA_ROOT_PATH + row.name);
+            var targetFile = new java.io.File(target), targetRollback = new java.io.File(target + ".rollback");
+            if (challengePublication && !targetFile.exists() && targetRollback.exists()) {
+                if (row.name === "member.json") recoverInterruptedMemberWrite();
+                else if (row.name === GLOBAL_CONFIG.petChallenge.questionHistoryFile) {
+                    requirePetChallengeQuestionHistory(parseJsonContent(FileStream.read(target + ".rollback", "utf-8"), target));
+                    if (!targetRollback.renameTo(targetFile)) throw new Error("펫 챌린지 출제 원본 복구 실패");
+                }
+            }
+            if (!targetFile.exists() || String(FileStream.read(target, "utf-8")) !== row.text) writeVerifiedJsonFile(target, row.text, false);
             if (/^adventureGemAccount_[a-f0-9]{64}\.json$/.test(journal.pending[i].name)) java.lang.System.setProperty(GLOBAL_CONFIG.adventureGem.revisionPrefix + target, String(java.util.UUID.randomUUID()));
         }
         writeVerifiedJsonFile(path, { version: 1, pending: null }, true);
@@ -57384,7 +57414,7 @@ function recoverAdventurePublication() {
 
 // 집 확장 확정 자료의 검증·복구를 처리하는 함수
 function assertAdventurePublicationReady(path) {
-    if (!/^(?:adventureGemAccount|adventureGemReceipt)_[a-f0-9]{64}\.json$|^adventureGemNotices\.json$|^halloween(?:Event|Account_[A-Za-z0-9_-]{1,128})\.json$/.test(String(new java.io.File(resolveActiveDataPath(path)).getName())) && [resolveActiveDataPath(guildPath), resolveActiveDataPath(DATA_ROOT_PATH + GLOBAL_CONFIG.diamondLive.baselineFile), resolveActiveDataPath(filePath), resolveActiveDataPath(memberTitlePath), resolveActiveDataPath(memberPetPath), resolveActiveDataPath(homeDataFile), resolveActiveDataPath(petSkillDataPath), resolveActiveDataPath(freeMarketPath), resolveActiveDataPath(currencyLogPath), resolveActiveDataPath(packageLogPath)].indexOf(resolveActiveDataPath(path)) === -1) return;
+    if (!/^(?:adventureGemAccount|adventureGemReceipt)_[a-f0-9]{64}\.json$|^adventureGemNotices\.json$|^halloween(?:Event|Account_[A-Za-z0-9_-]{1,128})\.json$/.test(String(new java.io.File(resolveActiveDataPath(path)).getName())) && [resolveActiveDataPath(guildPath), resolveActiveDataPath(DATA_ROOT_PATH + GLOBAL_CONFIG.diamondLive.baselineFile), resolveActiveDataPath(filePath), resolveActiveDataPath(memberTitlePath), resolveActiveDataPath(memberPetPath), resolveActiveDataPath(homeDataFile), resolveActiveDataPath(petSkillDataPath), resolveActiveDataPath(freeMarketPath), resolveActiveDataPath(currencyLogPath), resolveActiveDataPath(packageLogPath), resolveActiveDataPath(DATA_ROOT_PATH + GLOBAL_CONFIG.petChallenge.questionHistoryFile)].indexOf(resolveActiveDataPath(path)) === -1) return;
     if (adventurePublishingThread.get()) return;
     var pending = resolveActiveDataPath(DATA_ROOT_PATH + GLOBAL_CONFIG.adventurePublication.pendingName);
     if (!new java.io.File(pending).exists() && new java.io.File(pending + ".rollback").exists()) throw new Error("모험가 성장 복구 대기");
@@ -62719,13 +62749,120 @@ function loadPetChallengeBank(key) {
     return index[cacheKey];
 }
 
+// 분리 표식이 있는 회원 원본에 예전 출제 목록이 남아 있지 않은지 확인하는 함수
+function isPetChallengeQuestionHistorySplit(data) {
+    if (data.petChallengeQuestionHistory === undefined) return false;
+    if (!data.petChallengeQuestionHistory || data.petChallengeQuestionHistory.version !== 1) throw new Error("펫 챌린지 출제 이관 표식 오류");
+    var players = data.petChallenge && data.petChallenge.players;
+    if (players && Object.keys(players).some(function (key) { return players[key] && Object.prototype.hasOwnProperty.call(players[key], "banks"); })) {
+        throw new Error("펫 챌린지 기존 출제 이력과 이관 표식이 함께 있습니다.");
+    }
+    return true;
+}
+
+// 출제 목록·최근 순서 원본을 변경하지 않고 이관과 게시에 쓰는 형식만 검증하는 함수
+function requirePetChallengeQuestionHistory(store) {
+    if (!store || store.version !== 1 || !store.users || typeof store.users !== "object" || Array.isArray(store.users)) throw new Error("펫 챌린지 출제 파일 형식 오류");
+    var config = GLOBAL_CONFIG.petChallenge, bankNames = config.banks.concat(config.sundayFinalBank);
+    Object.keys(store.users).forEach(function (accountKey) {
+        var history = store.users[accountKey];
+        if (accountKey.charAt(0) !== "$" || accountKey.length < 2 || !history || typeof history !== "object" || Array.isArray(history)) throw new Error("펫 챌린지 출제 계정 형식 오류");
+        Object.keys(history).forEach(function (key) {
+            var bank = history[key];
+            if (bankNames.indexOf(key) === -1 || !bank || typeof bank !== "object" || Array.isArray(bank)) throw new Error("펫 챌린지 출제 은행 형식 오류");
+            ["left", "tail", "previousTail"].forEach(function (field) {
+                var entries = bank[field], limit = field === "left" ? config.bankSize : config.personalRecent, seen = Object.create(null);
+                if (!Array.isArray(entries) || entries.length > limit) throw new Error("펫 챌린지 출제 목록 범위 오류");
+                entries.forEach(function (id) {
+                    if (typeof id !== "string" || !id || seen[id]) throw new Error("펫 챌린지 문제 식별자 오류");
+                    seen[id] = true;
+                });
+            });
+        });
+    });
+    return store;
+}
+
+// 회원의 출제 이력 표식과 전용 파일이 같은 계정을 가리키는지 확인하는 함수
+function validatePetChallengeQuestionHistoryMember(data, store) {
+    if (!data || !isPetChallengeQuestionHistorySplit(data)) throw new Error("펫 챌린지 출제 이관 표식 누락");
+    var players = data.petChallenge ? data.petChallenge.players : {};
+    if (!players || typeof players !== "object" || Array.isArray(players)) throw new Error("펫 챌린지 출제 계정 원본 오류");
+    Object.keys(players).forEach(function (key) {
+        if (!players[key] || (players[key].questionHistoryRecorded === true) !== Object.prototype.hasOwnProperty.call(store.users, key)) {
+            throw new Error("펫 챌린지 출제 이력과 회원 기록 불일치");
+        }
+    });
+    Object.keys(store.users).forEach(function (key) {
+        if (!Object.prototype.hasOwnProperty.call(players, key)) throw new Error("펫 챌린지 출제 계정 누락");
+    });
+}
+
+// 채팅 저장에 붙어 있던 계정별 이력만 이관 원본으로 모으는 함수
+function getLegacyPetChallengeQuestionHistory(data) {
+    var players = data.petChallenge ? data.petChallenge.players : {};
+    if (!players || typeof players !== "object" || Array.isArray(players)) throw new Error("펫 챌린지 이전 출제 기록 오류");
+    var store = { version: 1, users: {} };
+    Object.keys(players).forEach(function (key) {
+        var player = players[key];
+        if (!player || typeof player !== "object" || Array.isArray(player)) throw new Error("펫 챌린지 이전 출제 계정 오류");
+        if (Object.prototype.hasOwnProperty.call(player, "banks")) store.users[key] = player.banks;
+    });
+    return requirePetChallengeQuestionHistory(store);
+}
+
+// 미출제 목록과 해당 문제의 도전 상태를 기존 확정 원문 저널로 함께 게시하는 함수
+function publishPetChallengeQuestionHistory(data, store) {
+    var plan = buildMemberSplitSavePlan(data);
+    if (plan && plan.writes.length || data.__adventureRecordContext) throw new Error("펫 챌린지 출제 이력 외 분리 저장 변경 감지");
+    publishOperationalRows([
+        { name: GLOBAL_CONFIG.petChallenge.questionHistoryFile, text: JSON.stringify(store) },
+        { name: "member.json", text: JSON.stringify(plan ? plan.member : data) }
+    ]);
+}
+
+// 확인한 이력 원문이 유효 시간 안에 그대로일 때만 같은 방의 승인으로 이관하는 함수
+function runPetChallengeHistoryMigration(data, sessionKey, action, replier) {
+    var sessions = petChallengeHistoryMigrationSessions, pending = sessions[sessionKey], now = Date.now();
+    if (action === "취소") {
+        delete sessions[sessionKey];
+        replier.reply("데이터 이관을 취소했어요.");
+        return;
+    }
+    var config = GLOBAL_CONFIG.petChallenge, path = resolveActiveDataPath(DATA_ROOT_PATH + config.questionHistoryFile), file = new java.io.File(path);
+    if (isPetChallengeQuestionHistorySplit(data)) {
+        delete sessions[sessionKey];
+        requirePetChallengeQuestionHistory(parseJsonContent(FileStream.read(path, "utf-8"), path));
+        replier.reply("이미 펫 챌린지 출제 이력이 이관되어 있어요.");
+        return;
+    }
+    if (file.exists() || new java.io.File(path + ".rollback").exists()) throw new Error("펫 챌린지 출제 파일과 이관 표식이 일치하지 않습니다.");
+    if (isServerRaidLocked(data)) { replier.reply("❌ 레이드 진행·정산 중에는 데이터를 정리할 수 없습니다."); return; }
+    var history = getLegacyPetChallengeQuestionHistory(data), fingerprint = getJsonValueFingerprint(history);
+    if (action === "승인" && pending && pending.confirmed && pending.expiresAt > now && pending.fingerprint === fingerprint) {
+        delete sessions[sessionKey];
+        Object.keys(history.users).forEach(function (key) {
+            data.petChallenge.players[key].questionHistoryRecorded = true;
+            delete data.petChallenge.players[key].banks;
+        });
+        data.petChallengeQuestionHistory = { version: 1 };
+        publishPetChallengeQuestionHistory(data, history);
+        replier.reply("✅ 펫 챌린지 출제 이력 이관이 완료됐어요.");
+        return;
+    }
+    var confirmed = action === "확인" && pending && pending.expiresAt > now && pending.fingerprint === fingerprint;
+    sessions[sessionKey] = { fingerprint: fingerprint, confirmed: !!confirmed, expiresAt: now + config.migrationTimeoutMs };
+    replier.reply("펫 챌린지 출제 이력 · " + Object.keys(history.users).length + "계정\n☞ /데이터이관 " +
+        (confirmed ? "승인" : "확인") + " /데이터이관 취소");
+}
+
 // 개인 미출제 목록에서만 보안 난수로 하나를 고르고 반복 완화 이력을 같이 남기는 함수
-function drawPetChallengeQuestion(player, rooms, room, bank, randomIndex) {
+function drawPetChallengeQuestion(banks, rooms, room, bank, randomIndex) {
     var config = GLOBAL_CONFIG.petChallenge;
-    var personal = player.banks[bank.key];
+    var personal = banks[bank.key];
     if (!personal || !personal.left.length) {
         personal = { left: bank.ids.slice(), tail: [], previousTail: personal ? personal.tail.slice() : [] };
-        player.banks[bank.key] = personal;
+        banks[bank.key] = personal;
     }
     var roomKey = "$" + room, roomBanks = rooms[roomKey] || (rooms[roomKey] = {});
     var roomTail = roomBanks[bank.key] || (roomBanks[bank.key] = []);
@@ -63009,7 +63146,8 @@ function applyPetChallengeRequest(data, args, deps) {
     var player = game.players[key];
     if (args.command === "answer" && (!player || !player.active || player.active.room !== args.room)) return { changed: changed };
     if (!player) {
-        player = { announced: false, used: 0, wins: 0, active: null, banks: {}, events: [] };
+        player = { announced: false, used: 0, wins: 0, active: null, events: [] };
+        if (!isPetChallengeQuestionHistorySplit(data)) player.banks = {};
         game.players[key] = player;
     }
     if (args.eventId && player.events.indexOf(args.eventId) !== -1 ||
@@ -63039,7 +63177,7 @@ function applyPetChallengeRequest(data, args, deps) {
                 return { changed: true, text: buildPetChallengeDeliveryCancelled(args.rank) };
             }
             var next = deps.bank(config.sundayFinalBank);
-            active.question = drawPetChallengeQuestion(player, game.rooms, active.room, next, deps.random);
+            active.question = drawPetChallengeQuestion(deps.questionHistory(player, key), game.rooms, active.room, next, deps.random);
             active.bank = next.key;
             active.stage = 2;
             player.delivery = { kind: "followUp", day: day, room: args.room, requestedAt: args.now };
@@ -63058,7 +63196,7 @@ function applyPetChallengeRequest(data, args, deps) {
         }
         var firstBank = deps.bank(calendar.bank), attack = deps.attack();
         if (!isPointShopSafeCount(attack.value)) throw new Error("펫 챌린지 공격값 범위 오류");
-        var questionId = drawPetChallengeQuestion(player, game.rooms, args.room, firstBank, deps.random);
+        var questionId = drawPetChallengeQuestion(deps.questionHistory(player, key), game.rooms, args.room, firstBank, deps.random);
         player.delivery = { kind: "firstQuestion", day: day, room: args.room, requestedAt: args.now };
         player.active = { day: game.day, stage: 1, attempt: player.used + 1, bank: firstBank.key, question: questionId, room: args.room,
             attack: attack.value, critical: attack.critical,
@@ -63319,10 +63457,23 @@ function runPetChallengeEntry(data, pets, guilds, skills, user, room, msg, reque
         }
         return true;
     }
+    var splitHistory = isPetChallengeQuestionHistorySplit(data), questionHistory = null;
     var result = applyPetChallengeRequest(data, { user: user, account: account, rank: rank, room: room, now: now, receivedAt: request.receivedAt || now,
         command: command, answer: String(request.msg || msg), guild: guild && guild.guild ? formatGuildDisplay(guild.guild) : "", pet: petName, petName: pet.petname,
         eventId: getServerRaidEventId(request.callbackEvent) }, {
         bank: loadPetChallengeBank, random: getPetChallengeRandomIndex, answer: normalizePetChallengeAnswer,
+        questionHistory: function (player, key) {
+            if (!splitHistory) return player.banks;
+            var path = resolveActiveDataPath(DATA_ROOT_PATH + GLOBAL_CONFIG.petChallenge.questionHistoryFile);
+            assertAdventurePublicationReady(path);
+            questionHistory = requirePetChallengeQuestionHistory(parseJsonContent(FileStream.read(path, "utf-8"), path));
+            validatePetChallengeQuestionHistoryMember(data, questionHistory);
+            if (!Object.prototype.hasOwnProperty.call(questionHistory.users, key)) {
+                questionHistory.users[key] = {};
+                player.questionHistoryRecorded = true;
+            }
+            return questionHistory.users[key];
+        },
         attack: function () {
             var homes = loadJsonFile(homeDataFile);
             var attack = calculateRaidExp(user, data, pets, homes, skills, false, guilds);
@@ -63331,8 +63482,11 @@ function runPetChallengeEntry(data, pets, guilds, skills, user, room, msg, reque
         }
     });
     if (result.changed || identityChanged) {
-        saveJsonFile(data, filePath);
-        endDataSaveTransaction(); beginDataSaveTransaction();
+        if (questionHistory) publishPetChallengeQuestionHistory(data, questionHistory);
+        else {
+            saveJsonFile(data, filePath);
+            endDataSaveTransaction(); beginDataSaveTransaction();
+        }
     }
     if (result.delivery) {
         var outcome = "uncertain";
