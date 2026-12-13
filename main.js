@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "2.992"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "2.993"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -19601,13 +19601,18 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         if (!isPointShopSafeCount(diamondPreviewCount)) combinationPreview = GLOBAL_CONFIG.itemCombination.countUsage;
                         else {
                             var diamondPreviewPricing = getItemCombinationDiamondPricing(data, petSkillData, sender, userState, ctx);
-                            combinationPreview = buildItemCombinationDiamondPreview(data.member[sender], combinationRank, diamondPreviewCount, diamondPreviewPricing);
+                            combinationPreview = buildItemCombinationDiamondPreview(data.member[sender], combinationRank, diamondPreviewCount, diamondPreviewPricing, !!combinationSpecial[2]);
                         }
                     } else if (combinationSpecial && combinationSpecial[1] === "19") {
                         var combinationGemStore = loadItemCombinationGemPreview(data, sender);
                         combinationPreview = buildItemCombinationEmeraldPreview(combinationGemStore, data.member[sender].point, combinationRank);
                     } else if (combinationSpecial) {
                         combinationPreview = buildItemCombinationPendantPreview(petData[sender], combinationSpecial[1] === "17", combinationRank);
+                    }
+                    var duplicateDiamondCount = /^\/아이템조합[ \t]+5[ \t]+([1-9]\d*)[ \t]+[1-9]\d*$/.exec(msg);
+                    if (!combinationPreview && duplicateDiamondCount && isPointShopSafeCount(Number(duplicateDiamondCount[1]))) {
+                        var firstDiamondCount = Number(duplicateDiamondCount[1]);
+                        combinationPreview = "💬 수량은 한 번만 입력해 주세요.\n━━━━━━━━━━━━\n💎 다이아상자 최대 수량 보기\n👉 /아이템조합 5\n🔎 " + numberWithCommas(firstDiamondCount) + "개만 보기\n👉 /아이템조합 5 " + firstDiamondCount;
                     }
                     if (!combinationPreview) combinationPreview = buildItemCombinationPreview(msg, data.member[sender], combinationRank, castleSiegeFlag);
                     if (!combinationPreview) combinationPreview = buildItemCombinationCatalogMessage(msg, data, petData, sender, combinationRank, castleSiegeFlag,
@@ -69420,82 +69425,75 @@ function formatItemCombinationPreviewPoints(points) {
 function buildAdvancedTierTicketCombinationPreview(rank, bag, count, obtain, hasQuantity) {
     var recipe = GLOBAL_CONFIG.itemCombination.advancedTierTicket, divider = "━━━━━━━━━━━━", fmt = numberWithCommas;
     var ticketHeld = normalizeSealedVaultCount(bag["티어 승급티켓🎟"]);
+    var stoneHeld = normalizeSealedVaultCount(bag["전설의 돌맹이🗿"]);
+    var petStoneHeld = normalizeSealedVaultCount(bag["펫 강화석⭐"]);
+    var max = Math.max(0, Math.min(Math.floor((ticketHeld - recipe.reserve) / recipe.ticket), Math.floor(stoneHeld / recipe.stone), Math.floor(petStoneHeld / recipe.petStone)));
+    if (!hasQuantity && !obtain) count = max || 1;
     var ticket = getItemCombinationMaterialProjection(Math.max(0, ticketHeld - recipe.reserve), recipe.ticket, count);
-    var stone = getItemCombinationMaterialProjection(normalizeSealedVaultCount(bag["전설의 돌맹이🗿"]), recipe.stone, count);
-    var petStone = getItemCombinationMaterialProjection(normalizeSealedVaultCount(bag["펫 강화석⭐"]), recipe.petStone, count);
+    var stone = getItemCombinationMaterialProjection(stoneHeld, recipe.stone, count);
+    var petStone = getItemCombinationMaterialProjection(petStoneHeld, recipe.petStone, count);
     if (!ticket || !stone || !petStone || !isPointShopSafeCount(ticket.required + recipe.reserve)) return GLOBAL_CONFIG.itemCombination.countUsage;
-    var max = Math.min(ticket.max, stone.max, petStone.max);
     var requiredTickets = ticket.required + recipe.reserve, ticketShortage = Math.max(0, requiredTickets - ticketHeld);
     if (obtain) {
         var sources = [];
         if (ticketShortage || !stone.shortage && !petStone.shortage) sources.push("일반 승급티켓 · /상점에서 현재 구매 번호·가격·조건 확인");
         if (stone.shortage) sources.push("전설의 돌맹이 · 펫던전 입장권을 갖고 /탐 3 성공 후 /전도르박스오픈 1");
         if (petStone.shortage) sources.push("펫 강화석 · 미니펫 연금 순위 보상. 조건은 /미니펫가이드 11");
-        return ["📍 [" + rank + "] 님 · 재료 찾기"].concat(sources, [divider, "↩️ 다시 확인 /아이템조합 2 " + count]).join("\n");
+        return ["📍 [" + rank + "] 님 · 재료 찾기"].concat(sources, [divider, "↩️ 다시 확인 /아이템조합 2" + (hasQuantity ? " " + count : "")]).join("\n");
     }
-    if (count <= max) return ["[" + rank + "] 님", "🎫 고급 티켓 " + fmt(count) + "장 미리보기", divider, "✅ 지금 최대 " + fmt(max) + "장 제작 가능",
-        "일반 티켓 " + fmt(ticket.required) + "장 사용 → " + fmt(ticketHeld - ticket.required) + "장 남음",
-        "전설의 돌맹이 " + fmt(stone.required) + "개 사용 → " + fmt(stone.held - stone.required) + "개 남음",
-        "펫 강화석 " + fmt(petStone.required) + "개 사용 → " + fmt(petStone.held - petStone.required) + "개 남음",
-        divider, "🏅 승급에 필요한 수량 확인 /티어", "⚠️ 아래 명령은 바로 " + fmt(count) + "장을 만들어요.", "👉 /고급티켓조합 " + count].join("\n");
-    return ["🎫 [" + rank + "] 님 · 고급 티켓 " + fmt(count) + "장",
-        "일반 " + fmt(ticket.required) + "장을 쓰고 " + fmt(recipe.reserve) + "장이 남아야 해요.", divider,
-        (ticketShortage ? "❌ " : "✅ ") + "일반 " + fmt(ticketHeld) + " / " + fmt(requiredTickets) + "장" + (ticketShortage ? " · " + fmt(ticketShortage) + "장 부족" : ""),
-        (stone.shortage ? "❌ " : "✅ ") + "전설의 돌맹이 " + fmt(stone.held) + " / " + fmt(stone.required) + "개" + (stone.shortage ? " · " + fmt(stone.shortage) + "개 부족" : ""),
-        (petStone.shortage ? "❌ " : "✅ ") + "펫 강화석 " + fmt(petStone.held) + " / " + fmt(petStone.required) + "개" + (petStone.shortage ? " · " + fmt(petStone.shortage) + "개 부족" : ""),
-        divider, "📍 재료 찾기 /아이템조합 2" + (hasQuantity ? " " + count : "") + " 획득처", "🏅 내 승급 준비 /티어"].join("\n");
+    var header = ["[" + rank + "] 님"];
+    if (count <= max) {
+        var lines = header.concat(["🎫 고급 티켓 " + fmt(count) + "장 미리보기",
+            hasQuantity ? "✅ 요청 " + fmt(count) + "장 · 최대 " + fmt(max) + "장" : "✅ 지금 최대 " + fmt(max) + "장 제작 가능",
+            divider, "일반 티켓 " + fmt(ticket.required) + "장 사용", "└ " + fmt(ticketHeld - ticket.required) + "장 남음",
+            "전설의 돌맹이 " + fmt(stone.required) + "개 사용", "└ " + fmt(stone.held - stone.required) + "개 남음",
+            "펫 강화석 " + fmt(petStone.required) + "개 사용", "└ " + fmt(petStone.held - petStone.required) + "개 남음",
+            divider, "🏅 승급 필요량 /티어"]);
+        if (hasQuantity) lines.push("🔎 최대 수량 보기 /아이템조합 2");
+        else if (max > 1) lines.push("🔎 1장만 보기 /아이템조합 2 1");
+        return lines.concat(["⚠️ 입력 즉시 " + fmt(count) + "장 제작", "👉 /고급티켓조합 " + count]).join("\n");
+    }
+    var shortages = [{ name: "일반 티켓", unit: "장", held: ticketHeld, need: requiredTickets, short: ticketShortage },
+        { name: "전설의 돌맹이", unit: "개", held: stone.held, need: stone.required, short: stone.shortage },
+        { name: "펫 강화석", unit: "개", held: petStone.held, need: petStone.required, short: petStone.shortage }];
+    var zero = !hasQuantity;
+    var first = shortages.filter(function (row) { return row.short > 0; })[0];
+    header.push(zero ? "🎫 고급 티켓 · 최대 0장" : "🎫 고급 티켓 " + fmt(count) + "장 미리보기",
+        zero ? "⛔ " + first.name + " " + fmt(first.short) + first.unit + " 부족" : "⛔ " + fmt(count) + "장 불가 · 최대 " + fmt(max) + "장", divider);
+    shortages.forEach(function (row, i) {
+        if (row.short) {
+            if (!zero || row !== first) header.push(row.name + " " + fmt(row.short) + row.unit + " 부족");
+            header.push((zero && row === first ? "" : "└ ") + "보유 " + fmt(row.held) + row.unit + " / 필요 " + fmt(row.need) + row.unit);
+        } else header.push(row.name + " " + fmt(row.held) + " / " + fmt(row.need) + row.unit);
+        if (i === 0 && row.short) header.push("└ 제작 후 " + fmt(recipe.reserve) + "장 유지");
+    });
+    header.push(divider);
+    if (max > 0) header.push("🔎 " + fmt(max) + "장 보기 /아이템조합 2 " + max);
+    header.push("📍 /아이템조합 2 " + count + " 획득처", "🏅 승급 필요량 /티어");
+    if (zero) header.push("↩️ 목록 /아이템조합");
+    return header.join("\n");
 }
 
-// 해방의 열쇠와 펫먹이상자 조회의 승인 문구에 현재 보유량과 수량을 채우는 함수
+// 고급 티켓 미리보기와 각 재료 획득처를 현재 보유량에 맞춰 표시하는 함수
 function buildItemCombinationPreview(message, member, rank, siegeActive) {
     var match = /^\/아이템조합[ \t]+([1-3])(?:[ \t]+([^ \t\r\n]+))?(?:[ \t]+(획득처))?$/.exec(message);
     if (!match || match[2] === "획득처" && match[3]) return null;
     var obtain = match[2] === "획득처" || !!match[3];
-    var count = !match[2] || match[2] === "획득처" ? 1 : /^\d+$/.test(match[2]) ? Number(match[2]) : NaN;
+    if (match[1] !== "2" && !obtain) return null;
+    var hasQuantity = !!match[2] && match[2] !== "획득처";
+    var count = !hasQuantity ? 1 : /^\d+$/.test(match[2]) ? Number(match[2]) : NaN;
     if (!isPointShopSafeCount(count) || count < 1) return GLOBAL_CONFIG.itemCombination.countUsage;
-    var bag = member.bag || {}, divider = "━━━━━━━━━━━━";
-    if (match[1] === "1") {
-        var vault = GLOBAL_CONFIG.sealedVault;
-        var projected = getItemCombinationMaterialProjection(normalizeSealedVaultCount(bag[vault.vaultItemName]), vault.keyCombineVaultCost, count);
-        if (!projected) return GLOBAL_CONFIG.itemCombination.countUsage;
-        var stock = normalizeSealedVaultCount(bag[vault.keyItemName]);
-        var maximum = Math.min(projected.max, Math.max(0, 9007199254740991 - stock));
-        if (obtain) return "📍 [" + rank + "] 님 · 봉인금고\n일일퀘스트 목표를 채우고 /일퀘완료로 당일 최초 보상 수령\n" + divider + "\n↩️ 다시 확인 /아이템조합 1 " + count;
-        if (!match[2]) {
-            var summary = ["🗝️ [" + rank + "] 님 · 해방의 열쇠", "봉인금고 " + numberWithCommas(vault.keyCombineVaultCost) + "개 → 열쇠 1개",
-                "🎒 보유 " + numberWithCommas(projected.held) + "개 · 최대 " + numberWithCommas(maximum) + "개"];
-            if (maximum >= 2) summary.push("🔎 2개 미리보기 /아이템조합 1 2");
-            summary.push("📍 획득처 /아이템조합 1 획득처");
-            if (maximum >= 1) summary.push("⚠️ 바로 1개 제작 /해방열쇠조합 1");
-            return summary.join("\n");
-        }
-        if (projected.shortage || count > maximum) return ["🗝️ [" + rank + "] 님 · 열쇠 " + numberWithCommas(count) + "개 미리보기",
-            projected.shortage ? "❌ 봉인금고 " + numberWithCommas(projected.held) + " / " + numberWithCommas(projected.required) + "개 · " + numberWithCommas(projected.shortage) + "개 부족" : "❌ 보유 가능한 열쇠 수량을 초과합니다.",
-            divider, "📍 재료 찾기 /아이템조합 1 " + count + " 획득처", "↩️ 목록 /아이템조합"].join("\n");
-        return ["🗝️ [" + rank + "] 님 · 열쇠 " + numberWithCommas(count) + "개 미리보기",
-            "봉인금고 " + numberWithCommas(projected.held) + "개 중 " + numberWithCommas(projected.required) + "개 사용",
-            "📦 조합 후 " + numberWithCommas(projected.held - projected.required) + "개 남아요.", divider,
-            "⚠️ 입력하면 바로 " + numberWithCommas(count) + "개를 만들어요.", "👉 /해방열쇠조합 " + count, "↩️ 목록 /아이템조합"].join("\n");
+    var bag = member.bag || {}, divider = "━━━━━━━━━━━━", back = "↩️ 다시 확인 /아이템조합 " + match[1] + (hasQuantity ? " " + count : "");
+    if (match[1] === "1") return ["📍 [" + rank + "] 님 · 봉인금고", "일일퀘스트 목표를 채우고 /일퀘완료로 당일 최초 보상 수령", divider, back].join("\n");
+    if (match[1] === "2") {
+        if (siegeActive && !obtain) return ["[" + rank + "] 님", "🎫 고급 티켓 · 지금은 제작 불가", divider, "공성전 종료 후 다시 확인해 주세요.", "🔎 /아이템조합 2", "↩️ 목록 /아이템조합"].join("\n");
+        return buildAdvancedTierTicketCombinationPreview(rank, bag, count, obtain, hasQuantity);
     }
-    if (match[1] === "2") return siegeActive ? null : buildAdvancedTierTicketCombinationPreview(rank, bag, count, obtain, !!match[2] && match[2] !== "획득처");
     var food = GLOBAL_CONFIG.itemCombination.petFoodBox;
     var materials = getItemCombinationMaterialProjection(normalizeSealedVaultCount(bag[food.material]), food.units, count);
-    var points = getItemCombinationMaterialProjection(Math.max(0, Number(member.point) || 0), food.points, count);
-    if (!materials || !points) return GLOBAL_CONFIG.itemCombination.countUsage;
-    if (siegeActive) return null;
-    if (obtain) return ["📍 [" + rank + "] 님 · 잡템" + (materials.shortage ? " " + numberWithCommas(materials.shortage) + "개 부족" : ""),
-        "🎁 잡템상자가 있다면 /잡템오픈 1", "└ 상자 1개 소모 · 잡템 5~10개", "🐹 미니펫대전 무작위 보상으로도 나와요.",
-        divider, "↩️ 다시 확인 /아이템조합 3 " + count].join("\n");
-    var out = ["📦 [" + rank + "] 님 · 펫먹이상자 " + numberWithCommas(count) + "개",
-        (materials.shortage ? "❌ " : "✅ ") + "잡템 " + numberWithCommas(materials.held) + " / " + numberWithCommas(materials.required) + "개" +
-            (materials.shortage ? " · " + numberWithCommas(materials.shortage) + "개 부족" : ""),
-        (points.shortage ? "❌ " : "✅ ") + "포인트 " + formatItemCombinationPreviewPoints(points.held) + " / " + formatItemCombinationPreviewPoints(points.required) +
-            (points.shortage ? " · " + formatItemCombinationPreviewPoints(points.shortage) + " 부족" : ""), divider];
-    if (materials.shortage || points.shortage) {
-        out.push("📍 재료 찾기 /아이템조합 3 " + count + " 획득처");
-        if (count > 1) out.push("🔎 1개 미리보기 /아이템조합 3 1");
-    } else out.push("⚠️ 바로 " + numberWithCommas(count) + "개 제작", "👉 /펫먹이조합 " + count);
-    return out.join("\n");
+    if (!materials) return GLOBAL_CONFIG.itemCombination.countUsage;
+    return ["📍 [" + rank + "] 님 · 잡템" + (materials.shortage ? " " + numberWithCommas(materials.shortage) + "개 부족" : ""),
+        "🎁 잡템상자가 있다면 /잡템오픈 1", "└ 상자 1개 소모 · 잡템 5~10개", "🐹 미니펫대전 무작위 보상으로도 나와요.", divider, back].join("\n");
 }
 
 // 실제 다이아 변환 가격을 구성하지만 변환 대기나 신청을 만들지 않는 함수
@@ -69520,7 +69518,7 @@ function getItemCombinationDiamondPricing(data, skillData, user, userState, ctx)
 function getItemCombinationDiamondQuote(member, pricing) {
     if (!pricing) return null;
     var quote = getDiamondLiveMaterials(member, 1, pricing.price);
-    return { max: quote.maxCount, ratio: Math.min(1 - quote.missingStone, Math.max(0, Number(member.point) || 0) / Number(quote.price)),
+    return { max: Math.min(quote.maxCount, getItemCombinationDiamondCapacity(member)), ratio: Math.min(1 - quote.missingStone, Math.max(0, Number(member.point) || 0) / Number(quote.price)),
         resources: [{ short: quote.missingStone }, { short: Number(quote.missingPoint) }] };
 }
 
@@ -69531,16 +69529,46 @@ function loadItemCombinationGemPreview(data, user) {
     return path ? requireAdventureGemState(loadJsonFile(path), owner) : createAdventureGemState(owner);
 }
 
+// 실제 다이아 변환의 상자 보유 한도를 확인하는 함수
+function getItemCombinationDiamondCapacity(member) {
+    var boxes = member.bag[GLOBAL_CONFIG.items.diamondBoxName];
+    if (boxes === undefined) return 9007199254740991;
+    return isPointShopSafeCount(boxes) ? 9007199254740991 - boxes : 0;
+}
+
 // 다이아 변환 대기를 만들지 않고 실제 계산기로 가격과 재료를 조회하는 함수
-function buildItemCombinationDiamondPreview(member, rank, count, pricing) {
-    if (!pricing) return "💎 [" + rank + "] 님 · 다이아상자\n조건 확인\n👉 /다이아조합법\n↩️ 목록 /아이템조합";
+function buildItemCombinationDiamondPreview(member, rank, count, pricing, hasQuantity) {
+    var lines = ["[" + rank + "] 님"], divider = "━━━━━━━━━━━━", fmt = numberWithCommas;
+    if (!pricing) return lines.concat(["💎 다이아상자 · 시세 확인 불가", divider, "현재 최대 수량을 계산할 수 없어요.",
+        "🔎 다시 확인 /아이템조합 5", "📖 /다이아조합법", "↩️ 목록 /아이템조합"]).join("\n");
     var quote = getDiamondLiveMaterials(member, count, pricing.price);
-    var lines = ["💎 [" + rank + "] 님 · 다이아상자 " + numberWithCommas(count) + "개", "전설의 돌맹이 " + numberWithCommas(count) + "개",
-        "개당 적용 가격: 🅟" + numberWithCommas(quote.price), "🅟 " + numberWithCommas(quote.total), "━━━━━━━━━━━━"];
-    if (quote.missingStone) lines.push("❌ 전설의 돌맹이 " + numberWithCommas(quote.missingStone) + "개 부족");
-    if (quote.missingPoint !== "0") lines.push("❌ 포인트 " + numberWithCommas(quote.missingPoint) + " 부족");
-    if (!quote.missingStone && quote.missingPoint === "0") lines.push("👉 /다이아조합 " + count);
-    lines.push("📍 획득처 /아이템조합 5 " + count + " 획득처", "↩️ 목록 /아이템조합");
+    var capacity = getItemCombinationDiamondCapacity(member), max = Math.min(quote.maxCount, capacity);
+    if (!hasQuantity && max > 1) {
+        count = max;
+        quote = getDiamondLiveMaterials(member, count, pricing.price);
+    }
+    var zero = !hasQuantity && max === 0, canCraft = count <= max;
+    lines.push(zero ? "💎 다이아상자 · 최대 0개" : "💎 다이아상자 " + fmt(count) + "개 미리보기");
+    if (canCraft) lines.push(hasQuantity ? "✅ 요청 " + fmt(count) + "개 · 최대 " + fmt(max) + "개" : "✅ 지금 최대 " + fmt(max) + "개 변환 가능");
+    else lines.push(zero ? capacity === 0 ? "이용 제한" : "⛔ 재료 부족" : "⛔ " + fmt(count) + "개 불가 · 최대 " + fmt(max) + "개");
+    lines.push(divider);
+    if (canCraft) {
+        lines.push("전설의 돌맹이 " + fmt(count) + "개 필요");
+        if (pricing.skillApplied) lines.push("📙 반짝반짝 5% 할인 적용");
+    } else {
+        if (quote.missingStone) lines.push(zero ? "1개에 전설의 돌맹이 1개 필요" : "전설의 돌맹이 " + fmt(quote.missingStone) + "개 부족",
+            zero ? "└ 보유 0개 · 1개 부족" : "└ 보유 " + fmt(count - quote.missingStone) + "개 / 필요 " + fmt(count) + "개");
+        if (quote.missingPoint !== "0") lines.push("포인트 🅟" + fmt(quote.missingPoint) + " 부족");
+        if (capacity < count && !zero) lines.push("이용 제한");
+    }
+    lines.push("개당 🅟" + fmt(quote.price));
+    if (!zero) lines.push("합계 🅟" + fmt(quote.total));
+    lines.push(divider);
+    if (canCraft && hasQuantity) lines.push("🔎 최대 수량 보기 /아이템조합 5");
+    else if (canCraft && max > 1) lines.push("🔎 1개만 보기 /아이템조합 5 1");
+    else if (!canCraft && max > 0) lines.push("🔎 " + fmt(max) + "개 보기 /아이템조합 5 " + max);
+    lines.push("📍 /아이템조합 5 " + count + " 획득처", "↩️ 목록 /아이템조합");
+    if (canCraft) lines.push(divider, "💬 " + fmt(count) + "개 신청 · 확인 후 변환", "👉 /다이아조합 " + count);
     return lines.join("\n");
 }
 
@@ -69675,7 +69703,11 @@ function getItemCombinationCatalogQuote(recipe, data, petData, user, count, sieg
         max = Math.min(max, Math.floor(points / recipe[4]));
         ratio = Math.min(ratio, points / recipe[4]);
     }
-    if (no === 1) max = Math.min(max, Math.max(0, 9007199254740991 - normalizeSealedVaultCount(bag[GLOBAL_CONFIG.sealedVault.keyItemName])));
+    if (no === 1 || no === 11) {
+        var rewardName = no === 1 ? GLOBAL_CONFIG.sealedVault.keyItemName : GLOBAL_CONFIG.raidSealCraft.rewardName;
+        var heldReward = bag[rewardName] === undefined ? 0 : bag[rewardName];
+        max = isPointShopSafeCount(heldReward) ? Math.min(max, 9007199254740991 - heldReward) : 0;
+    }
     var limited = siegeActive && no !== 1 && no !== 12 || (no === 15 || no === 16) &&
         (petData[user] && petData[user].miniPetBag || []).length >= getMiniPetBagLimit(data, user);
     return { max: max, ratio: ratio, resources: resources, limited: limited };
@@ -69692,21 +69724,40 @@ function buildItemCombinationCatalogMessage(message, data, petData, user, rank, 
         var count = !detail[2] || detail[2] === "획득처" ? 1 : /^\d+$/.test(detail[2]) ? Number(detail[2]) : NaN;
         if (!isPointShopSafeCount(count) || count < 1 || detail[2] === "획득처" && detail[3]) return GLOBAL_CONFIG.itemCombination.countUsage;
         var title = recipe[1] + " [" + rank + "] 님 · " + recipe[2];
+        var quantitySpecified = !!detail[2] && detail[2] !== "획득처";
         if (detail[2] === "획득처" || detail[3]) return ["📍 [" + rank + "] 님 · " + recipe[2], recipe[7],
-            divider, "↩️ 다시 확인 /아이템조합 " + recipe[0] + " " + count].join("\n");
+            divider, "↩️ 다시 확인 /아이템조합 " + recipe[0] + (quantitySpecified ? " " + count : "")].join("\n");
         if (recipe[8] && count > 1) return [title, "조건 확인", "🔎 상세 /아이템조합 " + recipe[0], "↩️ 목록 /아이템조합"].join("\n");
-        var quote = getItemCombinationCatalogQuote(recipe, data, petData, user, count, siegeActive);
+        var quote = getItemCombinationCatalogQuote(recipe, data, petData, user, 1, siegeActive);
         if (!quote || !recipe[3]) return [title, "조건 확인", "👉 " + recipe[5], "↩️ 목록 /아이템조합"].join("\n");
-        var lines = [title + " " + numberWithCommas(count) + "개"];
-        for (var i = 0; i < quote.resources.length; i++) {
-            var item = quote.resources[i], cash = item.name === "포인트", fmt = cash ? formatItemCombinationPreviewPoints : numberWithCommas;
-            lines.push((item.short ? "❌ " : "✅ ") + item.name + " " + fmt(item.held) + " / " + fmt(item.cost) + (cash ? "" : "개") +
-                (item.short ? " · " + fmt(item.short) + (cash ? "" : "개") + " 부족" : ""));
-        }
+        if (quote.limited) return [title, divider, "이용 제한", "↩️ 목록 /아이템조합"].join("\n");
+        var max = quote.max, fmt = numberWithCommas, link = "/아이템조합 " + recipe[0];
+        if (!quantitySpecified) count = max || 1;
+        if (count !== 1) quote = getItemCombinationCatalogQuote(recipe, data, petData, user, count, siegeActive);
+        if (!quote) return GLOBAL_CONFIG.itemCombination.countUsage;
+        var canCraft = count <= max;
+        var lines = ["[" + rank + "] 님", recipe[1] + " " + recipe[2] +
+            (recipe[8] ? " · 한 번에 1개" : !quantitySpecified && !max ? " · 최대 0개" : " " + fmt(count) + "개 미리보기")];
+        if (!canCraft) lines.push(!quantitySpecified && !max ? "⛔ 재료 부족" : "⛔ " + fmt(count) + "개 불가 · 최대 " + fmt(max) + "개");
+        else if (!recipe[8]) lines.push(quantitySpecified ? "✅ 요청 " + fmt(count) + "개 · 최대 " + fmt(max) + "개" : "✅ 지금 최대 " + fmt(max) + "개 제작 가능");
         lines.push(divider);
-        if (quote.limited) lines.push("이용 제한");
-        else if (count <= quote.max) lines.push("⚠️ 바로 " + count + "개 제작", "👉 " + recipe[5] + (recipe[8] ? "" : " " + count));
-        else lines.push("📍 재료 찾기 /아이템조합 " + recipe[0] + " " + count + " 획득처");
+        quote.resources.forEach(function (item) {
+            var cash = item.name === "포인트", prefix = cash ? "🅟" : "", unit = cash ? "" : "개";
+            var name = item.name === GLOBAL_CONFIG.itemCombination.petFoodBox.material ? "잡템" : item.name;
+            if (canCraft) lines.push(name + " " + prefix + fmt(item.cost) + unit + " 사용", "└ " + prefix + fmt(item.held - item.cost) + unit + " 남음");
+            else if (item.short) lines.push(name + " " + prefix + fmt(item.short) + unit + " 부족",
+                "└ 보유 " + prefix + fmt(item.held) + unit + " / 필요 " + prefix + fmt(item.cost) + unit);
+            else lines.push(name + " " + prefix + fmt(item.held) + " / " + prefix + fmt(item.cost) + unit);
+        });
+        lines.push(divider);
+        if (!canCraft) {
+            if (max > 0) lines.push("🔎 " + fmt(max) + "개 보기 " + link + " " + max);
+            lines.push("📍 " + link + " " + count + " 획득처", "↩️ 목록 /아이템조합");
+        } else {
+            if (!recipe[8] && quantitySpecified) lines.push("🔎 최대 수량 보기 " + link);
+            else if (max > 1) lines.push("🔎 1개만 보기 " + link + " 1");
+            lines.push("⚠️ 입력 즉시 " + fmt(count) + "개 제작", "👉 " + recipe[5] + (recipe[8] ? "" : " " + count));
+        }
         return lines.join("\n");
     }
     if (/^[+-]?\d+(?:\.\d+)?(?:[ \t]|$)/.test(input)) return GLOBAL_CONFIG.itemCombination.countUsage;
