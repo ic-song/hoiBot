@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "3.018"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "3.019"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -23713,8 +23713,8 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         return;
                     }
                     var separatedRobbery = data.migrations && data.migrations[GLOBAL_CONFIG.miniPet.robberyHistory.markerKey] === true;
-                    var robberyHistoryData = separatedRobbery && hasPetSkill(petSkillData, sender, "약탈자") ? requireMiniPetRobberyStore(loadJsonFile(DATA_ROOT_PATH + GLOBAL_CONFIG.miniPet.robberyHistory.fileName)) : null;
-                    if (robberyHistoryData && petData[sender].miniPetRobberyHistory !== undefined) throw new Error("기존 강탈 기록이 남아 있습니다. /데이터정리를 실행해 주세요.");
+                    var hasRobberySkill = hasPetSkill(petSkillData, sender, "약탈자");
+                    if (separatedRobbery && hasRobberySkill && petData[sender] && petData[sender].miniPetRobberyHistory !== undefined) throw new Error("기존 강탈 기록이 남아 있습니다. /데이터정리를 실행해 주세요.");
                     var robberyHistorySnapshots = null;
                     let rewards = [
                         {
@@ -23878,6 +23878,18 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     } else if (data.member[sender].boostercnt > 0) {
                         resultMsg += "\n남은 " + GLOBAL_CONFIG.level.boosterName + ": " + numberWithCommas(data.member[sender].boostercnt || 0) + "회";
                     }
+                    // 기존 난수 순서대로 헌터 보상과 약탈을 판정하고, 약탈로 갱신할 때만 이력을 읽는다.
+                    var hunterSkill = hasPetSkill(petSkillData, sender, "헌터") ? "헌터" : hasPetSkill(petSkillData, sender, "만렙헌터") ? "만렙헌터" : "";
+                    var hunterReward = hunterSkill && Math.random() < (hunterSkill === "헌터" ? 0.07 : 0.15);
+                    var robberyAmount = GLOBAL_CONFIG.petSkill.effects.robberStealPoint;
+                    var awardRobbery = false;
+                    if (hasRobberySkill && Math.random() < 0.7) {
+                        var robberyTargetBalance = data.member[targetName].point;
+                        var robberySenderBalance = data.member[sender].point;
+                        awardRobbery = isFreeMarketPointBalance(robberyTargetBalance) && robberyTargetBalance >= robberyAmount &&
+                            isFreeMarketPointBalance(robberySenderBalance) && isFreeMarketPointBalance(robberySenderBalance + robberyAmount);
+                    }
+                    var robberyHistoryData = awardRobbery && separatedRobbery ? requireMiniPetRobberyStore(loadJsonFile(DATA_ROOT_PATH + GLOBAL_CONFIG.miniPet.robberyHistory.fileName)) : null;
                     var miniLevelUpMessage = "";
                     if (miniTierExpResult.levelUps.length > 0) {
                         saveJsonFile(data, filePath);
@@ -23889,43 +23901,31 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         replyAdventureLevelResult(data, petData, guildData, sender, miniTierExpResult.levelUps, room, replier, miniLevelUpMessage);
                     }
 
-                    let itemName = "미니펫뽑기🐹(/미니펫오픈)";
-                    if (hasPetSkill(petSkillData, sender, "헌터")) {
-                        if (Math.random() < 0.07) {
-                            addItem(data, sender, itemName, 1);
-                            replier.reply("헌터📙\n" + userRank + "님이 사냥에 성공합니다!\n" + itemName + " 1개 획득!");
-                        }
-                    } else if (hasPetSkill(petSkillData, sender, "만렙헌터")) {
-                        if (Math.random() < 0.15) {
-                            addItem(data, sender, itemName, 1);
-                            replier.reply("만렙헌터📙\n" + userRank + "님이 사냥에 성공합니다!\n" + itemName + " 1개 획득!");
-                        }
+                    if (hunterReward) {
+                        let itemName = "미니펫뽑기🐹(/미니펫오픈)";
+                        addItem(data, sender, itemName, 1);
+                        replier.reply(hunterSkill + "📙\n" + userRank + "님이 사냥에 성공합니다!\n" + itemName + " 1개 획득!");
                     }
-                    if (hasPetSkill(petSkillData, sender, "약탈자")) {
-                        // 잔액 부족이나 지급 범위 초과 시 차감·지급·성공 기록을 함께 건너뛴다.
-                        if (Math.random() < 0.7 &&
-                            isFreeMarketPointBalance(data.member[targetName].point) && data.member[targetName].point >= GLOBAL_CONFIG.petSkill.effects.robberStealPoint &&
-                            isFreeMarketPointBalance(data.member[sender].point) && isFreeMarketPointBalance(data.member[sender].point + GLOBAL_CONFIG.petSkill.effects.robberStealPoint)) {
-                            if (robberyHistoryData) {
-                                var robberyBatch = getAutoDailyBatchContext();
-                                var robberySnapshotNames = ["member.json", "member_pet.json", GLOBAL_CONFIG.miniPet.robberyHistory.fileName];
-                                robberyHistorySnapshots = [];
-                                for (var rs = 0; rs < robberySnapshotNames.length; rs++) robberyHistorySnapshots.push({ name: robberySnapshotNames[rs], text: FileStream.read(resolveActiveDataPath(DATA_ROOT_PATH + robberySnapshotNames[rs]), "utf-8") });
-                                var robberySavePending = { pending: robberyHistorySnapshots };
-                                validateMiniPetRobberyPending(robberySavePending);
-                                if (!robberyBatch || !robberyBatch.robberyPending) {
-                                    writeMemberSplitSlot(resolveActiveDataPath(DATA_ROOT_PATH + GLOBAL_CONFIG.miniPet.robberyHistory.pendingName), robberySavePending);
-                                    if (robberyBatch) { robberyBatch.robberyPending = true; robberyBatch.robberySnapshots = robberyHistorySnapshots; }
-                                }
+                    if (awardRobbery) {
+                        if (robberyHistoryData) {
+                            var robberyBatch = getAutoDailyBatchContext();
+                            var robberySnapshotNames = ["member.json", "member_pet.json", GLOBAL_CONFIG.miniPet.robberyHistory.fileName];
+                            robberyHistorySnapshots = [];
+                            for (var rs = 0; rs < robberySnapshotNames.length; rs++) robberyHistorySnapshots.push({ name: robberySnapshotNames[rs], text: FileStream.read(resolveActiveDataPath(DATA_ROOT_PATH + robberySnapshotNames[rs]), "utf-8") });
+                            var robberySavePending = { pending: robberyHistorySnapshots };
+                            validateMiniPetRobberyPending(robberySavePending);
+                            if (!robberyBatch || !robberyBatch.robberyPending) {
+                                writeMemberSplitSlot(resolveActiveDataPath(DATA_ROOT_PATH + GLOBAL_CONFIG.miniPet.robberyHistory.pendingName), robberySavePending);
+                                if (robberyBatch) { robberyBatch.robberyPending = true; robberyBatch.robberySnapshots = robberyHistorySnapshots; }
                             }
-                            data.member[targetName].point -= GLOBAL_CONFIG.petSkill.effects.robberStealPoint;
-                            addPoint(data, sender, GLOBAL_CONFIG.petSkill.effects.robberStealPoint);
-                            var robberyHistory = robberyHistoryData ? getMiniPetRobberyRows(robberyHistoryData, sender, true) : (petData[sender].miniPetRobberyHistory || (petData[sender].miniPetRobberyHistory = []));
-                            var robberyEventId = getAttendanceKstDateKey() + ":" + petData[sender].miniPetBattle.count; // 하루 대전 횟수로 식별한 성공 사건
-                            var robberyExists = robberyHistory.some(function (row) { return row.id === robberyEventId; });
-                            if (!robberyExists) robberyHistory.push({ id: robberyEventId, target: targetName, amount: GLOBAL_CONFIG.petSkill.effects.robberStealPoint, at: getMiniPetRobberyDateTime() });
-                            replier.reply("약탈자📙\n" + userRank + "님의 약탈 본능 발동!\n상대 [" + checkRank(data, petData, guildData, targetName) + "]에게서 🅟" + numberWithCommas(GLOBAL_CONFIG.petSkill.effects.robberStealPoint) + " 포인트를 약탈합니다.");
                         }
+                        data.member[targetName].point -= GLOBAL_CONFIG.petSkill.effects.robberStealPoint;
+                        addPoint(data, sender, GLOBAL_CONFIG.petSkill.effects.robberStealPoint);
+                        var robberyHistory = robberyHistoryData ? getMiniPetRobberyRows(robberyHistoryData, sender, true) : (petData[sender].miniPetRobberyHistory || (petData[sender].miniPetRobberyHistory = []));
+                        var robberyEventId = getAttendanceKstDateKey() + ":" + petData[sender].miniPetBattle.count; // 하루 대전 횟수로 식별한 성공 사건
+                        var robberyExists = robberyHistory.some(function (row) { return row.id === robberyEventId; });
+                        if (!robberyExists) robberyHistory.push({ id: robberyEventId, target: targetName, amount: GLOBAL_CONFIG.petSkill.effects.robberStealPoint, at: getMiniPetRobberyDateTime() });
+                        replier.reply("약탈자📙\n" + userRank + "님의 약탈 본능 발동!\n상대 [" + checkRank(data, petData, guildData, targetName) + "]에게서 🅟" + numberWithCommas(GLOBAL_CONFIG.petSkill.effects.robberStealPoint) + " 포인트를 약탈합니다.");
                     }
                     if (hasPetSkill(petSkillData, sender, "정신승리")) {
                         if (!isWin) replier.reply("[" + checkRank(data, petData, guildData, sender) + "] : 지는 게 이기는 거야..");
@@ -74051,6 +74051,7 @@ function validateMiniPetRobberyPending(journal) {
     var config = GLOBAL_CONFIG.miniPet.robberyHistory;
     var names = ["member.json", "member_pet.json", config.fileName];
     if (!Array.isArray(journal.pending) || journal.pending.length !== names.length) throw new Error("강탈 복구 파일 목록 오류");
+    var member; // 검증을 마친 회원 원문을 분리 표시 확인에 재사용
     for (var i = 0; i < names.length; i++) {
         var row = journal.pending[i];
         if (!row || row.name !== names[i] || (typeof row.text !== "string" && !(i === 2 && row.text === null))) throw new Error("강탈 복구 대상 오류");
@@ -74058,10 +74059,10 @@ function validateMiniPetRobberyPending(journal) {
             var parsed = JSON.parse(row.text);
             if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("강탈 복구 원문 오류");
             if (i === 0 && (!parsed.member || typeof parsed.member !== "object" || Array.isArray(parsed.member))) throw new Error("강탈 복구 회원 형식 오류");
+            if (i === 0) member = parsed;
             if (i === 2) requireMiniPetRobberyStore(parsed);
         }
     }
-    var member = JSON.parse(journal.pending[0].text);
     if (journal.pending[2].text === null && member.migrations && member.migrations[config.markerKey]) throw new Error("분리 완료 강탈 기록 복구 원문 없음");
 }
 
