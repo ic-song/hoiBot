@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "2.977"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "2.978"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -4358,6 +4358,21 @@ const GLOBAL_CONFIG = {
         confirmationMs: 60000,
         rankStages: [0,5,10,20,30,40,50,60,70,80,90,100]
     },
+    tierBadgeCards: [
+        "https://ibb.co/VYVGQ1Zv", "https://ibb.co/XfjzXNGd", "https://ibb.co/d0m2dHDg", "https://ibb.co/Xf1yhBBS",
+        "https://ibb.co/JWNYT5Pv", "https://ibb.co/d0KK5HDc", "https://ibb.co/5X1LQzvD", "https://ibb.co/3YzcFkvk",
+        "https://ibb.co/Cpqdt0MN", "https://ibb.co/bRGkt2t9", "https://ibb.co/R4ZtDs3R", "https://ibb.co/8WGsgT6",
+        "https://ibb.co/zWyRcrnv", "https://ibb.co/xKddT7Zf", "https://ibb.co/ccWGZBPQ", "https://ibb.co/yF6P8d6m",
+        "https://ibb.co/b5ZtBxsN", "https://ibb.co/RkZ68whf", "https://ibb.co/zVHY5ZPb", "https://ibb.co/0jgQD6MC",
+        "https://ibb.co/gLvRFQkQ", "https://ibb.co/dwFVk93Z", "https://ibb.co/WvtPydCw", "https://ibb.co/whbGwhPq",
+        "https://ibb.co/XQvYCzW", "https://ibb.co/ycd5GPcJ", "https://ibb.co/My0gyG0c", "https://ibb.co/Z688PpND",
+        "https://ibb.co/Lzs7T0nG", "https://ibb.co/Vcp0K6Px", "https://ibb.co/6RpN8gqM", "https://ibb.co/bYM2xP2",
+        "https://ibb.co/ksbqCVqm", "https://ibb.co/F4WDxzS2", "https://ibb.co/8LqGPp6Z", "https://ibb.co/kPCpRMW",
+        "https://ibb.co/zVxFcM1n", "https://ibb.co/gFz5gf87", "https://ibb.co/6cKryN1V", "https://ibb.co/4R192yG6",
+        "https://ibb.co/Fb9kD4mX", "https://ibb.co/LdkPKnPq", "https://ibb.co/FkJdqjZs", "https://ibb.co/Mkq6DC6j",
+        "https://ibb.co/zWsvrFZj", "https://ibb.co/gZCxwBPB", "https://ibb.co/Ng58hk5R", "https://ibb.co/j9xGMG2F",
+        "https://ibb.co/jP1tb2gY", "https://ibb.co/mCdSs0Q3", "https://ibb.co/xtj4kxVk"
+    ],
     level: { // 모험가 레벨 리뉴얼 설정
         expBase: 1000,
         expPerLevel: 1000,
@@ -9940,7 +9955,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
             if (educationGem && ["bag", "info", "guide"].indexOf(educationGem.kind) !== -1) { runAdventureGemEntry(data, petData, guildData, sender, educationGem, request, replier); return; }
             if (/^\/펜던트정보\s+\d+$/.test(msg)) { replyPendantInfo(data, petData, guildData, sender, parseInt(msg.split(/\s+/)[1], 10), replier); return; }
             if (/^\/(?:펜던트가이드|가구가이드)(?:\s|$)/.test(msg)) { replier.reply(buildEquipmentGuideMessage(msg)); return; }
-            if (msg === "/티어") { replier.reply(buildCurrentTierMessage(data, petData, guildData, petSkillData, sender)); return; }
+            if (msg === "/티어") { replyCurrentTier(data, petData, guildData, petSkillData, sender, replier); return; }
         }
         // 정보 조회는 닉네임 길이 제한·펫 초기화의 조기 종료보다 먼저 처리한다.
         if (msg === "/펫스킬정보" || /^\/펫스킬정보\s+/.test(msg)) {
@@ -21953,7 +21968,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                 }
 
                 if (msg === "/티어") {
-                    replier.reply(buildCurrentTierMessage(data, petData, guildData, petSkillData, sender));
+                    replyCurrentTier(data, petData, guildData, petSkillData, sender, replier);
                     return;
                 }
                 if (msg === "/티어적용") {
@@ -21973,10 +21988,14 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     }
                     saveJsonFile(data, filePath);
                     saveJsonFile(petData, memberPetPath);
+                    endDataSaveTransaction(); beginDataSaveTransaction(); // 승급 저장을 완료한 뒤 결과 전송
                     var promotedRankName = checkRank(data, petData, guildData, sender);
-                    replier.reply(buildTierPromotionSuccessMessage(data, promotedRankName, tierApplyResult));
+                    var tierBadge = getTierBadgeCard(tierApplyResult.newTierName);
+                    if (tierBadge) replyProfileMessage(replier, tierBadge, "티어 승급 배지");
+                    replyProfileMessage(replier, buildTierPromotionSuccessMessage(data, promotedRankName, tierApplyResult), "티어 승급 결과");
                     if (isTierKing(tierApplyResult.newTierName)) {
-                        noticeMsg("🎉 호이월드 티어 승급 소식!\n[" + promotedRankName + "] 님이\n" + formatTicketTierLabel(tierApplyResult.newTierName) + "를 달성했습니다!\n축하해주세요! 👏");
+                        var tierNotice = "🎉 호이월드 티어 승급 소식!\n[" + promotedRankName + "] 님이\n" + formatTicketTierLabel(tierApplyResult.newTierName) + "를 달성했습니다!\n축하해주세요! 👏";
+                        noticeMsg(tierNotice + (tierBadge ? "\n\n" + tierBadge : ""));
                     }
                     return;
                 }
@@ -44865,6 +44884,32 @@ function buildCurrentTierMessage(data, petData, guildData, petSkillData, user) {
         plan.user = checkRank(data, petData, guildData, user);
     }
     return !plan || plan.isMaxTier ? buildTierProgressMessage(plan, false) : buildTierCurrentSummary(plan);
+}
+
+// 기존 단계 번호로 티어 배지 주소 한 개를 찾는 함수
+function getTierBadgeCard(tierName) {
+    var url = GLOBAL_CONFIG.tierBadgeCards[getTicketTierStage(tierName) - 1];
+    return typeof url === "string" && /^https:\/\/ibb\.co\/[A-Za-z0-9]+$/.test(url) ? url : "";
+}
+
+// 조회 본문을 먼저 계산한 뒤 배지와 본문을 차례로 답장하는 함수
+function replyCurrentTier(data, petData, guildData, petSkillData, user, replier) {
+    var body = buildCurrentTierMessage(data, petData, guildData, petSkillData, user);
+    var member = data && data.member && data.member[user];
+    var url = member && member.rank ? getTierBadgeCard(member.rank.tier) : "";
+    if (url) replyProfileMessage(replier, url, "티어 조회 배지");
+    replier.reply(body);
+}
+
+// 프로필 이미지나 결과 전송 실패를 다른 답장과 저장 처리에 전파하지 않는 함수
+function replyProfileMessage(replier, message, label) {
+    try {
+        if (replier.reply(message) !== false) return;
+    } catch (error) {
+        debuggerLog("[ERROR : " + label + " 전송 실패] " + error);
+        return;
+    }
+    debuggerLog("[ERROR : " + label + " 전송 실패]");
 }
 
 // 현재 티어와 정확히 대응하는 무기의 장착 효과 상태를 표시한다.
