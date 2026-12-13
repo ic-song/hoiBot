@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "2.986"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "2.987"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -13011,8 +13011,8 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     replier.reply(
                         "[" + checkRank(data, petData, guildData, sender) + "] 님에게\n" +
                         "호월신의 가호✨ " + numberWithCommas(blessingCount) + "개가 깃들었습니다!\n\n" +
-                        "🎒 가방에 남은 가호: " + numberWithCommas(data.member[sender].bag[GLOBAL_CONFIG.level.boosterItemName] || 0) + "개\n" +
-                        "✨ 적용된 가호 잔여량: " + numberWithCommas(data.member[sender].boostercnt) + "개\n\n" +
+                        "✨ 적용된 가호 잔여량: " + numberWithCommas(data.member[sender].boostercnt) + "개\n" +
+                        "🎒 가방에 남은 가호: " + numberWithCommas(data.member[sender].bag[GLOBAL_CONFIG.level.boosterItemName] || 0) + "개\n\n" +
                         "📖 호월신의 가호 안내사항 📖" + allsee + "\n\n" +
                         "경험치 획득 시 가호가 자동으로 사용되며,\n" +
                         "경험치를 3배로 획득합니다.\n\n" +
