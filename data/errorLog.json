@@ -1,1 +1,1 @@
-{"system":"main","error":"Error: 인형 고정 목록 형식 오류","version":"ver_2.980","msg":"/내정보 전체","room":"2030 반말방 | 우리는 청춘이라는 별 아래서✨","sender":"시골 남"}
+{"system":"main","error":"TypeError: Cannot call method \"concat\" of undefined","version":"ver_3.014","msg":"/펫탐험정산","room":"서버관리자","sender":"호이 남"}
