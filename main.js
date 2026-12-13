@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "2.981"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "2.982"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -7866,7 +7866,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
             if (monsterSlotResult.pendingReply) {
                 var monsterSlotDelivery = getMonsterSlotDelivery(monsterSlotNextState, sender, monsterSlotKind, monsterSlotDeliveryStore);
                 publishMonsterSlotDelivery(replier, monsterSlotDelivery, monsterSlotDeliveryStore, monsterSlotDeliveryFile, monsterSlotEventId,
-                    monsterSlotResult.codexCardKey, monsterSlotResult.promotion);
+                    monsterSlotResult.promotion);
                 if (monsterSlotResult.promotion) noticeMsgExceptRoom(monsterSlotResult.promotion.notice, room);
             } else if (!monsterSlotResult.silent) {
                 var monsterSlotReplyText = monsterSlotKind === "move" && monsterSlotResult.changed
@@ -81671,15 +81671,12 @@ function getMonsterSlotCodexCardKey(region, result) {
         (afterStage > beforeStage ? "S" + afterStage : "F");
 }
 
-// 저장을 마친 신규 사냥 결과의 마지막 줄에만 검증된 카드 주소를 붙이는 함수
-function appendMonsterSlotCodexCard(text, key) {
-    if (!key) return text;
+// 검증된 도감 카드의 링크 메시지를 한 줄로 반환하는 함수
+function getMonsterSlotCodexCardUrl(key) {
+    if (!key || !Object.prototype.hasOwnProperty.call(GLOBAL_CONFIG.monsterSlotCodexCards, key)) return "";
     var url = GLOBAL_CONFIG.monsterSlotCodexCards[key];
-    if (typeof url !== "string" || !/^https:\/\/ibb\.co\/[A-Za-z0-9]+(?:\?v=[1-9][0-9]*)?$/.test(url)) {
-        debuggerLog("[몬스터슬롯 도감 카드] " + key);
-        return text;
-    }
-    return text.replace(/[\r\n]+$/, "") + "\n" + url;
+    if (typeof url !== "string" || !/^https:\/\/ibb\.co\/[A-Za-z0-9]+(?:\?v=[1-9][0-9]*)?$/.test(url)) return "";
+    return url;
 }
 
 // 사냥을 실행하기 전에 피버·기본판·가방 대전권 중 하나를 고르는 함수
@@ -81928,21 +81925,43 @@ function appendPublicNoticeCard(text, url) {
     return lines + "\n" + url;
 }
 
-// 미전송 응답만 순서대로 보내고 진행 상태를 회원 파일과 별도로 확정하는 함수
-function publishMonsterSlotDelivery(replier, delivery, store, path, eventId, codexCardKey, promotion) {
-    var pending = delivery.pending, progress = delivery.progress, sent = progress.sent;
-    if (sent === 0 && (!pending.text || replyMonsterSlotSafely(replier, appendMonsterSlotCodexCard(pending.text, codexCardKey), "결과"))) sent = 1;
-    if (sent === 1 && promotion && promotion.card) replyProfileMessage(replier, promotion.card, "모험가 승급 이미지");
-    if (sent === 1 && (!pending.levelUpMessage || replyMonsterSlotSafely(replier, pending.levelUpMessage, "레벨업 안내"))) sent = 2;
-    if (sent === progress.sent) return;
+// 재호출에 필요한 슬롯 응답 진행 상태를 원래 지급 기록과 분리해 저장하는 함수
+function saveMonsterSlotDeliveryProgress(delivery, store, path, eventId, sent) {
+    var progress = delivery.progress;
     var events = progress.events.slice();
     if (eventId && events.indexOf(eventId) === -1) events.push(eventId);
+    var previous = store.entries[delivery.key];
     store.entries[delivery.key] = { id: progress.id, sent: sent, events: events };
     try { writeMemberSplitSlot(path, store); }
     catch (deliveryError) {
-        debuggerLog("[ERROR : 몬스터 슬롯 응답 상태 저장 실패] " + deliveryError);
+        if (previous === undefined) delete store.entries[delivery.key];
+        else store.entries[delivery.key] = previous;
+        try { debuggerLog("[ERROR : 몬스터 슬롯 응답 상태 저장 실패] " + deliveryError); } catch (ignored) {}
         rollbackDataSaveTransaction();
+        return false;
     }
+    return true;
+}
+
+// 슬롯 결과 본문 이후 링크만 별도로 한 번 전송하고 성장 안내를 이어보내는 함수
+function publishMonsterSlotDelivery(replier, delivery, store, path, eventId, promotion) {
+    var pending = delivery.pending, sent = delivery.progress.sent;
+    var saved = sent; // 복구 호출에서는 이미 확인한 본문·도감 링크를 다시 전송하지 않는다
+    if (sent === 0) {
+        if (pending.text && !replyMonsterSlotSafely(replier, pending.text, "결과")) return;
+        sent = 1;
+        var url = pending.text ? getMonsterSlotCodexCardUrl(pending.codexCardKey) : "";
+        if (url) {
+            saved = pending.levelUpMessage ? 1 : 2;
+            if (!saveMonsterSlotDeliveryProgress(delivery, store, path, eventId, saved)) return;
+            endDataSaveTransaction(); beginDataSaveTransaction();
+            replyProfileMessage(replier, url, "몬스터 슬롯 도감 이미지");
+            if (saved === 2) return;
+        }
+    }
+    if (sent === 1 && promotion && promotion.card) replyProfileMessage(replier, promotion.card, "모험가 승급 이미지");
+    if (sent === 1 && (!pending.levelUpMessage || replyMonsterSlotSafely(replier, pending.levelUpMessage, "레벨업 안내"))) sent = 2;
+    if (sent !== saved) saveMonsterSlotDeliveryProgress(delivery, store, path, eventId, sent);
 }
 
 // 기획서의 접기·닉네임 위치에 기존 출력 값을 치환하는 함수
@@ -82093,7 +82112,7 @@ function executeMonsterSlotRequest(data, pets, homes, guilds, skills, user, nick
     var raid = request.kind === "open" ? 0 : calculateRaidExp(user, data, pets, homes, skills, false, guilds);
     requireMonsterSlotInteger(raid);
     var access = request.kind === "open" ? null : getMonsterSlotAccess(skills, user, raid);
-    var result, text, notice = null, pendingReply = null, codexCardKey = null;
+    var result, text, notice = null, pendingReply = null;
     if (request.kind === "regions") return { changed: false, text: buildMonsterSlotRegions(nickname, premium, state, raid, access) };
     if (request.kind === "move") {
         var region = getMonsterSlotRegion(request.no);
@@ -82123,13 +82142,14 @@ function executeMonsterSlotRequest(data, pets, homes, guilds, skills, user, nick
         result.access = access;
         result.critical = critical.critical;
         text = buildMonsterSlotResult(data, user, nickname, result, pets[user], effective);
-        codexCardKey = getMonsterSlotCodexCardKey(state.region, result);
+        var codexCardKey = getMonsterSlotCodexCardKey(state.region, result);
         var promotion = buildAdventurePromotionDelivery(data.member[user].lv, result.experience.levelUps, nickname);
         pendingReply = { id: String(java.util.UUID.randomUUID()), text: text, levelUpMessage: buildAdventureLevelUpMessage(data, pets, guilds, user, result.experience.levelUps, nickname) };
+        if (codexCardKey) pendingReply.codexCardKey = codexCardKey;
         state.pendingReply = pendingReply;
         if (result.grade === 3) notice = buildMonsterSlotJackpotNotice(nickname, result);
     }
     if (pendingReply && !state.deliveryKey) state.deliveryKey = getJsonValueFingerprint(pendingReply.id);
     rememberMonsterSlotEvent(state, eventId);
-    return { changed: true, text: text, notice: notice, pendingReply: pendingReply, codexCardKey: codexCardKey, promotion: promotion };
+    return { changed: true, text: text, notice: notice, pendingReply: pendingReply, promotion: promotion };
 }
