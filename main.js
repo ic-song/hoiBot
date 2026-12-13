@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "2.979"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "2.980"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -3276,6 +3276,52 @@ const GLOBAL_CONFIG = {
         rewards: { attendance: 10000000000, quarter: 10000000000, semi: 20000000000, final: 30000000000, champion: 100000000000 }
     },
     guildWar: {
+        resultCards: {
+            capture: [
+                ["https://ibb.co/fdJk2ZB6","https://ibb.co/DPXs1Xd0"],
+                ["https://ibb.co/ZRGFbGvD","https://ibb.co/VWRTCq8x"],
+                ["https://ibb.co/pB1Yh9DC","https://ibb.co/Nd3HNzzv"],
+                ["https://ibb.co/YB2vN2bD","https://ibb.co/3yQHK4Kf"],
+                ["https://ibb.co/bjdxVgcG","https://ibb.co/21FrTFc2"],
+                ["https://ibb.co/4RdXtYz0","https://ibb.co/VcmzTX7Q"],
+                ["https://ibb.co/QvfB3pD2","https://ibb.co/gMT6syYj"],
+                ["https://ibb.co/PvKSJpKB","https://ibb.co/KY6GkhF"],
+                ["https://ibb.co/rjfgb9D","https://ibb.co/Df7mssvz"],
+                ["https://ibb.co/Fq0ChBQy","https://ibb.co/W4TSGC2K"]
+            ],
+            defense: [
+                ["https://ibb.co/DfgwdW2n","https://ibb.co/yn0Qdwpm"],
+                ["https://ibb.co/zVfhvKMJ","https://ibb.co/LhXHBgDD"],
+                ["https://ibb.co/27DQVwKq","https://ibb.co/DDg8LcbX"],
+                ["https://ibb.co/qYvvJftr","https://ibb.co/1gZzSnX"],
+                ["https://ibb.co/LdY30VnP","https://ibb.co/BHWHJJcJ"],
+                ["https://ibb.co/YBwMBgJj","https://ibb.co/nM75hGjT"],
+                ["https://ibb.co/DDpWTbsG","https://ibb.co/BH7958TQ"],
+                ["https://ibb.co/yBB5gd8H","https://ibb.co/WWy4cVYv"],
+                ["https://ibb.co/TBNJCN54","https://ibb.co/qFxrvxsf"],
+                ["https://ibb.co/zTKm6FVH","https://ibb.co/0yG0ghXs"]
+            ],
+            bomb: [
+                ["https://ibb.co/N6StzFV8","https://ibb.co/gbZB9147"],
+                ["https://ibb.co/yn8C6H04","https://ibb.co/n8YHWRDk"],
+                ["https://ibb.co/LDYSpVPq","https://ibb.co/h1W3C9m2"],
+                ["https://ibb.co/Txdrwnxc","https://ibb.co/8n2fWXKg"],
+                ["https://ibb.co/3yn4hc9w","https://ibb.co/Kzz0jXS0"],
+                ["https://ibb.co/wZ7zKrwS","https://ibb.co/rfLhf94B"],
+                ["https://ibb.co/rGC1dPYm","https://ibb.co/mCvGWSTG"],
+                ["https://ibb.co/DD8GxJtd","https://ibb.co/p8ds9HR"],
+                ["https://ibb.co/tThNcM4n","https://ibb.co/GQx3LyrF"],
+                ["https://ibb.co/9kSvKHkm","https://ibb.co/JwS4Rdwh"]
+            ],
+            ambush: [
+                null,
+                ["https://ibb.co/dwrKWfCM","https://ibb.co/vMY9q0P"],
+                ["https://ibb.co/gbVMT1KY","https://ibb.co/HLwP8D0Z"],
+                ["https://ibb.co/3Yc798p9","https://ibb.co/nsLxnzG8"],
+                ["https://ibb.co/4ZytndYS","https://ibb.co/JRvbHV7z"]
+            ],
+            supply: "https://ibb.co/7NzW4yS8"
+        },
         kingdomCards: { view: "https://ibb.co/yFzcw7nR", capture: "https://ibb.co/n8P6hNDJ" },
     "earthName": "지구방위대",
     "map": { "version": 1, "regionKeys": ["gold-east", "gold-central", "gold-west", "gold-north", "skill-mine", "diamond-mine", "stone-mine", "fortress", "kingdom"] },
@@ -75721,9 +75767,19 @@ function applyGuildWarBomb(data, petData, guildData, gid, sender, no, now, rando
             if (legacy) { legacy.ownerGuildId = null; legacy.ownerUser = ""; }
         }
     }
-    var text = "💣 " + attackName + " 자폭 작전\n" + (success ? "💥 자폭 성공!" : "❌ 자폭 실패!") + "\n━━━━━━━━━━━━\n" + guildWarRegion(no) + "\n⚒️ " + (success ? "상대: " : "점령 유지: ") + defenseName + "\n💣 자폭병: [" + checkRank(data, petData, guildData, sender) + "]\n" + (success ? "🏳️ 미점령 지역으로 전환\n" : "") + "\n💬 " + (success ? "점령 깃발까지 시원하게 날려버렸습니다!" : "폭탄은 요란했고, 성벽은 멀쩡했다…") + "\n\n💣 남은 자폭: " + (GLOBAL_CONFIG.guildWar.bombLimit - entry.bombUsed) + "/2회\n" + (bombReward ? "🎁 개인 보상: 🅟" + formatGuildTerritoryRewardAmount(bombReward) + "\n📌 오늘 자폭 보상: 1/1회 수령" : "🎁 개인 보상: 오늘 수령 완료");
-    queueGuildWarNotice(state, guildData, target, "🚨 " + attackName + " 자폭 감지!\n" + (success ? "💥 상대 자폭 성공 · 점령 상실!" : "🛡️ 상대 자폭 실패!") + "\n━━━━━━━━━━━━\n" + guildWarRegion(no) + "\n⚒️ " + (success ? "우리: " : "점령 유지: ") + defenseName + (success ? "\n🏳️ 미점령 지역으로 전환" : "") + "\n\n💬 " + (success ? "오늘은 깃발이 먼저 퇴근했습니다…" : "성벽 먼지만 털어주고 갔습니다.") + "\n\n🎁 전투 보상 없음");
-    return { success: success, text: text };
+    var text = "💣 " + attackName + " 자폭 작전\n" + (success ? "💥 자폭 성공!" : "❌ 자폭 실패!") +
+        "\n━━━━━━━━━━━━\n" + guildWarRegion(no) + "\n⚒️ 상대: " + defenseName + (success ? "" : "\n🏴 상대 길드 점령 유지") +
+        "\n💣 자폭병: [" + checkRank(data, petData, guildData, sender) + "]\n" + (success ? "🏳️ 미점령 지역으로 전환\n" : "") +
+        "\n💬 " + (success ? "점령 깃발까지 시원하게 날려버렸습니다!" : "폭탄은 요란했고, 성벽은 멀쩡했다…") +
+        "\n\n💣 남은 자폭: " + (GLOBAL_CONFIG.guildWar.bombLimit - entry.bombUsed) + "/2회\n" +
+        (bombReward ? "🎁 개인 보상: 🅟" + formatGuildTerritoryRewardAmount(bombReward) + "\n📌 오늘 자폭 보상: 1/1회 수령" : "🎁 개인 보상: 오늘 수령 완료");
+    var notice = queueGuildWarNotice(state, guildData, target, "🚨 " + defenseName + " 자폭 감지!\n" +
+        (success ? "💥 상대 자폭 성공 · 점령 상실!" : "🛡️ 상대 자폭 실패!") + "\n━━━━━━━━━━━━\n" + guildWarRegion(no) +
+        "\n🎯 상대: " + attackName + (success ? "\n🏳️ 미점령 지역으로 전환" : "\n🛡️ 우리 길드 점령 유지") +
+        "\n\n💬 " + (success ? "오늘은 깃발이 먼저 퇴근했습니다…" : "성벽 먼지만 털어주고 갔습니다.") + "\n\n🎁 전투 보상 없음");
+    var card = getGuildWarResultCard("bomb", no, !success);
+    if (notice && card) notice.resultCard = card;
+    return { success: success, text: text, card: card };
 }
 
 // 정확한 실행 문법과 삭제한 상세 조회를 구분하는 함수
@@ -76159,6 +76215,7 @@ function queueGuildWarResultNotice(state, guildData, gid, war, stage, text, notB
     if (!notice) return;
     notice.resultWarId = war.id; notice.resultWarAt = war.at;
     notice.resultStage = stage; notice.notBefore = notBefore;
+    return notice;
 }
 
 // 침공 알림을 해당 대진에 연결해 발송·재시도 때 준비 기한을 다시 확인하는 함수
@@ -76186,33 +76243,85 @@ function refreshGuildWarPreparationNotice(state, notice, now) {
     return true;
 }
 
+// 지역과 수신 길드의 결과에 해당하는 검증된 사진 주소를 찾는 함수
+function getGuildWarResultCard(kind, no, second) {
+    var cards = GLOBAL_CONFIG.guildWar.resultCards, pair = cards[kind] && cards[kind][no];
+    var url = kind === "supply" ? cards.supply : pair && pair[second ? 1 : 0];
+    return typeof url === "string" && /^https:\/\/ibb\.co\/[A-Za-z0-9]+$/.test(url) ? url : "";
+}
+
+// 정상 정산된 최종 결과만 사진 발송 대상으로 선택하는 함수
+function getFinishedGuildWarCard(war, gid) {
+    if (!gid || gid !== war.attackId && gid !== war.defenseId || war.cancelled || war.reason) return "";
+    var defense = gid === war.defenseId;
+    if (war.ambush) return getGuildWarResultCard("ambush", war.no, !war.occupied);
+    if (war.bloodless) return !defense && war.occupied ? getGuildWarResultCard("capture", war.no, false) : "";
+    if (!war.matches || war.matches.length !== 3) return "";
+    return getGuildWarResultCard(war.occupied ? "capture" : "defense", war.no, defense);
+}
+
+// 보급쟁탈 최종 요약에 실제 지급량과 당시 방어 한도를 표시하는 함수
+function buildGuildWarContestFinal(war, gid, defense, wins) {
+    var own = defense ? war.defenseName : war.attackName, other = defense ? war.attackName : war.defenseName;
+    var reward = (war.supplyContestRewards || []).find(function (row) { return row.guildId === gid; });
+    var outcome = defense ? (war.occupied ? "🏳️" : "🛡️") : (war.occupied ? "✅" : "❌");
+    var result = defense ? (war.occupied ? "함락" : "방어 성공") : (war.occupied ? "점령 성공" : "점령 실패");
+    var divider = "━━━━━━━━━━━━", cfg = GLOBAL_CONFIG.guildWar;
+    var lines = war.bloodless ? ["🏴 [0] 보급쟁탈 무혈입성!", divider] : [
+        "⚔️ " + own + " 길드전쟁", outcome + " [0] 보급쟁탈 " + result + "! " + wins + "승 " + (3 - wins) + "패",
+        divider, (defense ? "🎯" : "⚒️") + " 상대: " + other];
+    if (reward) {
+        lines.push("🌾 군량미 +" + reward.rice + (defense ? " · 방어 획득 " + reward.defenseTotal + "/" + cfg.supplyContest.defenseDaily :
+            " · 잔여 " + reward.remainder + "/" + cfg.supply.ricePerTicket));
+        if (defense && reward.defenseTotal === cfg.supplyContest.defenseDaily) lines.push("└ 일일 방어 획득 한도 도달");
+        lines.push("🎁 길드자금 +🅟" + formatGuildTerritoryRewardAmount(reward.amount));
+        if (reward.converted) lines.push("🎯 추가 공격권 +" + numberWithCommas(reward.converted) + "회 · " +
+            numberWithCommas(reward.before) + "회 → " + numberWithCommas(reward.after) + "회");
+    }
+    if (war.bloodless) return lines.concat("🎟️ 쟁탈권 1개 사용").join("\n");
+    return lines.concat("📚 전투 상세정보 및 보상안내").join("\n") + allsee + "\n" +
+        (reward && wins >= 2 ? "💠 길드큐브3 +" + (reward.cubePercent || 0) + "%\n" : "");
+}
+
 // 확정 결과·무혈입성·취소를 수신 길드 관점으로 표시하는 함수
 function buildGuildWarResult(war, recipientId, finalNotice) {
-    if (war.ambush) return buildGuildWarAmbushResult(war, recipientId);
+    if (war.ambush) return finalNotice ? buildGuildWarAmbushFinal(war, recipientId) : buildGuildWarAmbushResult(war, recipientId);
     var defense = recipientId === war.defenseId, own = defense ? war.defenseName : war.attackName, other = defense ? war.attackName : war.defenseName;
     var text = "⚔️ " + own + " 길드전쟁\n━━━━━━━━━━━━\n" + guildWarRegion(war.no) + "\n" + (defense ? "⚒️" : "🎯") + " 우리: " + own + "\n상대: " + other + "\n\n";
     if (war.cancelled) return text + "⚠️ 전쟁 취소: " + war.reason + "\n🏴 현재 점령: " + war.ownerName +
         (war.no === 0 ? "\n🎟️ 쟁탈권 반환: " + (war.supplyContestRefunded ? "해당 선포일 1회" : "없음") :
             "\n🎯 공격권 반환: " + (war.refunded ? "해당 선포일 1회 (하루 최대 5회)" : "없음")) + "\n🎁 보상 없음";
-    if (war.bloodless) text += "🏳️ 무혈입성으로 즉시 점령 성공!\n" + (war.no === 0 ? "🎟️ 쟁탈권 1회 사용" + buildGuildWarSupplyContestTicketLine(war) : "🎯 공격권 1회 사용") + "\n";
+    var contestFinal = finalNotice && war.no === 0 && !war.reason && (war.bloodless || war.matches.length === 3);
+    var foldFinal = finalNotice && war.no !== 0 && !war.bloodless && war.matches.length === 3;
+    if (war.bloodless) {
+        if (contestFinal) return buildGuildWarContestFinal(war, recipientId, false, 3);
+        if (finalNotice) text = "🏳️ 길드전쟁 무혈입성 성공!\n━━━━━━━━━━━━\n" + guildWarRegion(war.no) +
+            "\n🎯 점령 길드: " + own + "\n⚒️ 방어 길드: 없음\n✅ 무혈입성으로 즉시 점령 성공!\n🎯 공격권 1회 사용\n";
+        else text += "🏳️ 무혈입성으로 즉시 점령 성공!\n" + (war.no === 0 ? "🎟️ 쟁탈권 1회 사용" + buildGuildWarSupplyContestTicketLine(war) : "🎯 공격권 1회 사용") + "\n";
+    }
     else {
         var wins = defense ? 3 - war.wins : war.wins;
-        text += (wins >= 2 ? "🏆 길드전쟁 승리! ✅" : "💔 길드전쟁 패배! ❌") + " [3/3]\n최종 결과: " + wins + "승 " + (3 - wins) + "패\n";
-        text += war.occupied ? defense ? "🏳️ 점령 상실!\n" : "🏴 점령 성공!\n" : war.reason ? "⚠️ " + war.reason + "\n" : defense ? "✅ 방어 성공!\n" : "❌ 점령 실패!\n";
+        if (contestFinal) text = buildGuildWarContestFinal(war, recipientId, defense, wins);
+        else {
+            text += (wins >= 2 ? "🏆 길드전쟁 승리! ✅" : "💔 길드전쟁 패배! ❌") + " [3/3]\n최종 결과: " + wins + "승 " + (3 - wins) + "패\n";
+            if (foldFinal) text += "\n📚 전투 상세정보 및 보상안내" + allsee + "\n";
+            var kingdom = foldFinal && war.no === GLOBAL_CONFIG.guildWar.campaign.kingdom ? "호월킹덤 " : "";
+            text += war.occupied ? defense ? "🏳️ " + kingdom + "점령 상실!\n" : "🏴 " + kingdom + "점령 성공!\n" :
+                war.reason ? "⚠️ " + war.reason + "\n" : defense ? "✅ 방어 성공!\n" : "❌ 점령 실패!\n";
+        }
     }
-    if (war.occupied && war.no === GLOBAL_CONFIG.guildWar.campaign.kingdom) text += "👑 신임 영주: [" + war.attack[2].display + "]\n";
-    if (war.reward && war.reward.guildId === recipientId) text += "🎁 길드자금 +🅟" + numberWithCommas(war.reward.amount) + " (큐브3 +" + (war.reward.cubePercent || 0) + "%)\n" + (war.reward.boxes ? "💎 다이아상자💎(/다이아상자오픈) +1개 (길드창고)\n" : "") + (war.reward.pieces ? "📙 펫스킬조각 +1개 (길드창고)\n" : "");
+    if (war.occupied && war.no === GLOBAL_CONFIG.guildWar.campaign.kingdom && (!finalNotice || !defense)) text += "👑 신임 영주: [" + war.attack[2].display + "]\n";
+    if (war.reward && war.reward.guildId === recipientId) text += "🎁 길드자금 +🅟" + (finalNotice && war.bloodless ? formatGuildTerritoryRewardAmount(war.reward.amount) : numberWithCommas(war.reward.amount)) +
+        (finalNotice && war.bloodless ? "\n" : " (큐브3 +" + (war.reward.cubePercent || 0) + "%)\n") + (war.reward.boxes ? "💎 다이아상자💎(/다이아상자오픈) +1개 (길드창고)\n" : "") + (war.reward.pieces ? "📙 펫스킬조각 +1개 (길드창고)\n" : "");
     if (war.reward && war.reward.guildId === recipientId && war.reward.diamonds) text += "💎 길드창고 다이아 +" + war.reward.diamonds + "\n";
     if (war.reward && war.reward.guildId === recipientId && war.reward.miniPetStones) text += "💫 미니펫 강화석💫 +" + war.reward.miniPetStones + "개 (길드창고)\n";
     if (war.lossReward && war.lossReward.guildId === recipientId) text += "🎁 길드자금 +🅟" + numberWithCommas(war.lossReward.amount) + "\n";
-    if (war.no === 0) text += buildGuildWarSupplyContestReward(war, recipientId);
+    if (war.no === 0 && !contestFinal) text += buildGuildWarSupplyContestReward(war, recipientId);
     if (war.personalRewards && war.personalRewards.users.length) text += "⚔️🛡️공격/방어 " + war.personalRewards.users.length + "명: 🅟" + formatGuildTerritoryRewardAmount(war.personalRewards.amount) + " 보상\n";
     if (war.bloodless) return text;
     var pairs = [], details = [];
     for (var i = 0; i < war.matches.length; i++) { pairs.push(buildGuildWarPair(war.matches[i], defense, ["🥇", "🥈", "🥉"][i])); details.push(buildGuildWarMatchDetail(war.matches[i])); }
-    if (finalNotice && war.no !== 0 && war.matches.length === 3) {
-        return text + "\n📚 전투 상세정보" + allsee + "\n━━━━━━━━━━━━\n" + pairs.join("\n\n") + "\n\n" + details.join("\n\n");
-    }
+    if (foldFinal || contestFinal) return text + "━━━━━━━━━━━━\n" + pairs.join("\n\n") + "\n\n" + details.join("\n\n");
     return text + "━━━━━━━━━━━━\n" + pairs.join("\n\n") + "\n\n📚 전투 상세정보" + allsee + "\n" + details.join("\n\n");
 }
 
@@ -76742,10 +76851,11 @@ function recordGuildWar(state, guildData, war, silent, attackNoticeSuffix) {
             return index < GLOBAL_CONFIG.guildWar.recordLimit || record.personalRewards && record.personalRewards.pendingUsers && record.personalRewards.pendingUsers.length > 0;
         });
         if (!silent) {
-            if (stagedResult) {
-                queueGuildWarResultNotice(state, guildData, gid, war, 2, captainResults[i], war.finished);
-                queueGuildWarResultNotice(state, guildData, gid, war, 3, results[i], war.finished);
-            } else queueGuildWarNotice(state, guildData, gid, results[i]);
+            if (stagedResult) queueGuildWarResultNotice(state, guildData, gid, war, 2, captainResults[i], war.finished);
+            var notice = stagedResult ? queueGuildWarResultNotice(state, guildData, gid, war, 3, results[i], war.finished) :
+                queueGuildWarNotice(state, guildData, gid, results[i]);
+            var card = getFinishedGuildWarCard(war, gid);
+            if (notice && card) notice.resultCard = card;
         }
     }
     pruneGuildWarRecordStore(state);
@@ -77334,8 +77444,15 @@ function flushGuildWarNotices(guildData, ctx) {
         writeMemberSplitSlot(path, guildData); // 전송 전에 시도 횟수를 확정
         endDataSaveTransaction(); beginDataSaveTransaction();
         var retry = false;
-        try { retry = Api.replyRoom(ctx.isDev ? testRoom : notice.room, ctx.header(notice.text)) === false; }
-        catch (sendError) { debuggerLog("[길드전쟁 알림 전송 실패] " + sendError); }
+        var target = ctx.isDev ? testRoom : notice.room;
+        try {
+            var sent = Api.replyRoom(target, ctx.header(notice.text));
+            retry = sent === false;
+            if (sent === true && notice.attempts === 1 && typeof notice.resultCard === "string" &&
+                /^https:\/\/ibb\.co\/[A-Za-z0-9]+$/.test(notice.resultCard) && notice.text.indexOf(notice.resultCard) < 0) {
+                Api.replyRoom(target, notice.resultCard);
+            }
+        } catch (sendError) { try { debuggerLog("[길드전쟁 알림 전송 실패] " + sendError); } catch (ignored) {} }
         notice.inFlight = false;
         if (retry && notice.attempts < 2) i++;
         else removeGuildWarNotice(state, i);
@@ -77560,7 +77677,7 @@ function runGuildWarEntry(ctx, sender, room, msg, replier, now, data, callbackEv
             if (!hasAttendedToday(data, sender)) { directReply.reply(buildAttendanceRequiredMessage(data, loadJsonFile(memberPetPath), guildData, sender)); return true; }
             var supplyResult = applyGuildWarSupply(data, guildData, gid, sender, now);
             if (supplyResult.changed) publishGuildWar(data, guildData, true);
-            replier.reply(supplyResult.text); return true;
+            replier.reply(supplyResult.changed ? appendPublicNoticeCard(supplyResult.text, getGuildWarResultCard("supply")) : supplyResult.text); return true;
         }
         if (request.kind === "charge") {
             var chargeText = applyGuildWarAttackTickets(data, guildData, gid, sender, request.args[0]);
@@ -77583,7 +77700,11 @@ function runGuildWarEntry(ctx, sender, room, msg, replier, now, data, callbackEv
         if (request.kind === "bomb") {
             var bombResult = applyGuildWarBomb(data, petData, guildData, gid, sender, request.args[0], now, Math.random);
             if (bombResult.success !== undefined) rememberGuildWarCommand(entry, warEventId);
-            publishGuildWar(data, guildData, true); replier.reply(bombResult.text); flushGuildWarNotices(guildData, ctx); scheduleGuildWarWork(ctx); return true;
+            publishGuildWar(data, guildData, true);
+            try {
+                if (replier.reply(bombResult.text) === true && bombResult.card) replyProfileMessage(directReply, bombResult.card, "자폭 결과 이미지");
+            } catch (error) { try { debuggerLog("[자폭 결과 전송 실패] " + error); } catch (ignored) {} }
+            flushGuildWarNotices(guildData, ctx); scheduleGuildWarWork(ctx); return true;
         }
         if (request.kind === "scout") {
             var scout = snapshotGuildWarScout(data, petData, homeData, skills, guildData, guild, entry.scout);
@@ -77919,6 +78040,21 @@ function buildGuildWarAmbushResult(war, gid) {
         text += "\n🎲 성공률 50% · 기습 남음 0/1\n🎯 사용권: " + (war.ticketSource === "commander" ? "지휘관권 1회 · 공용권 미소모" : war.ticketSource === "extra" ? "추가 공격권 1회" : "기본 공격권 1회");
     } else if (!war.occupied) text += "\n🎁 방어 보상 없음";
     return text + "\n🗺️ /길드전쟁";
+}
+
+// 확정된 점령 주인과 소모한 공격권으로 양쪽 기습 공지를 만드는 함수
+function buildGuildWarAmbushFinal(war, gid) {
+    var region = guildWarRegion(war.no).replace(/^[^ ]+ /, ""), success = war.occupied;
+    if (gid === war.defenseId) return "🚨 " + war.defenseName + " 기습 경보\n" +
+        (success ? "🏳️ " + region + "을 빼앗겼어요!" : "🛡️ " + region + "을 지켰어요! · 방어 보상 없음") +
+        "\n━━━━━━━━━━━━\n🎯 상대: " + war.attackName + " · " + (success ? "기습 성공" : "기습 실패") + "\n🏴 현재 점령: " + war.ownerName;
+    var ticket = war.ticketSource === "commander" ? "지휘관권 1회 · 공용권 미소모" :
+        war.ticketSource === "extra" ? "추가 공격권 1회 사용" : "기본 공격권 1회 사용";
+    return "🎲 " + war.attackName + " 기습공격\n" + (success ? "✅ " : "❌ ") + region + (success ? " 기습 성공!" : " 기습 실패!") +
+        "\n━━━━━━━━━━━━\n⚒️ 상대: " + war.defenseName + " · " + (success ? "우리 길드 점령" : "상대 점령 유지") +
+        "\n🏴 현재 점령: " + war.ownerName + "\n🎁 길드자금 " + (war.reward ? "+🅟" + formatGuildTerritoryRewardAmount(war.reward.amount) : "없음") +
+        " · 대장 " + (war.ambushReward ? "+🅟" + formatGuildTerritoryRewardAmount(war.ambushReward) : "보상 수령 완료") +
+        "\n🎯 " + ticket + " · 기습 0/1";
 }
 
 // 모든 조건을 통과한 공격 대장의 기습만 한 번 판정하고 보상·권리를 함께 변경하는 함수
