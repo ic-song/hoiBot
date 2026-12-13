@@ -1640,8 +1640,9 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
 			resultMsg += "📝 이름: " + displayPetName + " · ♻️ " + petInfo.pettype + "\n😶 성격: " + petInfo.pettitle + "\n";
 			resultMsg += "🐾 친밀도: Lv." + numberWithCommas(getUserIntimacyInfo(data, sender).level) + "\n";
 			resultMsg += "👑 종합 " + (memberRank > 0 ? memberRank + "등" : "순위없음") + " · 🍼 친밀도 " + (intimacyRank > 0 ? intimacyRank + "등" : "순위없음");
-			if (GLOBAL_CONFIG.petChallenge.enabled && data.petChallenge) resultMsg += "\n" + buildInfoPetChallengeRankLine(data, sender, Date.now());
-			resultMsg += "\n\n";
+			if (GLOBAL_CONFIG.petChallenge.enabled && data.petChallenge) {
+				resultMsg += "\n" + buildInfoPetChallengeRankLine(data, sender, Date.now()) + "\n";
+			} else resultMsg += "\n\n";
 			resultMsg += "━━━ ✦ 종합 스탯 ✦ ━━━\n👑 종합매력: " + formatKoreanShort(totalExpNum) + "💞\n└ ⚔️캐슬 " + castleShort + " · 👾레이드 " + raidShort + "\n";
 			resultMsg += "⭐ 펫강화: " + effectivePetUpgrade + "강 · 💥" + Number(critChance).toFixed(2) + "% · " + critMul + "배\n📙 펫스킬: " + skillStore.equipped.length + "/" + skillSlot + " 장착\n\n";
 			resultMsg += "━━━ ✦ 일일·주간 현황 ✦ ━━━\n[😈" + getC(towerUsed >= towerMax) + "][🏆" + getC(castleUsed >= castleMax) + "][🐹" + getC(miniUsed >= miniMax) + "][⛰️" + getC(exploreCount >= GLOBAL_CONFIG.daily.petExploreMax) + "]\n" + passDailyIconMsg;
@@ -3175,7 +3176,7 @@ function buildInfoPetChallengeRankLine(data, sender, now) {
 	var records = game && game.day === day ? game.records : null;
 	var current = records && key ? records[key] : null;
 	var prefix = "👾 " + weekday + " 펫 챌린지 · ";
-	if (!current) return prefix + "미참여";
+	if (!current) return prefix + "미참여(/펫도전)";
 	var rank = 1, tied = false;
 	Object.keys(records).forEach(function (id) {
 		if (id === key) return;

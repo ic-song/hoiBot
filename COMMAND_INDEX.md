@@ -2273,6 +2273,7 @@ Status: VERIFIED
 ## Command Anchors
 
 - Search in `Info.js`: `/펫정보`
+- 펫 챌린지의 당일 순위 또는 미참여 안내를 종합·친밀도 순위와 종합 스탯 사이에 표시한다. `buildInfoPetChallengeRankLine`은 현재 회차 기록만 조회한다.
 - Aliases: `/ㅎ`, `ㅁㅁㅁ`
 
 ## Files
