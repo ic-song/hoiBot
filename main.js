@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "2.976"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "2.977"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -44800,7 +44800,7 @@ function buildTierProgressPlan(data, petSkillData, user) {
     var couponHoldings = [];
     var tierCoupons = GLOBAL_CONFIG.petMusou.ticketEvent.coupons.concat(GLOBAL_CONFIG.petMusou.ticketEvent.legacyCoupons);
     for (var couponIndex = 0; couponIndex < tierCoupons.length; couponIndex++) {
-        couponHoldings.push({ name: tierCoupons[couponIndex].name, count: parseInt(bag[tierCoupons[couponIndex].name], 10) || 0 });
+        couponHoldings.push({ name: tierCoupons[couponIndex].name, rate: tierCoupons[couponIndex].rate, count: parseInt(bag[tierCoupons[couponIndex].name], 10) || 0 });
     }
     var quote = null;
     var tierTicketPurchaseQuantity = additionalRegular;
@@ -44864,7 +44864,7 @@ function buildCurrentTierMessage(data, petData, guildData, petSkillData, user) {
         plan.tierWeaponStatus = buildCurrentTierWeaponStatus(petSkillData, user, plan.currentTierName);
         plan.user = checkRank(data, petData, guildData, user);
     }
-    return buildTierProgressMessage(plan, false);
+    return !plan || plan.isMaxTier ? buildTierProgressMessage(plan, false) : buildTierCurrentSummary(plan);
 }
 
 // 현재 티어와 정확히 대응하는 무기의 장착 효과 상태를 표시한다.
@@ -44872,12 +44872,68 @@ function buildCurrentTierWeaponStatus(petSkillData, user, tierName) {
     for (var i = 0; i < PET_SKILL_LIST.length; i++) {
         var weapon = PET_SKILL_LIST[i];
         if (!weapon.tierExclusive || weapon.requiredTier !== tierName) continue;
-        return "📙 " + formatPetSkillName(weapon.name) + (hasPetSkill(petSkillData, user, weapon.name) ? " 적용" : " 미적용중");
+        return formatPetSkillName(weapon.name) + "\n└ " + (hasPetSkill(petSkillData, user, weapon.name) ? "적용" : "미적용중");
     }
     return "";
 }
 
-// /티어와 승급 실패가 함께 사용하는 안내 메시지를 만드는 함수
+// 현재 혜택과 승급 준비 내역을 기존 티어 계산 결과로 표시하는 함수
+function buildTierCurrentSummary(plan) {
+    var divider = "━━━━━━━━━━━━", fmt = numberWithCommas;
+    var currentDoll = getDollSuccessPercent(plan.currentTierName), targetDoll = getDollSuccessPercent(plan.targetTierName);
+    var lines = ["🏅 [" + plan.user + "]님의 티어", divider,
+        plan.currentTier.emoji + " 현재 " + plan.currentTierName + " · " + getTicketTierStage(plan.currentTierName) + "단계", "",
+        "⛰️ 펫탐험 보너스 " + plan.currentExploreBonus + "%",
+        "📊 티어 경험치 보너스 " + plan.currentExperienceBonus + "exp",
+        "🧸 인형 성공확률 보너스 " + currentDoll + "%"];
+    if (plan.tierWeaponStatus) lines.push("", plan.tierWeaponStatus);
+    if (plan.quote && plan.quote.available) {
+        var benefits = buildTierQuoteStatusText(plan.quote).split("\n");
+        for (var i = 0; i < benefits.length; i++) {
+            if (benefits[i].indexOf("쿠폰 ") === 0) benefits[i] = "🎟 " + benefits[i];
+        }
+        lines.push(divider, "💳 티켓 구매 적용 혜택", benefits.join("\n"));
+    }
+    lines.push(divider, "🧮 티어계산 확인하기");
+    var detail = [plan.targetTier.emoji + " 목표 " + plan.targetTierName + " · " + getTicketTierStage(plan.targetTierName) + "단계",
+        divider, "🎁 현재 → 다음 티어 혜택",
+        "⛰️ 펫탐험 " + plan.currentExploreBonus + "% → " + plan.targetExploreBonus + "%",
+        "📊 티어 경험치 " + plan.currentExperienceBonus + "exp → " + plan.targetExperienceBonus + "exp",
+        "🧸 인형 성공확률 " + currentDoll + "% → " + targetDoll + "%",
+        "💕 승급 보상 +" + fmt(plan.targetTier.exp), divider, "📦 승급 재료 현황",
+        "🎟 일반 " + fmt(plan.regular) + " / " + fmt(plan.targetTier.ticket) + "장",
+        "🎫 고급 " + fmt(plan.advanced) + " / " + fmt(plan.targetTier.highticket) + "장"];
+    if (plan.combineCount) {
+        detail.push("", "🎫 고급티켓 " + fmt(plan.combineCount) + "개 조합", "└ 일반티켓 " + fmt(plan.craftRegular) + "개",
+            "└ 전설의 돌맹이 " + fmt(plan.craftLegendStone) + "개", "└ 펫 강화석 " + fmt(plan.craftPetStone) + "개");
+        if (plan.additionalLegendStone || plan.additionalPetStone) {
+            detail.push("", "📦 추가로 필요한 재료");
+            if (plan.additionalLegendStone) detail.push("전설의 돌맹이🗿 x " + fmt(plan.additionalLegendStone));
+            if (plan.additionalPetStone) detail.push("펫 강화석⭐ x " + fmt(plan.additionalPetStone));
+        }
+    }
+    if (plan.additionalRegular) {
+        var promoteMissing = Math.max(0, plan.targetTier.ticket - plan.regular); // 보유 티켓을 승급용부터 배정한 부족분
+        detail.push("", "🎟 추가로 필요한 승급티켓", "└ 승급용 " + fmt(promoteMissing) + "장",
+            "└ 조합용 " + fmt(plan.additionalRegular - promoteMissing) + "장", "└ 총 " + fmt(plan.additionalRegular) + "장");
+        if (plan.quote && plan.quote.available) {
+            var quote = plan.quote;
+            detail.push(divider, "💰 티켓 구매 견적", "구매 수량 " + fmt(plan.tierTicketPurchaseQuantity) + "장");
+            if (plan.tierTicketPurchaseBonus > 0) detail.push("티어 상승론📙 추가 " + fmt(plan.tierTicketPurchaseBonus) + "장");
+            detail.push("", "할인 전 🅟" + fmt(Math.floor(quote.basePrice)), "할인액 🅟" + fmt(Math.floor(quote.basePrice - quote.itemPrice)),
+                "세금 🅟" + fmt(Math.floor(quote.taxAmount)) + " (" + quote.taxRate + "%)", "", "💳 최종 구매비 (세금 포함)",
+                "🅟" + fmt(Math.floor(quote.totalCost)), "", "※ 다른 조합 재료의 확보 비용은", "포함하지 않습니다.");
+        } else detail.push(divider, "💰 티켓 구매비: 현재 확인할 수 없어요");
+    }
+    var holdings = plan.couponHoldings.map(function (coupon) { return coupon.rate + "% " + fmt(coupon.count) + "장"; });
+    detail.push(divider, "🎟 티켓이벤트할인쿠폰 보유 현황", holdings.slice(0, 2).join(" · "), holdings.slice(2).join(" · "), divider);
+    if (plan.combineCount) detail.push("📦 재료 준비 후", "① /고급티켓조합 " + fmt(plan.combineCount), "② /티어적용");
+    else if (plan.canPromote) detail.push("✅ 승급 준비 완료! /티어적용");
+    else detail.push("준비 후 /티어적용");
+    return lines.join("\n") + allsee + "\n" + detail.join("\n");
+}
+
+// 기존 승급 실패와 최고 티어의 안내 메시지를 만드는 함수
 function buildTierProgressMessage(plan, isApplyFailure) {
     if (!plan) return "티어 정보를 확인할 수 없습니다.";
     var lines = [], separator = "━━━━━━━━━━━━━━━";
