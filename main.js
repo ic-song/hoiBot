@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "3.002"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "3.003"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -27013,10 +27013,9 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     homeData = initSweetHomeUser(homeData, targetName);
                     let userHome = homeData[targetName];
                     var feedMigrationResultForHome = ensurePetHomeFeedList(userHome);
-                    var petHomeActivityDataForHome = requirePetHomeActivityData(loadJsonFile(petHomeActivityFile));
-                    // 방문 처리 (자기 자신이 아니면 방문수 증가)
+                    // 다른 회원의 집에 방문할 때만 활동 파일을 읽고 방문을 기록
                     if (targetName !== sender) {
-                        var petHomeActivityDataForVisit = petHomeActivityDataForHome;
+                        var petHomeActivityDataForVisit = requirePetHomeActivityData(loadJsonFile(petHomeActivityFile));
                         var hadPreviousVisitCnt = userHome.hasOwnProperty("visitCnt");
                         var previousVisitCnt = userHome.visitCnt || 0;
                         var hadPreviousVisitors = petHomeActivityDataForVisit.recentVisitors.hasOwnProperty(targetName);

@@ -1412,6 +1412,8 @@ Status: VERIFIED
 
 # /펫홈
 
+- 자기 펫홈 조회는 활동 파일을 읽지 않는다. 다른 회원의 펫홈 방문은 기존대로 활동 원본을 검증하고 방문수·최근 방문·뱃지·알림을 저장한다.
+
 Status: VERIFIED
 
 ## Command Anchors
