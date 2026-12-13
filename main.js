@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "2.995"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "2.996"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -3278,49 +3278,49 @@ const GLOBAL_CONFIG = {
     guildWar: {
         resultCards: {
             capture: [
-                ["https://ibb.co/fdJk2ZB6","https://ibb.co/DPXs1Xd0"],
-                ["https://ibb.co/ZRGFbGvD","https://ibb.co/VWRTCq8x"],
-                ["https://ibb.co/pB1Yh9DC","https://ibb.co/Nd3HNzzv"],
-                ["https://ibb.co/YB2vN2bD","https://ibb.co/3yQHK4Kf"],
-                ["https://ibb.co/bjdxVgcG","https://ibb.co/21FrTFc2"],
-                ["https://ibb.co/4RdXtYz0","https://ibb.co/VcmzTX7Q"],
-                ["https://ibb.co/QvfB3pD2","https://ibb.co/gMT6syYj"],
-                ["https://ibb.co/PvKSJpKB","https://ibb.co/KY6GkhF"],
-                ["https://ibb.co/rjfgb9D","https://ibb.co/Df7mssvz"],
-                ["https://ibb.co/Fq0ChBQy","https://ibb.co/W4TSGC2K"]
+                ["https://ibb.co/RGLGM8Ys","https://ibb.co/d4smMZRm"],
+                ["https://ibb.co/DSz5VNN","https://ibb.co/4gfnTz3D"],
+                ["https://ibb.co/8DvdgQWz","https://ibb.co/SDvGrPtP"],
+                ["https://ibb.co/s93j0rw5","https://ibb.co/Kj1p4t0p"],
+                ["https://ibb.co/nNTCG4Wz","https://ibb.co/6cVKqt5P"],
+                ["https://ibb.co/b5n7VSyd","https://ibb.co/Ld0YvKrf"],
+                ["https://ibb.co/fdgrpLHy","https://ibb.co/BHHzPmWY"],
+                ["https://ibb.co/k6PNQC8t","https://ibb.co/kV42Dn2V"],
+                ["https://ibb.co/99JjMNX5","https://ibb.co/3mYTgn7R"],
+                ["https://ibb.co/0pfV8JxC","https://ibb.co/Jjbky7GP"]
             ],
             defense: [
-                ["https://ibb.co/DfgwdW2n","https://ibb.co/yn0Qdwpm"],
-                ["https://ibb.co/zVfhvKMJ","https://ibb.co/LhXHBgDD"],
-                ["https://ibb.co/27DQVwKq","https://ibb.co/DDg8LcbX"],
-                ["https://ibb.co/qYvvJftr","https://ibb.co/1gZzSnX"],
-                ["https://ibb.co/LdY30VnP","https://ibb.co/BHWHJJcJ"],
-                ["https://ibb.co/YBwMBgJj","https://ibb.co/nM75hGjT"],
-                ["https://ibb.co/DDpWTbsG","https://ibb.co/BH7958TQ"],
-                ["https://ibb.co/yBB5gd8H","https://ibb.co/WWy4cVYv"],
-                ["https://ibb.co/TBNJCN54","https://ibb.co/qFxrvxsf"],
-                ["https://ibb.co/zTKm6FVH","https://ibb.co/0yG0ghXs"]
+                ["https://ibb.co/S4c2RBQ7","https://ibb.co/Kx7SRcFH"],
+                ["https://ibb.co/jk0nV3N1","https://ibb.co/7tMyW0gj"],
+                ["https://ibb.co/Xr41V3MJ","https://ibb.co/CpcrpbdF"],
+                ["https://ibb.co/1fmZcK0R","https://ibb.co/1GpLCPTm"],
+                ["https://ibb.co/ZRYCHYRQ","https://ibb.co/FLpPpXLS"],
+                ["https://ibb.co/rffYjX8L","https://ibb.co/QvzbxrsD"],
+                ["https://ibb.co/YBdwJ5cC","https://ibb.co/B5VXW8F8"],
+                ["https://ibb.co/23QzbCfc","https://ibb.co/Myf0345y"],
+                ["https://ibb.co/wZ9rxXXj","https://ibb.co/v6KY4DBZ"],
+                ["https://ibb.co/XNL0zsx","https://ibb.co/QFZM0tvT"]
             ],
             bomb: [
-                ["https://ibb.co/N6StzFV8","https://ibb.co/gbZB9147"],
-                ["https://ibb.co/yn8C6H04","https://ibb.co/n8YHWRDk"],
-                ["https://ibb.co/LDYSpVPq","https://ibb.co/h1W3C9m2"],
-                ["https://ibb.co/Txdrwnxc","https://ibb.co/8n2fWXKg"],
-                ["https://ibb.co/3yn4hc9w","https://ibb.co/Kzz0jXS0"],
-                ["https://ibb.co/wZ7zKrwS","https://ibb.co/rfLhf94B"],
-                ["https://ibb.co/rGC1dPYm","https://ibb.co/mCvGWSTG"],
-                ["https://ibb.co/DD8GxJtd","https://ibb.co/p8ds9HR"],
-                ["https://ibb.co/tThNcM4n","https://ibb.co/GQx3LyrF"],
-                ["https://ibb.co/9kSvKHkm","https://ibb.co/JwS4Rdwh"]
+                ["https://ibb.co/jsG9vRg","https://ibb.co/cKbkC5kp"],
+                ["https://ibb.co/84XcWxv7","https://ibb.co/Q3FZ3S4d"],
+                ["https://ibb.co/fVZDT7wP","https://ibb.co/0VC0gvP9"],
+                ["https://ibb.co/67X4qtXM","https://ibb.co/wZyyKpYs"],
+                ["https://ibb.co/KpvC9qy8","https://ibb.co/PZ4jwF0J"],
+                ["https://ibb.co/ZRtYPDd0","https://ibb.co/HpYgFCfp"],
+                ["https://ibb.co/HLs909S8","https://ibb.co/ZzczJ5RR"],
+                ["https://ibb.co/fdfZVZFG","https://ibb.co/9969DP7h"],
+                ["https://ibb.co/qM5xWvtJ","https://ibb.co/hRrxK08R"],
+                ["https://ibb.co/T3gwPrp","https://ibb.co/bMWDdmP2"]
             ],
             ambush: [
                 null,
-                ["https://ibb.co/dwrKWfCM","https://ibb.co/vMY9q0P"],
-                ["https://ibb.co/gbVMT1KY","https://ibb.co/HLwP8D0Z"],
-                ["https://ibb.co/3Yc798p9","https://ibb.co/nsLxnzG8"],
-                ["https://ibb.co/4ZytndYS","https://ibb.co/JRvbHV7z"]
+                ["https://ibb.co/ds0L9zc5","https://ibb.co/ZRCRRCQB"],
+                ["https://ibb.co/FLT9Lx3z","https://ibb.co/HLxtWb2f"],
+                ["https://ibb.co/JWxk4LDH","https://ibb.co/WpvbmWVL"],
+                ["https://ibb.co/gkmZYmW","https://ibb.co/CKFczwST"]
             ],
-            supply: "https://ibb.co/7NzW4yS8"
+            supply: "https://ibb.co/dY2dHbN"
         },
         kingdomCards: { view: "https://ibb.co/yFzcw7nR", capture: "https://ibb.co/n8P6hNDJ" },
     "earthName": "지구방위대",
