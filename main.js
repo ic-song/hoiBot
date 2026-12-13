@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "2.985"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "2.986"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -7739,7 +7739,8 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
             }
         }
 
-        if ((msg === "/펫도전도움말" || isPetChallengeGuideRequest(msg)) && arePetChallengeBanksInstalled()) {
+        if (GLOBAL_CONFIG.petChallenge.enabled && (msg === "/펫도전도움말" || isPetChallengeGuideRequest(msg))) {
+            if (!arePetChallengeBanksInstalled(isMaster(sender) || isAdmin(sender))) return;
             if (data.member && data.member[sender]) {
                 var petGuideGuildData = getResponseGuildData(territoryEntryGuildData, territoryEntryTransaction);
                 var petGuidePets = loadJsonFile(memberPetPath);
@@ -62430,13 +62431,21 @@ function indexPetChallengeBank(key, source) {
 }
 
 // 문제 파일 8개가 있는 환경에서만 도전과 관련 안내를 공개하는 함수
-function arePetChallengeBanksInstalled() {
+function arePetChallengeBanksInstalled(reportMissing) {
     var config = GLOBAL_CONFIG.petChallenge;
     if (!config.enabled) return false;
     var banks = config.banks.concat(config.sundayFinalBank);
-    if (!banks.every(function (bank) {
-        return new java.io.File(resolveActiveDataPath(DATA_ROOT_PATH + config.bankDir + bank + ".json")).isFile();
-    })) return false;
+    var missing = [];
+    for (var i = 0; i < banks.length; i++) {
+        var name = banks[i] + ".json";
+        if (new java.io.File(resolveActiveDataPath(DATA_ROOT_PATH + config.bankDir + name)).isFile()) continue;
+        if (!reportMissing) return false;
+        missing.push(name);
+    }
+    if (missing.length) {
+        debuggerLog("[WARN : 펫 챌린지 문제은행 누락] " + resolveActiveDataPath(DATA_ROOT_PATH + config.bankDir) + " · " + missing.join(", "));
+        return false;
+    }
     banks.forEach(loadPetChallengeBank);
     return true;
 }
@@ -62902,7 +62911,7 @@ function runPetChallengeEntry(data, pets, guilds, skills, user, room, msg, reque
         if (command === "start") replier.reply("계정정지 상태입니다 호월고객센터로 문의해주세요");
         return true;
     }
-    if (!arePetChallengeBanksInstalled()) return false;
+    if (!arePetChallengeBanksInstalled(command !== "answer" && (isMaster(user) || isAdmin(user)))) return command !== "answer";
     var identityChanged = false;
     if (!account && command === "start") {
         var identity = ensureGuildWarAccountId(data, user);
