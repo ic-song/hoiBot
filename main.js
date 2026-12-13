@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "3.003"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "3.004"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -798,6 +798,13 @@ const ticketTierData = {
         oneTimeReward: true
     }
 };
+
+// 티켓 단계표는 고정이므로 요구량 내림차순을 초기화할 때 한 번만 계산
+const ticketTierNamesByRequirement = Object.keys(ticketTierData).sort(function (a, b) {
+    var tierA = ticketTierData[a], tierB = ticketTierData[b];
+    return tierB.ticket - tierA.ticket || tierB.highticket - tierA.highticket;
+});
+
 // 시련의탑 팁 리스트
 const towerTips = [
     "/펫홈 에 가구를 장착하면 매력이 올라갑니다!",
@@ -45286,15 +45293,8 @@ function applyRankBasedOnTicketsForUser(petData, data, user) {
 }
 // 티켓 수량에 따른 랭크 결정 함수
 function getRankByTicketCount(ticketCount, highticketCount) {
-    let sortedTierNames = Object.keys(ticketTierData).sort((a, b) => {
-        let tierA = ticketTierData[a];
-        let tierB = ticketTierData[b];
-        if (tierB.ticket !== tierA.ticket) {
-            return tierB.ticket - tierA.ticket;
-        }
-        return tierB.highticket - tierA.highticket;
-    });
-    for (let tierName of sortedTierNames) {
+    for (var i = 0; i < ticketTierNamesByRequirement.length; i++) {
+        var tierName = ticketTierNamesByRequirement[i];
         let tier = ticketTierData[tierName];
         if (ticketCount >= tier.ticket && highticketCount >= tier.highticket) {
             return tierName;
@@ -46395,7 +46395,7 @@ function getPointShopTierTicketPurchaseQuantity(petSkillData, user, requiredQuan
     var high = required;
     while (low < high) {
         var middle = low + Math.floor((high - low) / 2); // 안전 범위 안에서 최소 구매량 탐색
-        var received = middle + getPointShopTierTicketBonusCount(petSkillData, user, benefit.itemName, middle);
+        var received = middle + Math.floor(middle * benefit.bonusRate); // 장착 여부는 탐색 전에 이미 확인
         if (received >= required) high = middle;
         else low = middle + 1;
     }
