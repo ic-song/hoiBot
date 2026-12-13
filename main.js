@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "3.007"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "3.008"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -5834,7 +5834,7 @@ blockedNicknameTerms: [
         autoEnabled: true,
         autoBatchLimit: 2,
         autoGoals: ["태초", "태초+", "창세", "창조"],
-        miniPetGuidePages: { 9: "🐹 엘리트 미니펫\n━━━━━━━━━━━━━\n🎲 조합 성공 {rate}% · 🅟 1회 {cost}\n⚠️ /미니펫조합엘리트에 번호를 넣으면 즉시 실행!\n성공: 재료 2마리 소모\n실패: 재료 유지 · 포인트 소모\n📖 재료·명령어·획득 미니펫\n[ALLSEE]\n━━━━━━━━━━━━━\n🧩 재료: 창조 300강 이상 2마리\n※ 컬렉션창조 미니펫은 사용할 수 없어요.\n\n🔎 재료 조회 /아이템조합 엘리트 재료\n직접 고른 가방 번호 2개로 미리 볼 수 있어요.\n예) /아이템조합 엘리트 11 13\n먼저 /미니펫가방에서 번호를 확인하세요.\n/미니펫조합엘리트 [가방번호1] [가방번호2]\n서로 다른 가방 개체 2마리를 선택해요.\n장착 중인 0·00은 조합 재료 번호가 아니에요.\n\n성공하면 아래 5종 중 1종을 동일 확률로 획득!\n아르케🌌: 기본 매력 1,200만\n카오스🕳️: 기본 매력 1,150만\n데미우르고스👁️: 기본 매력 1,100만\n아이온♾️: 기본 매력 1,050만\n로고스🔱: 기본 매력 1,000만\n\n결과 미니펫은 재료의 강화를 이어받지 않아요.\n최대 300강 · 성공당 매력 +12,000\n조합 후 /미니펫가방에서 번호를 다시 확인해요.\n\n일반 조합: /미니펫가이드 14\n마스터 조합: /미니펫가이드 10\n━━━━━━━━━━━━━\n※ 목차: /미니펫가이드", 10: "👑 마스터 미니펫\n━━━━━━━━━━━━━\n🎲 조합 성공 {rate}% · 🅟 1회 {cost}\n⚠️ /미니펫조합마스터에 번호를 넣으면 즉시 실행!\n성공: 재료 5마리 소모\n실패: 재료 유지 · 포인트 소모\n📖 조합 방법·종류·강화 효과\n[ALLSEE]\n━━━━━━━━━━━━━\n🧩 재료: 엘리트 300강 이상 5마리\n🔎 재료 조회 /아이템조합 마스터 재료\n직접 고른 가방 번호 5개로 미리 볼 수 있어요.\n예) /아이템조합 마스터 21 22 23 24 25\n먼저 /미니펫가방에서 번호를 확인하세요.\n/미니펫조합마스터 [번호1] [번호2] [번호3] [번호4] [번호5]\n서로 다른 가방 개체 5마리를 선택해요.\n장착 중인 0·00은 조합 재료 번호가 아니에요.\n결과 미니펫은 재료의 강화를 이어받지 않아요.\n조합 후 /미니펫가방에서 번호를 다시 확인해요.\n\n성공 시 3종 중 1종을 동일 확률로 획득!\n⏳ 영겁의 템푸스: 기본 8,100만 → 1,000강 2억\n♾️ 무한의 인피니타: 기본 8,200만 → 1,000강 2억 100만\n🔥 천상의 엠피레온: 기본 8,300만 → 1,000강 2억 200만\n\n💫 최대 강화: 1,000강\n1~300강: 성공당 +15,000💞\n301~699강: 성공당 +140,000💞\n700~899강: 성공당 +172,000💞\n900~1,000강: 성공당 +240,000💞\n\n301강부터 기본 성공률 1%\n30% 확률UP + 개통령 적용 시 41%\n시도당 3,000만 포인트 + 도전 단계만큼 강화석 소모\n\n💞 상승량은 대표 장착 시 캐슬·레이드에 각각 적용!\n보조 장착 시 각각 50% 적용됩니다.\n━━━━━━━━━━━━━\n※ 목차: /미니펫가이드", 14: "🧩 일반 미니펫 조합\n━━━━━━━━━━━━━\n🎲 태초 50% · 태초+ 50%\n🎲 창세 30% · 컬렉션창조 100%\n⚠️ 직접 조합은 즉시 실행 · 재료 2마리 소모\n실패해도 두 마리 모두 사라져요.\n🔎 /미니펫자동조합은 확정 전까지 소모 없어요.\n📖 등급별 재료·명령어·주의사항\n[ALLSEE]\n━━━━━━━━━━━━━\n🐹 일반 자동조합 · 한 단계씩\n/미니펫자동조합 → 목표와 가능 횟수 확인\n예) /미니펫자동조합 태초 2\n대상 확인 후 /자동조합확정 또는 /자동조합취소\n가능·불가·확정 대기 때는 재료를 쓰지 않아요.\n확정 후 실제로 시도한 횟수만큼 결과가 나와요.\n✅ 성공하면 미니펫을 얻어요.\n❌ 실패하면 미니펫을 얻지 못해요.\n성공·실패 모두 한 번에 재료 2마리를 써요.\n취소·만료된 미실행분은 소모되지 않아요.\n엘리트·마스터는 직접 선택만 가능해요.\n━━━━━━━━━━━━━\n🖐️ 직접 조합 · 아래 명령은 바로 실행돼요.\n① 초월+ 2마리 → 태초\n성공 확률: 50%\n/미니펫조합 [번호1] [번호2]\n\n② 태초 2마리 → 태초+\n성공 확률: 50%\n/미니펫조합 [번호1] [번호2]\n전용 명령: /미니펫조합태초+ [번호1] [번호2]\n\n③ 태초+ 2마리 → 창세\n성공 확률: 30%\n/미니펫조합 [번호1] [번호2]\n전용 명령: /미니펫조합창세 [번호1] [번호2]\n\n④ 창세 2마리 → 컬렉션창조\n성공 확률: 100%\n/미니펫조합 [번호1] [번호2]\n전용 명령: /미니펫조합창조 [번호1] [번호2]\n└ 컬렉션창조는 매력 +1의 컬렉션용이에요.\n   일반 고매력 창조 미니펫과 달라요.\n\n━━━━━━━━━━━━━\n🎒 재료 선택\n먼저 /미니펫가방에서 최신 번호를 확인해요.\n해당 등급의 서로 다른 개체 2마리가 필요해요.\n같은 이름이라도 서로 다른 개체면 가능해요.\n장착 중인 0·00은 조합 재료 번호가 아니에요.\n\n위 일반 조합은 별도 포인트 비용이 없어요.\n실패하면 결과 미니펫 없이 재료만 소모돼요.\n완료 후에는 가방 번호를 다시 확인하세요.\n\n⚠️ /미니펫조합창조를 번호 없이 입력하면\n창세 2마리를 자동 선택해 바로 소모해요.\n조회 명령으로 사용하지 마세요.\n조합 안내 조회는 /미니펫가이드 14\n\n✨ 상위 조합은 재료·비용·실패 처리가 달라요.\n엘리트: /미니펫가이드 9\n마스터: /미니펫가이드 10\n※ /미니펫확률은 뽑기 확률이며 조합 확률이 아니에요.\n━━━━━━━━━━━━━\n※ 목차: /미니펫가이드" },
+        miniPetGuidePages: { 9: "🐹 엘리트 미니펫\n━━━━━━━━━━━━━\n🎲 조합 성공 {rate}% · 🅟 1회 {cost}\n⚠️ /미니펫조합엘리트에 번호를 넣으면 즉시 실행!\n성공: 재료 2마리 소모\n실패: 재료 유지 · 포인트 소모\n📖 재료·명령어·획득 미니펫\n[ALLSEE]\n━━━━━━━━━━━━━\n🧩 재료: 창조 300강 이상 2마리\n※ 컬렉션창조 미니펫은 사용할 수 없어요.\n\n🔎 재료 조회 /아이템조합 엘리트 재료\n직접 고른 가방 번호 2개로 미리 볼 수 있어요.\n예) /아이템조합 엘리트 11 13\n먼저 /미니펫가방에서 번호를 확인하세요.\n/미니펫조합엘리트 [가방번호1] [가방번호2]\n서로 다른 가방 개체 2마리를 선택해요.\n장착 중인 0·00은 조합 재료 번호가 아니에요.\n\n성공하면 아래 5종 중 1종을 동일 확률로 획득!\n아르케🌌: 기본 매력 1,200만\n카오스🕳️: 기본 매력 1,150만\n데미우르고스👁️: 기본 매력 1,100만\n아이온♾️: 기본 매력 1,050만\n로고스🔱: 기본 매력 1,000만\n\n결과 미니펫은 재료의 강화를 이어받지 않아요.\n최대 300강 · 성공당 매력 +12,000\n조합 후 /미니펫가방에서 번호를 다시 확인해요.\n\n일반 조합: /미니펫가이드 14\n마스터 조합: /미니펫가이드 10\n━━━━━━━━━━━━━\n※ 목차: /미니펫가이드", 10: "👑 마스터 미니펫\n━━━━━━━━━━━━━\n🎲 조합 성공 {rate}% · 🅟 1회 {cost}\n⚠️ /미니펫조합마스터에 번호를 넣으면 즉시 실행!\n성공: 재료 5마리 소모\n실패: 재료 유지 · 포인트 소모\n📖 조합 방법·종류·강화 효과\n[ALLSEE]\n━━━━━━━━━━━━━\n🧩 재료: 엘리트 300강 이상 5마리\n🔎 재료 조회 /아이템조합 마스터 재료\n직접 고른 가방 번호 5개로 미리 볼 수 있어요.\n예) /아이템조합 마스터 21 22 23 24 25\n먼저 /미니펫가방에서 번호를 확인하세요.\n/미니펫조합마스터 [번호1] [번호2] [번호3] [번호4] [번호5]\n서로 다른 가방 개체 5마리를 선택해요.\n장착 중인 0·00은 조합 재료 번호가 아니에요.\n결과 미니펫은 재료의 강화를 이어받지 않아요.\n조합 후 /미니펫가방에서 번호를 다시 확인해요.\n\n성공 시 3종 중 1종을 동일 확률로 획득!\n⏳ 영겁의 템푸스: 기본 8,100만 → 1,000강 2억\n♾️ 무한의 인피니타: 기본 8,200만 → 1,000강 2억 100만\n🔥 천상의 엠피레온: 기본 8,300만 → 1,000강 2억 200만\n\n💫 최대 강화: 1,000강\n1~300강: 성공당 +15,000💞\n301~699강: 성공당 +140,000💞\n700~899강: 성공당 +172,000💞\n900~1,000강: 성공당 +240,000💞\n\n301강부터 기본 성공률 1%\n30% 확률UP + 개통령 적용 시 41%\n시도당 3,000만 포인트 + 도전 단계만큼 강화석 소모\n\n💞 상승량은 대표 장착 시 캐슬·레이드에 각각 적용!\n보조 장착 시 각각 50% 적용됩니다.\n━━━━━━━━━━━━━\n※ 목차: /미니펫가이드", 14: "🧩 일반 미니펫 조합\n━━━━━━━━━━━━━\n🎲 태초 50% · 태초+ 50%\n🎲 창세 30% · 컬렉션창조 100%\n⚠️ 직접 조합은 즉시 실행 · 재료 2마리 소모\n실패해도 두 마리 모두 사라져요.\n🔎 /미니펫자동조합은 확정 전까지 소모 없어요.\n📖 등급별 재료·명령어·주의사항\n[ALLSEE]\n━━━━━━━━━━━━━\n🐹 일반 자동조합 /미니펫자동조합\n한 가지 방법만 있으면 재료가 바로 보여요.\n여러 가지면 등급과 횟수를 골라 주세요.\n예) /미니펫자동조합 태초 2\n✅ /자동조합확정 전에는 소모되지 않아요.\n↩️ 취소 /자동조합취소\n가능·불가·확정 대기 때는 재료를 쓰지 않아요.\n확정 후 실제로 시도한 횟수만큼 결과가 나와요.\n✅ 성공하면 미니펫을 얻어요.\n❌ 실패하면 미니펫을 얻지 못해요.\n성공·실패 모두 한 번에 재료 2마리를 써요.\n취소·만료된 미실행분은 소모되지 않아요.\n엘리트·마스터는 직접 선택만 가능해요.\n━━━━━━━━━━━━━\n🖐️ 직접 조합 · 아래 명령은 바로 실행돼요.\n① 초월+ 2마리 → 태초\n성공 확률: 50%\n/미니펫조합 [번호1] [번호2]\n\n② 태초 2마리 → 태초+\n성공 확률: 50%\n/미니펫조합 [번호1] [번호2]\n전용 명령: /미니펫조합태초+ [번호1] [번호2]\n\n③ 태초+ 2마리 → 창세\n성공 확률: 30%\n/미니펫조합 [번호1] [번호2]\n전용 명령: /미니펫조합창세 [번호1] [번호2]\n\n④ 창세 2마리 → 컬렉션창조\n성공 확률: 100%\n/미니펫조합 [번호1] [번호2]\n전용 명령: /미니펫조합창조 [번호1] [번호2]\n└ 컬렉션창조는 매력 +1의 컬렉션용이에요.\n   일반 고매력 창조 미니펫과 달라요.\n\n━━━━━━━━━━━━━\n🎒 재료 선택\n먼저 /미니펫가방에서 최신 번호를 확인해요.\n해당 등급의 서로 다른 개체 2마리가 필요해요.\n같은 이름이라도 서로 다른 개체면 가능해요.\n장착 중인 0·00은 조합 재료 번호가 아니에요.\n\n위 일반 조합은 별도 포인트 비용이 없어요.\n실패하면 결과 미니펫 없이 재료만 소모돼요.\n완료 후에는 가방 번호를 다시 확인하세요.\n\n⚠️ /미니펫조합창조를 번호 없이 입력하면\n창세 2마리를 자동 선택해 바로 소모해요.\n조회 명령으로 사용하지 마세요.\n조합 안내 조회는 /미니펫가이드 14\n\n✨ 상위 조합은 재료·비용·실패 처리가 달라요.\n엘리트: /미니펫가이드 9\n마스터: /미니펫가이드 10\n※ /미니펫확률은 뽑기 확률이며 조합 확률이 아니에요.\n━━━━━━━━━━━━━\n※ 목차: /미니펫가이드" },
         educationLinks: ["🔨 가방 재료로 만들 수 있는 아이템은 /아이템조합 가능","💎 모험가 보석의 조합 재료는 /아이템조합 보석","🗝️ 일일퀘스트로 받은 봉인금고의 쓰임은 /아이템조합 1","📦 펫먹이상자에 필요한 재료는 /아이템조합 3","📙 조각 10개로 스킬북 1개를 만들 수 있어요. /아이템조합 6","🐹 일반 자동조합과 엘리트·마스터 직접 조합은 /아이템조합 미니펫","📿 등급별 펜던트 조합 조건은 /아이템조합 펜던트","🏡 가구 부띠끄상자에 필요한 재료는 /아이템조합 부띠끄","🐔 양념치킨으로 만들 수 있는 리셋권은 /아이템조합 양념치킨","🏪 재료를 사기 전에 부족한 수량부터 확인해요. /아이템조합 부족\n🔎 수량을 정해 만드는 조합은 번호만 넣으면\n최대 수량, 수량까지 넣으면 그만큼 미리 봐요.\n예) /아이템조합 5 100 → 다이아상자 100개 견적\n미리보기에서는 재료와 포인트를 쓰지 않아요.","🔎 가방 번호와 조합 번호는 달라요. 조합 번호는 /아이템조합 전체","🎒 보유 재료로 만들 수 있는 아이템부터 확인해요. /아이템조합 가능"]
     },
     stoneBox: { // 대량 돌멩이 구매·개봉 설정
@@ -62033,9 +62033,9 @@ function getMiniPetAutoCombinationRequest(message) {
     if (message === "/자동조합확정") return { type: "confirm" };
     if (message === "/자동조합취소") return { type: "cancel" };
     var excluded = /^\/자동조합제외(?:[ \t]+[1-9]\d*)+$/.exec(message);
-    if (excluded) return { type: "exclude", numbers: message.split(/[ \t]+/).slice(1).map(Number) };
-    var match = /^\/미니펫자동조합[ \t]+(태초\+?|창세|창조)(?:[ \t]+(전체|[1-9]\d*))?$/.exec(message);
-    if (!match || match[0] !== message) return /^\/미니펫자동조합(?:태초\+?|창세|창조)$/.test(message) ? { type: "spacing" } : null;
+    if (excluded && excluded[0] === message) return { type: "exclude", numbers: message.split(/[ \t]+/).slice(1).map(Number) };
+    var match = /^\/미니펫자동조합[ \t]*(태초\+?|창세|창조)(?:[ \t]+(전체|[1-9]\d*))?$/.exec(message);
+    if (!match || match[0] !== message) return null;
     return { type: match[2] ? "preview" : "goal", goal: match[1], count: match[2] === "전체" ? "all" : Number(match[2]) };
 }
 
@@ -62163,18 +62163,43 @@ function buildItemCombinationLegacyGuide(rank, link) {
 }
 
 // 확정 전 가방 개체와 제외한 재료를 한 메시지로 표시하는 함수
-function buildMiniPetAutoPreview(rank, config, rows, excludedRows, availableCount, maximum) {
-    var count = rows.length / 2;
-    var lines = ["⏳ " + config.commandLabel + " " + count + "회 · 확정 대기", "🐹 [" + rank + "] 님 · 소모 없음", "━━━━━━━━━━━━"];
+function buildMiniPetAutoPreview(rank, config, rows, excludedRows) {
+    var count = rows.length / 2, rate = Math.round(config.successRate * 100);
+    var lines = ["⏳ " + config.commandLabel + " " + count + "회 · " + (count > 1 ? "회당 " : "") + "성공률 " + rate + "%",
+        "🐹 [" + rank + "] 님 · 확정 대기", "━━━━━━━━━━━━"];
     if (excludedRows.length) lines.push("🛡️ " + formatMiniPetAutoExcluded(excludedRows) + " 제외");
-    lines.push("🎲 성공 확률 " + Math.round(config.successRate * 100) + "%", config.inputGrade + " 0강 " + rows.length + "마리 사용 예정");
+    lines.push(config.inputGrade + " 0강 " + rows.length + "마리 사용 예정");
     for (var i = 0; i < rows.length; i++) {
         var row = rows[i];
+        if (count > 1 && i % 2 === 0) lines.push("· " + (i / 2 + 1) + "회차");
         lines.push("[" + row.number + "] " + row.pet.name + " " + formatKoreanShort(row.pet.battleExp || 0) + "💕");
     }
-    lines.push("⚠️ 실패해도 " + rows.length + "마리 소모");
-    if (maximum === GLOBAL_CONFIG.itemCombination.autoBatchLimit && availableCount > rows.length) lines.push(count + "회 조합 시 " + (availableCount - rows.length) + "마리 남음");
-    lines.push("━━━━━━━━━━━━", "🛡️ 제외 /자동조합제외 " + rows[0].number, "▶️ 실행 /자동조합확정", "↩️ 취소 /자동조합취소", "60초 안에 확정해 주세요.");
+    if (config.commandLabel === "창조") lines.push("🎁 회당 컬렉션창조 미니펫 1마리 획득");
+    else lines.push(count === 1 ? "⚠️ 실패해도 2마리 소모" : "⚠️ 실패해도 회당 2마리 소모");
+    lines.push("━━━━━━━━━━━━", "✅ /자동조합확정 (60초 내)", "↩️ /자동조합취소", "🛡️ 제외 /자동조합제외 " + rows[0].number);
+    return lines.join("\n");
+}
+
+// 조합 가능한 등급과 횟수, 또는 등급별 부족량을 안내하는 함수
+function buildMiniPetAutoChoices(rank, choices) {
+    var divider = "━━━━━━━━━━━━";
+    var lines = ["🐹 [" + rank + "] 님 · 자동조합", divider];
+    if (!choices.some(function (choice) { return choice.maximum > 0; })) {
+        lines.push("⛔ 조합 불가 · 소모 없음");
+        choices.forEach(function (choice) {
+            lines.push(choice.config.commandLabel + " · " + choice.config.inputGrade + " " + (2 - choice.rows.length) + "마리 부족");
+        });
+        lines.push(divider, "👉 /미니펫가방");
+    } else {
+        lines.push("만들 등급과 횟수를 골라 주세요.");
+        choices.forEach(function (choice) {
+            if (!choice.maximum) return;
+            var goal = choice.config.commandLabel;
+            lines.push("", "🟢 " + goal + " · 최대 " + choice.maximum + "회 · " + Math.round(choice.config.successRate * 100) + "%");
+            for (var n = 1; n <= choice.maximum; n++) lines.push("👉 /미니펫자동조합 " + goal + " " + n);
+        });
+        lines.push(divider, "재료 확인 후 확정해야 소모돼요.");
+    }
     return lines.join("\n");
 }
 
@@ -62215,10 +62240,6 @@ function runMiniPetAutoCombination(ctx, request, action, data, petData, guildDat
     if (!owner || !Array.isArray(owner.miniPetBag) || !room) return;
     var key = JSON.stringify([ctx.isDev, sender]), identity = getAdventureStatIdentity(member);
     var pending = miniPetAutoCombinationPreviews[key], now = Date.now();
-    if (action.type === "spacing") {
-        replier.reply("💬 등급 앞에 한 칸 띄워 주세요.\n👉 /미니펫자동조합 태초");
-        return;
-    }
     if (pending && (now >= pending.expiresAt || pending.identity !== identity)) {
         delete miniPetAutoCombinationPreviews[key];
         if (now >= pending.expiresAt && pending.room === room && pending.identity === identity && (action.type === "confirm" || action.type === "exclude")) {
@@ -62235,6 +62256,8 @@ function runMiniPetAutoCombination(ctx, request, action, data, petData, guildDat
     var batchLimit = GLOBAL_CONFIG.itemCombination.autoBatchLimit;
     var receipt = owner.miniPetAutoReceipt;
     var resume = receipt && receipt.plan;
+    if (action.type === "confirm" && receipt && receipt.confirmEventId &&
+        receipt.confirmEventId === getServerRaidEventId(request.callbackEvent)) return;
     if (resume && !viewing) {
         if (action.type !== "confirm" || resume.room !== room || resume.identity !== identity ||
             request.receivedAt <= resume.confirmedAt || resume.confirmEventId && resume.confirmEventId === getServerRaidEventId(request.callbackEvent)) return;
@@ -62253,31 +62276,10 @@ function runMiniPetAutoCombination(ctx, request, action, data, petData, guildDat
         return;
     }
     var view = getMiniPetAutoBagView(owner.miniPetBag, miniPetData.gradeTable);
-    var goals = GLOBAL_CONFIG.itemCombination.autoGoals, divider = "━━━━━━━━━━━━";
-    if (action.type === "menu") {
-        var menu = [], choices = [];
-        for (var i = 0; i < goals.length; i++) {
-            var item = getMiniPetCombinationConfig(goals[i]);
-            var available = getMiniPetAutoCandidates(view, item, []).length;
-            var usable = Math.min(batchLimit, Math.floor(available / 2));
-            if (usable) {
-                menu.push("🟢 " + item.commandLabel + " " + usable + "회 가능 · 확률 " + Math.round(item.successRate * 100) + "%",
-                    "└ " + item.inputGrade + " " + available + "마리 사용 가능");
-                choices.push({ name: item.commandLabel, count: usable });
-            } else menu.push("⚪ " + item.commandLabel + " 불가", "└ " + item.inputGrade + " " + (2 - available) + "마리 부족");
-        }
-        var title = choices.length === 1 ? "🟢 " + choices[0].name + " 조합 가능 · " + choices[0].count + "회" :
-            choices.length ? "🟢 조합 가능 · " + choices.length + "개 등급" : "⛔ 조합 불가 · 재료 부족";
-        var lines = [title, "🐹 [" + rank + "] 님 · 조합 조회", divider].concat(menu, [divider, "조회만 했어요. 소모 없음"]);
-        if (choices.length) choices.forEach(function (choice) {
-            lines.push("🔎 " + choice.name + " 재료 확인", "👉 /미니펫자동조합 " + choice.name);
-        }); else lines.push("👉 /미니펫가방");
-        replier.reply(lines.join("\n"));
-        return;
-    }
-    if (!action.goal && !pending) return;
-    var goal = action.goal || pending.goal;
-    var config = getMiniPetCombinationConfig(goal);
+    var divider = "━━━━━━━━━━━━";
+    var goal = action.goal || (pending && pending.goal);
+    if (!viewing && !goal) return;
+    var config = goal ? getMiniPetCombinationConfig(goal) : null;
     if (action.type === "confirm") {
         if (!pending.ready || pending.count > batchLimit) return;
         delete miniPetAutoCombinationPreviews[key];
@@ -62290,28 +62292,36 @@ function runMiniPetAutoCombination(ctx, request, action, data, petData, guildDat
         applyMiniPetAutoAttempts(petData, owner, sender, config, pending, rank, replier);
         return;
     }
-    var excluded = pending && pending.goal === goal && pending.signature === view.signature ? pending.excluded.slice() : [];
-    var rows = getMiniPetAutoCandidates(view, config, excluded);
-    if (action.type === "goal") {
-        var maximum = Math.min(batchLimit, Math.floor(rows.length / 2));
-        if (!maximum) {
-            replier.reply(["⛔ " + goal + " 조합 불가", "🐹 [" + rank + "] 님 · 재료 부족", divider,
-                "필요한 " + config.inputGrade + " 0강 2마리", "사용 가능 " + rows.length + "마리 · " + (2 - rows.length) + "마리 부족",
-                divider, "시도 0회 · 소모 없음", "👉 /미니펫가방"].join("\n"));
+    var sameView = pending && pending.room === room && pending.signature === view.signature;
+    var excluded = sameView && pending.goal === goal ? pending.excluded.slice() : [];
+    var rows = config ? getMiniPetAutoCandidates(view, config, excluded) : [];
+    var count = action.count;
+    if (viewing) {
+        delete miniPetAutoCombinationPreviews[key];
+        var goals = action.type === "goal" ? [goal] : GLOBAL_CONFIG.itemCombination.autoGoals;
+        var choices = goals.map(function (name) {
+            var option = getMiniPetCombinationConfig(name);
+            var omit = sameView && pending.goal === name ? pending.excluded : [];
+            var available = action.type === "goal" ? rows : getMiniPetAutoCandidates(view, option, omit);
+            return { config: option, rows: available, excluded: omit, maximum: Math.min(batchLimit, Math.floor(available.length / 2)) };
+        });
+        var possibleChoices = choices.filter(function (choice) { return choice.maximum > 0; });
+        if (resume || possibleChoices.length !== 1 || possibleChoices[0].maximum !== 1) {
+            if (sameView && pending.excluded.length && (action.type === "menu" || pending.goal === goal)) {
+                pending.ready = false;
+                miniPetAutoCombinationPreviews[key] = pending;
+            }
+            replier.reply(buildMiniPetAutoChoices(rank, choices));
             return;
         }
-        var summary = ["🟢 " + goal + " 조합 가능 · " + (maximum > 1 ? "최대 " : "") + maximum + "회",
-            "🐹 [" + rank + "] 님 · 조건 조회", divider, config.inputGrade + " 0강 " + rows.length + "마리 사용 가능",
-            "🎲 1회 성공 확률 " + Math.round(config.successRate * 100) + "%"];
-        if (maximum === 1) summary.push("⚠️ 1회당 2마리 소모", "실패해도 2마리가 사라져요.");
-        else summary.push("⚠️ 실패해도 회당 2마리 소모", maximum + "회 조합 시 " + (rows.length - maximum * 2) + "마리 남음");
-        summary.push(divider, "아직 조합 전 · 소모 없음", "🔎 재료 미리보기", "👉 /미니펫자동조합 " + goal + " 1");
-        for (var n = 2; n <= maximum; n++) summary.push("👉 /미니펫자동조합 " + goal + " " + n);
-        if (maximum > 1) summary.push("👉 /미니펫자동조합 " + goal + " 전체");
-        replier.reply(summary.join("\n"));
-        return;
+        config = possibleChoices[0].config;
+        goal = config.commandLabel;
+        rows = possibleChoices[0].rows;
+        excluded = possibleChoices[0].excluded.slice();
+        count = 1;
     }
     if (action.type === "exclude") {
+        if (!pending.ready) return;
         if (view.signature !== pending.signature) {
             delete miniPetAutoCombinationPreviews[key];
             replier.reply(buildMiniPetAutoInterruptedMessage(rank, pending.count, 0, goal));
@@ -62324,7 +62334,7 @@ function runMiniPetAutoCombination(ctx, request, action, data, petData, guildDat
     }
     delete miniPetAutoCombinationPreviews[key];
     var possible = Math.min(batchLimit, Math.floor(rows.length / 2));
-    var count = action.type === "exclude" ? pending.count : action.count === "all" ? possible : action.count;
+    count = action.type === "exclude" ? pending.count : count === "all" ? possible : count;
     var state = { identity: identity, room: room, goal: goal, count: count, excluded: excluded, signature: view.signature, ready: false };
     var excludedRows = view.rows.filter(function (row) { return excluded.indexOf(row.key) !== -1; });
     if (!isPointShopSafeCount(count) || count < 1 || count > possible) {
@@ -62342,7 +62352,7 @@ function runMiniPetAutoCombination(ctx, request, action, data, petData, guildDat
         return;
     }
     var chosen = rows.slice(0, count * 2);
-    var previewText = buildMiniPetAutoPreview(rank, config, chosen, excludedRows, rows.length, possible);
+    var previewText = buildMiniPetAutoPreview(rank, config, chosen, excludedRows);
     if (previewText.length > GLOBAL_CONFIG.adventureGem.messageLimit) {
         replier.reply("🔎 1회 미리보기 /미니펫자동조합 " + goal + " 1");
         return;
@@ -62384,7 +62394,8 @@ function replyMiniPetAutoSavedResult(petData, owner, receipt, replier) {
     if (sent !== true) return false;
     var finished = receipt.completed === receipt.plan.count;
     saveMiniPetAutoProgress(petData, owner, { id: receipt.id, completed: receipt.completed, won: receipt.won,
-        plan: finished ? null : receipt.plan, bagSignature: finished ? undefined : receipt.bagSignature });
+        plan: finished ? null : receipt.plan, bagSignature: finished ? undefined : receipt.bagSignature,
+        confirmEventId: finished ? receipt.plan.confirmEventId : undefined });
     return true;
 }
 
