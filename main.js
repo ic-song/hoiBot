@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "3.011"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "3.012"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -6942,11 +6942,8 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
         if (/^\/(?:펜던트가이드|가구가이드|미니펫가이드|펫스킬가이드)(?:\s|$)/.test(equipmentGuideInput)) msg = equipmentGuideInput;
         var dramaEarlyRequest = getHowolDramaRequest(msg);
         if (dramaEarlyRequest) msg = String(msg).replace(/^[ \t]+|[ \t]+$/g, ""); // 공통 필터·대전 제한에도 실행할 명령과 같은 문자열 전달
-        if (dramaEarlyRequest) { delete manualResetSessions[dramaSessionKey]; delete dataCleanupSessions[dramaSessionKey]; }
-        else if (String(msg).replace(/^[ \t]+/, "").charAt(0) === "/") delete howolDramaSessions[dramaSessionKey];
         var dataCleanupKey = getManualResetSessionKey(sender, room, isGroupChat, ctx.isDev);
         var slotSplitAction = getMonsterSlotSplitAction(msg, monsterSlotSplitSessions[dataCleanupKey]);
-        if (!slotSplitAction && msg.charAt(0) === "/") delete monsterSlotSplitSessions[dataCleanupKey];
         if (slotSplitAction) {
             if (!isManualResetRoom(room) || !(isAdmin(sender) || isMaster(sender))) {
                 delete monsterSlotSplitSessions[dataCleanupKey];
@@ -6982,7 +6979,6 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
             return;
         }
         if (dataCleanupAction) msg = "/데이터정리"; // 확인 숫자가 다른 초기화 메뉴로 전달되지 않도록 정리 흐름으로 고정
-        if (!dataCleanupAction && msg.charAt(0) === "/") delete dataCleanupSessions[dataCleanupKey]; // 다른 명령으로 넘어가면 숫자 확인 대기를 해제
         if (msg.trim() === "ㅎㅈ") msg = "/호월주사위";
         if (/^[ \t]*ㅁㄱ[ \t]*$/.test(msg)) msg = "ㅁㄱ";
         var marbleLandShortcut = msg === "ㅁㄱ";
@@ -7139,19 +7135,6 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
             if (/^\/밸런스(?:\s|$)/.test(msg)) replier.reply("이유에 사용할 수 없는 문구가 있어요. 바꿔서 다시 입력해 주세요.");
             return;
         }
-        // 숫자·화면 선택 문구 모두 원래 스탯 명령의 방·출석·정지 검사를 그대로 통과시킨다.
-        var adventureStatAnswer = null, adventureStatKey = getAdventureStatSessionKey(sender, room, ctx.isDev);
-        var adventureStatPending = adventureStatSessions[adventureStatKey];
-        var adventureStatChoice = ctx.isDev && /^\/(?:[12]|스탯 찍기|안 찍기)$/.test(msg) ? msg.substring(1) : msg;
-        if (adventureStatChoice === "스탯 찍기") adventureStatChoice = "1";
-        else if (adventureStatChoice === "안 찍기") adventureStatChoice = "2";
-        if (adventureStatPending) {
-            delete adventureStatSessions[adventureStatKey]; // 다른 입력·중복 응답에서는 이전 확인을 다시 실행하지 않음
-            if (/^[12]$/.test(adventureStatChoice) && adventureStatPending.isGroupChat === isGroupChat) {
-                adventureStatAnswer = { quote: adventureStatPending, choice: adventureStatChoice };
-                msg = adventureStatPending.command;
-            }
-        }
                 // 방 제한은 복구·자동 저장·요청 과부하 기록보다 먼저 확인한다.
         if (GLOBAL_CONFIG.doll.allowedRoom && isDollTestRoomCommand(msg) && room !== GLOBAL_CONFIG.doll.allowedRoom) {
             var dollRoomMemberPath = resolveActiveDataPath(filePath);
@@ -7291,6 +7274,39 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
             var plainChatInitialMarker = getMemberSplitMarker(data);
             if (plainChatInitialMarker && plainChatInitialMarker.phase === "COMPLETE") data = attachMemberSplitStores(data, plainChatInitialMarker, readPublishedMemberSplitStore(plainChatInitialMarker, "logs"), null);
             plainChatMemberMode = false;
+        }
+        // 게임 분기 전에 대전 제한을 한 번만 판단하고, 만료된 턴의 복구는 먼저 처리한다.
+        if (!request.petExploreTick && data.petMusou && data.petMusou.active === true &&
+            isPetMusouBlockedDuringTournamentCommand(data.petMusou, msg, sender)) {
+            var blockedMusou = ensurePetMusouData(data);
+            var blockedMusouPets = loadJsonFile(memberPetPath), blockedMusouSkills = loadJsonFile(petSkillDataPath);
+            var blockedMusouGuilds = getResponseGuildData(territoryEntryGuildData, territoryEntryTransaction);
+            var blockedMusouHome = !blockedMusou.startReady ? loadJsonFile(homeDataFile) : null; // 모집 종료 복구에만 사용
+            recoverPetMusouTurnIfNeeded(data, blockedMusouPets, blockedMusouSkills, blockedMusouGuilds, replier, isGroupChat, blockedMusouHome);
+            if (!ctx.isDev) ensurePetMusouScheduleTimer(replier);
+            if (isPetMusouBlockedDuringTournamentCommand(data.petMusou, msg, sender)) {
+                if (/^[ \t]*\//.test(msg) || /^(?:ㅈㅈㅈ|ㅍㅍㅍ|ㅁㅁㅁ)$/.test(msg)) {
+                    replier.reply("🗡️ 펫무쌍 대회 진행 중에는 펫무쌍 관련 명령어만 사용할 수 있습니다.\n\n허용 명령어: /펫무쌍공격 [1-10], /무쌍순위");
+                }
+                return;
+            }
+        }
+        if (dramaEarlyRequest) { delete manualResetSessions[dramaSessionKey]; delete dataCleanupSessions[dramaSessionKey]; }
+        else if (String(msg).replace(/^[ \t]+/, "").charAt(0) === "/") delete howolDramaSessions[dramaSessionKey];
+        if (!slotSplitAction && msg.charAt(0) === "/") delete monsterSlotSplitSessions[dataCleanupKey];
+        if (!dataCleanupAction && msg.charAt(0) === "/") delete dataCleanupSessions[dataCleanupKey]; // 다른 명령으로 넘어가면 숫자 확인 대기를 해제
+        // 숫자·화면 선택 문구 모두 원래 스탯 명령의 방·출석·정지 검사를 그대로 통과시킨다.
+        var adventureStatAnswer = null, adventureStatKey = getAdventureStatSessionKey(sender, room, ctx.isDev);
+        var adventureStatPending = adventureStatSessions[adventureStatKey];
+        var adventureStatChoice = ctx.isDev && /^\/(?:[12]|스탯 찍기|안 찍기)$/.test(msg) ? msg.substring(1) : msg;
+        if (adventureStatChoice === "스탯 찍기") adventureStatChoice = "1";
+        else if (adventureStatChoice === "안 찍기") adventureStatChoice = "2";
+        if (adventureStatPending) {
+            delete adventureStatSessions[adventureStatKey]; // 다른 입력·중복 응답에서는 이전 확인을 다시 실행하지 않음
+            if (/^[12]$/.test(adventureStatChoice) && adventureStatPending.isGroupChat === isGroupChat) {
+                adventureStatAnswer = { quote: adventureStatPending, choice: adventureStatChoice };
+                msg = adventureStatPending.command;
+            }
         }
         var adventureStatEntryRequest = parseAdventureStatRequest(msg);
         var adventureStatMemberSnapshot = adventureStatEntryRequest && adventureStatEntryRequest.action === "invest" ? { data: data, transaction: getDataSaveTransaction(), path: resolveActiveDataPath(filePath) } : null; // 같은 투자 요청의 잠금 안에서 읽은 검증 원본
@@ -9021,12 +9037,6 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                 "변경 후: " + (petMusou.lightningRate * 100).toFixed(1) + "%\n" +
                 "다음 벼락 판정부터 적용됩니다."
             );
-            return;
-        }
-        if (isPetMusouBlockedDuringTournamentCommand(petMusou, msg, sender)) {
-            if (msg.charAt(0) === "/" || msg === "ㅈㅈㅈ" || msg === "ㅍㅍㅍ" || msg === "ㅁㅁㅁ") {
-                replier.reply("🗡️ 펫무쌍 대회 진행 중에는 펫무쌍 관련 명령어만 사용할 수 있습니다.\n\n허용 명령어: /펫무쌍공격 [1-10], /무쌍순위");
-            }
             return;
         }
         var currencyLogData; // 필요한 명령은 기존 공통 위치에서 읽어 저장·오류 순서 보존
@@ -46780,6 +46790,7 @@ function isPetMusouBlockedDuringTournamentCommand(musou, msg, sender) {
     if (!musou.startReady && musou.signupOpen && msg === "/펫무쌍준비") return false;
     if (isPetMusouOperator(sender) || isGlobalOperatorCommandAllowed(sender, msg)) return false;
     if (msg === "/펫무쌍시작" && isPetMusouStartOperator(sender)) return false;
+    if (isPetMusouLightningRateCommand(msg) && (sender === "호이 남" || isOrderLogRoomBot(sender))) return false;
     return !isPetMusouAllowedDuringTournamentCommand(msg);
 }
 
