@@ -6,6 +6,13 @@ The source code is always the source of truth. This log is a reusable reference 
 
 ---
 
+## 2026-12-13 - /펫강화 결과의 확률 계산 오류 (ver_2.981)
+
+- 제보: ver_2.980의 '/펫강화' 실패 처리에서 'ReferenceError: "findBestPetBoostItem" is not defined.'가 발생했다. 당시 main.js:49418의 runPetUpgradeOnce를 runRepeatPetUpgrade가 호출했다. 오류 알림의 writes 목록이 비어 있었으며 실제 운영 계정의 잔액·가방 상태는 이 로그만으로 단정할 수 없다.
+- 원인: 3c0e6902에서 기존 내부 함수를 공통 확률 계산으로 바꾸면서 성공·실패 결과의 잔여 확률UP 조회 호출이 남았다.
+- 수정: codex/pet-upgrade-next-chance-hotfix-dec13의 main.js에서 결과 표시도 기존 공통 확률 함수로 계산한다. 차감 후 가방과 실제 다음 시도의 강화 단계를 전달한다. 시도 확률·포인트·강화석/확률UP 소모·장인의 숨결·회원/펫 저장 순서는 유지한다.
+- 검증: 수정 전 성공·실패 두 분기 오류 재현. 수정 후 단일·연속 시도, 확률UP 교체와 차감, 장인의 숨결, 99→100강, 재료·포인트 부족, 회원·펫 저장 호출을 합성 입력으로 확인했다. Rhino 컴파일 및 Node 구문을 검증한다. 실제 Android 운영에서의 명령 재실행은 별도 확인 사항이다.
+
 ## 2026-12-03 - 현재 운영 지연 및 회원 백업 이름 교체 실패
 
 - 제보: 운영자 확인 버전은 2.931. 일반 채팅 오류 로그는 전체 91,796ms 중 MQ 대기 91,318ms, 실행 478ms이며 member_back.json의 original-to-rollback 단계에서 renameTo가 실패했다. 원본·임시 파일은 있고 롤백 목적지는 없으며 여유 공간은 약 51GB다. 큐 적체와 파일 교체 오류는 구분해야 하며, 이 로그만으로 91초 동안 앞서 실행된 작업이나 Android 파일 교체 실패의 시스템 원인을 확정할 수 없다.

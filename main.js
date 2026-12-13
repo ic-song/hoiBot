@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "2.980"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "2.981"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -49331,12 +49331,11 @@ function runPetUpgradeOnce(sender, data, petData, guildData, petSkillData) {
 
     var traitApplied = hasPetSkill(petSkillData, sender, "대머리 대장장이");
     var rates = getPetUpgradeChanceParts(upgradeLevel, user.bag, traitApplied);
-    var traitBonus = rates.trait, baseProbNow = rates.base, chosenBoost = rates.boost;
-    var boostApplied = !!chosenBoost, boostBonus = boostApplied ? chosenBoost.addPct / 100 : 0;
+    var chosenBoost = rates.boost;
     var currentProb = rates.total;
 
     var bonusLines = [];
-    if (boostApplied) {
+    if (chosenBoost) {
         removeItem(data, sender, chosenBoost.name, 1);
         var leftCntAfterUse = Math.max(0, user.bag[chosenBoost.name] || 0);
         bonusLines.push(chosenBoost.name + " 사용 (보유: " + leftCntAfterUse + "개)");
@@ -49359,13 +49358,7 @@ function runPetUpgradeOnce(sender, data, petData, guildData, petSkillData) {
         var effectiveNewLv = calculateEffectivePetUpgradeLevel(sender, data, petData); // 홈뱃지 반영 후 실제 효과 강화수치
         var newCritChance = getCritChance(effectiveNewLv);
         var critMul = getPetUpgradeCritMul(effectiveNewLv);
-        var nextLevel = newLv + 1;
-        var baseProbNext = nextLevel < 100 ? 0.55 - nextLevel * 0.005 : 0.05;
-        var nextBoostEligible = baseProbNext + traitBonus < 1.0;
-        var nextBestAfterUse = nextBoostEligible ? findBestPetBoostItem(user.bag) : null;
-        var nextItemBonus = nextBestAfterUse ? nextBestAfterUse.addPct / 100 : 0.0;
-        var nextProb = baseProbNext + nextItemBonus + traitBonus;
-        if (nextProb > 1) nextProb = 1;
+        var nextProb = getPetUpgradeChanceParts(newLv, user.bag, traitApplied).total; // 차감 후 잔여 아이템까지 반영한 다음 시도 확률
 
         var successMessage =
             "[" +
@@ -49412,13 +49405,7 @@ function runPetUpgradeOnce(sender, data, petData, guildData, petSkillData) {
         removeItem(data, sender, "펫 강화석⭐", needItemCount);
     }
 
-    var nextLevelFail = upgradeLevel;
-    var baseProbNextFail = nextLevelFail < 100 ? 0.55 - nextLevelFail * 0.005 : 0.05;
-    var nextBoostEligibleFail = baseProbNextFail + traitBonus < 1.0;
-    var nextBestAfterUseFail = nextBoostEligibleFail ? findBestPetBoostItem(user.bag) : null;
-    var nextItemBonusFail = nextBestAfterUseFail ? nextBestAfterUseFail.addPct / 100 : 0.0;
-    var nextProbIfFail = baseProbNextFail + nextItemBonusFail + traitBonus;
-    if (nextProbIfFail > 1) nextProbIfFail = 1;
+    var nextProbIfFail = getPetUpgradeChanceParts(upgradeLevel, user.bag, traitApplied).total; // 실패 후 같은 단계에서 다시 시도할 확률
 
     return {
         ok: true,
