@@ -6,6 +6,13 @@ The source code is always the source of truth. This log is a reusable reference 
 
 ---
 
+## 2026-12-13 - /인형뽑기 고정 목록 형식 오류 (ver_2.983)
+
+- 제보: ver_2.980 운영 환경에서 '/인형뽑기'가 추첨에 들어가기 전 'Error: 인형 고정 목록 형식 오류'로 종료됐다. 큐 대기 4,558ms와 목록 형식 오류는 별도이며, 스택이 없어 현재 소스의 validateDollCatalog 오류 문자열로 위치를 확인했다.
+- 재현: 구버전 1,000종과 1,344종의 정상 파일 모두 1,876종 강제 검사에서 같은 오류가 났다. 제보 시 운영 파일의 실제 종수·스키마는 로그에 없어 확정할 수 없다.
+- 수정: codex/doll-catalog-compatibility-dec13의 main.js와 Info.js에서 위 두 목록의 기존 ID·이름·등급·크기·스페셜 정의가 배포 원본과 일치할 때만 새 항목을 메모리에서 보완한다. 고정 목록 파일과 회원별 기록은 쓰지 않는다. 다른 종수, 스키마, 누락 또는 정의 불일치는 검증 오류를 유지한다.
+- 검증: Rhino에서 1,000종과 1,344종의 재현·복구, 1,876종 전체 정의 대조, 신규 ID 획득, 이용권·확률UP 차감, 실패·재처리, Info 매력 합계, 비정상 목록 거절을 확인했다. 실제 운영 Android의 파일 내용과 명령 실행은 별도 확인 대상이다.
+
 ## 2026-12-13 - /펫강화 결과의 확률 계산 오류 (ver_2.981)
 
 - 제보: ver_2.980의 '/펫강화' 실패 처리에서 'ReferenceError: "findBestPetBoostItem" is not defined.'가 발생했다. 당시 main.js:49418의 runPetUpgradeOnce를 runRepeatPetUpgrade가 호출했다. 오류 알림의 writes 목록이 비어 있었으며 실제 운영 계정의 잔액·가방 상태는 이 로그만으로 단정할 수 없다.

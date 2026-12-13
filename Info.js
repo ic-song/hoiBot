@@ -110,6 +110,17 @@ const GLOBAL_CONFIG = {
     petHomeVillage: { materialsPerLevel: 10, areaPerLevel: 10, grandPercent: 10, royalPercent: 20, arcanaPercent: 30, maxRegister: 10, confirmationTimeoutMs: 60000, dreamSkillName: "느그 집 마련의 꿈", dreamPercent: 10, royalSkillPerMode: 150000, arcanaSkillPerMode: 500000 }, // 별채 성장·확인 설정
     messageFilter: { sharedPrefix: "hoibot.messageFilter." }, // Main과 같은 환경별 필터 메모리 공유 키
     doll: { paths: { catalog: "dollCatalog.json", index: "dollIndex.json", shardPrefix: "dollRecords_" }, shardCount: 16, specialMultiplier: 2,
+        legacyCatalog: { prefixHashes: { 1000: "e7420001cce268958d0e3838079d4889cbfdfb19946f9adc1fb163fa9fe5a0b1", 1344: "7155ce4c68f77127e49d195b0c7a4c58a359c6a168a51da4b10ed96473abbf1f" }, extensionStart: 1000,
+            // data/dollCatalog.json의 D1001~D1876 등급과 스페셜 여부. 일반 0~9, 스페셜 a~j.
+            extensionGrades: "3333333333444444444444444444445555555555555555555566666666666666666666777777777788888888889900000000" +
+			"0000000000000000000000000000000000000000000000000000111111111111111111111111111111111111111122222222" +
+			"2222222222222222222222333333333333333333333333333333444444444444444444445555555555555555555566666666" +
+			"6666666666667777777777888888888899abcdefghij00000000000000000000000000000000000000000000000000000000" +
+			"0000000000000000000000000000000000000000000000000000000000000000000000000011111111111111111111111111" +
+			"1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111" +
+			"1111222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222444444" +
+			"44444444444444555555555555555555556666666666666666666677777777777777777777788888888888aaaaaaaaabbbbb" +
+			"bbbbcccccccccdddddddddeeeeeeeeefffffffffggggggggghhhhhhhhhiiiiiiiiijjjjjjjjj" },
         charm: [2500,5000,15000,30000,125000,250000,650000,1250000,2500000,10000000], boxes: { itemNames: ["일반인형상자⚪(/인형상자오픈일반 숫자)", "고급인형상자🟢(/인형상자오픈고급 숫자)", "희귀인형상자🔵(/인형상자오픈희귀 숫자)", "영웅인형상자🟣(/인형상자오픈영웅 숫자)", "전설인형상자🟡(/인형상자오픈전설 숫자)", "신화인형상자🔴(/인형상자오픈신화 숫자)", "초월인형상자🌌(/인형상자오픈초월 숫자)", "창세인형상자🌠(/인형상자오픈창세 숫자)", "창조인형상자👑(/인형상자오픈창조 숫자)", "엘리트인형상자✡️(/인형상자오픈엘리트 숫자)"] } }, // MAIN과 동일한 인형상자 아이템명·사용법
     adventureQuest: { historyPendingName: "adventureQuestHistoryPending.json", infoReceiptDir: "adventureQuestInfoReceipts/" },
     serverRaid: { commands: { additionalExact: ["/정보", "/포인트", "ㅍㅍㅍ", "/펫정보"] } }, // Info에서 처리하는 추가 허용 명령
@@ -3011,6 +3022,26 @@ function buildSelfInfoHeader(data, petData, guildData, titleInfo, sender, headin
 	return lines;
 }
 
+// 검증된 구버전 목록을 사용하는 경우 매력 조회에 필요한 새 인형의 등급만 보완하는 함수
+function getInfoDollCharmRows(dolls, legacy) {
+	var digestExpected = legacy.prefixHashes[dolls.length];
+	if (!digestExpected) return dolls;
+	var rows = dolls.map(function (doll) {
+		if (!doll || typeof doll !== "object") return null;
+		return [doll.id, doll.name, doll.grade, doll.minTenths, doll.maxTenths, doll.largeTenths, doll.giantTenths, doll.special === true];
+	});
+	var digest = java.security.MessageDigest.getInstance("SHA-256").digest(new java.lang.String(JSON.stringify(rows)).getBytes("UTF-8"));
+	var hex = "";
+	for (var i = 0; i < digest.length; i++) hex += ("0" + ((digest[i] & 255).toString(16))).slice(-2);
+	if (hex !== digestExpected) throw new Error("인형 고정 목록 기존 ID 정의 불일치: " + dolls.length + "종");
+	var out = dolls.slice();
+	for (var n = dolls.length - legacy.extensionStart; n < legacy.extensionGrades.length; n++) {
+		var code = legacy.extensionGrades.charCodeAt(n), special = code >= 97;
+		out.push({ id: "D" + ("0000" + (legacy.extensionStart + n + 1)).slice(-4), grade: code - (special ? 97 : 48), special: special });
+	}
+	return out;
+}
+
 // 인형도감 개인 기록에서 최초·중복 수집 매력과 실제 수집 종수를 계산하는 함수
 function getSelfInfoDollCharm(catalog, shard, user, expectedCharm) {
 	var config = GLOBAL_CONFIG.doll;
@@ -3021,12 +3052,13 @@ function getSelfInfoDollCharm(catalog, shard, user, expectedCharm) {
 	var record = Object.prototype.hasOwnProperty.call(shard.users, user) ? shard.users[user] : null;
 	var catches = record ? record.catches : {};
 	if (!catches || typeof catches !== "object" || Array.isArray(catches)) throw new Error("인형도감 획득 기록 오류");
+	var dolls = getInfoDollCharmRows(catalog.dolls, config.legacyCatalog);
 	var totalSpecial = 0;
-	for (var i = 0; i < catalog.dolls.length; i++) if (catalog.dolls[i].special === true) totalSpecial++;
+	for (var i = 0; i < dolls.length; i++) if (dolls[i].special === true) totalSpecial++;
 	var ids = Object.keys(catches);
 	var first = 0, duplicate = 0, special = 0;
 	for (var i = 0; i < ids.length; i++) {
-		var id = ids[i], doll = catalog.dolls[Number(id.substring(1)) - 1], count = catches[id] && catches[id].count;
+		var id = ids[i], doll = dolls[Number(id.substring(1)) - 1], count = catches[id] && catches[id].count;
 		if (!doll || doll.id !== id || !isAdventureGemInteger(count, 1) || !isAdventureGemInteger(config.charm[doll.grade], 1)) {
 			throw new Error("인형도감 획득 기록 오류");
 		}
@@ -3038,7 +3070,7 @@ function getSelfInfoDollCharm(catalog, shard, user, expectedCharm) {
 	if (!isAdventureGemInteger(first + duplicate, 0)) throw new Error("인형도감 누적 매력 범위 초과");
 	// 동시에 뽑기가 저장된 경우 서로 다른 시점의 소계는 표시하지 않는다.
 	if (first + duplicate !== expectedCharm) return null;
-	return { collected: ids.length, total: catalog.dolls.length, special: special, totalSpecial: totalSpecial, first: first, duplicate: duplicate };
+	return { collected: ids.length, total: dolls.length, special: special, totalSpecial: totalSpecial, first: first, duplicate: duplicate };
 }
 
 // 설치된 도감의 목록과 대상 계정의 분할 기록만 현재 환경에서 읽는 함수
