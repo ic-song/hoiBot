@@ -485,8 +485,8 @@ Status: VERIFIED
 
 - `main.js`: `GLOBAL_CONFIG.gmEducation`, 교육 요청/원본 검증·진행·보상·매뉴얼·실적 함수. `Info.js`: `/내정보`·`/정보 닉네임` 레벨 다음 교육 상태 한 줄과 경로별 읽기 캐시.
 - `isGmEducationOperator`: 기존 `isMaster` 판정과 허용 방을 유지하고 `GLOBAL_CONFIG.gmEducation.rooms`의 정확한 `교육방`·`교육방2`·`교육방3`에서는 기존 Master 명단에 든 사용자에게 교육 명령만 허용한다. 전역 `isMaster` 방 목록은 바꾸지 않는다. Admin/일반 사용자는 제외한다. 세 방은 같은 교육 원본과 보상 영수증을 사용하며 방을 바꿔도 중복 완료·보상·실적을 만들지 않는다. 진행 중 영지전의 공통 차단은 교육방 허용보다 우선한다.
-- `/교육`: 기존 GM 흐름 안내와 전체보기 12챕터 제목 목록, `/교육 1`~`12`: 공통 매뉴얼, `/교육 아이디`: 진행/다음 챕터. 숫자 계정은 `/교육 @닉네임` 또는 기존 `serverRaidAccount.id`로 구분한다. 공백 닉네임도 전체 이름으로 조회한다. 11장은 홈뱃지·큐브, 12장은 `/패키지가방`에서 패키지 이름·보유 수량을 확인하는 교육이다. 실제 재화 사용·결제는 완료 조건이 아니다.
-- `/교육완료 아이디 챕터번호`: 마지막 정수 1~12와 그 앞의 전체 닉네임을 분리. 다음 챕터만 허용하며 재완료·순서 건너뛰기·추가 안내 문구는 지급하지 않는다. 계정당 총 12개 챕터, 챕터당 `다이아상자💎(소)` 1개, 수료 추가 보상 없음. 기존 10챕터 기록은 10/12로 유지하고 11·12만 추가 지급한다.
+- `/교육`: GM 흐름 안내와 전체보기 16챕터 제목 목록, `/교육 1`~`16`: 공통 매뉴얼, `/교육 아이디`: 진행/다음 챕터. 숫자 계정은 `/교육 @닉네임` 또는 기존 `serverRaidAccount.id`로 구분한다. 공백 닉네임도 전체 이름으로 조회한다. 추가 교육은 5 펫탐험, 6 몬스터슬롯과 도감, 9 모험가 보석, 14 펫 챌린지와 대전이다. 실제 재화 사용·결제는 완료 조건이 아니다.
+- `/교육완료 아이디 챕터번호`: 마지막 정수 1~16과 그 앞의 전체 닉네임을 분리한다. 미이수 번호 중 가장 작은 번호만 완료할 수 있고 첫 완료 때 `다이아상자💎(소)` 1개와 GM 실적 1건이 생긴다. 기존 수료자는 12/16에서 5→6→9→14만 진행한다. 구 1~3 이수자는 새 1·2·4를 인정하고 3부터 시작한다. 수료 자체의 추가 보상은 없다.
 - `/교육실적`, `/교육실적 GM아이디`, `/교육실적 전체` 뒤 선택적 `YYYY-MM`: 기본은 현재 KST 월, 지정 월은 최초 정상 완료 시각 기준으로 집계한다. `/교육실적전체 [YYYY-MM]`은 전체 조회 별칭이다. 담당 GM 교대·닉변에도 내부 계정 ID를 유지한다. 개수 내림차순·동률 1등/1등/3등·닉네임 정렬, 본문 최대 3명과 전체 순위/`👤` GM별 기록을 `allsee`로 표시한다. 각 기록은 대상자·챕터·KST `YYYY.MM.DD HH:mm:ss`를 한 줄로 출력한다. 시각 기록은 최신순, 날짜만 있는 기록은 시각을 만들지 않고 같은 날짜 안에서 원본 순서를 유지한다. 인원·수료 인원·금액은 표시하지 않는다. 미래·빈 달·형식 오류·없는 계정·예약어 충돌은 각각 안내하며 `/교육실적 초기화`는 과거 월 조회를 안내한다.
 - `/교육명령어`: 독립된 전체보기 명령 안내. 상단/상세의 지난달 예시는 KST 직전 월로 자동 변경한다. `/교육`에 새 명령 목록을 붙이지 않는다. 조회는 무저장이다.
 - 실제 게임 명령·권한·소모 조건은 그대로다. 강화·구매·가입·거래를 강제하거나 자동으로 교육 완료하지 않는다. 교육 초기화·별도 타이머 없음.
@@ -494,13 +494,13 @@ Status: VERIFIED
 ## Helpers and Save Flow
 
 - `getGmEducationRequest`, `resolveGmEducationUser`, `requireGmEducationStore`, `getGmEducationProgress`, `requireGmEducationPending`, `applyGmEducationPending`, `buildGmEducationStatus`, `buildGmEducationManual`, `buildGmEducationStats`.
-- 교육 원본 `gmEducation.json`: 계정 ID별 최대 12개 확정 챕터/담당 GM/처리 키/시각. 실적은 이 기록에서 계산하며 별도 집계 파일을 중복 저장하지 않는다. `getGmEducationChapterCount`, `getGmEducationMonthKey`, `getGmEducationStatsRequest`, `buildGmEducationCommands`가 챕터/월/안내를 일관되게 처리한다.
+- 교육 원본 `gmEducation.json`: 계정 ID별 최대 16개 확정 기록을 보관한다. `chapter`는 지급 순번이고 새 요청과 원장의 `lesson`은 수업 번호다. 구 기록의 지급 순번은 `getGmEducationLesson`으로 변환하고 실적에는 구 과정으로 표시한다. 실적은 이 기록에서 계산하며 별도 집계 파일을 중복 저장하지 않는다. `getGmEducationChapterCount`, `getGmEducationMonthKey`, `getGmEducationStatsRequest`, `buildGmEducationCommands`가 챕터/월/안내를 일관되게 처리한다.
 - 가방과 동일한 `member.json` 저장에 `member.gmEducationReceipt = {chapter, txId, completedAt}`로 마지막 지급 증거만 남긴다. 전체 챕터의 처리 키·담당 GM·확정 시각은 기존 `gmEducation.json`에 보존한다. 기존 `gmEducationRewards`·`gmEducationRewardTimes` 배열은 조회·복구 시 계속 검증하며, 다음 정상 완료 또는 `/데이터정리`에서 요약으로 전환한다. 기존 안정 ID가 없으면 ID만 먼저 확정한다.
 - `gmEducationPending.json` 영속 요청 확보 → 가방+지급 영수증 저장 확정 → 교육 원본 저장 확정 → pending 삭제. 응답은 이후 출력한다. 중단된 요청은 다음 Main 응답 전처리에서 최초 계정/GM/처리 키로 누락 단계만 복구한다. 이미 사용한 보상을 다시 주지 않는다.
 - 신규 요청의 `completionClock: 1`은 요청 영속화 후 회원을 다시 읽고 보상과 같은 저장에 완료 시각을 확정한다. 미지급 요청이 다음 달 처음 확정되면 새 월, 기지급 뒤 원본 저장만 복구하면 최초 영수증의 월을 유지한다. 기존 pending은 기존 at를 보존한다. 기존 원본의 완료 날짜가 없으면 원본 그대로 `기존 누적·월 미분류` 상세로 인계하고 월별 실적에서는 제외한다. 잘못된 날짜·영수증·JSON은 계속 오류다.
 - 두 GM의 완료 요청은 기존 쓰기 흐름 잠금으로 직렬화한다. 분리 회원의 레이드/운영 로그 슬롯은 그대로 유지한다. pending/원본의 게시 중단 `.rollback`도 기존 파일 검증 후 복구한다.
 - PROD `/sdcard/호이랜드/`, DEV `/sdcard/호이랜드_dev/`의 교육/요청/회원 파일은 분리한다. 최초 전용 파일 미생성은 미진행, 기존 잘못된 JSON/형식·영수증 불일치는 오류로 남기며 빈 데이터로 덮지 않는다.
-- 조회는 무저장. `/내정보`와 `/정보 닉네임`은 환경별 교육 파일의 수정 시각/크기별 캐시를 공유하고, 각 조회 대상자의 지급 영수증과 일치한 완료 수만 표시한다. 복구 대기 중에는 이전 확정 수만 노출한다. `/정보`는 레벨 다음에 `📘 n/12챕터 완료 · 다음 n+1챕터`, 12개 완료 시 `📘 12/12챕터 완료 · 전체 수료`를 표시한다.
+- 조회는 무저장. `/내정보`와 `/정보 닉네임`은 환경별 교육 파일의 수정 시각/크기별 캐시를 공유하고, 각 조회 대상자의 지급 영수증과 일치한 완료 수만 표시한다. 복구 대기 중에는 이전 확정 수만 노출한다. `/내정보`·`/내정보 전체`·`/정보`는 `📘 호월 교육 n/16 · 다음 N챕터`를 표시한다. 16개 완료 시 `🎓 호월 교육 수료자 · 16/16`으로 표시한다.
 - 검증: `tools/test_gm_education.js`, `tools/test_gm_education_rhino.js`, `tools/test_education_followup.js`, `tools/test_education_territory_update.js`, `tools/test_oct25_ready.js`, `tools/oct25_ready_validation.md`. 이전 이력은 `tools/gm_education_validation.md`.
 
 ---

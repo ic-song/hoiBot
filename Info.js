@@ -105,7 +105,7 @@ const GLOBAL_CONFIG = {
     storage: { pendingHeaderThresholdBytes: 262144, pendingHeaderChars: 512 },
     howolDrama: { pendingName: "howolDramaPending.json" },
     halloween: {"stateName":"halloweenEvent.json","pendingName":"halloweenPending.json","accountPrefix":"halloweenAccount_","decoration":"_🎃👻🍬","banner":"🎃👻🍬🎃👻🍬🎃👻🍬🎃👻","roomCount":3,"placeCount":45,"rewardVersion":4,"expandedRoomCount":5,"previousRoomCount":3,"previousPlaceCount":35,"legacyRoomCount":5,"legacyPlaceCount":12}, // Main과 같은 이벤트 표시·진행 원본 검증 설정
-    gmEducation: { version: 1, fileName: "gmEducation.json", pendingName: "gmEducationPending.json", chapterCount: 12 },
+    gmEducation: { version: 1, fileName: "gmEducation.json", pendingName: "gmEducationPending.json", chapterCount: 16 },
     manualReset: { commands: ["/댓글초기화","/피드초기화","/펫홈방문초기화","/좋아홈초기화","/인형전체초기화","/서버대전전체초기화","/펫무쌍전체초기화","/캐슬대전초기화","/캐슬대전횟수리셋","/캐슬초기화","/영주수익순위초기화","/펀치순위초기화","/펫탐험전체전적초기화","/시련의탑시즌초기화","/길드전체초기화","/길드영지초기화","/길드게시판초기화","/공헌구매초기화","/다이아전체초기화","/레벨초기화","/좋아리셋","/주간횟수초기화","/미니펫컬렉션초기화","/펜던트장착초기화","/미가입출첵서버초기화","/관리자순위초기화","/인증초기화","/마스터초기화@@@","/피드전체삭제","/글자수전체정리","/필터데이터정리","/데이터정리","/경매초기화","/계삭진행","/계정잠수삭제"] }, // 초기화·운영 정리는 Main에서만 처리
     petHomeVillage: { materialsPerLevel: 10, areaPerLevel: 10, grandPercent: 10, royalPercent: 20, arcanaPercent: 30, maxRegister: 10, confirmationTimeoutMs: 60000, dreamSkillName: "느그 집 마련의 꿈", dreamPercent: 10, royalSkillPerMode: 150000, arcanaSkillPerMode: 500000 }, // 별채 성장·확인 설정
     messageFilter: { sharedPrefix: "hoibot.messageFilter." }, // Main과 같은 환경별 필터 메모리 공유 키
@@ -958,7 +958,7 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
 						gmEducationInfoCache[targetEducationPath] = targetEducationCached;
 					}
 					var targetEducationPending = new java.io.File(resolveActiveDataPath(DATA_ROOT_PATH + GLOBAL_CONFIG.gmEducation.pendingName)).exists();
-					var targetEducationCount = getGmEducationProgress(targetEducationCached.store, memberInfo, targetEducationPending); // 조회 대상자의 확정 교육 챕터 수
+					var targetEducationPlan = getGmEducationPlan(targetEducationCached.store, memberInfo, targetEducationPending), targetEducationCount = targetEducationPlan.count; // 조회 대상자의 확정 교육 챕터 수
 					let currentExp = memberInfo.exp;
 					let nextLevelExp = getInfoLevelRequiredExperience(memberInfo.lv);
 					let totallike = memberInfo.like;
@@ -1008,7 +1008,7 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
 						"\n" +
 						"• 모험가 칭호: " + getInfoAdventureLevelTitle(memberInfo.lv) + "\n" +
 						"• 레벨: " + memberInfo.lv + "\n" +
-						"• 호월 교육: 📘 " + targetEducationCount + "/" + getGmEducationChapterCount() + "챕터 완료 · " + (targetEducationCount === getGmEducationChapterCount() ? "전체 수료" : "다음 " + (targetEducationCount + 1) + "챕터") + "\n" +
+						(targetEducationCount === getGmEducationChapterCount() ? "🎓 호월 교육 수료자 · " + targetEducationCount + "/" + getGmEducationChapterCount() : "📘 호월 교육 " + targetEducationCount + "/" + getGmEducationChapterCount() + " · 다음 " + targetEducationPlan.next + "챕터") + "\n" +
 						"• 가입일: " +
 						formatDate(memberInfo.join) +
 						"\n" +
@@ -1124,11 +1124,11 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
 				gmEducationInfoCache[educationInfoPath] = educationCached;
 			}
 			var educationInfoPending = new java.io.File(resolveActiveDataPath(DATA_ROOT_PATH + GLOBAL_CONFIG.gmEducation.pendingName)).exists();
-			var educationInfoCount = getGmEducationProgress(educationCached.store, data.member[sender], educationInfoPending);
+			var educationInfoPlan = getGmEducationPlan(educationCached.store, data.member[sender], educationInfoPending);
 
 			var homeData = initSweetHomeUser(loadJsonFile(homeDataFile), sender);
 			var titleInfo = titleData && titleData.member ? titleData.member[sender] : null;
-			replier.reply(buildSelfInfoSummary(data, petData, guildData, homeData, petSkillData, titleInfo, petTitleData, sender, educationInfoCount));
+			replier.reply(buildSelfInfoSummary(data, petData, guildData, homeData, petSkillData, titleInfo, petTitleData, sender, educationInfoPlan.count, educationInfoPlan.next));
 			return;
 		}
 
@@ -2154,8 +2154,46 @@ function getGmEducationChapterCount() {
     return GLOBAL_CONFIG.gmEducation.chapters ? GLOBAL_CONFIG.gmEducation.chapters.length : GLOBAL_CONFIG.gmEducation.chapterCount;
 }
 
+// chapter는 지급 순번, lesson은 현재 매뉴얼의 표시 번호다.
+// 구 이수 기록을 현재 수업 번호로 변환
+function getGmEducationLesson(entry) {
+    if (!entry || typeof entry.chapter !== "number" || Math.floor(entry.chapter) !== entry.chapter || entry.chapter < 1 || entry.chapter > getGmEducationChapterCount()) throw new Error("교육 지급 순번 오류");
+    if (Object.prototype.hasOwnProperty.call(entry, "lesson")) {
+        if (typeof entry.lesson !== "number" || Math.floor(entry.lesson) !== entry.lesson || entry.lesson < 1 || entry.lesson > getGmEducationChapterCount()) throw new Error("교육 챕터 번호 오류");
+        return entry.lesson;
+    }
+    // 구 12챕터 수업을 새 번호로 읽되 과거 실적·영수증은 바꾸지 않는다.
+    var legacy = [1, 2, 4, 3, 7, 8, 10, 11, 13, 15, 12, 16];
+    if (entry.chapter > legacy.length) throw new Error("신규 교육 챕터 번호 누락");
+    return legacy[entry.chapter - 1];
+}
+
+// 확정 이수를 검증하고 다음 미이수 수업을 계산
+function getGmEducationSequence(chapters) {
+    var done = {}, next = 1, current = false;
+    for (var i = 0; i < chapters.length; i++) {
+        var entry = chapters[i], lesson = getGmEducationLesson(entry);
+        if (entry.chapter !== i + 1 || done[lesson]) throw new Error("교육 지급 순서 또는 중복 오류");
+        if (Object.prototype.hasOwnProperty.call(entry, "lesson")) {
+            current = true;
+            if (lesson !== next) throw new Error("미이수 챕터 순서 오류");
+        } else if (current) throw new Error("신규 교육 뒤에 구 교육 기록이 있습니다.");
+        done[lesson] = true;
+        while (done[next]) next++;
+    }
+    var legacyGraduate = chapters.length >= 12 && !Object.prototype.hasOwnProperty.call(chapters[11], "lesson");
+    return { count: chapters.length, next: next > getGmEducationChapterCount() ? 0 : next, done: done, legacyGraduate: legacyGraduate };
+}
+
+// 지급 영수증이 확인된 이수 기록으로 진도를 계산
+function getGmEducationPlan(store, member, allowPending) {
+    var count = getGmEducationProgress(store, member, allowPending);
+    var chapters = count ? store.users["$" + member.serverRaidAccount.id].chapters : [];
+    return getGmEducationSequence(chapters);
+}
+
 // Main과 동일한 교육 원본 검증 및 지급 영수증 대조 함수
-function requireGmEducationStore(store) {
+function requireGmEducationStore(store, pending) {
     if (!store || store.version !== 1 || !store.users || typeof store.users !== "object" || Array.isArray(store.users)) throw new Error("교육 저장소 형식 오류");
     var names = Object.keys(store.users), seen = {};
     for (var i = 0; i < names.length; i++) {
@@ -2164,8 +2202,10 @@ function requireGmEducationStore(store) {
         for (var j = 0; j < row.chapters.length; j++) {
             var chapter = row.chapters[j];
             if (!chapter || chapter.chapter !== j + 1 || typeof chapter.txId !== "string" || !chapter.txId || typeof chapter.gmId !== "string" || !chapter.gmId || typeof chapter.gmUser !== "string" || !chapter.gmUser || (chapter.completedAt !== undefined && chapter.completedAt !== null && chapter.completedAt !== "" && (typeof chapter.completedAt !== "string" || !isFinite(Date.parse(chapter.completedAt)))) || seen["$" + chapter.txId]) throw new Error("교육 챕터 기록 오류");
+            if (pending && chapter.txId === pending.txId && (names[i] !== "$" + pending.accountId || chapter.chapter !== pending.chapter)) throw new Error("교육 지급 키 중복");
             seen["$" + chapter.txId] = true;
         }
+        getGmEducationSequence(row.chapters);
     }
     return store;
 }
@@ -3187,7 +3227,7 @@ function buildInfoPetChallengeRankLine(data, sender, now) {
 }
 
 // 승인된 내정보 요약에 기존 레벨·매력·활동 계산 결과를 표시하는 함수
-function buildSelfInfoSummary(data, petData, guildData, homeData, petSkillData, titleInfo, petTitleData, sender, educationInfoCount) {
+function buildSelfInfoSummary(data, petData, guildData, homeData, petSkillData, titleInfo, petTitleData, sender, educationInfoCount, educationNext) {
 	var member = data.member[sender];
 	var pet = petData && petData[sender];
 	var home = homeData[sender] || {};
@@ -3209,7 +3249,7 @@ function buildSelfInfoSummary(data, petData, guildData, homeData, petSkillData, 
 	var guildLabel = guildInfo && guildInfo.guild && !guildInfo.error ? guildInfo.guild.name + "(" + (guildInfo.guild.mark || "") + ")" : (challenge ? "미가입" : "없음");
 	var chapterCount = getGmEducationChapterCount();
 	var education = educationInfoCount === chapterCount ? "🎓 호월 교육 수료자 · " + educationInfoCount + "/" + chapterCount :
-		"📘 호월 교육 " + educationInfoCount + "/" + chapterCount + " · 다음 " + (educationInfoCount + 1) + "챕터";
+		"📘 호월 교육 " + educationInfoCount + "/" + chapterCount + " · 다음 " + educationNext + "챕터";
 	var memberTitles = titleInfo && titleInfo.title && titleInfo.title.list || [];
 	var petTitles = petTitleData && petTitleData.member && petTitleData.member[sender] && petTitleData.member[sender].title;
 	var body = ["━━━━━━━━━━━━"];
