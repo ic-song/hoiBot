@@ -520,7 +520,7 @@ function buildAdventureStatProgress(state) {
         var value = state[trees[i].key], completed = value[0] === GLOBAL_CONFIG.adventureStats.maxStage;
         parts.push(trees[i].emoji + trees[i].name + "(" + (completed ? value[0] : value[1]) + "/" + (completed ? value[0] : value[0] + 1) + ")");
     }
-    return parts.join("");
+    return parts.join(" ");
 }
 
 // Info에서 /레벨 출력 메시지를 만드는 함수
@@ -547,41 +547,40 @@ function buildInfoLevelMessage(data, petData, guildData, user) {
 	var summary = getInfoAdventureLevelSummary(level);
 	var statState = getAdventureStatState(member); // 조회는 최초 소급 잔고도 저장 없이 계산
 	var gemSummary = getAdventureGemSummary(data, user), gemSlots = Math.floor(level / 10) + gemSummary.extraSlots;
-	var gemLine = "🪽 보석 [" + gemSummary.count + "/" + gemSlots + "칸]" + (gemSummary.creation ? " · 🌌창조 " + gemSummary.creation : "") + (gemSummary.hidden ? " · 💚히든 " + gemSummary.hidden : "") + "\n";
-	if (gemSummary.count) gemLine += "└ ⚔️ +" + (gemSummary.castle / 10000) + "만 · 👾 +" + (gemSummary.raid / 10000) + "만\n";
-	gemLine += "  └ /보석정보 · /보석가방\n";
+	var gemLine = "🪽 보석 [" + gemSummary.count + "/" + gemSlots + "칸]";
+	var gemGrades = []; // 장착한 창조·히든 보석만 상세에 표시
+	if (gemSummary.creation) gemGrades.push("🌌창조 " + gemSummary.creation);
+	if (gemSummary.hidden) gemGrades.push("💚히든 " + gemSummary.hidden);
+	if (gemGrades.length) gemLine += "\n└ " + gemGrades.join(" · ");
+	if (gemSummary.count) gemLine += "\n└ ⚔️ +" + (gemSummary.castle / 10000) + "만 · 👾 +" + (gemSummary.raid / 10000) + "만";
+	gemLine += "\n👉 /보석정보 · /보석가방";
 	var canInvestStats = statState.points > 0 && GLOBAL_CONFIG.adventureStats.trees.some(function (tree) { return statState[tree.key][0] < GLOBAL_CONFIG.adventureStats.maxStage; }); // 미완성 트리가 있을 때만 투자 안내
 	var promotionCount = Math.floor(level / 10); // 대승급을 포함한 전체 10레벨 단위 승급 차수
 	var nextPromotion = (Math.floor(level / 10) + 1) * 10;
 	var nextMajor = (Math.floor(level / 100) + 1) * 100;
 	var questStatus = questCompleted >= 25 ? "✅ 튜토리얼 25/25단계 완료!" : "📜 진행 중: " + (quest && quest.currentStage || questCompleted + 1) + "단계 · NPC 호식이😺";
 	return (questTitle ? "🏅 " + questTitle + "\n" : "") + "[" + checkRank(data, petData, guildData, user) + "]님의 모험가 정보 🧭\n" +
-		getInfoAdventureLevelTitle(level) + " · " + numberWithCommas(promotionCount) + "차 승급\n" +
-		"━━━━━━━━━━━━\n" +
+		"━━━━━━━━━━━━\n" + getInfoAdventureLevelTitle(level) + " · " + numberWithCommas(promotionCount) + "차 승급\n\n" +
 		"🌟 Lv." + numberWithCommas(level) + " [" + gauge + "]\n" +
-		"📊 EXP: " + formatInfoAdventureExperience(exp) + " / " + formatInfoAdventureExperience(required) + " (" + (ratio * 100).toFixed(3) + "%)\n" +
+		"📊 EXP: " + formatInfoAdventureExperience(exp) + " / " + formatInfoAdventureExperience(required) + " (" + (ratio * 100).toFixed(3) + "%)\n\n" +
+		"🎯 승급까지 " + numberWithCommas(nextPromotion - level) + "레벨 · Lv." + numberWithCommas(nextPromotion) + "\n" +
+		"🏆 대승급까지 " + numberWithCommas(nextMajor - level) + "레벨 · Lv." + numberWithCommas(nextMajor) + "\n" +
+		(canInvestStats ? "\n🆙 투자 가능 스탯 " + numberWithCommas(statState.points) + "개 · /스탯\n" : "") +
+		"━━━━━━━━━━━━\n📚 모험가 · 퀘스트 상세정보" + allsee + "\n" +
 		"✨ 호월신의 가호 (경험치 3배): " + numberWithCommas(member.boostercnt || 0) + "개\n\n" +
-		gemLine + "\n" +
-		"🌳 모험가 스탯트리\n🆙 사용 가능한 스탯 포인트: " + numberWithCommas(statState.points) + "개\n" + buildAdventureStatProgress(statState) + "\n└\n" +
-		(canInvestStats ? "✨ 투자 가능한 스탯 포인트가 있습니다!\n" : "") + "👉 스탯트리 정보 /스탯\n\n" +
-		"🎯 다음 승급까지: Lv." + numberWithCommas(nextPromotion) + " · " + numberWithCommas(nextPromotion - level) + "레벨 남음\n" +
-		"🏆 다음 대승급까지: Lv." + numberWithCommas(nextMajor) + " · " + numberWithCommas(nextMajor - level) + "레벨 남음\n" +
-		"━━━━━━━━━━━━\n" +
-		"📚 모험가 · 퀘스트 상세 보상정보" + allsee + "\n\n" +
-		"🧭 모험가 퀘스트 · " + questCompleted + "/100단계 완료\n" +
+		gemLine + "\n\n🌳 모험가 스탯트리\n└ " + buildAdventureStatProgress(statState) + "\n👉 /스탯\n" +
+		"━━━━━━━━━━━━\n🧭 모험가 퀘스트 " + questCompleted + "/100단계 완료\n" +
 		questStatus + "\n\n" +
 		"👉 진행 안내 /모험가퀘스트\n" +
 		"👉 전체 기록 /퀘스트기록\n" +
 		"👉 타이틀 장착 /퀘스트타이틀\n" +
-		"━━━━━━━━━━━━\n" +
-		"🎒 모험가 성장 보너스\n" +
-		"⚔️ 모험가 캐슬 보너스: +" + formatInfoAdventureLevelPercent(summary.charmPercent + getAdventureStatBonus(member, 0)) + "%\n" +
-		"👾 모험가 레이드 보너스: +" + formatInfoAdventureLevelPercent(summary.charmPercent + getAdventureStatBonus(member, 1)) + "%\n" +
-		"⭐ 모험가 펫강화 보너스: +" + numberWithCommas(getAdventureStatBonus(member, 2)) + "강\n" +
-		"━━━━━━━━━━━━\n" +
+		"━━━━━━━━━━━━\n🎒 모험가 성장 보너스\n" +
+		"⚔️ 캐슬 +" + formatInfoAdventureLevelPercent(summary.charmPercent + getAdventureStatBonus(member, 0)) + "%\n" +
+		"👾 레이드 +" + formatInfoAdventureLevelPercent(summary.charmPercent + getAdventureStatBonus(member, 1)) + "%\n" +
+		"⭐ 펫강화 +" + numberWithCommas(getAdventureStatBonus(member, 2)) + "강\n\n" +
 		"🧭 모험가 퀘스트 보너스\n" +
-		"⚔️ 퀘스트 캐슬 보너스: +" + formatInfoAdventureQuestPercent(questCastlePercent) + "%\n" +
-		"👾 퀘스트 레이드 보너스: +" + formatInfoAdventureQuestPercent(questRaidPercent) + "%";
+		"⚔️ 캐슬 +" + formatInfoAdventureQuestPercent(questCastlePercent) + "%\n" +
+		"👾 레이드 +" + formatInfoAdventureQuestPercent(questRaidPercent) + "%";
 }
 
 // Info 화면의 퀘스트 매력 보너스를 0.001% 단위까지 표시하는 함수
