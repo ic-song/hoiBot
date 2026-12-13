@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "2.984"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "2.985"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -34262,7 +34262,7 @@ function isExclusiveDataMutationCommandMessage(msg) {
         /^\/알림\s+.+$/.test(command) || /^\/기록\s+\S(?:[\s\S]*\S)?\s*$/.test(command) || command === "/글자수전체정리" ||
         command === "/별채등록" || /^\/별채등록(?:\s+\d+)+$/.test(command) || command === "등록한다" || command === "등록안한다" ||
         command === "/펫홈" || /^\/펫홈\s+.+$/.test(command) || command === "/가구정보" || /^\/가구정보\s+.+$/.test(command) ||
-        /^\/보석빼기[ \t]+[^\s]+[ \t]+[0-9]+$/.test(command) ||
+        parseAdminGemReturnCommand(command) !== null ||
         command === "/홈알림" || command === "ㅎㄹ" || /^\/피드(?:\s+[\s\S]+)?$/.test(command) ||
         /^\/서버변경\s+\S(?:.*\S)?$/.test(command) || /^\/관리자추가\s+\S(?:.*\S)?$/.test(command) || /^\/관리자삭제\s+\S(?:.*\S)?$/.test(command) ||
         command === "/관리자감추기" || command === "/이모지감추기" || command === "/관리자순위초기화" || command === "/인증초기화" || /^\/인증\s+[^\s]+\s+(?:남|여)\s+[\s\S]+$/.test(command) || /^\/미니펫보조장착\s+\d+$/.test(command) || command === "/보조귀속해제" || command === "입양할래";
@@ -79807,23 +79807,35 @@ function buildAdminGemReturnMessage(nickname, id, slot, result) {
         "\n반환된 보석: 가방 " + formatAdventureGemSlot(result.bagIndex);
 }
 
+// 마지막 숫자를 장착번호로 나누고 공백을 포함한 회원 키를 그대로 받는 함수
+function parseAdminGemReturnCommand(message) {
+    var match = /^\/보석빼기[ \t]+(\S(?:[^\r\n]*?\S)?)[ \t]+([0-9]+)$/.exec(message);
+    if (!match || match[0] !== message || !isAdventureGemInteger(Number(match[2]), 1)) return null;
+    return { target: match[1], slot: Number(match[2]) };
+}
+
+// 고유 ID 또는 저장된 전체 회원 키로 정확히 한 계정을 고르는 함수
+function resolveAdminGemReturnTarget(data, value) {
+    var account = findServerRaidAccount(data, value);
+    var memberKey = Object.prototype.hasOwnProperty.call(data.member, value) ? value : null;
+    if (account && memberKey && account.user !== memberKey) return null;
+    return account ? account.user : memberKey;
+}
+
 // 계정 원본·보석 접수 기록을 함께 게시해 관리자 보석 반환을 확정하는 함수
 function runAdminGemReturn(data, petData, guildData, operator, message, request, replier) {
     if (!(isMaster(operator) || isAdmin(operator))) { replier.reply("이 명령어는 MASTER·ADMIN만 사용할 수 있어요."); return; }
-    var match = /^\/보석빼기[ \t]+([^\s]+)[ \t]+([0-9]+)$/.exec(message);
-    var slot = match ? Number(match[2]) : 0;
-    if (!isAdventureGemInteger(slot, 1)) {
+    var input = parseAdminGemReturnCommand(message);
+    if (!input) {
         replier.reply("/보석빼기 아이디 장착번호\n장착번호는 대상 유저의 /보석정보에서 확인하세요.");
         return;
     }
-    var id = match[1], account = findServerRaidAccount(data, id);
-    var numericMember = /^[0-9]+$/.test(id) && Object.prototype.hasOwnProperty.call(data.member, id) ? id : null;
-    var target = account ? account.user : numericMember;
-    if (!target || account && numericMember && account.user !== numericMember) {
+    var slot = input.slot, target = resolveAdminGemReturnTarget(data, input.target);
+    if (!target) {
         replier.reply("해당 아이디의 유저를 찾을 수 없어요.");
         return;
     }
-    var owner = getAdventureGemAccountId(data, target);
+    var owner = getAdventureGemAccountId(data, target), id = owner || input.target;
     var path = getAdventureGemReadPath(owner, data.member[target].adventureGemInitialized);
     var store = path ? requireAdventureGemState(loadJsonFile(path), owner) : createAdventureGemState(owner);
     var nickname = checkRank(data, petData, guildData, target, true);
