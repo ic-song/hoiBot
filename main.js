@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "2.999"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "3.000"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -985,7 +985,7 @@ const HOI_GUIDE_COPY = {
         "👾 펫 챌린지 가이드 · 2/6\n【 🗓️ 월~토 보스·기믹 】\n[ALLSEE]\n━━━━━━━━━━━━\n월 🐥 입구컷 삐약이\n└ 초성 그대로! 언더바는 띄어쓰기입니다.\n화 🐰 토끼지마 깡총이\n└ 따라 하되 글자 순서를 반대로!\n수 🐻 간식압수 곰탱이\n└ 간식 두 개의 번호를 작은 순서로!\n목 🦊 집사조련사 꼬리\n└ 배치 줄에서 바로 옆 동물 이름을 입력해요.\n금 🦥 낮잠사수 늘보\n└ 그림 줄의 💤만 세어 숫자로 입력해요.\n토 🦝 핑계대장 너굴\n└ 계산·비교해서 맞으면 O, 틀리면 X!\n곰탱이: 숫자 사이 띄어쓰기도 인정해요.\n━━━━━━━━━━━━\n👑 일요일: /펫챌린지가이드 3\n📚 목차: /펫챌린지가이드 · 전체: /가이드",
         "👾 펫 챌린지 가이드 · 3/6\n【 👑 호월이 2단계 】\n[ALLSEE]\n━━━━━━━━━━━━\n1️⃣ 룬 암호\n룬을 숫자로 바꿔 네 자리 암호를 보내세요.\n숫자 사이에 공백을 넣지 않아요.\n성공하면 바로 2단계로 이어져요.\n2️⃣ 궁극기 피하기\n🟥 공격 · ⬜ 안전\n⬜ 안전 칸 옆에 적힌 번호 하나를 보내세요.\n⏱️ 각 단계 15초 · 총 2단계\n두 단계 모두 성공하면 🅟 6억!\n한 단계라도 실패하면 기믹 보상은 없어요.\n실패해도 펫과 협공한 공격 기록은 남아요.\n━━━━━━━━━━━━\n📚 목차: /펫챌린지가이드 · 전체: /가이드",
         "👾 펫 챌린지 가이드 · 4/6\n【 🎁 포인트 보상 】\n━━━━━━━━━━━━\n월~토: 성공한 도전마다 🅟 3억\n일요일: 두 단계 모두 성공하면 🅟 6억\n호월이는 한 단계라도 실패하면 보상 0이에요.\n성공 보상은 결과와 함께 자동 지급돼요.\n별도로 받기 명령을 입력할 필요 없어요.\n최고 기록을 못 넘겨도 성공 보상은 받아요.\n━━━━━━━━━━━━\n📚 목차: /펫챌린지가이드 · 전체: /가이드",
-        "👾 펫 챌린지 가이드 · 5/6\n【 🏆 등수·우승 】\n[ALLSEE]\n━━━━━━━━━━━━\n하루 두 도전 중 최고 공격 기록으로 겨뤄요.\n🌐 호이봇 전체 계정이 함께 겨루는 개인 통합 등수예요.\n방을 옮겨도 같은 계정은 한 번만 집계돼요.\n첫 기록은 등수 진입, 상대를 넘어서면 추월!\n동점은 공동 등수예요. 예: 1등·1등·3등\n공동 1등도 모두 우승해요.\n🕛 한국 시간 매일 00:01에 최종 결과 발표!\n우승 결과는 전체알림으로 알려드려요.\n그때 새 요일의 보스로 바뀌어요.\n1~3등은 바로, 나머지는 전체보기로 확인해요.\n발표 후 당일 기록·횟수는 초기화돼요.\n받은 포인트와 누적 우승 이력은 유지돼요.\n👉 오늘 등수: /펫도전순위\n📋 누적 우승: /내정보 · 오늘 등수: /펫정보\n━━━━━━━━━━━━\n📚 목차: /펫챌린지가이드 · 전체: /가이드",
+        "👾 펫 챌린지 가이드 · 5/6\n【 🏆 등수·우승·일일 보상 】\n[ALLSEE]\n━━━━━━━━━━━━\n하루 최대 두 번, 가장 높은 공격 기록으로 겨뤄요.\n🌐 호이월드 전체 계정이 함께 겨루는 개인 통합 등수예요.\n방을 옮겨도 같은 계정은 한 번만 집계돼요.\n첫 기록은 등수 진입, 상대를 넘어서면 추월!\n동점은 공동 등수예요. 예: 1등·1등·3등\n공동 1등도 모두 우승해요.\n━━━━━━━━━━━━\n🎁 일일 순위 보상 · 다이아상자\n🏆 1등 10개 · 🥈 2등 7개 · 🥉 3등 5개\n4~10등 3개 · 11~30등 2개\n31등 이하 1개\n\n공격 기록이 있으면 오답·시간 초과도 인정돼요.\n공동 등수는 각자 같은 수량을 받아요.\n최종 등수에 따라 하루 한 번 가방에 들어와요.\n첫 안내만 보고 공격 기록이 없으면 지급되지 않아요.\n━━━━━━━━━━━━\n🕛 한국 시간 매일 00:01에 최종 결과 발표!\n우승 결과는 전체알림으로 알려드려요.\n그때 새 요일의 보스로 바뀌어요.\n1~3등은 바로, 나머지는 전체보기로 확인해요.\n발표 후 당일 기록·횟수는 초기화돼요.\n받은 보상과 누적 우승 이력은 유지돼요.\n👉 오늘 등수: /펫도전순위\n📋 누적 우승: /내정보 · 오늘 등수: /펫정보\n━━━━━━━━━━━━\n📚 목차: /펫챌린지가이드 · 전체: /가이드",
         "👾 펫 챌린지 가이드 · 6/6\n【 🏰 길드 가입 】\n━━━━━━━━━━━━\n길드에 가입하면 펫 챌린지에 참여할 수 있어요!\n1. /길드목록에서 함께할 길드를 찾아요.\n2. /길드가입 길드번호로 가입해요.\n가입 조건·승인 여부는 해당 안내를 확인하세요.\n📖 자세한 가입 안내: /길드가이드\n이미 가입했다면 바로 /펫도전으로 도전해요.\n🏆 등수와 보상은 개인 기준이에요.\n━━━━━━━━━━━━\n📚 목차: /펫챌린지가이드 · 전체: /가이드",
         "📖 /펫챌린지가이드 1~6 중 하나를 입력해주세요.\n예: /펫챌린지가이드 1\n📚 목차: /펫챌린지가이드 · 전체: /가이드"
     ],
@@ -5678,6 +5678,8 @@ blockedNicknameTerms: [
         roomRecent: 100,
         requestHistory: 8,
         legacyDuplicateMs: 1000,
+        rankRewardRetryMs: 60000,
+        rankRewards: [[1, 10], [2, 7], [3, 5], [10, 3], [30, 2], [null, 1]],
         retryMs: 1000,
         weekdays: ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"],
         bosses: ["👑 왕관안줘 호월이", "🐥 입구컷 삐약이", "🐰 토끼지마 깡총이", "🐻 간식압수 곰탱이", "🦊 집사조련사 꼬리", "🦥 낮잠사수 늘보", "🦝 핑계대장 너굴"],
@@ -12006,19 +12008,26 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     }
                     if (GLOBAL_CONFIG.petChallenge.enabled && data.petChallenge) {
                         var petResetSnapshot = JSON.stringify(data.petChallenge);
+                        var petResetBags = [];
                         try {
                             var petResetRooms = getNoticeTargetRooms(ctx).filter(function (name) { return !isRetiredHoiRoom(name); });
-                            if (advancePetChallengeGame(data.petChallenge, getPetChallengeDay(resetWarNow), petResetRooms, data)) {
+                            if (advancePetChallengeGame(data.petChallenge, getPetChallengeDay(resetWarNow), petResetRooms, data, resetWarNow, petResetBags)) {
                                 saveJsonFile(data, filePath);
                                 endDataSaveTransaction(); beginDataSaveTransaction();
                             }
-                            schedulePetChallengeWork(ctx, data.petChallenge, false);
                         } catch (petResetError) {
                             data.petChallenge = JSON.parse(petResetSnapshot);
+                            for (var undoIndex = petResetBags.length - 1; undoIndex >= 0; undoIndex--) {
+                                var undo = petResetBags[undoIndex];
+                                if (undo.bag == null) undo.member.bag = undo.bag;
+                                else if (undo.held === undefined) delete undo.bag[undo.item];
+                                else undo.bag[undo.item] = undo.held;
+                            }
                             try { rollbackDataSaveTransaction(); }
                             finally { endDataSaveTransaction(); beginDataSaveTransaction(); }
                             debuggerLog("[펫 챌린지 일일 마감 보류] " + petResetError);
                         }
+                        schedulePetChallengeWork(ctx, data.petChallenge, false);
                     }
                     scheduleGuildWarWork(ctx);
                     if (miniGameResetWrites.length) scheduleMiniGameWork(ctx, 1);
@@ -62735,17 +62744,69 @@ function buildPetChallengeFinalNotice(final) {
     var lines = ["🏆 " + names.join(" · ") + (winners.length > 1 ? ", 공동 우승!" : ", 우승!"),
         "펫 챌린지 우승자 발표", closed.boss + " · " + closed.name + " 기록", "🕛 " + next.name + " 00:01 마감", "━━━━━━━━━━━━"];
     var rest = [], medals = ["🏆 ", "🥈 ", "🥉 "];
+    var rewardStatus = final.rankRewardsPending;
     for (var i = 0; i < final.rows.length; i++) {
         var row = final.rows[i], target = row.rank <= 3 ? lines : rest;
         target.push((medals[row.rank - 1] || "") + (row.tied ? "공동 " : "") + row.rank + "등 " + formatPetChallengeRankMember(row.record),
-            "└ 👾 " + numberWithCommas(row.record.attack));
+            "└ 👾 " + numberWithCommas(row.record.attack) + (row.prize ? " · 💎 " + row.prize + "개" : ""));
     }
-    lines.push("━━━━━━━━━━━━", "🎉 공동 1등을 포함한 모든 1등이 우승!", "🔄 " + next.name + " 도전이 열렸어요.", "이전 요일의 기록과 도전 횟수는 초기화됐어요.");
-    return lines.join("\n") + (rest.length ? "\n📖 나머지 등수" + allsee + "\n" + rest.join("\n") : "");
+    var summary = rewardStatus === true ? "🎁 순위별 다이아상자 지급 중" :
+        rewardStatus === false ? "🎁 순위별 다이아상자 지급 완료!" : "🎉 공동 1등을 포함한 모든 1등이 우승!";
+    lines.push("━━━━━━━━━━━━", summary, "🔄 " + next.name + " 도전이 열렸어요.", "이전 요일의 기록과 도전 횟수는 초기화됐어요.");
+    return lines.join("\n") + (rest.length ? (rewardStatus === undefined ? "\n📖 나머지 등수" : "\n📖 나머지 등수와 보상") + allsee + "\n" + rest.join("\n") : "");
+}
+
+// 경쟁 순위에 해당하는 구간의 다이아상자 한 종류만 반환하는 함수
+function getPetChallengeRankPrize(rank) {
+    var brackets = GLOBAL_CONFIG.petChallenge.rankRewards;
+    for (var i = 0; i < brackets.length; i++) {
+        if (brackets[i][0] === null || rank <= brackets[i][0]) return brackets[i][1];
+    }
+}
+
+// 미지급 계정의 가방과 지급 상태를 같은 회원 저장에 반영할 수 있도록 변경하는 함수
+function applyPetChallengeRankRewards(game, data, now, bagUndo) {
+    var pending = game.pendingRankRewards;
+    if (!pending || !Object.keys(pending).length) return false;
+    var accounts = buildServerRaidAccountIndex(data);
+    var item = GLOBAL_CONFIG.items.diamondBoxName;
+    Object.keys(pending).forEach(function (day) {
+        var batch = pending[day];
+        Object.keys(batch).forEach(function (key) {
+            var accountId = key.substring(1);
+            var entry = Object.prototype.hasOwnProperty.call(accounts, accountId) ? accounts[accountId] : null;
+            if (!entry) return;
+            var member = entry.member, bag = member.bag, prize = batch[key];
+            if (bag != null && (typeof bag !== "object" || Array.isArray(bag))) return;
+            var held = bag && bag[item] !== undefined ? bag[item] : 0;
+            if (!isPointShopSafeCount(held) || !isPointShopSafeCount(held + prize)) return;
+            if (bagUndo) bagUndo.push({ member: member, bag: bag, item: item, held: bag && bag[item] });
+            addItem(data, entry.user, item, prize);
+            if (member.bag[item] !== held + prize) throw new Error("펫 챌린지 순위 보상 가방 반영 오류");
+            delete batch[key];
+        });
+        if (!Object.keys(batch).length) {
+            delete pending[day];
+            if (game.lastFinal && game.lastFinal.day === Number(day) && game.lastFinal.rankRewardsPending) {
+                game.lastFinal.rankRewardsPending = false;
+                (game.finalNotices || []).forEach(function (notice) {
+                    if (notice.day === Number(day) && notice.deliveries.every(function (row) { return row.status === "pending"; })) {
+                        notice.text = buildPetChallengeFinalNotice(game.lastFinal);
+                    }
+                });
+            }
+        }
+    });
+    if (Object.keys(pending).length) game.rankRewardRetryAt = now + GLOBAL_CONFIG.petChallenge.rankRewardRetryMs;
+    else {
+        delete game.pendingRankRewards;
+        delete game.rankRewardRetryAt;
+    }
+    return true;
 }
 
 // 기존 리셋에서 회차·우승을 확정하고 그 결과와 방별 발송 대기를 함께 보존하는 함수
-function advancePetChallengeGame(game, day, rooms, data) {
+function advancePetChallengeGame(game, day, rooms, data, now, bagUndo) {
     if (day <= game.day) return false;
     var ids = Object.keys(game.players);
     for (var i = 0; i < ids.length; i++) {
@@ -62761,6 +62822,17 @@ function advancePetChallengeGame(game, day, rooms, data) {
         winner.wins++;
     }
     game.lastFinal = { day: game.day, nextDay: day, rows: finalRows };
+    if (finalRows.length && day === game.day + 1) {
+        if (!game.pendingRankRewards) game.pendingRankRewards = {};
+        var rewards = {};
+        finalRows.forEach(function (row) {
+            row.prize = getPetChallengeRankPrize(row.rank);
+            rewards[row.id] = row.prize;
+        });
+        game.pendingRankRewards[String(game.day)] = rewards;
+        game.lastFinal.rankRewardsPending = true;
+    }
+    applyPetChallengeRankRewards(game, data, now, bagUndo);
     if (rooms.length) {
         var deliveries = rooms.filter(function (room, index) { return rooms.indexOf(room) === index; }).map(function (room) {
             return { room: room, status: "pending" };
@@ -62900,7 +62972,11 @@ function getPetChallengeWorkAt(game) {
     if ((game.finalNotices || []).some(function (notice) {
         return notice.deliveries.some(function (row) { return row.status === "pending" || row.status === "sending"; });
     })) return 1;
-    var at = 0;
+    var at = game.rankRewardRetryAt || 0;
+    if (Object.keys(game.records).length) {
+        var closeAt = getPetChallengeCalendar(game.day).closesAt;
+        if (!at || closeAt < at) at = closeAt;
+    }
     var keys = Object.keys(game.players);
     for (var i = 0; i < keys.length; i++) {
         var active = game.players[keys[i]].active;
@@ -62976,9 +63052,17 @@ function runScheduledPetChallengeWork(ctx, receivedAt) {
         if (data.petChallenge.version !== 1 || !data.petChallenge.players || !data.petChallenge.rooms || !data.petChallenge.records) {
             throw new Error("펫 챌린지 저장 원본 확인 필요");
         }
-        var result = settlePetChallengeDue(data.petChallenge, receivedAt, data);
-        var finalNotice = reservePetChallengeFinalNotice(data.petChallenge);
-        if (result.changed || finalNotice.changed) {
+        var game = data.petChallenge;
+        var result = settlePetChallengeDue(game, receivedAt, data);
+        var nextDay = getPetChallengeDay(receivedAt), rewardChanged = false, advanced = false;
+        if (nextDay > game.day) {
+            var rooms = getNoticeTargetRooms(ctx).filter(function (room) { return !isRetiredHoiRoom(room); });
+            advanced = advancePetChallengeGame(game, nextDay, rooms, data, receivedAt);
+        } else if (game.rankRewardRetryAt && game.rankRewardRetryAt <= receivedAt) {
+            rewardChanged = applyPetChallengeRankRewards(game, data, receivedAt);
+        }
+        var finalNotice = reservePetChallengeFinalNotice(game);
+        if (result.changed || finalNotice.changed || advanced || rewardChanged) {
             saveJsonFile(data, filePath);
             endDataSaveTransaction(); beginDataSaveTransaction();
         }
