@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "2.997"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "2.998"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -45006,6 +45006,7 @@ function buildTierQuoteStatusText(quote) {
 function buildCurrentTierMessage(data, petData, guildData, petSkillData, user) {
     var plan = buildTierProgressPlan(data, petSkillData, user);
     if (plan) {
+        plan.pointBalance = isSafePointValue(data.member[user].point) ? data.member[user].point : null;
         plan.tierWeaponStatus = buildCurrentTierWeaponStatus(petSkillData, user, plan.currentTierName);
         plan.user = checkRank(data, petData, guildData, user);
     }
@@ -45071,37 +45072,74 @@ function buildTierCurrentSummary(plan) {
         "⛰️ 펫탐험 " + plan.currentExploreBonus + "% → " + plan.targetExploreBonus + "%",
         "📊 티어 경험치 " + plan.currentExperienceBonus + "exp → " + plan.targetExperienceBonus + "exp",
         "🧸 인형 성공확률 " + currentDoll + "% → " + targetDoll + "%",
-        "💕 승급 보상 +" + fmt(plan.targetTier.exp), divider, "📦 승급 재료 현황",
+        "💕 승급 보상 +" + fmt(plan.targetTier.exp), divider, "📦 승급 티켓 · 보유 / 목표",
         "🎟 일반 " + fmt(plan.regular) + " / " + fmt(plan.targetTier.ticket) + "장",
         "🎫 고급 " + fmt(plan.advanced) + " / " + fmt(plan.targetTier.highticket) + "장"];
+    var promoteMissing = Math.max(0, plan.targetTier.ticket - plan.regular);
     if (plan.combineCount) {
-        detail.push("", "🎫 고급티켓 " + fmt(plan.combineCount) + "개 조합", "└ 일반티켓 " + fmt(plan.craftRegular) + "개",
-            "└ 전설의 돌맹이 " + fmt(plan.craftLegendStone) + "개", "└ 펫 강화석 " + fmt(plan.craftPetStone) + "개");
-        if (plan.additionalLegendStone || plan.additionalPetStone) {
-            detail.push("", "📦 추가로 필요한 재료");
-            if (plan.additionalLegendStone) detail.push("전설의 돌맹이🗿 x " + fmt(plan.additionalLegendStone));
-            if (plan.additionalPetStone) detail.push("펫 강화석⭐ x " + fmt(plan.additionalPetStone));
+        detail.push("", "🛠 고급티켓 " + fmt(plan.combineCount) + "장 조합 시", "🎟 일반티켓 " + fmt(plan.craftRegular) + "장 사용");
+        if (!plan.additionalRegular) {
+            var remaining = plan.regular - plan.craftRegular; // 조합 후에도 승급용 티켓은 보유
+            detail.push("└ " + fmt(remaining) + "장 남음 · " + fmt(remaining - plan.targetTier.ticket) + "장 여유");
         }
+        if (plan.additionalRegular) appendTierTicketShortages(detail, plan, promoteMissing);
+        detail.push("", "📦 조합 재료 · 보유 / 필요");
+        appendTierMaterialBalance(detail, "🗿 전설의 돌맹이", plan.legendStone, plan.craftLegendStone);
+        appendTierMaterialBalance(detail, "⭐ 펫 강화석", plan.petStone, plan.craftPetStone);
+    } else if (plan.additionalRegular) {
+        detail.push("", "🎟 추가로 필요한 승급티켓");
+        appendTierTicketShortages(detail, plan, promoteMissing);
     }
-    if (plan.additionalRegular) {
-        var promoteMissing = Math.max(0, plan.targetTier.ticket - plan.regular); // 보유 티켓을 승급용부터 배정한 부족분
-        detail.push("", "🎟 추가로 필요한 승급티켓", "└ 승급용 " + fmt(promoteMissing) + "장",
-            "└ 조합용 " + fmt(plan.additionalRegular - promoteMissing) + "장", "└ 총 " + fmt(plan.additionalRegular) + "장");
-        if (plan.quote && plan.quote.available) {
-            var quote = plan.quote;
-            detail.push(divider, "💰 티켓 구매 견적", "구매 수량 " + fmt(plan.tierTicketPurchaseQuantity) + "장");
-            if (plan.tierTicketPurchaseBonus > 0) detail.push("티어 상승론📙 추가 " + fmt(plan.tierTicketPurchaseBonus) + "장");
-            detail.push("", "할인 전 🅟" + fmt(Math.floor(quote.basePrice)), "할인액 🅟" + fmt(Math.floor(quote.basePrice - quote.itemPrice)),
-                "세금 🅟" + fmt(Math.floor(quote.taxAmount)) + " (" + quote.taxRate + "%)", "", "💳 최종 구매비 (세금 포함)",
-                "🅟" + fmt(Math.floor(quote.totalCost)), "", "※ 다른 조합 재료의 확보 비용은", "포함하지 않습니다.");
-        } else detail.push(divider, "💰 티켓 구매비: 현재 확인할 수 없어요");
+    detail.push(divider, "💰 일반티켓 구매비");
+    var balance = plan.pointBalance, quote = plan.quote;
+    if (!plan.additionalRegular) {
+        if (balance !== null) detail.push("💳 내 포인트 🅟" + fmt(balance));
+        detail.push("🎟 추가 구매 0장 · 필요 🅟0", "✅ 티켓은 충분해요.");
+    } else if (quote && quote.available) {
+        var cost = quote.totalCost;
+        detail.push("🎟 실제 구매 " + fmt(plan.tierTicketPurchaseQuantity) + "장");
+        if (plan.tierTicketPurchaseBonus) detail.push("티어 상승론📙 추가 " + fmt(plan.tierTicketPurchaseBonus) + "장");
+        detail.push("할인 전 🅟" + fmt(quote.basePrice), "할인액 −🅟" + fmt(quote.basePrice - quote.itemPrice),
+            "세금 +🅟" + fmt(quote.taxAmount) + " (" + quote.taxRate + "%)", "", "💳 필요 포인트 · 세금 포함", "🅟" + fmt(cost));
+        if (balance !== null) {
+            detail.push("👛 내 포인트", "🅟" + fmt(balance));
+            if (balance < cost) detail.push("🔴 부족한 포인트", "🅟" + fmt(cost - balance));
+            else if (balance === cost) detail.push("✅ 구매 가능 · 구매 후 🅟0");
+            else detail.push("✅ 구매 후 잔액 🅟" + fmt(balance - cost));
+        }
+    } else {
+        if (balance !== null) detail.push("💳 내 포인트 🅟" + fmt(balance));
+        detail.push("⚠️ 티켓 구매비를 확인할 수 없어요.");
     }
+    detail.push("※ 다른 재료 구입비는 별도예요.");
     var holdings = plan.couponHoldings.map(function (coupon) { return coupon.rate + "% " + fmt(coupon.count) + "장"; });
     detail.push(divider, "🎟 티켓이벤트할인쿠폰 보유 현황", holdings.slice(0, 2).join(" · "), holdings.slice(2).join(" · "), divider);
-    if (plan.combineCount) detail.push("📦 재료 준비 후", "① /고급티켓조합 " + fmt(plan.combineCount), "② /티어적용");
-    else if (plan.canPromote) detail.push("✅ 승급 준비 완료! /티어적용");
-    else detail.push("준비 후 /티어적용");
+    var shortageNames = []; // 티켓과 조합 재료를 준비 순서대로 표시
+    if (plan.additionalRegular) shortageNames.push("티켓");
+    if (plan.additionalLegendStone) shortageNames.push("돌맹이");
+    if (plan.additionalPetStone) shortageNames.push("펫 강화석");
+    if (shortageNames.length > 1) detail.push("📌 " + shortageNames.join("과 ") + " 준비 후");
+    else if (plan.additionalPetStone) detail.push("📌 펫 강화석 " + fmt(plan.additionalPetStone) + "개 준비 후");
+    else if (plan.additionalLegendStone) detail.push("📌 전설의 돌맹이 " + fmt(plan.additionalLegendStone) + "개 준비 후");
+    else if (plan.additionalRegular) detail.push("📌 티켓 준비 후");
+    if (plan.combineCount) detail.push("① /고급티켓조합 " + plan.combineCount, "② /티어적용");
+    else detail.push("/티어적용");
     return lines.join("\n") + allsee + "\n" + detail.join("\n");
+}
+
+// 승급용에 먼저 배정한 뒤 조합에 부족한 일반티켓을 표시하는 함수
+function appendTierTicketShortages(lines, plan, promoteMissing) {
+    var craftMissing = plan.additionalRegular - promoteMissing;
+    if (promoteMissing) lines.push("└ 승급용 " + numberWithCommas(promoteMissing) + "장 부족");
+    if (craftMissing) lines.push("└ 조합용 " + numberWithCommas(craftMissing) + "장 부족");
+    lines.push("└ 총 " + numberWithCommas(plan.additionalRegular) + "장 부족");
+}
+
+// 고급티켓 조합 재료 하나의 실제 보유량과 차이를 표시하는 함수
+function appendTierMaterialBalance(lines, label, held, required) {
+    var fmt = numberWithCommas, delta = held - required;
+    lines.push(label + " " + fmt(held) + " / " + fmt(required) + "개",
+        delta < 0 ? "└ 🔴 " + fmt(-delta) + "개 부족" : delta === 0 ? "└ ✅ 수량 충족" : "└ ✅ " + fmt(delta) + "개 여유");
 }
 
 // 기존 승급 실패와 최고 티어의 안내 메시지를 만드는 함수
