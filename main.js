@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "2.991"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "2.992"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -61937,7 +61937,7 @@ function getMiniPetAutoCombinationRequest(message) {
     var excluded = /^\/자동조합제외(?:[ \t]+[1-9]\d*)+$/.exec(message);
     if (excluded) return { type: "exclude", numbers: message.split(/[ \t]+/).slice(1).map(Number) };
     var match = /^\/미니펫자동조합[ \t]+(태초\+?|창세|창조)(?:[ \t]+(전체|[1-9]\d*))?$/.exec(message);
-    if (!match) return null;
+    if (!match || match[0] !== message) return /^\/미니펫자동조합(?:태초\+?|창세|창조)$/.test(message) ? { type: "spacing" } : null;
     return { type: match[2] ? "preview" : "goal", goal: match[1], count: match[2] === "전체" ? "all" : Number(match[2]) };
 }
 
@@ -62064,22 +62064,35 @@ function buildItemCombinationLegacyGuide(rank, link) {
     return lines.join("\n");
 }
 
-// 미리보기에서 실제로 선택한 개체와 보호한 개체를 보여주는 함수
+// 확정 전 가방 개체와 제외한 재료를 한 메시지로 표시하는 함수
 function buildMiniPetAutoPreview(rank, config, rows, excludedRows, availableCount, maximum) {
-    var count = rows.length / 2, revising = excludedRows.length > 0;
-    var lines = ["🐹 [" + rank + "] 님 · " + config.commandLabel + " " + count + "회 " + (revising ? "다시 확인" : "미리보기")];
-    if (revising) lines.push("🛡️ " + excludedRows.map(function (row) { return row.number + "번 " + row.pet.name; }).join(" · ") + " 제외");
-    lines.push("🎲 회당 " + Math.round(config.successRate * 100) + "% · " + config.inputGrade + " 0강 " + rows.length + "마리 소모",
-        "⚠️ 실패해도 재료가 사라져요.");
-    if (maximum === GLOBAL_CONFIG.itemCombination.autoBatchLimit && availableCount > rows.length) lines.push("🎒 최대 " + maximum + "회 · 남는 재료 " + (availableCount - rows.length) + "마리");
-    lines.push("━━━━━━━━━━━━");
-    for (var i = 0; i < rows.length; i += 2) {
-        var first = rows[i], second = rows[i + 1];
-        lines.push((i / 2 + 1) + "회  [" + first.number + "] " + first.pet.name + " " + formatKoreanShort(first.pet.battleExp || 0) +
-            "💕 + [" + second.number + "] " + second.pet.name + " " + formatKoreanShort(second.pet.battleExp || 0) + "💕");
+    var count = rows.length / 2;
+    var lines = ["⏳ " + config.commandLabel + " " + count + "회 · 확정 대기", "🐹 [" + rank + "] 님 · 소모 없음", "━━━━━━━━━━━━"];
+    if (excludedRows.length) lines.push("🛡️ " + formatMiniPetAutoExcluded(excludedRows) + " 제외");
+    lines.push("🎲 성공 확률 " + Math.round(config.successRate * 100) + "%", config.inputGrade + " 0강 " + rows.length + "마리 사용 예정");
+    for (var i = 0; i < rows.length; i++) {
+        var row = rows[i];
+        lines.push("[" + row.number + "] " + row.pet.name + " " + formatKoreanShort(row.pet.battleExp || 0) + "💕");
     }
-    lines.push("━━━━━━━━━━━━", (revising ? "🛡️ 더 빼려면 " : "🛡️ 빼고 싶다면 ") + "/자동조합제외 " + rows[0].number,
-        "✅ /자동조합확정", "❌ /자동조합취소", "⏳ 60초 안에 입력해 주세요.");
+    lines.push("⚠️ 실패해도 " + rows.length + "마리 소모");
+    if (maximum === GLOBAL_CONFIG.itemCombination.autoBatchLimit && availableCount > rows.length) lines.push(count + "회 조합 시 " + (availableCount - rows.length) + "마리 남음");
+    lines.push("━━━━━━━━━━━━", "🛡️ 제외 /자동조합제외 " + rows[0].number, "▶️ 실행 /자동조합확정", "↩️ 취소 /자동조합취소", "60초 안에 확정해 주세요.");
+    return lines.join("\n");
+}
+
+// 변경된 자동조합 화면에서 제외한 가방 번호를 이름과 함께 표시하는 함수
+function formatMiniPetAutoExcluded(rows) {
+    return rows.map(function (row) { return row.number + "번 " + row.pet.name; }).join(" · ");
+}
+
+// 저장된 개별 시도의 성공·실패와 실제 획득 및 소모를 보여주는 함수
+function buildMiniPetAutoResultMessage(rank, config, reward, index, count) {
+    var lines = [(reward ? "✅ " : "❌ ") + config.commandLabel + (reward ? " 조합 성공!" : " 조합 실패") + " [" + index + "/" + count + "]",
+        "🐹 [" + rank + "] 님", "━━━━━━━━━━━━"];
+    if (!reward) lines.push("🎁 획득한 미니펫 없음");
+    else if (config.commandLabel === "창조") lines.push("🎁 " + reward.name + reward.emoji, "└ 1마리 획득 · 매력 +" + numberWithCommas(reward.battleExp) + "💕");
+    else lines.push("🎁 " + reward.name + reward.emoji + " 1마리 획득", "└ " + config.outputGrade + " · 매력 +" + numberWithCommas(reward.battleExp) + "💕");
+    lines.push("📦 " + config.inputGrade + " 2마리 소모", "━━━━━━━━━━━━", "👉 /미니펫가방");
     return lines.join("\n");
 }
 
@@ -62093,8 +62106,9 @@ function buildMiniPetCombinationResultMessage(rank, config, reward) {
 
 // 가방이 바뀌었거나 남은 시도를 끝낼 수 없을 때 승인된 중단 안내를 반환하는 함수
 function buildMiniPetAutoInterruptedMessage(rank, count, completed, goal) {
-    return "⚠️ [" + rank + "] 님 · 가방이 바뀌었어요.\n" + count + "회 중 " + completed + "회 완료 · 남은 " +
-        (count - completed) + "회 중단\n남은 재료를 다시 확인해 주세요.\n👉 /미니펫자동조합 " + goal;
+    return "⚠️ " + goal + " 조합 중단\n🐹 [" + rank + "] 님 · 가방 변경\n━━━━━━━━━━━━\n" + count + "회 중 " + completed + "회 완료 · " +
+        (count - completed) + "회 미실행\n" + (completed ? "완료한 " + completed + "회 결과는 유지돼요.\n" : "") +
+        "남은 " + (count - completed) + "회는 소모 없음\n━━━━━━━━━━━━\n👉 /미니펫자동조합 " + goal;
 }
 
 // 기존 응답의 저장 잠금 안에서 미리보기·제외·확정을 처리하는 함수
@@ -62103,8 +62117,17 @@ function runMiniPetAutoCombination(ctx, request, action, data, petData, guildDat
     if (!owner || !Array.isArray(owner.miniPetBag) || !room) return;
     var key = JSON.stringify([ctx.isDev, sender]), identity = getAdventureStatIdentity(member);
     var pending = miniPetAutoCombinationPreviews[key], now = Date.now();
+    if (action.type === "spacing") {
+        replier.reply("💬 등급 앞에 한 칸 띄워 주세요.\n👉 /미니펫자동조합 태초");
+        return;
+    }
     if (pending && (now >= pending.expiresAt || pending.identity !== identity)) {
         delete miniPetAutoCombinationPreviews[key];
+        if (now >= pending.expiresAt && pending.room === room && pending.identity === identity && (action.type === "confirm" || action.type === "exclude")) {
+            var expiredRank = checkRank(data, petData, guildData, sender, true);
+            replier.reply("⌛ " + pending.goal + " 조합 대기 만료\n🐹 [" + expiredRank + "] 님\n시도 0회 · 소모 없음\n━━━━━━━━━━━━\n🔎 다시 미리보기\n👉 /미니펫자동조합 " + pending.goal + " " + pending.count);
+            return;
+        }
         pending = null;
     }
     var viewing = action.type === "menu" || action.type === "goal";
@@ -62119,7 +62142,7 @@ function runMiniPetAutoCombination(ctx, request, action, data, petData, guildDat
             request.receivedAt <= resume.confirmedAt || resume.confirmEventId && resume.confirmEventId === getServerRaidEventId(request.callbackEvent)) return;
         if (resume.count > batchLimit || receipt.delivery === "sending") {
             saveMiniPetAutoProgress(petData, owner, { id: receipt.id, completed: receipt.completed, won: receipt.won });
-            if (receipt.completed < resume.count) replier.reply(buildMiniPetAutoInterruptedMessage(rank, resume.count, receipt.completed, resume.goal));
+            replier.reply("⚠️ " + resume.goal + " 조합 처리 중단\n🐹 [" + rank + "] 님\n━━━━━━━━━━━━\n결과를 확인할 수 없어요.\n👉 /미니펫가방");
             return;
         }
         applyMiniPetAutoAttempts(petData, owner, sender, getMiniPetCombinationConfig(resume.goal), resume, rank, replier);
@@ -62128,21 +62151,30 @@ function runMiniPetAutoCombination(ctx, request, action, data, petData, guildDat
     if (action.type === "cancel") {
         if (!pending) return;
         delete miniPetAutoCombinationPreviews[key];
-        replier.reply("[" + rank + "] 님, 자동조합을 취소했어요. 재료는 그대로예요.");
+        replier.reply("↩️ " + pending.goal + " 조합 취소\n🐹 [" + rank + "] 님\n시도 0회 · 소모 없음");
         return;
     }
     var view = getMiniPetAutoBagView(owner.miniPetBag, miniPetData.gradeTable);
     var goals = GLOBAL_CONFIG.itemCombination.autoGoals, divider = "━━━━━━━━━━━━";
     if (action.type === "menu") {
-        var menu = ["🐹 [" + rank + "] 님의 일반 자동조합", divider];
+        var menu = [], choices = [];
         for (var i = 0; i < goals.length; i++) {
             var item = getMiniPetCombinationConfig(goals[i]);
             var available = getMiniPetAutoCandidates(view, item, []).length;
-            menu.push(item.commandLabel + " · " + item.inputGrade + " " + available + "마리 → " + Math.min(batchLimit, Math.floor(available / 2)) + "회 · " +
-                Math.round(item.successRate * 100) + "%");
+            var usable = Math.min(batchLimit, Math.floor(available / 2));
+            if (usable) {
+                menu.push("🟢 " + item.commandLabel + " " + usable + "회 가능 · 확률 " + Math.round(item.successRate * 100) + "%",
+                    "└ " + item.inputGrade + " " + available + "마리 사용 가능");
+                choices.push({ name: item.commandLabel, count: usable });
+            } else menu.push("⚪ " + item.commandLabel + " 불가", "└ " + item.inputGrade + " " + (2 - available) + "마리 부족");
         }
-        menu.push(divider, "🎯 만들 등급을 입력해 주세요.", "👉 /미니펫자동조합 태초");
-        replier.reply(menu.join("\n"));
+        var title = choices.length === 1 ? "🟢 " + choices[0].name + " 조합 가능 · " + choices[0].count + "회" :
+            choices.length ? "🟢 조합 가능 · " + choices.length + "개 등급" : "⛔ 조합 불가 · 재료 부족";
+        var lines = [title, "🐹 [" + rank + "] 님 · 조합 조회", divider].concat(menu, [divider, "조회만 했어요. 소모 없음"]);
+        if (choices.length) choices.forEach(function (choice) {
+            lines.push("🔎 " + choice.name + " 재료 확인", "👉 /미니펫자동조합 " + choice.name);
+        }); else lines.push("👉 /미니펫가방");
+        replier.reply(lines.join("\n"));
         return;
     }
     if (!action.goal && !pending) return;
@@ -62164,14 +62196,20 @@ function runMiniPetAutoCombination(ctx, request, action, data, petData, guildDat
     var rows = getMiniPetAutoCandidates(view, config, excluded);
     if (action.type === "goal") {
         var maximum = Math.min(batchLimit, Math.floor(rows.length / 2));
-        var summary = ["🐹 [" + rank + "] 님 · " + goal + " 만들기", config.inputGrade + " 0강 2마리로 1회 도전해요.",
-            "🎲 성공 " + Math.round(config.successRate * 100) + "% · 실패해도 2마리 소모",
-            "🎒 사용 가능 " + rows.length + "마리 · 최대 " + maximum + "회"];
-        if (maximum === batchLimit && rows.length > maximum * 2) summary.push("🎒 남는 재료 " + (rows.length - maximum * 2) + "마리");
-        summary.push(divider);
-        if (maximum >= 2) summary.push("🔎 2회 미리보기 /미니펫자동조합 " + goal + " 2");
-        if (maximum) summary.push("🔎 " + maximum + "회 모두 보기 /미니펫자동조합 " + goal + " 전체");
-        else summary.push("👉 /미니펫가방");
+        if (!maximum) {
+            replier.reply(["⛔ " + goal + " 조합 불가", "🐹 [" + rank + "] 님 · 재료 부족", divider,
+                "필요한 " + config.inputGrade + " 0강 2마리", "사용 가능 " + rows.length + "마리 · " + (2 - rows.length) + "마리 부족",
+                divider, "시도 0회 · 소모 없음", "👉 /미니펫가방"].join("\n"));
+            return;
+        }
+        var summary = ["🟢 " + goal + " 조합 가능 · " + (maximum > 1 ? "최대 " : "") + maximum + "회",
+            "🐹 [" + rank + "] 님 · 조건 조회", divider, config.inputGrade + " 0강 " + rows.length + "마리 사용 가능",
+            "🎲 1회 성공 확률 " + Math.round(config.successRate * 100) + "%"];
+        if (maximum === 1) summary.push("⚠️ 1회당 2마리 소모", "실패해도 2마리가 사라져요.");
+        else summary.push("⚠️ 실패해도 회당 2마리 소모", maximum + "회 조합 시 " + (rows.length - maximum * 2) + "마리 남음");
+        summary.push(divider, "아직 조합 전 · 소모 없음", "🔎 재료 미리보기", "👉 /미니펫자동조합 " + goal + " 1");
+        for (var n = 2; n <= maximum; n++) summary.push("👉 /미니펫자동조합 " + goal + " " + n);
+        if (maximum > 1) summary.push("👉 /미니펫자동조합 " + goal + " 전체");
         replier.reply(summary.join("\n"));
         return;
     }
@@ -62190,15 +62228,22 @@ function runMiniPetAutoCombination(ctx, request, action, data, petData, guildDat
     var possible = Math.min(batchLimit, Math.floor(rows.length / 2));
     var count = action.type === "exclude" ? pending.count : action.count === "all" ? possible : action.count;
     var state = { identity: identity, room: room, goal: goal, count: count, excluded: excluded, signature: view.signature, ready: false };
+    var excludedRows = view.rows.filter(function (row) { return excluded.indexOf(row.key) !== -1; });
     if (!isPointShopSafeCount(count) || count < 1 || count > possible) {
-        var shortMessage = possible ? possible + "회 가능 · /미니펫자동조합 " + goal + " " + possible : "❌ [" + rank + "] 님\n미니펫가방에 조합할 미니펫이 부족합니다.";
-        if (replier.reply(shortMessage) !== false && action.type === "exclude") {
-            state.sentAt = Date.now(); state.expiresAt = state.sentAt + GLOBAL_CONFIG.itemCombination.autoPreviewMs;
-            miniPetAutoCombinationPreviews[key] = state;
-        }
+        var requested = count || 1;
+        var shortage = Math.max(0, requested * 2 - rows.length); // 부족량은 실제 필요한 재료에서 현재 후보 수를 뺀 값
+        var unavailable = ["⛔ " + goal + (count > 1 && action.type !== "exclude" ? " " + count + "회" : "") + " 조합 불가",
+            "🐹 [" + rank + "] 님" + (action.type !== "exclude" ? " · " + (shortage ? "재료 부족" : "최대 " + batchLimit + "회") : ""), divider];
+        if (action.type === "exclude") unavailable.push("🛡️ " + formatMiniPetAutoExcluded(excludedRows) + " 제외");
+        else if (shortage) unavailable.push("필요한 " + config.inputGrade + " 0강 " + requested * 2 + "마리");
+        if (shortage) unavailable.push("사용 가능 " + rows.length + "마리 · " + shortage + "마리 부족");
+        unavailable.push(divider, action.type === "exclude" ? "확정 대기 해제 · 소모 없음" : "시도 0회 · 소모 없음");
+        if (possible) unavailable.push("🔎 " + possible + "회 미리보기", "👉 /미니펫자동조합 " + goal + " " + possible);
+        else unavailable.push("👉 /미니펫가방");
+        replier.reply(unavailable.join("\n"));
         return;
     }
-    var chosen = rows.slice(0, count * 2), excludedRows = view.rows.filter(function (row) { return excluded.indexOf(row.key) !== -1; });
+    var chosen = rows.slice(0, count * 2);
     var previewText = buildMiniPetAutoPreview(rank, config, chosen, excludedRows, rows.length, possible);
     if (previewText.length > GLOBAL_CONFIG.adventureGem.messageLimit) {
         replier.reply("🔎 1회 미리보기 /미니펫자동조합 " + goal + " 1");
@@ -62265,7 +62310,7 @@ function applyMiniPetAutoAttempts(petData, owner, sender, config, plan, rank, re
         var won = config.successRate >= 1 || Math.random() < config.successRate;
         var reward = won ? createMiniPetFromCombination(config.outputGrade) : null;
         if (won && !reward) {
-            replier.reply("❌ 조합 보상 데이터를 불러오지 못했습니다.");
+            replier.reply("⚠️ " + plan.goal + " 조합 처리 중단\n🐹 [" + rank + "] 님\n━━━━━━━━━━━━\n결과를 확인할 수 없어요.\n👉 /미니펫가방");
             return;
         }
         var priorBag = owner.miniPetBag;
@@ -62275,7 +62320,7 @@ function applyMiniPetAutoAttempts(petData, owner, sender, config, plan, rank, re
         refreshMiniPetSortIndex(petData, sender, miniPetData.gradeTable);
         expectedBag = i + 1 < plan.count ? getMiniPetAutoBagView(owner.miniPetBag, miniPetData.gradeTable).signature : undefined;
         var next = { id: plan.id, completed: i + 1, won: won, plan: plan, bagSignature: expectedBag,
-            text: buildMiniPetCombinationResultMessage(rank, config, reward), delivery: "pending" };
+            text: buildMiniPetAutoResultMessage(rank, config, reward, i + 1, plan.count), delivery: "pending" };
         try { saveMiniPetAutoProgress(petData, owner, next); }
         catch (error) { owner.miniPetBag = priorBag; throw error; }
         if (!replyMiniPetAutoSavedResult(petData, owner, next, replier)) return;
