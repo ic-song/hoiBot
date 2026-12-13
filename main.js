@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "2.990"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "2.991"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -29038,7 +29038,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     saveJsonFile(data, filePath);
 
                     if (typeof homeData === "undefined") var homeData = loadJsonFile(homeDataFile);
-                    var msgLine = buildExploreBetMessage(data, petData, homeData, guildData, petSkillData, petExploreData, sender, dungeonNo, prevDungeon);
+                    var msgLine = buildExploreBetMessage(data, petData, homeData, guildData, petSkillData, petExploreData, sender, dungeonNo, prevDungeon, parts.length === 2);
                     replyExploreView(replier, parts.length === 2 ? dungeonNo : null, msgLine);
                     return;
                 }
@@ -70178,7 +70178,7 @@ function pickAndConsumeExploreUpItem(data, user) {
     }
     return null;
 }
-function buildExploreBetMessage(data, petData, homeData, guildData, petSkillData, petExploreData, sender, dungeonNo, prevDungeon) {
+function buildExploreBetMessage(data, petData, homeData, guildData, petSkillData, petExploreData, sender, dungeonNo, prevDungeon, manualNumber) {
     var nickName = checkRank(data, petData, guildData, sender);
     var bag = data.member[sender] && data.member[sender].bag ? data.member[sender].bag : {};
 
@@ -70212,6 +70212,42 @@ function buildExploreBetMessage(data, petData, homeData, guildData, petSkillData
             nextUpItem = GLOBAL_CONFIG.petExplore.boostItemNames[u];
             break;
         }
+    }
+
+    var detail = "기본" + p.baseP + "% + 티어" + p.tierP + "% + 매력" + p.expP + "% + " + (p.kingdomP ? "🏰 호월킹덤 길드 버프" : "영주") + (p.lordP + (p.kingdomP || 0)) + "% + 펫스킬" + p.traitP + "% + 펜던트" + formatPendantPercent(p.pendantP) + "% + 호프" + p.premiumP + "% + 홈뱃지" + p.homeBadgeP + "% + 확률UP" + upP + "% - 디버프" + p.penaltyP + "% = " + formatPercent1(p.totalP) + "%\n";
+    if (manualNumber) {
+        var changing = prevDungeon && prevDungeon !== dungeonNo;
+        var maze = isMazeExploreSlot(dungeonNo), dungeon = isRegularDungeonExploreSlot(dungeonNo) || dungeonNo === "10";
+        var ticketName = maze ? GLOBAL_CONFIG.petExplore.maze.ticketItemName : "펫던전 입장권🌋";
+        var hasTicket = (maze || dungeon) && hasItem(data, sender, ticketName, 1);
+        var chance = "성공률 " + formatPercent1(p.totalP) + "%";
+        var icon = maze ? "🕋" : "🌋";
+        var top = ["⛰️ [" + nickName + "] 님의 탐험 " + (changing ? "변경" : "준비")];
+        if (changing) top.push((dungeonNameMap[prevDungeon] || prevDungeon + "번") + " → " + targetName);
+        else top.push(targetName + (dungeonNo === "9" ? "" : " · " + chance));
+        if ((changing || dungeonNo === "9") && hasTicket) top.push("└ " + chance + " · " + icon + " 1개 사용 예정");
+        else if (hasTicket) top.push("└ " + (maze ? "🕋 미궁" : "🌋") + " 입장권 1개 사용 예정");
+        else if (!maze && !dungeon) top.push("└ " + (changing ? chance + " · " : "") + "입장권 필요 없음");
+        else {
+            if (changing || dungeonNo === "9") top.push("└ " + chance);
+            top.push("⚠️ " + (maze ? ticketName : "펫던전 입장권") + " 부족",
+                dungeonNo === "10" || maze ? "└ 정산 시 보상에서 제외" : "└ 정산 시 부족하면 무작위 광산으로 이동");
+        }
+        if (dungeonNo === "9") top.push("📜 /종합순위 20위 이내 입장");
+        var treasure = getExploreTreasureUsageInfo(data, petSkillData, sender);
+        var additions = [];
+        if (treasure.protectedBySkill) additions.push("🗺️ 도굴꾼📙");
+        else if (treasure.applied) additions.push("🗺️ 보물지도");
+        if (nextUpItem) additions.push("🗻 " + parseExploreUpPercent(nextUpItem) + "% UP");
+        if (additions.length) {
+            if (additions.length === 2 && !treasure.protectedBySkill) top.push(additions.join(" · ") + " 각 1개");
+            else top.push(additions.join(" · ") + (nextUpItem || treasure.applied && !treasure.protectedBySkill ? " 1개" : ""));
+        }
+        var folded = [];
+        if (hasTicket) folded.push(icon + " " + (maze ? "미궁 입장권" : "펫던전 입장권") + " 1개 사용 예정", "└ 정산 시 보유 수량을 다시 확인해요.");
+        var mapText = treasure.protectedBySkill ? "🗺️ 도굴꾼📙 적용 · 지도 소모 없음" : treasure.applied ? "🗺️ 보물지도 1개 사용 예정" : "🗺️ 보물지도 없음";
+        folded.push(mapText + " · " + (nextUpItem ? nextUpItem + " 1개 사용 예정" : "🗻 확률UP 없음"), "", "📊 성공률 상세", detail.replace(/\n$/, ""));
+        return top.concat("📖 탐험 상세 보기").join("\n") + "\n" + allsee + "\n" + folded.join("\n");
     }
 
     // 안내 메시지 구성
@@ -70256,7 +70292,7 @@ function buildExploreBetMessage(data, petData, homeData, guildData, petSkillData
     out += "\n(상세 성공확률 보기..👈)\n" + allsee + "\n\n";
 
     // 상세 수식도 공용값 기반으로 출력
-    out += "기본" + p.baseP + "% + 티어" + p.tierP + "% + 매력" + p.expP + "% + " + (p.kingdomP ? "🏰 호월킹덤 길드 버프" : "영주") + (p.lordP + (p.kingdomP || 0)) + "% + 펫스킬" + p.traitP + "% + 펜던트" + formatPendantPercent(p.pendantP) + "% + 호프" + p.premiumP + "% + 홈뱃지" + p.homeBadgeP + "% + 확률UP" + upP + "% - 디버프" + p.penaltyP + "% = " + formatPercent1(p.totalP) + "%\n";
+    out += detail;
 
     return out;
 }
