@@ -2913,6 +2913,8 @@ Status: VERIFIED
 
 - Mutates tower progress and member state
 - Saves `trialTower`, member data, and sometimes pet data in branch
+- 종합매력의 캐슬·레이드 계산은 같은 계산 안에서 장착 스킬 목록, 펫홈 가구 매력, 로열 하우스 효과를 재사용한다.
+- 입장 조건과 층의 보스를 확인한 뒤 전투에 필요한 펫홈 데이터를 읽고, 읽기가 성공한 뒤 입장 비용을 차감한다.
 - `/시련의탑` 1~5층 도전은 포인트와 리셋권을 소모하지 않는다.
 
 ## Related Commands
