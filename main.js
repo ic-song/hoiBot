@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "2.973"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "2.974"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -26439,12 +26439,12 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     var homeBadgeCubeAllMaxNotice = false;
                     var homeBadgeCubeMaxAffordable = Math.floor(homeBadgeCubeHeld / homeBadgeCubeOption.cost); // 현재 큐브로 실제 시도 가능한 횟수
                     var homeBadgeCubeActualLimit = Math.min(homeBadgeCubeTryCount, homeBadgeCubeMaxAffordable); // 요청·보유량을 반영한 최종 시도 한도
+                    var homeBadgeCubeCurrent = homeBadgeCubeBefore;
+                    var homeBadgeCubeProtectionFloor = Math.min(homeBadgeCubeOption.max, Math.floor(homeBadgeCubeCurrent)); // 실패해도 유지할 현재 1% 보호선
+                    var homeBadgeCubeNextTarget = getHomeBadgeCubeNextTarget(homeBadgeCubeCurrent, homeBadgeCubeOption.max);
+                    var homeBadgeCubeStageCeiling = Math.min(homeBadgeCubeOption.max, homeBadgeCubeNextTarget + 0.9);
                     for (var homeBadgeCubeTryIndex = 0; homeBadgeCubeTryIndex < homeBadgeCubeActualLimit; homeBadgeCubeTryIndex++) {
-                        if (homeBadgeCubeRecord[homeBadgeCubeOption.key] >= homeBadgeCubeOption.max) break;
-                        var homeBadgeCubeCurrent = parseFloat(homeBadgeCubeRecord[homeBadgeCubeOption.key]) || 0;
-                        var homeBadgeCubeProtectionFloor = Math.min(homeBadgeCubeOption.max, Math.floor(homeBadgeCubeCurrent)); // 실패해도 유지할 현재 1% 보호선
-                        var homeBadgeCubeNextTarget = getHomeBadgeCubeNextTarget(homeBadgeCubeCurrent, homeBadgeCubeOption.max); // 현재 보호 단계 다음의 1% 목표 수치
-                        var homeBadgeCubeStageCeiling = Math.min(homeBadgeCubeOption.max, homeBadgeCubeNextTarget + 0.9); // 한 번에 적용할 수 있는 다음 보호 구간 상한
+                        if (homeBadgeCubeCurrent >= homeBadgeCubeOption.max) break;
                         homeBadgeCubeLastRoll = rollHomeBadgeCubePercent();
                         homeBadgeCubeUsedCount++;
                         var homeBadgeCubeReachedNextTarget = homeBadgeCubeLastRoll >= homeBadgeCubeNextTarget; // 이번 추첨으로 다음 정수 1% 단계를 달성했는지 여부
@@ -26463,6 +26463,12 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                             }
                         } else {
                             homeBadgeCubeProtectedCount++;
+                        }
+                        if (homeBadgeCubeApplied !== homeBadgeCubeCurrent) {
+                            homeBadgeCubeCurrent = homeBadgeCubeApplied;
+                            homeBadgeCubeProtectionFloor = Math.min(homeBadgeCubeOption.max, Math.floor(homeBadgeCubeCurrent));
+                            homeBadgeCubeNextTarget = getHomeBadgeCubeNextTarget(homeBadgeCubeCurrent, homeBadgeCubeOption.max);
+                            homeBadgeCubeStageCeiling = Math.min(homeBadgeCubeOption.max, homeBadgeCubeNextTarget + 0.9);
                         }
                     }
                     var homeBadgeCubeConsumed = homeBadgeCubeUsedCount * homeBadgeCubeOption.cost;
@@ -61349,29 +61355,17 @@ function getItemCount(data, user, itemName) {
 }
 // 문자열 시작 부분에서 멤버 이름 찾기
 function findTargetAtStart(content, memberMap, allowCommaDelimiter) {
-    let names = Object.keys(memberMap || {}); // 모든 멤버 닉네임 목록 가져오기
-    names.sort(function (a, b) {
-        return b.length - a.length;
-    });
-    // 긴 닉네임을 먼저 비교
-    for (let i = 0; i < names.length; i++) {
-        let name = names[i];
-        // 메시지가 해당 닉네임으로 시작하고 뒤가 끝, 공백 또는 허용된 쉼표인 경우
-        var nextChar = content.charAt(name.length);
-        if (content.indexOf(name) === 0 && (content.length === name.length || nextChar === " " || (allowCommaDelimiter && nextChar === ","))) {
-            var rest = content.substring(name.length).trim();
-            if (allowCommaDelimiter && rest.indexOf(",") === 0) rest = rest.substring(1).trim();
-            // target : 닉네임, rest : 나머지
-            return {
-                target: name,
-                rest: rest
-            };
-        }
+    var members = memberMap || {};
+    for (var end = content.length; end >= 0; end--) {
+        var delimiter = content.charAt(end);
+        if (end !== content.length && delimiter !== " " && !(allowCommaDelimiter && delimiter === ",")) continue;
+        var name = content.substring(0, end);
+        if (!Object.prototype.propertyIsEnumerable.call(members, name)) continue;
+        var rest = content.substring(end).trim();
+        if (allowCommaDelimiter && rest.indexOf(",") === 0) rest = rest.substring(1).trim();
+        return { target: name, rest: rest };
     }
-    return {
-        target: null,
-        rest: content
-    };
+    return { target: null, rest: content };
 }
 // 기존 유저는 0부터 시작하고 저장된 별채 성장 값의 형식을 검증하는 함수
 function getPetHomeVillageState(userHome) {
