@@ -2492,7 +2492,7 @@ function recordSelfInfoCharmBreakdown(common, mode, baseTotal, mini, skill, roya
 function calculateCastleExp(memberName, data, petData, homeData, petSkillData, excludeHomeBadgeCube, guildData, commonCalculation) {
 	var commonInputs = commonCalculation ? commonCalculation.inputs : null;
 	if (commonCalculation) commonCalculation.inputs = null; // 같은 계산 구간의 반대 모드 입력을 한 번만 사용
-	if (commonInputs && (commonInputs.mode !== "raid" || commonInputs.user !== memberName || commonInputs.data !== data || commonInputs.petData !== petData || commonInputs.homeData !== homeData)) commonInputs = null;
+	if (commonInputs && (commonInputs.mode !== "raid" || commonInputs.user !== memberName || commonInputs.data !== data || commonInputs.petData !== petData || commonInputs.homeData !== homeData || commonInputs.petSkillData !== petSkillData)) commonInputs = null;
 	let castleItem = calculateCastleItem(memberName, data) || 0;
 	var rawItemInfo = commonInputs ? commonInputs.itemInfo : calculateItemInfoAll(memberName, data, petData, commonCalculation && commonCalculation.breakdown);
 	let itemInfo = rawItemInfo || { castleExp: 0 };
@@ -2501,7 +2501,7 @@ function calculateCastleExp(memberName, data, petData, homeData, petSkillData, e
 	let homeExp = commonInputs ? commonInputs.homeExp : (getHomeTotalExp(homeData, memberName) || 0);
 	var commonHomeExp = homeExp; // 인테리어·별채를 적용하기 전의 순수 집 매력만 공유
 
-	var equippedSkillNames = getEquippedPetSkillNames(petSkillData, memberName); // 이번 모드 계산 안에서만 장착 이름 재사용
+	var equippedSkillNames = commonInputs ? commonInputs.equippedSkillNames : getEquippedPetSkillNames(petSkillData, memberName);
 	if (equippedSkillNames.indexOf("인테리어 장인") !== -1) {
 		homeExp = Math.floor(homeExp * 1.1); // 인테리어 장인 스킬 보유 시 가구 매력 10% 추가
 	}
@@ -2509,19 +2509,15 @@ function calculateCastleExp(memberName, data, petData, homeData, petSkillData, e
 	var bagItems = data && data.member && data.member[memberName] && data.member[memberName].bag ? data.member[memberName].bag : null;
 	var intimacyExp = getIntimacyExpFromBag(bagItems);
 
-	var homeCharm = getPetHomeFurnitureCharm(homeData, petSkillData, memberName, equippedSkillNames); // 평수와 분리해 계산한 별채 추가분
+	var homeCharm = commonInputs ? commonInputs.homeCharm : getPetHomeFurnitureCharm(homeData, petSkillData, memberName, equippedSkillNames); // 평수와 분리해 계산한 별채 추가분
 	homeExp += homeCharm.bonus + homeCharm.floor; // 기존 집·가구 배율 계산 뒤 평수 기본분을 한 번 가산
 
 	// 펫 스킬
 	var skillExp = getEquippedNonTierPetSkillExp(petSkillData, petData, homeData, memberName, "castleExp", equippedSkillNames);
-	var royalSkillExp = 0;
-	if (equippedSkillNames.indexOf("로열 하우스") !== -1) {
-		var royalLumiereCount = getPlacedFurnitureCountByGrade(homeData, memberName, "로열 루미에르");
-		if (royalLumiereCount >= 10) {
-			royalSkillExp = 150000;
-			skillExp += royalSkillExp;
-		}
-	}
+	var royalSkillExp = commonInputs ? commonInputs.royalSkillExp : 0;
+	if (!commonInputs && equippedSkillNames.indexOf("로열 하우스") !== -1 &&
+		getPlacedFurnitureCountByGrade(homeData, memberName, "로열 루미에르") >= 10) royalSkillExp = 150000;
+	skillExp += royalSkillExp;
 	skillExp += getEquippedTierPetSkillExp(petSkillData, memberName, equippedSkillNames);
 	var dollCharm = petData && petData[memberName] && petData[memberName].dollCharm !== undefined ? petData[memberName].dollCharm : 0; // 별도 도감의 누적 종합매력 요약
 	if (typeof dollCharm !== "number" || !isFinite(dollCharm) || dollCharm < 0 || Math.floor(dollCharm) !== dollCharm || dollCharm > 9007199254740991) throw new Error("인형 매력 값 오류");
@@ -2535,14 +2531,15 @@ function calculateCastleExp(memberName, data, petData, homeData, petSkillData, e
 	castleCubePercent += castleQuestState && castleQuestState.totals ? Number(castleQuestState.totals.castlePercent) || 0 : 0;
 	recordSelfInfoCharmBreakdown(commonCalculation, "castle", castleTotal, miniPetExp, skillExp, royalSkillExp, commonHomeExp + homeCharm.floor, homeExp - commonHomeExp - homeCharm.floor, dollCharm / 2, badgePercent, guildPercent);
 	var castleResult = applyInfoPercentWithExactFloor(castleTotal, castleCubePercent, getMonsterSlotCodexScore(data && data.member ? data.member[memberName] : null));
-	if (commonCalculation && !commonInputs) commonCalculation.inputs = { mode: "castle", user: memberName, data: data, petData: petData, homeData: homeData, itemInfo: rawItemInfo, miniPetExp: miniPetExp, homeExp: commonHomeExp };
+	if (commonCalculation && !commonInputs) commonCalculation.inputs = { mode: "castle", user: memberName, data: data, petData: petData, homeData: homeData, petSkillData: petSkillData,
+		itemInfo: rawItemInfo, miniPetExp: miniPetExp, homeExp: commonHomeExp, equippedSkillNames: equippedSkillNames, homeCharm: homeCharm, royalSkillExp: royalSkillExp };
 	return castleResult;
 }
 
 function calculateRaidExp(memberName, data, petData, homeData, petSkillData, excludeHomeBadgeCube, guildData, commonCalculation) {
 	var commonInputs = commonCalculation ? commonCalculation.inputs : null;
 	if (commonCalculation) commonCalculation.inputs = null; // 같은 계산 구간의 반대 모드 입력을 한 번만 사용
-	if (commonInputs && (commonInputs.mode !== "castle" || commonInputs.user !== memberName || commonInputs.data !== data || commonInputs.petData !== petData || commonInputs.homeData !== homeData)) commonInputs = null;
+	if (commonInputs && (commonInputs.mode !== "castle" || commonInputs.user !== memberName || commonInputs.data !== data || commonInputs.petData !== petData || commonInputs.homeData !== homeData || commonInputs.petSkillData !== petSkillData)) commonInputs = null;
 	var rawItemInfo = commonInputs ? commonInputs.itemInfo : calculateItemInfoAll(memberName, data, petData, commonCalculation && commonCalculation.breakdown);
 	let itemInfo = rawItemInfo || { raidExp: 0 }; // `null` 또는 `undefined` 방지
 	let petExp = (petData[memberName] && petData[memberName].petexp) || 0; // `petData` 값이 없을 때 `0` 반환
@@ -2550,24 +2547,20 @@ function calculateRaidExp(memberName, data, petData, homeData, petSkillData, exc
 	let homeExp = commonInputs ? commonInputs.homeExp : (getHomeTotalExp(homeData, memberName) || 0);
 	var commonHomeExp = homeExp; // 인테리어·별채를 적용하기 전의 순수 집 매력만 공유
 
-	var equippedSkillNames = getEquippedPetSkillNames(petSkillData, memberName); // 이번 모드 계산 안에서만 장착 이름 재사용
+	var equippedSkillNames = commonInputs ? commonInputs.equippedSkillNames : getEquippedPetSkillNames(petSkillData, memberName);
 	if (equippedSkillNames.indexOf("인테리어 장인") !== -1) {
 		homeExp = Math.floor(homeExp * 1.1); // 인테리어 장인 스킬 보유 시 가구 매력 10% 추가
 	}
 
-	var homeCharm = getPetHomeFurnitureCharm(homeData, petSkillData, memberName, equippedSkillNames); // 평수와 분리해 계산한 별채 추가분
+	var homeCharm = commonInputs ? commonInputs.homeCharm : getPetHomeFurnitureCharm(homeData, petSkillData, memberName, equippedSkillNames); // 평수와 분리해 계산한 별채 추가분
 	homeExp += homeCharm.bonus + homeCharm.floor; // 기존 집·가구 배율 계산 뒤 평수 기본분을 한 번 가산
 
 	// 펫스킬
 	let skillExp = getEquippedNonTierPetSkillExp(petSkillData, petData, homeData, memberName, "raidExp", equippedSkillNames);
-	var royalSkillExp = 0;
-	if (equippedSkillNames.indexOf("로열 하우스") !== -1) {
-		var royalLumiereCount = getPlacedFurnitureCountByGrade(homeData, memberName, "로열 루미에르");
-		if (royalLumiereCount >= 10) {
-			royalSkillExp = 150000;
-			skillExp += royalSkillExp;
-		}
-	}
+	var royalSkillExp = commonInputs ? commonInputs.royalSkillExp : 0;
+	if (!commonInputs && equippedSkillNames.indexOf("로열 하우스") !== -1 &&
+		getPlacedFurnitureCountByGrade(homeData, memberName, "로열 루미에르") >= 10) royalSkillExp = 150000;
+	skillExp += royalSkillExp;
 	skillExp += getEquippedTierPetSkillExp(petSkillData, memberName, equippedSkillNames);
 	var dollCharm = petData && petData[memberName] && petData[memberName].dollCharm !== undefined ? petData[memberName].dollCharm : 0; // 별도 도감의 누적 종합매력 요약
 	if (typeof dollCharm !== "number" || !isFinite(dollCharm) || dollCharm < 0 || Math.floor(dollCharm) !== dollCharm || dollCharm > 9007199254740991) throw new Error("인형 매력 값 오류");
@@ -2581,7 +2574,8 @@ function calculateRaidExp(memberName, data, petData, homeData, petSkillData, exc
 	raidCubePercent += raidQuestState && raidQuestState.totals ? Number(raidQuestState.totals.raidPercent) || 0 : 0;
 	recordSelfInfoCharmBreakdown(commonCalculation, "raid", raidTotal, miniPetExp, skillExp, royalSkillExp, commonHomeExp + homeCharm.floor, homeExp - commonHomeExp - homeCharm.floor, dollCharm / 2, badgePercent, guildPercent);
 	var raidResult = applyInfoPercentWithExactFloor(raidTotal, raidCubePercent, getMonsterSlotCodexScore(data && data.member ? data.member[memberName] : null));
-	if (commonCalculation && !commonInputs) commonCalculation.inputs = { mode: "raid", user: memberName, data: data, petData: petData, homeData: homeData, itemInfo: rawItemInfo, miniPetExp: miniPetExp, homeExp: commonHomeExp };
+	if (commonCalculation && !commonInputs) commonCalculation.inputs = { mode: "raid", user: memberName, data: data, petData: petData, homeData: homeData, petSkillData: petSkillData,
+		itemInfo: rawItemInfo, miniPetExp: miniPetExp, homeExp: commonHomeExp, equippedSkillNames: equippedSkillNames, homeCharm: homeCharm, royalSkillExp: royalSkillExp };
 	return raidResult;
 }
 
