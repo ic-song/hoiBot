@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "2.998"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "2.999"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -5681,6 +5681,15 @@ blockedNicknameTerms: [
         retryMs: 1000,
         weekdays: ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"],
         bosses: ["👑 왕관안줘 호월이", "🐥 입구컷 삐약이", "🐰 토끼지마 깡총이", "🐻 간식압수 곰탱이", "🦊 집사조련사 꼬리", "🦥 낮잠사수 늘보", "🦝 핑계대장 너굴"],
+        bossCards: [
+            ["https://ibb.co/0Nf4pXD", "https://ibb.co/RM2CGW5", "https://ibb.co/9kzwxV0z"],
+            ["https://ibb.co/4Z3mB8Jv", "https://ibb.co/pv4w9GmN", "https://ibb.co/3ywT0M1V"],
+            ["https://ibb.co/0yJstwfm", "https://ibb.co/h5jRk9w", "https://ibb.co/YJ4G15W"],
+            ["https://ibb.co/ZpYRrhxw", "https://ibb.co/bgSpL13R", "https://ibb.co/m5hxjG3N"],
+            ["https://ibb.co/6RbyRDC4", "https://ibb.co/XxVfxXR8", "https://ibb.co/WWZgfzKq"],
+            ["https://ibb.co/C322xLFH", "https://ibb.co/QjJR2pN9", "https://ibb.co/zWhdWGML"],
+            ["https://ibb.co/4wVVwJBR", "https://ibb.co/21YJJ5Jf", "https://ibb.co/gMf4P17C"]
+        ],
         jointAttacks: ["왕관 아래 빈틈을 노려 협공!", "삐약이의 앞뒤를 막아 협공!", "깡총이의 도망길을 막아 협공!", "곰탱이의 가드를 뚫고 협공!", "꼬리의 양옆을 파고들어 협공!", "늘보가 하품하는 틈에 협공!", "너굴이 핑계를 고르는 틈에 협공!"],
         banks: ["sun-cipher", "mon-spacing", "tue-reverse", "wed-snack", "thu-position", "fri-count", "sat-truth"],
         sundayFinalBank: "sun-dodge",
@@ -62647,7 +62656,8 @@ function finishPetChallengeAttempt(game, player, key, member, status) {
     player.active = null;
     if (member) recordAdventureQuestPetChallengeGoal(member, "petChallengeResult");
     var result = { active: active, status: status, reward: reward, record: record };
-    player.pendingResult = { room: active.room, text: buildPetChallengeResult(result) };
+    player.pendingResult = { room: active.room, text: buildPetChallengeResult(result),
+        imageUrl: getPetChallengeBossCard(active.day, status === "success" ? 1 : 2) };
     return result;
 }
 
@@ -62661,6 +62671,18 @@ function hasPetChallengeNameFinalConsonant(name) {
 // 닉네임 장식과 기존 길드명·마크를 그대로 이어 붙이는 함수
 function formatPetChallengeRankMember(record) {
     return "[" + record.rankName + "]" + (record.guild ? " " + record.guild : "");
+}
+
+// 활성 회차의 등장·성공·실패 중 해당하는 보스 카드 주소를 조회하는 함수
+function getPetChallengeBossCard(day, cardIndex) {
+    var cards = GLOBAL_CONFIG.petChallenge.bossCards[getPetChallengeCalendar(day).weekday];
+    var url = cards && cards[cardIndex];
+    return typeof url === "string" && /^https:\/\/ibb\.co\/[A-Za-z0-9]+$/.test(url) ? url : "";
+}
+
+// 결과 본문 확인과 저장 이후에만 링크를 별도 말풍선으로 발송하는 함수
+function replyPetChallengeResultCard(replier, pending) {
+    if (pending.imageUrl) replyProfileMessage(replier, pending.imageUrl, "펫 챌린지 결과 이미지");
 }
 
 // 승인된 협공 결과에 실제 기믹·공격 판정과 기록을 표시하는 함수
@@ -62967,6 +62989,7 @@ function runScheduledPetChallengeWork(ctx, receivedAt) {
                     delete notice.player.pendingResult;
                     saveJsonFile(data, filePath);
                     endDataSaveTransaction(); beginDataSaveTransaction();
+                    replyPetChallengeResultCard({ reply: function (url) { return Api.replyRoom(notice.message.room, url); } }, notice.message);
                 }
             } catch (noticeError) { debuggerLog("[펫 챌린지 제한 시간 안내 확인 필요] " + noticeError); }
         }
@@ -63027,6 +63050,8 @@ function runPetChallengeEntry(data, pets, guilds, skills, user, room, msg, reque
         if (replier.reply(pending.text) === true) {
             delete pendingPlayer.pendingResult;
             saveJsonFile(data, filePath);
+            endDataSaveTransaction(); beginDataSaveTransaction();
+            replyPetChallengeResultCard(replier, pending);
         }
         return true;
     }
@@ -63048,8 +63073,17 @@ function runPetChallengeEntry(data, pets, guilds, skills, user, room, msg, reque
     if (result.delivery) {
         var outcome = "uncertain";
         try {
-            var sent = replier.reply(result.text);
-            outcome = sent === true ? "sent" : sent === false ? "cancelled" : "uncertain";
+            if (result.delivery.kind === "firstQuestion") {
+                var bossCard = getPetChallengeBossCard(result.player.active.day, 0);
+                if (bossCard) replyProfileMessage(replier, bossCard, "펫 챌린지 등장 이미지");
+                result.delivery.requestedAt = Date.now();
+            }
+            if (result.delivery.kind === "firstQuestion" && !canSendPetChallengeQuestion(result.player.active.day, result.delivery.requestedAt)) {
+                outcome = "cancelled";
+            } else {
+                var sent = replier.reply(result.text);
+                outcome = sent === true ? "sent" : sent === false ? "cancelled" : "uncertain";
+            }
         } catch (deliveryError) {
             debuggerLog("[펫 챌린지 발송 상태 확인 필요] " + deliveryError);
         }
@@ -63061,8 +63095,11 @@ function runPetChallengeEntry(data, pets, guilds, skills, user, room, msg, reque
     } else if (result.text && replier.reply(result.text) === true) {
         var resultPlayer = data.petChallenge && data.petChallenge.players["$" + account];
         if (resultPlayer && resultPlayer.pendingResult && resultPlayer.pendingResult.text === result.text) {
+            var sentResult = resultPlayer.pendingResult;
             delete resultPlayer.pendingResult;
             saveJsonFile(data, filePath);
+            endDataSaveTransaction(); beginDataSaveTransaction();
+            replyPetChallengeResultCard(replier, sentResult);
         }
     }
     schedulePetChallengeWork(getCurrentContext(), data.petChallenge, false);
