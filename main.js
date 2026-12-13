@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "3.016"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "3.017"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -27157,10 +27157,10 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     var homeReadStart = homeProfile ? getPetHomePerformanceElapsed(homeProfile) : 0;
                     var petHomeActivityDataForAlert = requirePetHomeActivityData(loadJsonFile(petHomeActivityFile));
                     var homeDataForAlert = loadJsonFile(homeDataFile);
-                    var homeAlertSocialSnapshot = snapshotPetHomeSocialUser(petHomeActivityDataForAlert, sender);
+                    var homeAlertSocialSnapshot = snapshotPetHomeSocialUser(petHomeActivityDataForAlert, sender, true);
                     var homeAlertListSnapshot = snapshotPetHomeAlertLists(petHomeActivityDataForAlert, [sender]);
                     var previousHomeAlertOpenCnt = data.member[sender].homeAlertOpenCnt;
-                    var displayedHomeAlerts = getPetHomeAlertList(petHomeActivityDataForAlert, sender).slice();
+                    var displayedHomeAlerts = getPetHomeAlertList(petHomeActivityDataForAlert, sender, true).slice();
                     var homeRenderStart = homeProfile ? getPetHomePerformanceElapsed(homeProfile) : 0;
                     var homeAlertMessage = buildPetHomeActivityMessage(data, petData, petSkillData, guildData, sender, petHomeActivityDataForAlert, homeDataForAlert, displayedHomeAlerts);
                     if (homeProfile) {
@@ -59909,7 +59909,7 @@ function getPetHomeMutualUsers(activityData, user) {
     var mutualUsers = [];
     for (var i = 0; i < social.following.length; i++) {
         var otherUser = social.following[i];
-        if (isPetHomeMutualFollow(activityData, user, otherUser)) mutualUsers.push(otherUser);
+        if (petHomeStringListContains(getPetHomeSocialUser(activityData, otherUser).following, user)) mutualUsers.push(otherUser);
     }
     return mutualUsers;
 }
@@ -60205,7 +60205,7 @@ function buildPetHomeFollowListMessage(data, petData, guildData, activityData, u
     for (var i = 0; i < list.length; i++) {
         var target = list[i];
         var displayName = data.member && data.member[target] ? checkRank(data, petData, guildData, target) : target;
-        out += (i + 1) + ". " + displayName + (isPetHomeMutualFollow(activityData, user, target) ? " 🤝맞팔" : "") + "\n";
+        out += (i + 1) + ". " + displayName + (i >= nonMutualUsers.length ? " 🤝맞팔" : "") + "\n";
         if (i === 9) out += allsee + "\n";
     }
     return out.trim();
@@ -60767,15 +60767,15 @@ function buildPetHomeSocialRankingMessage(data, petData, petSkillData, guildData
 }
 
 // 특정 유저의 펫홈 활동 알림 목록을 반환하는 함수
-function getPetHomeAlertList(activityData, user) {
-    activityData = requirePetHomeActivityData(activityData);
+function getPetHomeAlertList(activityData, user, alreadyValidated) {
+    if (!alreadyValidated) activityData = requirePetHomeActivityData(activityData);
     if (!activityData.alerts.hasOwnProperty(user)) activityData.alerts[user] = [];
     return activityData.alerts[user];
 }
 
 // 특정 유저의 최근 방문자 목록을 반환하는 함수
-function getPetHomeRecentVisitorList(activityData, user) {
-    activityData = requirePetHomeActivityData(activityData);
+function getPetHomeRecentVisitorList(activityData, user, alreadyValidated) {
+    if (!alreadyValidated) activityData = requirePetHomeActivityData(activityData);
     if (!activityData.recentVisitors.hasOwnProperty(user)) activityData.recentVisitors[user] = [];
     return activityData.recentVisitors[user];
 }
@@ -60925,7 +60925,7 @@ function shouldCachePetHomeAlertActors(alerts) {
 
 // 홈알림·누적 방문·방문 뱃지와 받은 마음 정보를 생성하는 함수
 function buildPetHomeActivityMessage(data, petData, petSkillData, guildData, sender, activityData, homeData, alerts) {
-    var visitors = getPetHomeRecentVisitorList(activityData, sender);
+    var visitors = getPetHomeRecentVisitorList(activityData, sender, true); // 명령에서 검증한 활동 데이터 사용
     var social = getPetHomeSocialUser(activityData, sender);
     var mutualCount = getPetHomeMutualUsers(activityData, sender).length; // 현재 보존된 맞팔 관계 수
     var heartStatus = getPetHomeHeartUsageStatus(data, petSkillData, activityData, homeData, sender); // 활성 패스 기준 오늘 마음 사용 현황
@@ -61039,8 +61039,8 @@ function cleanupPetHomePassBenefitData(homeData, commentsData) {
 }
 
 // 펫홈 소셜 유저 데이터를 롤백용으로 복사하는 함수
-function snapshotPetHomeSocialUser(activityData, user) {
-    activityData = requirePetHomeActivityData(activityData);
+function snapshotPetHomeSocialUser(activityData, user, alreadyValidated) {
+    if (!alreadyValidated) activityData = requirePetHomeActivityData(activityData);
     return {
         existed: activityData.petHomeSocial.hasOwnProperty(user),
         value: activityData.petHomeSocial.hasOwnProperty(user) ? JSON.parse(JSON.stringify(activityData.petHomeSocial[user])) : null
