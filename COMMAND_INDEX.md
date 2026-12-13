@@ -2192,6 +2192,7 @@ Status: VERIFIED
 - `initSweetHomeUser`
 - `getTitle`
 - `buildSelfInfoSummary`, `calculateCastleExp`, `calculateRaidExp`, `calculatePetUpgradeCharm`
+- `replySelfDetailView`는 장비·혜택의 구역을 전송 한도 안에서 나누고 각 말풍선에 접기를 붙인다. 장비의 스킬 번호, 혜택의 패스별 지급 상태와 물품은 분할 전후에 이어진다.
 - `getCarrotRank`, `getThermoRank`, `getPositiveMemberMetricRank`: 양수 점수의 개인 순위. 유한한 숫자는 점수 내림차순·동점 닉네임 오름차순으로 앞선 회원 수만 세며, 숫자 문자열·양의 무한대 등 비정상 값이나 본인과 동등하게 비교되는 다른 닉네임이 있으면 기존 엔진 정렬로 판정한다. 대상이 순위에 없을 때도 기존 정렬 경로를 유지한다. 조회 간 캐시·저장 없음.
 - `requireGmEducationStore`, `getGmEducationProgress`: Main과 같은 교육 원본/지급 영수증 검증
 
@@ -2202,7 +2203,7 @@ Status: VERIFIED
 - `titleData.member[sender]`
 - `homeData[sender]`
 - `petSkillData`, `guildData`, 장착 효과: 요약의 실제 매력 계산에 사용
-- `gmEducation.json`, `member.gmEducationReceipt` (기존 `gmEducationRewards` 배열도 검증): 확정 교육 수. 가입일·출석 뒤 한 줄 표시, 환경별 파일 수정 시각/크기 캐시, 조회 저장 없음
+- `gmEducation.json`, `member.gmEducationReceipt` (기존 `gmEducationRewards` 배열도 검증): 확정 교육 수. 요약 첫 구역에서 진행도 표시, 환경별 파일 수정 시각/크기 캐시, 조회 저장 없음
 
 ## Save Flow
 

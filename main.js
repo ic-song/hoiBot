@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "2.993"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "2.994"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -20432,7 +20432,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     var benefitTitles = loadJsonFile(memberTitlePath);
                     var benefitPlaced = getSelfPlacedFurniture(benefitHome, sender);
                     var benefitDiamond = loadSelfBenefitDiamond(data, petSkillData, sender, ctx);
-                    replyAdventureGemBlocks(replier, buildSelfBenefitBlocks(data, petData, petSkillData, guildData, benefitHome, benefitActivity, benefitTitles, benefitPlaced, sender, benefitDiamond));
+                    replySelfDetailView(replier, buildSelfBenefitBlocks(data, petData, petSkillData, guildData, benefitHome, benefitActivity, benefitTitles, benefitPlaced, sender, benefitDiamond));
                     return;
                 }
                 if (msg === "/내정보 확률") {
@@ -79378,8 +79378,10 @@ function buildSelfEquipmentBadge(data, sender, id, slot) {
 // Main 쪽 내정보 상세 화면이 같은 승인 순서로 머리말을 표시하는 함수
 function buildSelfMainHeader(data, pets, guilds, titles, sender, heading) {
     var member = data.member[sender], title = getSelfEquipmentTitle(titles, sender), lines = [];
+    var detailView = heading === "장착 정보" || heading === "혜택 정보";
+    if (detailView && isHoiPassPremiumActive(data, sender)) lines.push("[👑호이패스 프리미엄👑]");
     if (title) lines.push(title);
-    if (isHoiPassPremiumActive(data, sender)) lines.push("👑호이패스 프리미엄👑");
+    if (!detailView && isHoiPassPremiumActive(data, sender)) lines.push("👑호이패스 프리미엄👑");
     lines.push("[" + checkRank(data, pets, guilds, sender, true) + "] 님의 " + heading);
     if (member.server) lines.push(formatServerRaidServer(data, member.server));
     if (member.firstSponsor === true) lines.push("🐹호이월드 후원자🐹");
@@ -79495,36 +79497,37 @@ function isSelfPassExpired(pass, today) {
 // 혜택 화면에 자동 기능 사용·이용 가능 개수와 상태를 표시하는 함수
 function buildSelfAutomationSummary(data, guilds, skills, sender, passes, today) {
     var statuses = getMemberAutomationStatus(data, guilds, skills, sender);
-    var rows = [statuses.territory, statuses.musou, statuses.attendance];
-    var enabled = 0, available = 0, details = [];
+    var rows = [statuses.attendance, statuses.musou, statuses.territory];
+    var enabled = [], disabled = [], expired = [];
     for (var i = 0; i < rows.length; i++) {
-        var row = rows[i], pass = passes[row.passKey], expired = !row.available && isSelfPassExpired(pass, today);
-        if (!row.available && !expired) continue;
-        if (row.available) {
-            available++;
-            if (row.enabled) enabled++;
-        }
-        details.push(row.label, "├ " + (expired ? "기간 만료" : row.enabled ? "ON" : "OFF"));
+        var row = rows[i], pass = passes[row.passKey], ended = !row.available && isSelfPassExpired(pass, today);
+        if (!row.available && !ended) continue;
+        var line = row.label + " · " + (ended ? "기간 만료" : row.enabled ? "ON" : "OFF");
         if (pass && (pass.permanent === true || pass.endDate)) {
-            details.push("└ 이용 기간 " + (pass.permanent === true ? "영구권" : pass.endDate));
+            line += "\n└ 이용 기간 " + (ended ? pass.endDate + "까지" : getSelfPassTerm(pass));
         }
+        (ended ? expired : row.enabled ? enabled : disabled).push(line);
     }
-    return { count: enabled + "/" + available, details: details };
+    return { count: enabled.length + "/" + (enabled.length + disabled.length), available: enabled.length + disabled.length,
+        details: enabled.concat(disabled, expired) };
 }
 
-// 지급을 실행하지 않고 활성 패스의 보상품과 실제 당일 지급 여부를 보여주는 함수
-function buildSelfPassDailyRewardLines(data, user, passes, today) {
-    var lines = [], configs = getSupportPassConfigs();
+// 지급을 실행하지 않고 활성 패스의 보상품과 실제 당일 지급 여부를 정리하는 함수
+function buildSelfPassDailyRewards(data, user, passes, today) {
+    var rewards = [], configs = getSupportPassConfigs();
     for (var i = 0; i < configs.length; i++) {
         var config = configs[i], pass = passes[config.key];
         if (!pass || !isSupportPassActive(data, user, config.key)) continue;
         var items = getSupportPassDailyRewardItems(config.key);
         if (!items.length) continue;
-        lines.push(config.label + " " + items.map(function (item) {
-            return item.name + " ×" + numberWithCommas(item.count) + "개";
-        }).join(" · "), "└ 오늘 " + (pass.dailyRewardLastDate === String(today) ? "지급 완료" : "미지급"));
+        var paid = String(pass.dailyRewardLastDate || "") === String(today);
+        var status = (paid ? "✅ 오늘 지급 완료" : "🕒 오늘 미지급") + " · " + items.length + "종";
+        rewards.push({ label: config.label, paid: paid, status: status, items: items.map(function (item) {
+            var match = /^(.*?)\s*\((\/[^()\n]+)\)$/.exec(item.name);
+            return "• " + (match ? match[1] : item.name) + " ×" + numberWithCommas(item.count) + "개" + (match ? "\n  └ " + match[2] : "");
+        }) });
     }
-    return lines;
+    return rewards;
 }
 
 // 혜택 화면에서 현재 적용 중인 패스의 종료일 또는 기존 영구권 상태를 반환하는 함수
@@ -79583,71 +79586,83 @@ function buildSelfBenefitBlocks(data, pets, skills, guilds, homes, activity, tit
     var storedBooster = numberWithCommas(Math.max(0, Number((member.bag || {})[GLOBAL_CONFIG.level.boosterItemName]) || 0));
     var tier = normalizeTicketTierName(member.rank ? member.rank.tier : "새싹");
     var tierExp = numberWithCommas(getTierExperienceBonus(data, sender));
-    var header = buildSelfMainHeader(data, pets, guilds, titles, sender, "혜택 정보");
-    header.push("━━━━━━━━━━━━", "👑 프리미엄 " + premiumState);
-    if (premiumExpired) header.push("└ 만료일 " + storedPremium.endDate);
-    header.push("✨ 적용된 가호 " + booster + "개", "🎒 가방에 남은 가호 " + storedBooster + "개");
-    if (!boosterCount) header.push("└ 적용 중인 가호가 없어요.");
-    header.push("📊 티어 EXP +" + tierExp, "🤖 자동기능 " + automation.count + "개",
-        "━━━━━━━━━━━━", "📖 혜택·이용 기간 상세" + allsee);
-    var passLines = ["━━━━━━━━━━━━", "👑 호패·프리미엄",
+    var identity = buildSelfMainHeader(data, pets, guilds, titles, sender, "혜택 정보");
+    var rankLine = identity.findIndex(function (line) { return line.slice(-" 님의 혜택 정보".length) === " 님의 혜택 정보"; });
+    var rewards = buildSelfPassDailyRewards(data, sender, passes, today);
+    var unpaid = rewards.filter(function (row) { return !row.paid; });
+    var summary = ["━━━━━━━━━━━━", "👑 프리미엄 " + premiumState];
+    if (premiumExpired) summary.push("└ 만료일 " + storedPremium.endDate);
+    summary.push("📊 " + tier + " · 티어 EXP +" + tierExp, "✨ 적용 중인 가호 " + booster + "개", "🎒 가방에 남은 가호 " + storedBooster + "개", "");
+    var autoLabel = automation.available ? "자동기능 " + automation.count + "개 사용 중" : "이용 가능한 자동기능 없음";
+    summary.push("🤖 " + autoLabel);
+    if (rewards.length) {
+        summary.push("🎁 오늘 지급 완료 · 패스 " + (rewards.length - unpaid.length) + "/" + rewards.length + "개");
+        unpaid.forEach(function (row) { summary.push("└ 미지급 · " + row.label); });
+    }
+    var passLines = ["👑 이용 기간·추가 효과",
         "일반 호패 " + (hoi ? getSelfPassTerm(passes.hoi) : "미사용"), "프리미엄 " + premiumState];
     if (premium) {
-        var badgeKeys = GLOBAL_CONFIG.petHomeActivity.cube.optionKeys, badgeIcons = ["⚔️", "👾", "🐾", "⛰️"];
+        var badgeKeys = GLOBAL_CONFIG.petHomeActivity.cube.optionKeys, badgeNames = ["⚔️ 캐슬", "👾 레이드", "🐾 펫강화", "⛰️ 펫탐험"];
         var badgeBonuses = badgeKeys.map(function (key, index) {
             var bonus = getHomeBadgeCubeOptionDebugDetail(data, sender, key).premiumBonusPercent;
-            return bonus > 0 ? badgeIcons[index] + " +" + formatPercent1(bonus) + "%p" : "";
+            return bonus > 0 ? badgeNames[index] + " +" + formatPercent1(bonus) + "%p" : "";
         }).filter(function (label) { return label !== ""; });
-        if (badgeBonuses.length) passLines.push("홈뱃지 추가 " + badgeBonuses.join(" · "), "└ 홈뱃지 최종 효과에 포함됨");
-        passLines.push("탐험 추가 +" + formatPercent1(GLOBAL_CONFIG.supportPass.premium.exploreBonusPercent) + "%p",
+        if (badgeBonuses.length) {
+            passLines.push("", "💟 홈뱃지 추가");
+            badgeBonuses.forEach(function (line, index) { passLines.push((index === badgeBonuses.length - 1 ? "└ " : "├ ") + line); });
+            passLines.push("※ 홈뱃지 최종 효과에 포함됨");
+        }
+        passLines.push("", "⛰️ 탐험 추가 +" + formatPercent1(GLOBAL_CONFIG.supportPass.premium.exploreBonusPercent) + "%p",
             "└ 탐험 최종 확률에 포함됨");
     }
     var slots = getPetSkillSlotDetails(data, skills, sender);
     var furnitureSlots = getFurnitureMaxSlots(data, pets, sender, home.floor || 0, skills);
     var furnitureBase = getFurnitureBaseSlots(home.floor || 0);
     var heart = activity ? getPetHomeHeartUsageStatus(data, skills, activity, homes, sender) : null;
-    passLines.push("📙 펫스킬 슬롯 " + getEquippedPetSkillNames(skills, sender).length + "/" + slots.total + "칸",
-        "└ 기본 " + slots.base + "칸 · 스킬 " + slots.intro + "칸 · 패스 " + slots.premium + "칸 · 추가권 " + slots.extra + "칸",
+    var spaceLines = ["━━━━━━━━━━━━", "📦 장착·보관 공간", "📙 펫스킬 " + getEquippedPetSkillNames(skills, sender).length + "/" + slots.total + "칸",
+        "├ 기본 " + slots.base + "칸 · 스킬 " + slots.intro + "칸", "└ 패스 " + slots.premium + "칸 · 추가권 " + slots.extra + "칸", "",
         "🪑 가구 장착 " + placed.length + "/" + furnitureSlots + "칸",
         "└ 기본 " + furnitureBase + "칸 · 추가 " + (furnitureSlots - furnitureBase) + "칸",
         "🎒 가구 보관 " + (home.furnitureBag || []).length + "/" + getFurnitureBagLimit(data, sender) + "칸",
-        "🐹 미니펫 보관 " + (pet.miniPetBag || []).length + "/" + getMiniPetBagLimit(data, sender) + "칸");
-    if (heart) passLines.push("💕 일일 마음 " + (heart.unlimited ? "무제한" : heart.remaining + "/" + heart.limit + "회"));
-    if (heart && !heart.unlimited && !heart.mutualBonus) {
-        passLines.push("└ 기본 " + heart.base + "회 · 패스·스킬 추가 " + (heart.premiumBonus + heart.skillBonus) + "회");
-    }
+        "🐹 미니펫 보관 " + (pet.miniPetBag || []).length + "/" + getMiniPetBagLimit(data, sender) + "칸"];
+    var dailyLines = ["━━━━━━━━━━━━", "💕 일일 이용·설정"];
+    if (heart) dailyLines.push("일일 마음 " + (heart.unlimited ? "무제한" : heart.remaining + "/" + heart.limit + "회"));
+    if (heart && !heart.unlimited && !heart.mutualBonus) dailyLines.push("└ 기본 " + heart.base + "회 · 패스·스킬 추가 " + (heart.premiumBonus + heart.skillBonus) + "회");
     if (premium) {
         var noticeTotal = GLOBAL_CONFIG.supportPass.premium.freeNoticeDailyCount;
         var noticesUsed = typeof member.noticePremiumCount === "number" ? member.noticePremiumCount : 0;
-        passLines.push("📢 무료 알림 " + Math.max(0, noticeTotal - noticesUsed) + "/" + noticeTotal + "회");
+        dailyLines.push("📢 무료 알림 " + Math.max(0, noticeTotal - noticesUsed) + "/" + noticeTotal + "회");
     }
-    passLines.push("💬 나만의 멘트 " + (getActivePremiumMent(data, sender) ? "ON [✅]" : premium ? "OFF [❌]" : "이용 불가 [🔒]"));
+    dailyLines.push("💬 나만의 멘트 " + (getActivePremiumMent(data, sender) ? "ON [✅]" : premium ? "OFF [❌]" : "이용 불가 [🔒]"));
     var transfer = getPointTransferFeeDetails(data, skills, sender, getHappyFoundationTransferFeeRate(data.hoiHappyFoundation));
-    var tradeLines = ["━━━━━━━━━━━━", "💸 거래·생활 혜택"];
+    var tradeLines = ["━━━━━━━━━━━━", "💸 거래·조합"];
     if (member.rank && isTierKing(member.rank.tier)) {
         tradeLines.push("포인트 이체 수수료 " + formatTransferFeeRate(transfer.finalRate) + "%");
-        var discounts = [];
-        if (transfer.memberSkill) discounts.push("호이행복재단 회원권");
-        if (transfer.premium) discounts.push("호이패스 프리미엄");
-        if (discounts.length) tradeLines.push("└ " + discounts.join(" · "));
+        if (transfer.memberSkill) tradeLines.push((transfer.premium ? "├ " : "└ ") + "호이행복재단 회원권");
+        if (transfer.premium) tradeLines.push("└ 호이패스 프리미엄");
     }
     tradeLines.push("자유시장 수수료 " + Number(formatTransferFeeRate(getFreeMarketTradeFeeRate(data, sender, skills) * 100)) + "%");
     if (diamondPrice) {
-        tradeLines.push("다이아 조합" + (diamondPrice.skillApplied ? " 반짝반짝 적용 중" : ""),
-            "└ 현재 적용 단가 🅟" + numberWithCommas(diamondPrice.price));
+        tradeLines.push("", "💎 다이아 조합");
+        if (diamondPrice.skillApplied) tradeLines.push("반짝반짝 적용 중");
+        tradeLines.push("└ 현재 적용 단가 🅟" + numberWithCommas(diamondPrice.price));
     }
-    var boosterLines = ["✨ 경험치·가호", tier + " · 기본 EXP에 +" + tierExp, "적용된 가호 잔여량 " + booster + "개",
-        "가방에 남은 가호 " + storedBooster + "개"];
+    var boosterLines = ["━━━━━━━━━━━━", "✨ 경험치·가호", tier + " · 기본 EXP에 +" + tierExp,
+        boosterCount ? "적용 중인 가호 " + booster + "개" : "적용 중인 가호가 없어요.", "가방에 남은 가호 " + storedBooster + "개"];
     if (boosterCount) boosterLines.push("충분하면 경험치 3배", "└ 추가 EXP만큼 소모, 부족하면 잔량만큼 추가");
-    var blocks = [header.join("\n"), boosterLines.join("\n"),
-        passLines.join("\n"), tradeLines.join("\n"),
-        ["━━━━━━━━━━━━", "🤖 자동기능", "사용 중 " + automation.count + "개"].concat(automation.details).join("\n")];
-    var dailyRewards = buildSelfPassDailyRewardLines(data, sender, passes, today);
-    if (dailyRewards.length) blocks.push(["━━━━━━━━━━━━", "🎁 지급·추가 보상"].concat(dailyRewards).join("\n"));
+    var autoHeading = automation.available ? "🤖 자동기능 · 사용 중 " + automation.count + "개" : "🤖 " + autoLabel;
+    var blocks = [passLines.join("\n"), boosterLines.join("\n"),
+        ["━━━━━━━━━━━━", autoHeading].concat(automation.details.length ? [automation.details.join("\n\n")] : []).join("\n"),
+        spaceLines.join("\n"), dailyLines.join("\n"), tradeLines.join("\n")];
     var monsterSlot = buildSelfMonsterSlotBenefit(data, pets, skills, guilds, homes, sender, premium);
     if (monsterSlot) blocks.push(monsterSlot);
-    blocks.push("━━━━━━━━━━━━\n📖 목차로: /내정보");
-    return blocks;
+    rewards.forEach(function (row, i) {
+        var prefix = "━━━━━━━━━━━━\n" + (i === 0 ? "🎁 오늘의 패스 보상\n" : "") + row.label + "\n" + row.status + "\n\n";
+        blocks.push({ kind: "pass", label: row.label, text: prefix + row.items.join("\n"),
+            parts: row.items, prefix: prefix, continuation: row.label + " · 계속\n" + row.status + "\n\n" });
+    });
+    return { identity: identity, rankLine: rankLine, kind: "benefit", summary: summary, blocks: blocks,
+        guide: "📖 혜택·지급 내역 보기" };
 }
 
 // 이전 출처에서 계산한 현재 장착 상태를 승인된 장비 화면의 블록으로 정리하는 함수
@@ -79665,18 +79680,21 @@ function buildSelfEquipmentBlocks(data, pets, guilds, skills, home, badges, plac
     var homeName = house.houseName || "서울역 4번출구🚉";
     var petName = pet.petname ? (pet.newimg || pet.petimg || "") + pet.petname : "미장착";
     var petTitle = getSelfEquipmentTitle(petTitleData, sender);
-    var heading = buildSelfMainHeader(data, pets, guilds, titleData, sender, "장착 정보");
+    var identity = buildSelfMainHeader(data, pets, guilds, titleData, sender, "장착 정보");
+    var rankLine = identity.findIndex(function (line) { return line.slice(-" 님의 장착 정보".length) === " 님의 장착 정보"; });
+    var pendantLabel = pendant ? formatPendantDisplay(pendant).replace(/(\[⚒️)/, "\n└ $1") : "미장착";
+    var slotUse = equippedSkills.length + "/" + skillSlots + "칸";
+    var heading = [];
     heading.push("━━━━━━━━━━━━", "🐶 펫 " + petName,
-        "🐹 미니펫 대표 " + (primaryMini ? primaryMini.name : "미장착") + " · 보조 " + (supportMini ? supportMini.name : "미장착"),
-        badges ? "💟 홈뱃지 대표 " + (primaryBadge ? primaryBadge.name : "미장착") + " · 보조 " + (supportBadge ? supportBadge.name : "미장착") :
+        "🐹 미니펫 · 대표 " + (primaryMini ? primaryMini.name : "미장착") + "\n└ 보조 " + (supportMini ? supportMini.name : "미장착"),
+        badges ? "💟 홈뱃지 · 대표 " + (primaryBadge ? primaryBadge.name : "미장착") + "\n└ 보조 " + (supportBadge ? supportBadge.name : "미장착") :
             "💟 홈뱃지 효과 조회 불가\n└ 잠시 후 다시 확인해주세요.",
-        "📿 펜던트 " + (pendant ? formatPendantDisplay(pendant) : "미장착"),
+        "📿 펜던트 " + pendantLabel,
         "🪽 모험가 보석 " + gemSummary.count + "/" + gemSlots.total + "칸",
         "🏡 " + homeName + " · " + (house.floor || 0) + "평",
         "🪑 가구 " + placed.length + "/" + gearSlots + "칸",
-        "📙 펫스킬 " + equippedSkills.length + "/" + skillSlots + "칸",
-        "━━━━━━━━━━━━", "📖 장착 아이템별 효과" + allsee);
-    var blocks = [heading.join("\n")];
+        "📙 펫스킬 " + slotUse);
+    var blocks = [];
     blocks.push(["🐶 펫", petName + (pet.petname ? " 💕" + numberWithCommas(pet.petexp || 0) : ""),
         "🏷️ 펫타이틀 " + (petTitle || "미장착"),
         "🐾 실제 펫강화 " + numberWithCommas(Number(pet.upgrade) || 0) + "강"].concat(badges ? [
@@ -79728,19 +79746,150 @@ function buildSelfEquipmentBlocks(data, pets, guilds, skills, home, badges, plac
         "로열 Lv." + homeCharm.state.royal.level + " · +" + homeCharm.state.royal.level * village.royalPercent + "%",
         "아르카나 Lv." + homeCharm.state.arcana.level + " · +" + homeCharm.state.arcana.level * village.arcanaPercent + "%",
         "별채 적용 대상 매력", formatSelfEquipmentCharm(homeCharm.base, homeCharm.base, ""),
-        "별채로 추가된 매력", formatSelfEquipmentCharm(homeCharm.villageBonus, homeCharm.villageBonus, "+"),
-        "━━━━━━━━━━━━", "📙 장착 펫스킬", "장착 " + equippedSkills.length + "/" + skillSlots + "칸"].join("\n"));
-    equippedSkills.forEach(function (name) {
-        var skill = getPetSkillData(name);
-        if (!skill) { blocks.push(formatPetSkillName(name)); return; }
-        var effect = skill.effect || skill.equipComment || "";
-        var lines = [formatPetSkillName(name)];
-        if (effect) lines.push("├ 효과 " + effect);
-        if (skill.charmCondition) lines.push("└ " + (isPetSkillCharmConditionActive(skill, pets, home, sender) ? "적용 중" : "조건 충족 시 적용"));
-        blocks.push(lines.join("\n"));
+        "별채로 추가된 매력", formatSelfEquipmentCharm(homeCharm.villageBonus, homeCharm.villageBonus, "+")].join("\n"));
+    if (equippedSkills.length) {
+        var labels = equippedSkills.map(function (name, index) { return formatSelfSkillNumber(index + 1) + " " + formatPetSkillName(name); });
+        blocks.push("━━━━━━━━━━━━\n📙 장착 펫스킬 · " + slotUse + "\n" + labels.join("\n"));
+        var effects = equippedSkills.map(function (name, index) {
+            var skill = getPetSkillData(name);
+            var effect = skill && (skill.effect || skill.equipComment) || "";
+            var details = effect ? effect.split(/\r?\n/).map(function (line) {
+                return line && !/^\s*[※└ㆍ]/.test(line) ? "ㆍ" + line : line;
+            }) : [];
+            if (skill && skill.charmCondition) details.push("└ " + (isPetSkillCharmConditionActive(skill, pets, home, sender) ? "적용 중" : "조건 충족 시 적용"));
+            return { label: labels[index], number: index + 1, details: details, text: [labels[index]].concat(details).join("\n") };
+        });
+        blocks.push({ kind: "skill", number: 1, last: effects.length, parts: effects,
+            text: "━━━━━━━━━━━━\n📖 펫스킬 효과·조건\n" + effects.map(function (effect) { return effect.text; }).join("\n\n") });
+    } else blocks.push("━━━━━━━━━━━━\n📙 펫스킬 " + slotUse + "\n└ 장착한 펫스킬이 없어요.");
+    return { identity: identity, rankLine: rankLine, kind: "gear", summary: heading, blocks: blocks, slotUse: slotUse,
+        guide: equippedSkills.length ? "📖 장비 효과·펫스킬 목록" : "📖 장착 아이템별 효과" };
+}
+
+// 장착 순번과 안내 범위에서 같은 두 자리 번호를 사용하는 함수
+function formatSelfSkillNumber(number) {
+    return (number < 10 ? "0" : "") + number;
+}
+
+// 장비·혜택의 내부 본문은 전체 조회에 개별 접기와 목차 없이 연결하는 함수
+function getSelfViewFullBlocks(title, view) {
+    return ["━━━━━━━━━━━━\n" + title + "\n" + view.summary.join("\n")].concat(view.blocks.map(function (block) {
+        return typeof block === "string" ? block : block.text;
+    }));
+}
+
+// 장비·혜택 말풍선의 머리말, 접기, 상세 본문과 마지막 목차를 구성하는 함수
+function buildSelfDetailPage(view, blocks, page, total, last) {
+    var divider = "━━━━━━━━━━━━", identity = view.identity, lines;
+    if (page === 1) {
+        var first = identity.slice();
+        if (total > 1) first[view.rankLine] += " · 1/" + total;
+        lines = first.concat(view.summary, [divider, view.guide + allsee]);
+    } else {
+        var titleLength = (view.kind === "gear" ? "의 장착 정보" : "의 혜택 정보").length;
+        var nickname = identity[view.rankLine].slice(0, -titleLength);
+        var firstBlock = blocks[0], pageLabel = page + "/" + total;
+        if (firstBlock && firstBlock.kind === "skill") {
+            var lastNumber = firstBlock.last;
+            blocks.forEach(function (block) { if (block.kind === "skill") lastNumber = block.last; });
+            lines = ["📙 " + nickname + " · 펫스킬 " + pageLabel,
+                "장착 " + view.slotUse + " · " + formatSelfSkillNumber(firstBlock.number) + "~" + formatSelfSkillNumber(lastNumber) + "번",
+                divider, "📖 펫스킬 효과·조건 보기" + allsee];
+        } else if (firstBlock && firstBlock.kind === "pass") {
+            var labels = [];
+            blocks.forEach(function (block) {
+                if (block.kind === "pass" && labels.indexOf(block.label) === -1) labels.push(block.label);
+            });
+            lines = ["🎁 " + nickname + " · 패스 보상 " + pageLabel, labels[0] + (labels.length > 1 ? " 외 " + (labels.length - 1) + "개" : ""),
+                divider, "📖 지급 내역 보기" + allsee];
+        } else {
+            var scope = view.kind === "gear" ? "💟 " + nickname + " · 장착 정보 " : "👑 " + nickname + " · 혜택 정보 ";
+            lines = [scope + pageLabel, divider, view.guide + allsee];
+        }
+    }
+    for (var i = 0; i < blocks.length; i++) {
+        var block = typeof blocks[i] === "string" ? blocks[i] : blocks[i].text;
+        if (i === 0) block = block.replace(/^━━━━━━━━━━━━\n/, "");
+        if (i > 0 && blocks[i].kind === "skill" && blocks[i - 1].kind === "skill") lines.push("");
+        lines.push(block);
+    }
+    if (last) lines.push(divider, "📖 목차로: /내정보");
+    return lines.join("\n");
+}
+
+// 장비·혜택을 한 화면 우선으로 배치하고 길면 구역과 품목 경계에서 나누는 함수
+function replySelfDetailView(replier, view) {
+    var limit = GLOBAL_CONFIG.adventureGem.messageLimit;
+    var full = buildSelfDetailPage(view, view.blocks, 1, 1, true);
+    if (full.length <= limit) { replier.reply(full); return; }
+    var pages, total = 2;
+    do {
+        pages = packSelfDetailPages(view, total, limit);
+        if (pages.length === total) break;
+        total = pages.length;
+    } while (true);
+    var messages = pages.map(function (page, i) { return buildSelfDetailPage(view, page, i + 1, total, i + 1 === total); });
+    if (messages.some(function (msg) { return msg.length > limit; })) throw new Error("내정보 상세 전송 길이 초과");
+    messages.forEach(function (msg) { replier.reply(msg); });
+}
+
+// 넘치는 효과와 보상을 기존 순번·보상 상태를 가진 단위로 나누는 함수
+function packSelfDetailPages(view, total, limit) {
+    var pages = [], pending = [];
+    function fits(blocks) { return buildSelfDetailPage(view, blocks, pages.length + 1, total, true).length <= limit; }
+    function next() { pages.push(pending); pending = []; }
+    function append(block) {
+        if (!fits(pending.concat([block])) && pending.length) next();
+        if (!fits([block])) return false;
+        pending.push(block);
+        return true;
+    }
+    function splitPart(lines, render) {
+        var chunk = [], continued = false;
+        lines.forEach(function (line) {
+            if (fits(pending.concat([render(chunk.concat([line]), continued)]))) {
+                chunk.push(line);
+                return;
+            }
+            if (chunk.length) {
+                pending.push(render(chunk, continued));
+                next();
+                chunk = [];
+                continued = true;
+            } else if (pending.length) next();
+            while (!fits([render([line], continued)])) {
+                var budget = limit - buildSelfDetailPage(view, [render([""], continued)], pages.length + 1, total, true).length;
+                if (budget < 2) throw new Error("내정보 상세 문단 여유 부족");
+                var cut = budget;
+                var last = line.charCodeAt(cut - 1);
+                if (last >= 0xD800 && last <= 0xDBFF) cut--;
+                pending.push(render([line.slice(0, cut)], continued));
+                next();
+                line = line.slice(cut);
+                continued = true;
+            }
+            chunk.push(line);
+        });
+        if (chunk.length) pending.push(render(chunk, continued));
+    }
+    view.blocks.forEach(function (block) {
+        if (append(block)) return;
+        if (block.kind === "skill") {
+            block.parts.forEach(function (part) {
+                var entry = { kind: "skill", number: part.number, last: part.number, text: part.text };
+                if (append(entry)) return;
+                splitPart(part.details, function (lines, continued) {
+                    return { kind: "skill", number: part.number, last: part.number, text: part.label + (continued ? " · 계속" : "") + "\n" + lines.join("\n") };
+                });
+            });
+        } else if (block.kind === "pass") {
+            splitPart(block.parts, function (items, continued) {
+                return { kind: "pass", label: block.label, text: (continued ? block.continuation : block.prefix) + items.join("\n") };
+            });
+        } else splitPart(String(block).split("\n"), function (lines) { return lines.join("\n"); });
     });
-    blocks.push("━━━━━━━━━━━━\n📖 목차로: /내정보");
-    return blocks;
+    if (pending.length) next();
+    return pages;
 }
 
 // 현재 환경에서 내정보 두 화면에 공통으로 사용하는 장착 가구를 읽는 함수
@@ -79760,7 +79909,7 @@ function runSelfEquipmentEntry(data, petData, guildData, petSkillData, sender, r
     var gemPath = getAdventureGemReadPath(owner, data.member[sender].adventureGemInitialized);
     var gems = gemPath ? requireAdventureGemState(loadJsonFile(gemPath), owner) : createAdventureGemState(owner);
     var titles = loadJsonFile(memberTitlePath), petTitles = loadJsonFile(petTitlePath);
-    replyAdventureGemBlocks(replier, buildSelfEquipmentBlocks(data, petData, guildData, petSkillData, home, activity, placed, gems, titles, petTitles, sender));
+    replySelfDetailView(replier, buildSelfEquipmentBlocks(data, petData, guildData, petSkillData, home, activity, placed, gems, titles, petTitles, sender));
 }
 
 // 전체 조회의 좋아홈 순위를 기존 점수·닉네임 순서로 계산하는 함수
@@ -79887,8 +80036,8 @@ function buildSelfFullBlocks(data, pets, guilds, skills, sender, sources) {
     var gear = buildSelfEquipmentBlocks(data, pets, guilds, skills, sources.home, sources.activity, sources.placed, sources.gems, sources.titles, sources.petTitles, sender);
     var probability = buildSelfProbabilityBlocks(data, pets, sources.home, skills, guilds, sources.titles, sender);
     var benefits = buildSelfBenefitBlocks(data, pets, skills, guilds, sources.home, sources.activity, sources.titles, sources.placed, sender, sources.diamond);
-    return [header.join("\n"), activity].concat(charm.parts, getSelfFullSection("💟 장비·스킬", gear, headerLength),
-        getSelfFullSection("🎯 성공확률·조건", probability, headerLength), getSelfFullSection("👑 혜택·이용 기간", benefits, headerLength),
+    return [header.join("\n"), activity].concat(charm.parts, getSelfViewFullBlocks("💟 장비·스킬", gear),
+        getSelfFullSection("🎯 성공확률·조건", probability, headerLength), getSelfViewFullBlocks("👑 혜택·이용 기간", benefits),
         "━━━━━━━━━━━━\n📖 요약으로: /내정보");
 }
 

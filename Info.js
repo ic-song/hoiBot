@@ -3014,8 +3014,10 @@ function buildSelfInfoHeader(data, petData, guildData, titleInfo, sender, headin
 	var member = data.member[sender];
 	var lines = [];
 	var title = getTitle(member, titleInfo);
+	var premium = isInfoSupportPassActive(data, sender, "premium");
+	if (premium && heading === "종합 정보") lines.push("[👑호이패스 프리미엄👑]");
 	if (title) lines.push(title);
-	if (isInfoSupportPassActive(data, sender, "premium")) lines.push("👑호이패스 프리미엄👑");
+	if (premium && heading !== "종합 정보") lines.push("👑호이패스 프리미엄👑");
 	lines.push("[" + checkRank(data, petData, guildData, sender) + "] 님의 " + heading);
 	if (member.server) lines.push(formatInfoServerRaidServer(data, member.server));
 	if (member.firstSponsor === true) lines.push("🐹호이월드 후원자🐹");
@@ -3189,6 +3191,11 @@ function buildSelfInfoSummary(data, petData, guildData, homeData, petSkillData, 
 	var pet = petData && petData[sender];
 	var home = homeData[sender] || {};
 	var head = buildSelfInfoHeader(data, petData, guildData, titleInfo, sender, "종합 정보");
+	var sponsor = member.firstSponsor === true ? head.pop() : "";
+	if (member.server) {
+		var community = head.length - 1;
+		head[community] = "└ " + head[community];
+	}
 	var level = member.lv || 1, exp = member.exp || 0;
 	var nextExp = getInfoLevelRequiredExperience(level);
 	var percentage = nextExp > 0 ? Math.floor(exp / nextExp * 100) : 0;
@@ -3204,36 +3211,29 @@ function buildSelfInfoSummary(data, petData, guildData, homeData, petSkillData, 
 		"📘 호월 교육 " + educationInfoCount + "/" + chapterCount + " · 다음 " + (educationInfoCount + 1) + "챕터";
 	var memberTitles = titleInfo && titleInfo.title && titleInfo.title.list || [];
 	var petTitles = petTitleData && petTitleData.member && petTitleData.member[sender] && petTitleData.member[sender].title;
-	var body = [
-		"━━━━━━━━━━━━",
-		"🧭 " + getInfoAdventureLevelTitle(level) + " · Lv." + level,
-		"🐾 동행펫 · " + (pet && pet.petname ? pet.petname : "없음"),
-		"📊 EXP " + formatInfoAdventureExperience(exp) + " / " + formatInfoAdventureExperience(nextExp) + " (" + percentage + "%)",
-		"💞 종합매력 " + numberWithCommas(total),
-		"⚔️ 캐슬 " + numberWithCommas(castle),
-		"👾 레이드 " + numberWithCommas(raid),
-		"━━━━━━━━━━━━",
-		"💎 다이아 " + numberWithCommas(member.diamond || 0) + "개",
-		"🅟 " + numberWithCommas(member.point || 0),
-		"🏰 길드 " + guildLabel,
-		"📅 가입일 " + formatDate(member.join),
-		"✅ 총 출석 " + (member.cnt || 0) + "일",
-		education,
-		"━━━━━━━━━━━━",
-		"📖 내정보 카테고리\n⚔️ 매력·성장: /내정보 매력\n💟 장비·스킬: /내정보 장비\n🎯 성공확률: /내정보 확률\n👑 이용 혜택: /내정보 혜택\n📚 전체 정보: /내정보 전체\n━━━━━━━━━━━━\n📖 활동 현황"
-	];
+	var body = ["━━━━━━━━━━━━"];
+	if (sponsor) body.push(sponsor);
+	body.push(education, "🧭 " + getInfoAdventureLevelTitle(level) + " · Lv." + level,
+		"└ 📊 EXP " + formatInfoAdventureExperience(exp) + " / " + formatInfoAdventureExperience(nextExp) + " (" + percentage + "%)",
+		"🐾 동행펫 · " + (pet && pet.petname ? pet.petname : "없음"));
 	if (challenge) {
 		var key = getInfoPetChallengeAccountKey(data, sender);
 		var player = key && data.petChallenge && data.petChallenge.players ? data.petChallenge.players[key] : null;
-		body.splice(1, 0, "🏆 펫 챌린지 · 누적 우승 " + numberWithCommas(player ? player.wins : 0) + "회");
+		body.push("└ 🏆 펫 챌린지 · 누적 우승 " + numberWithCommas(player && player.wins || 0) + "회");
 	}
+	body.push("", "💞 종합매력 " + numberWithCommas(total), "└ ⚔️ 캐슬 " + numberWithCommas(castle), "└ 👾 레이드 " + numberWithCommas(raid),
+		"━━━━━━━━━━━━", "💎 다이아 " + numberWithCommas(member.diamond || 0) + "개", "🅟 " + numberWithCommas(member.point || 0),
+		"━━━━━━━━━━━━", "📖 상세 메뉴·활동 보기");
+	var details = ["📖 내정보 카테고리", "⚔️ 매력·성장: /내정보 매력", "💟 장비·스킬: /내정보 장비", "🎯 성공확률: /내정보 확률",
+		"👑 이용 혜택: /내정보 혜택", "📚 전체 정보: /내정보 전체", "━━━━━━━━━━━━", "📌 소속·자격", "🏰 길드 " + guildLabel,
+		"━━━━━━━━━━━━", "📖 활동 현황", "📅 가입일 " + formatDate(member.join), "✅ 총 출석 " + (member.cnt || 0) + "일", ""];
 	var likes = member.like || 0;
 	var activities = [
 		"좋아홈💌 ×" + (home.likeCnt || 0) + " · 순위 " + getHomeLikeRank(sender, homeData) + "위",
 		"좋아요💕 ×" + likes + " · 누적 " + (likes + (member.like0 || 0)),
 		"🏷️ 타이틀 " + memberTitles.length + "개 · 펫타이틀 " + (petTitles && petTitles.list ? petTitles.list.length : 0) + "개"
 	];
-	return head.concat(body).join("\n") + allsee + "\n" + activities.join("\n");
+	return head.concat(body).join("\n") + allsee + "\n" + details.concat(activities).join("\n");
 }
 
 function formatDate(dateString) {
