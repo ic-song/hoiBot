@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "3.001"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "3.002"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -49326,12 +49326,12 @@ function processUserIDCommand(msg, data, operator) {
 // 이 아래는 info.js와 같은 함수를 사용하므로 수정 시 싱크맞춰야합니다.//
 //////////////////////////////////////////////////////////////////////
 // 실행과 확률 조회가 같은 펫 강화 기본값·특성·자동 확률UP을 읽도록 구성하는 함수
-function getPetUpgradeChanceParts(upgradeLevel, bag, traitApplied, includeItems) {
+function getPetUpgradeChanceParts(upgradeLevel, bag, traitApplied, includeItems, boostNames) {
     var base = upgradeLevel < 100 ? 0.55 - upgradeLevel * 0.005 : 0.05;
     var trait = traitApplied ? 0.05 : 0;
     var best = null, items = [];
     var re = /^펫강화확률UP🌟\((\d+(?:\.\d+)?)%\)$/;
-    Object.keys(bag || {}).forEach(function (name) {
+    (boostNames || Object.keys(bag || {})).forEach(function (name) {
         var match = re.exec(name), quantity = bag[name];
         if (!match || !(quantity > 0)) return;
         var pct = Number(match[1]);
@@ -49370,7 +49370,7 @@ function getDollDrawChanceParts(member) {
 }
 
 // 펫 강화 1회를 처리하고 기존 재화·시도 결과를 저장 흐름에 반환하는 함수
-function runPetUpgradeOnce(sender, data, petData, guildData, petSkillData) {
+function runPetUpgradeOnce(sender, data, petData, guildData, petSkillData, boostSelection) {
     var user = data.member[sender];
     if (!petData[sender]) {
         return { ok: false, message: "펫이 없습니다.", costSpent: false };
@@ -49397,7 +49397,12 @@ function runPetUpgradeOnce(sender, data, petData, guildData, petSkillData) {
     }
 
     var traitApplied = hasPetSkill(petSkillData, sender, "대머리 대장장이");
-    var rates = getPetUpgradeChanceParts(upgradeLevel, user.bag, traitApplied);
+    if (boostSelection && !boostSelection.names) {
+        // 강화 중에는 확률UP 이름이 새로 생기지 않으므로 같은 요청에서 후보 이름만 재사용
+        boostSelection.names = Object.keys(user.bag).filter(function (name) { return name.indexOf("펫강화확률UP🌟(") === 0; });
+    }
+    var boostNames = boostSelection && boostSelection.names;
+    var rates = getPetUpgradeChanceParts(upgradeLevel, user.bag, traitApplied, false, boostNames);
     var chosenBoost = rates.boost;
     var currentProb = rates.total;
 
@@ -49425,7 +49430,7 @@ function runPetUpgradeOnce(sender, data, petData, guildData, petSkillData) {
         var effectiveNewLv = calculateEffectivePetUpgradeLevel(sender, data, petData); // 홈뱃지 반영 후 실제 효과 강화수치
         var newCritChance = getCritChance(effectiveNewLv);
         var critMul = getPetUpgradeCritMul(effectiveNewLv);
-        var nextProb = getPetUpgradeChanceParts(newLv, user.bag, traitApplied).total; // 차감 후 잔여 아이템까지 반영한 다음 시도 확률
+        var nextProb = getPetUpgradeChanceParts(newLv, user.bag, traitApplied, false, boostNames).total; // 차감 후 잔여 아이템까지 반영한 다음 시도 확률
 
         var successMessage =
             "[" +
@@ -49472,7 +49477,7 @@ function runPetUpgradeOnce(sender, data, petData, guildData, petSkillData) {
         removeItem(data, sender, "펫 강화석⭐", needItemCount);
     }
 
-    var nextProbIfFail = getPetUpgradeChanceParts(upgradeLevel, user.bag, traitApplied).total; // 실패 후 같은 단계에서 다시 시도할 확률
+    var nextProbIfFail = getPetUpgradeChanceParts(upgradeLevel, user.bag, traitApplied, false, boostNames).total; // 실패 후 같은 단계에서 다시 시도할 확률
 
     return {
         ok: true,
@@ -49512,8 +49517,9 @@ function runRepeatPetUpgrade(sender, data, petData, guildData, petSkillData, cou
     var beforePetName = (petData[sender] && petData[sender].petimg ? petData[sender].petimg : "") + (petData[sender] && petData[sender].petname ? petData[sender].petname : "펫");
     var beforePetUpgrade = petData[sender] && petData[sender].upgrade ? petData[sender].upgrade : 0;
 
+    var boostSelection = {}; // 가방 변경 이후에도 실제 잔여 수량으로 확률을 다시 계산
     for (var i = 0; i < tryCount; i++) {
-        var result = runPetUpgradeOnce(sender, data, petData, guildData, petSkillData);
+        var result = runPetUpgradeOnce(sender, data, petData, guildData, petSkillData, boostSelection);
         if (!result.costSpent) {
             results.push(result.message);
             stoppedEarly = true;
