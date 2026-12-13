@@ -864,6 +864,9 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
 			}
 			applyItemInfoContext(loadJsonFile(itemInfoPath));
 		}
+		var plainCommands = ["ㅈㅈㅈ", "ㅍㅍㅍ", "ㅁㅁㅁ"];
+		if (!msg.startsWith("/") && plainCommands.indexOf(msg) === -1) return;
+
 		// 회원 가방과 드라마 기록의 원문 게시가 완료되기 전에는 부분 결과를 표시하지 않음
 		var dramaPendingPath = ctx.rootPath + GLOBAL_CONFIG.howolDrama.pendingName;
 		if (!new java.io.File(dramaPendingPath).exists() && new java.io.File(dramaPendingPath + ".rollback").exists()) return;
@@ -880,10 +883,6 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
 			if (growthPending.pending !== null) return;
 		}
 		if (!runHalloweenInfoEntry("state", ctx)) return;
-		var plainCommands = ["ㅈㅈㅈ", "ㅍㅍㅍ", "ㅁㅁㅁ"];
-		if (!msg.startsWith("/") && plainCommands.indexOf(msg) === -1) {
-			return;
-		}
 		var guildData = loadJsonFile(guildPath);
 		if (isInfoCommandBlockedDuringGuildTerritoryWar(guildData, msg, ctx.isDev, false)) return;
 		// 인형 저장 복구 전에는 부분 반영된 재화·매력 정보를 표시하지 않는다.

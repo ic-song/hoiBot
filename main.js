@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "3.013"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "3.014"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -6988,11 +6988,15 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
         else if (msg === "ㅁㄱ") msg = "/마블구매";
         else if (msg === "ㅁㅌ") msg = "/마블통과";
         var territoryEntryGuildData, territoryEntryTransaction;
+        // 영지전 휴식 중 일반 채팅은 실제로 길드 정보가 필요해질 때까지 읽지 않는다.
+        var deferPlainChatGuildRead = isGroupChat === true && GLOBAL_CONFIG.guildWar.legacyPaused && isPlainChatInput(msg);
         var territoryEntryLoadStartMs = Date.now();
         updateResponseQueueStage(request, "길드 자료 로드");
         try {
-            territoryEntryGuildData = loadJsonFile(guildPath);
-            territoryEntryTransaction = getDataSaveTransaction();
+            if (!deferPlainChatGuildRead) {
+                territoryEntryGuildData = loadJsonFile(guildPath);
+                territoryEntryTransaction = getDataSaveTransaction();
+            }
         } catch (territoryEntryError) {
             if (isManualResetInput(msg)) delete manualResetSessions[getManualResetSessionKey(sender, room, isGroupChat, ctx.isDev)];
             throw territoryEntryError;
@@ -8707,7 +8711,11 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
         var petSkillData = loadJsonFile(petSkillDataPath);
         addResponseTiming("petSkillData.json 로드", commonStepStart);
         commonStepStart = Date.now();
-        var guildData = getResponseGuildData(territoryEntryGuildData, territoryEntryTransaction);
+        var plainChatFastPath = canUsePlainChatFastPath(data, petData, petSkillData, sender, room, msg, ctx);
+        var plainChatChallengeAnswer = deferPlainChatGuildRead && plainChatFastPath && GLOBAL_CONFIG.petChallenge.enabled &&
+            isPetChallengeAnswerInput(data.petChallenge, getGuildWarAccountId(data, sender), room, msg);
+        var guildData = deferPlainChatGuildRead && plainChatFastPath && !plainChatChallengeAnswer ? null :
+            getResponseGuildData(territoryEntryGuildData, territoryEntryTransaction);
         territoryEntryGuildData = null;
         if (runPetChallengeEntry(data, petData, guildData, petSkillData, sender, room, msg, request, replier)) return;
         if (msg === "/펫스킬정보" || /^\/펫스킬정보\s+/.test(msg)) request.petSkillInfoReplier = replier; // 스킬 상세 조회에서만 입력자 헤더 생략
@@ -8756,7 +8764,6 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
             premiumMentReplier.reply(ctx.header(mentResult.message));
             return;
         }
-        var plainChatFastPath = canUsePlainChatFastPath(data, petData, petSkillData, sender, room, msg, ctx);
         if (plainChatMemberMode && !plainChatFastPath) {
             var plainChatFallbackMarker = getMemberSplitMarker(data);
             if (plainChatFallbackMarker && plainChatFallbackMarker.phase === "COMPLETE" && !data.__memberSplitContext) data = attachMemberSplitStores(data, plainChatFallbackMarker, readPublishedMemberSplitStore(plainChatFallbackMarker, "logs"), null);
@@ -8771,7 +8778,6 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                 if (plainChatLogMarker && plainChatLogMarker.phase === "COMPLETE") data = attachMemberSplitStores(data, plainChatLogMarker, readPublishedMemberSplitStore(plainChatLogMarker, "logs"), null);
             }
             var plainAutoAttackChanged = disableInvalidGuildTerritoryAutoAttacks(data, plainChatInvalidAutoAttacks).length > 0;
-            castleSiegeFlag = guildData.castleSiegeFlag || false;
             var plainChatExp = null;
             if (msg.length > 3) {
                 data.member[sender].point++;
@@ -8779,6 +8785,8 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                 plainChatExp = hasAttendedToday(data, sender) ? awardDailyChatExperience(data, sender) : null;
                 if (!data.member[sender].server && roomToServer[room]) data.member[sender].server = roomToServer[room];
             }
+            if (!guildData && plainChatExp && plainChatExp.levelUps.length > 0) guildData = loadJsonFile(guildPath);
+            if (guildData) castleSiegeFlag = guildData.castleSiegeFlag || false;
             addResponseTiming("일반 채팅 집계", plainChatStartedAt);
             updateResponseQueueStage(request, "일반 채팅 저장");
             var plainChatSaveStartedAt = Date.now();
@@ -36687,7 +36695,11 @@ function writeVerifiedJsonFile(path, jsonText, skipManagedBackup, verifiedMember
 
         writeStage = "validate-temp";
         var raidAdmissionState = null; // 기존 임시 파일 검증 결과에서 작은 접수 상태만 보관
-        if (path === resolveActiveDataPath(filePath)) raidAdmissionState = buildServerRaidAdmissionState(parseManagedJsonContent(FileStream.read(tempFile.getPath(), "utf-8"), path));
+        if (path === resolveActiveDataPath(filePath)) {
+            var savedMemberText = FileStream.read(tempFile.getPath(), "utf-8");
+            if (verifiedMemberBackup && verifiedMemberBackup.verifyChatText && String(savedMemberText) === jsonText) raidAdmissionState = "null";
+            else raidAdmissionState = buildServerRaidAdmissionState(parseManagedJsonContent(savedMemberText, path));
+        }
         else if (verifiedMemberCopy != null && skipManagedBackup === true && path === getManagedJsonBackupPath(resolveActiveDataPath(filePath))) {
             if (String(FileStream.read(tempFile.getPath(), "utf-8")) !== verifiedMemberCopy) throw new Error("Verified member backup content mismatch: " + path);
         } else parseManagedJsonContent(FileStream.read(tempFile.getPath(), "utf-8"), path);
@@ -36984,7 +36996,12 @@ function saveJsonFile(data, path, skipManagedBackup, rollbackSnapshotText, skipU
                     writeMemberSplitSlot(resolveActiveDataPath(DATA_ROOT_PATH + GLOBAL_CONFIG.adventureQuest.history.fileName), adventureRecordContext.store);
                 }
                 if (splitPlan) for (var splitIndex = 0; splitIndex < splitPlan.writes.length; splitIndex++) writeMemberSplitSlot(splitPlan.writes[splitIndex].path, splitPlan.writes[splitIndex].text);
-                writeVerifiedJsonFile(path, jsonText, transactionEntryResult.skipManagedBackup, splitPlan ? { path: path, text: currentMemberSplitText, data: currentMemberSplitData, backupNow: adventureRecordChanged ? adventureRecoveryNow : undefined } : null);
+                var verifyChatText = splitPlan && plainChatMemberRead && currentMemberSplitData === plainChatMemberRead.source &&
+                    !isServerRaidLocked(jsonText); // 검증된 채팅 원본과 동일한 세대의 직렬화 결과에만 적용
+                writeVerifiedJsonFile(path, jsonText, transactionEntryResult.skipManagedBackup, splitPlan ? {
+                    path: path, text: currentMemberSplitText, data: currentMemberSplitData,
+                    backupNow: adventureRecordChanged ? adventureRecoveryNow : undefined, verifyChatText: verifyChatText
+                } : null);
                 if (transactionEntryResult.entry) transactionEntryResult.entry.saved = true;
                 if (splitPlan) {
                     data.migrations[MEMBER_STORAGE_SPLIT_CONFIG.key] = splitPlan.marker;
@@ -63257,6 +63274,12 @@ function runScheduledPetChallengeWork(ctx, receivedAt) {
     }
 }
 
+// 펫 챌린지를 시작한 방에서만 답안 입력으로 판정하는 함수
+function isPetChallengeAnswerInput(game, account, room, msg) {
+    var current = account && game && game.players && game.players["$" + account];
+    return !!(current && current.active && current.active.room === room && msg.trim() && !/^\/|[\r\n]/.test(msg));
+}
+
 // 실제 명령과 진행 중인 방의 답안만 받아 원본 저장 후 사용자에게 결과를 전송하는 함수
 function runPetChallengeEntry(data, pets, guilds, skills, user, room, msg, request, replier) {
     var member = data.member && data.member[user];
@@ -63268,8 +63291,7 @@ function runPetChallengeEntry(data, pets, guilds, skills, user, room, msg, reque
     }
     var account = getGuildWarAccountId(data, user), game = data.petChallenge;
     if (!command) {
-        var current = account && game && game.players && game.players["$" + account];
-        if (!current || !current.active || current.active.room !== room || !msg.trim() || /^\/|[\r\n]/.test(msg)) return false;
+        if (!isPetChallengeAnswerInput(game, account, room, msg)) return false;
         command = "answer";
     }
     if (isAccountSuspended(data, user)) {
