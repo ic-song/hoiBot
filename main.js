@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "2.989"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "2.990"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -60023,28 +60023,19 @@ function getPetHomeBadgeProgressText(activityData, user, badge) {
     return labels[badge.stat] + " " + numberWithCommas(values[badge.stat] || 0) + "/" + numberWithCommas(badge.threshold);
 }
 
-// 선택한 홈뱃지의 장착 위치와 적용 옵션을 기존 카드 형식으로 표시하는 함수
-function buildHomeBadgeTransferCard(data, activity, sender, badge, slot) {
-    var header = slot >= 0 ? "[" + (slot + 1) + "번] " + (slot === 0 ? "대표" : "보조") + " 뱃지\n" : "";
-    if (!badge) return header + "없음";
-    var number = getPetHomeOwnedBadgeNumber(activity, sender, badge.id);
-    var name = badge.emoji + " " + badge.name;
-    return header + (slot >= 0 ? name + "[" + number + "번]" : "[" + number + "] " + name + " ⚠️ 미장착") +
-        "\n" + buildHomeBadgeCubeOptionLines(data, sender, badge);
+// 승계 화면에서 기존 보유 번호에 맞는 뱃지 이름을 표시하는 함수
+function formatHomeBadgeTransferName(badge, number) {
+    return badge.emoji + " " + badge.name + "[" + number + "번]";
 }
 
-// 보유 홈뱃지를 홈뱃지 화면과 같은 번호·옵션·조건으로 표시하는 함수
-function buildHomeBadgeTransferList(data, activity, sender, owned, ids) {
-    var count = "수집 현황: " + owned.length + "/" + getAllPetHomeBadges().length + "개";
-    var cards = [];
-    for (var i = 0; i < owned.length; i++) {
-        var badge = owned[i];
-        var status = ids[0] === badge.id ? " ✅ 대표 장착" : ids[1] === badge.id ? " ✅ 보조 장착" : " ⚠️ 미장착";
-        cards.push("[" + (i + 1) + "] " + badge.emoji + " " + badge.name + getPetHomeBadgeTypeLabel(badge) + status + "\n" +
-            buildHomeBadgeCubeOptionLines(data, sender, badge) + "\n└ " + getPetHomeBadgeProgressText(activity, sender, badge));
-    }
-    return "━━━━━━━━━━━━\n" + count + "\n📖 보유한 뱃지 전체보기" + allsee + "\n" + count +
-        "\n\n[보유한 뱃지]\n━━━━━━━━━━━━\n" + (cards.length ? cards.join("\n\n") : "아직 획득한 뱃지가 없습니다.");
+// 승계 전용 전체보기에서 보유 순서와 장착 위치를 한 줄씩 보여주는 함수
+function buildHomeBadgeTransferList(owned, ids) {
+    var cards = owned.map(function (badge, index) {
+        var status = ids[0] === badge.id ? "대표" : ids[1] === badge.id ? "보조" : "미장착";
+        return "[" + (index + 1) + "] " + badge.emoji + " " + badge.name + getPetHomeBadgeTypeLabel(badge) + " · " + status;
+    });
+    return "📖 보유 뱃지 " + owned.length + "/" + getAllPetHomeBadges().length + "개" + allsee + "\n" +
+        (cards.length ? cards.join("\n") : "아직 획득한 뱃지가 없습니다.");
 }
 
 // 옵션 원본의 정밀도를 보존하고 깨진 저장값은 승계에서 제외하는 함수
@@ -60110,7 +60101,7 @@ function getHomeBadgeTransferSession(sender, room) {
 // 승인 원고의 장착 카드·효과·보유 수량을 실제 상태로 채워 단계를 진행하는 함수
 function runHomeBadgeTransfer(data, petData, guildData, sender, room, message, request, replier) {
     var ctx = getCurrentContext(), cube = GLOBAL_CONFIG.petHomeActivity.cube, item = cube.transferItemName;
-    var header = getHoiPassPremiumHeader(data, sender) + "🏅 [" + checkRank(data, petData, guildData, sender, true) + "] 님의 펫홈 뱃지 승계\n━━━━━━━━━━━━\n";
+    var header = getHoiPassPremiumHeader(data, sender) + "🏅 [" + checkRank(data, petData, guildData, sender, true) + "] 님\n";
     var session = getHomeBadgeTransferSession(sender, room);
     var pending = session.pending;
     if (message === "안한다" || message === "승계한다") {
@@ -60119,11 +60110,11 @@ function runHomeBadgeTransfer(data, petData, guildData, sender, room, message, r
         }
         if (pending.expiresAt && Date.now() > pending.expiresAt) {
             delete userState[sender].homeBadgeTransfer[session.key];
-            replier.reply(header + "⏱️ 승계 확인 시간이 지났어요.\n뱃지·옵션·장착 상태는 그대로예요.\n홈뱃지승계권💟도 사용하지 않았어요.\n다시 진행: /홈뱃지승계"); return;
+            replier.reply(header + "⏳ 30초가 지나 승계가 취소됐어요.\n뱃지 변경·승계권 사용 없음\n👉 /홈뱃지승계"); return;
         }
         if (message === "안한다") {
             delete userState[sender].homeBadgeTransfer[session.key];
-            replier.reply(header + "홈뱃지 승계를 취소했어요.\n뱃지·옵션·장착 상태는 그대로예요.\n홈뱃지승계권💟도 사용하지 않았어요.\n다시 진행: /홈뱃지승계"); return;
+            replier.reply(header + "❌ 홈뱃지 승계를 취소했어요.\n뱃지 변경·승계권 사용 없음"); return;
         }
         if (request.receivedAt < pending.previewAt) return;
         delete userState[sender].homeBadgeTransfer[session.key];
@@ -60142,7 +60133,6 @@ function runHomeBadgeTransfer(data, petData, guildData, sender, room, message, r
         debuggerLog("[ERROR : 홈뱃지 승계 조회 실패] " + String(error));
         replier.reply(header + "승계를 완료하지 못했어요.\n뱃지·옵션·승계권은 변경되지 않았어요.\n다시 확인: /홈뱃지"); return;
     }
-    var effects = "💟 최종 적용 효과\n" + buildHomeBadgeCubeEffectSummary(data, sender);
     var divider = "\n━━━━━━━━━━━━\n";
     var confirming = message === "승계한다";
     var slot = confirming ? pending.slot : match ? Number(match[1]) - 1 : null;
@@ -60164,19 +60154,25 @@ function runHomeBadgeTransfer(data, petData, guildData, sender, room, message, r
     var sessions = userState[sender].homeBadgeTransfer;
     if (slot === null) {
         sessions[session.key] = {};
-        var worn = ids.map(function (id, index) { return buildHomeBadgeTransferCard(data, activity, sender, getPetHomeBadgeById(id), index); });
-        replier.reply(header + "장착 홈뱃지 [" + ids.filter(Boolean).length + "/2]\n\n" + worn.join("\n\n") + "\n\n" + effects + divider +
-            "💟 홈뱃지 승계 · 1/3\n보유 홈뱃지승계권💟: " + numberWithCommas(count) + "개\n\n승계할 장착 슬롯을 선택해주세요.\n대표: /홈뱃지승계 1\n보조: /홈뱃지승계 2\n취소: 안한다\n" +
-            buildHomeBadgeTransferList(data, activity, sender, owned, ids));
+        var worn = [0, 1].map(function (index) {
+            var id = ids[index], badge = getPetHomeBadgeById(id), label = index === 0 ? "대표 " : "보조 ";
+            if (!badge) return label + "미장착";
+            return label + formatHomeBadgeTransferName(badge, getPetHomeOwnedBadgeNumber(activity, sender, id)) +
+                "\n👉 /홈뱃지승계 " + (index + 1);
+        });
+        replier.reply(header + "💟 홈뱃지 승계 · 1/3" + divider + "어느 뱃지의 옵션을 옮길까요?\n\n" +
+            worn.join("\n\n") + divider + "💟 승계권 " + numberWithCommas(count) + "개 · 취소: 안한다\n" + buildHomeBadgeTransferList(owned, ids));
         return;
     }
+    var slotLabel = slot === 0 ? "대표 " : "보조 ";
+    var sourceNumber = getPetHomeOwnedBadgeNumber(activity, sender, source.id);
+    var sourceName = formatHomeBadgeTransferName(source, sourceNumber);
     if (!target) {
         sessions[session.key] = {};
         var example = selectable[0], exampleNumber = getPetHomeOwnedBadgeNumber(activity, sender, example.id);
-        replier.reply(header + "💟 홈뱃지 승계 · 2/3\n\n" + buildHomeBadgeTransferCard(data, activity, sender, source, slot) + divider +
-            "전체보기에서 받을 뱃지 번호를 확인해요.\n미장착 뱃지만 선택할 수 있어요.\n\n사용: /홈뱃지승계 [장착슬롯 1|2] [받을뱃지번호]\n예시: /홈뱃지승계 " +
-            (slot + 1) + " " + exampleNumber + "\n└ " + (slot === 0 ? "대표" : "보조") + " 뱃지 → " + example.emoji + " " + example.name + "[" + exampleNumber + "번]\n취소: 안한다\n" +
-            buildHomeBadgeTransferList(data, activity, sender, owned, ids));
+        replier.reply(header + "💟 홈뱃지 승계 · 2/3" + divider + slotLabel + sourceName +
+            "\n받을 미장착 뱃지를 골라주세요.\n\n예시 · " + formatHomeBadgeTransferName(example, exampleNumber) +
+            "\n👉 /홈뱃지승계 " + (slot + 1) + " " + exampleNumber + "\n❌ 취소: 안한다" + divider + buildHomeBadgeTransferList(owned, ids));
         return;
     }
     var plan;
@@ -60192,19 +60188,32 @@ function runHomeBadgeTransfer(data, petData, guildData, sender, room, message, r
         debuggerLog("[ERROR : 홈뱃지 승계 준비 실패] " + String(prepareError));
         replier.reply(header + "승계를 완료하지 못했어요.\n뱃지·옵션·승계권은 변경되지 않았어요.\n다시 확인: /홈뱃지"); return;
     }
-    var afterEffects = "💟 최종 적용 효과\n" + buildHomeBadgeCubeEffectSummary(preview.data, sender);
-    var afterCard = buildHomeBadgeTransferCard(preview.data, preview.activity, sender, target, slot);
+    var targetNumber = getPetHomeOwnedBadgeNumber(activity, sender, target.id);
+    var targetName = formatHomeBadgeTransferName(target, targetNumber);
     if (!confirming) {
+        var targetValues = getHomeBadgeTransferValues(data, sender, target.id);
+        var changedEffects = [];
+        var deletedOptions = cube.options.map(function (option) {
+            var before = getHomeBadgeCubeActiveOptionPercent(data, sender, option.key);
+            var after = getHomeBadgeCubeActiveOptionPercent(preview.data, sender, option.key);
+            if (formatHomeBadgeCubeCardPercent(before) !== formatHomeBadgeCubeCardPercent(after)) {
+                changedEffects.push(option.emoji + " " + formatHomeBadgeCubeCardPercent(before) + " → " + formatHomeBadgeCubeCardPercent(after));
+            }
+            return option.emoji + " " + formatHomeBadgeCubeCardPercent(targetValues[option.key]);
+        });
         plan.previewAt = Date.now();
         plan.expiresAt = plan.previewAt + cube.transferConfirmMs;
         sessions[session.key] = plan;
-        replier.reply(header + "💟 홈뱃지 승계 · 3/3\n이 내용으로 승계할까요?\n\n⚠️ 받을 뱃지의 기존 옵션은 사라져요.\n기존 뱃지의 옵션 4종은 0%로 초기화돼요." + divider +
-            "[현재]\n" + buildHomeBadgeTransferCard(data, activity, sender, source, slot) + "\n\n" + buildHomeBadgeTransferCard(data, activity, sender, target, -1) + divider +
-            "[승계 후]\n" + afterCard + "\n\n" + buildHomeBadgeTransferCard(preview.data, preview.activity, sender, source, -1) + divider +
-            "새 뱃지를 같은 자리에 장착해요.\n기존 뱃지는 미장착 상태로 보관돼요." + divider +
-            afterEffects + (effects === afterEffects ? "\n└ 승계 전후 변화 없음" : "") + divider +
-            "홈뱃지승계권💟 1개 사용\n남은 승계권: " + numberWithCommas(count) + "개 → " + numberWithCommas(count - 1) + "개" + divider +
-            "30초 안에 입력해주세요.\n✅ 승계한다\n❌ 안한다\n시간이 지나면 변경 없이 취소돼요.");
+        var compact = header + "💟 홈뱃지 승계 · 3/3" + divider + slotLabel + sourceName + "\n→ " + targetName + " 장착";
+        if (slot === 1) compact += "\n🌟 " + formatHomeBadgeCubeCardPercent(plan.sourceValues.petUpgrade) + " · ⛰️ " +
+            formatHomeBadgeCubeCardPercent(plan.sourceValues.explore) + "도 이전 (보조 미적용)";
+        compact += "\n\n⚠️ " + targetNumber + "번 기존 옵션 삭제";
+        if (cube.optionKeys.some(function (key) { return targetValues[key] !== 0; })) compact += "\n└ " + deletedOptions.join(" · ");
+        compact += "\n" + sourceNumber + "번은 옵션 4종 이전 후 0%로 초기화";
+        if (changedEffects.length) compact += "\n" + changedEffects.join(" · ");
+        compact += "\n💟 승계권 1개 사용 (" + numberWithCommas(count) + "개 → " + numberWithCommas(count - 1) + "개)" +
+            divider + "⏳ " + (cube.transferConfirmMs / 1000) + "초 후 자동 취소\n✅ 승계한다　❌ 안한다";
+        replier.reply(compact);
         return;
     }
     removeItem(preview.data, sender, item, 1);
@@ -60228,10 +60237,8 @@ function runHomeBadgeTransfer(data, petData, guildData, sender, room, message, r
         if (String(FileStream.read(resolveActiveDataPath(petHomeActivityFile), "utf-8")) !== rows[rows.length - 1].text) throw publicationError;
     }
     ctx.adventureGemSummaries = {};
-    var sourceNumber = getPetHomeOwnedBadgeNumber(activity, sender, source.id);
-    replier.reply(header + "✅ 홈뱃지 승계 완료!\n\n" + afterCard + divider +
-        source.emoji + " " + source.name + "[" + sourceNumber + "번]\n└ 옵션 4종 0% 초기화 · 미장착 보관\n받을 뱃지의 이전 옵션은 삭제됐어요." + divider +
-        afterEffects + divider + "사용한 승계권: 1개\n🎒 남은 홈뱃지승계권💟: " + numberWithCommas(count - 1) + "개\n확인: /홈뱃지");
+    replier.reply(header + "✅ 홈뱃지 승계 완료!" + divider + slotLabel + targetName + " 장착\n" + sourceName +
+        " 미장착 보관\n└ 옵션 4종 모두 0%\n\n💟 승계권 1개 사용 · 잔여 " + numberWithCommas(count - 1) + "개\n📖 상세 확인: /홈뱃지");
 }
 
 // 보유한 펫홈 뱃지와 대표 뱃지를 보여주는 메시지를 생성하는 함수
