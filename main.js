@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "2.978"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "2.979"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -4373,6 +4373,34 @@ const GLOBAL_CONFIG = {
         "https://ibb.co/zWsvrFZj", "https://ibb.co/gZCxwBPB", "https://ibb.co/Ng58hk5R", "https://ibb.co/j9xGMG2F",
         "https://ibb.co/jP1tb2gY", "https://ibb.co/mCdSs0Q3", "https://ibb.co/xtj4kxVk"
     ],
+    levelCards: [
+        "https://ibb.co/wNJDvxwX", "https://ibb.co/PsPnsPyL", "https://ibb.co/LhdTqwdK", "https://ibb.co/Nd1c5khS",
+        "https://ibb.co/qMRvHq2J", "https://ibb.co/YB6GfMbJ", "https://ibb.co/ks1VMvzC", "https://ibb.co/8L7146XK",
+        "https://ibb.co/QFygmKDV", "https://ibb.co/kVWFMG1B", "https://ibb.co/Q7n6cyjd", "https://ibb.co/rR15Qn4c",
+        "https://ibb.co/G4TMtz3r", "https://ibb.co/rY36zB5", "https://ibb.co/Mx8xP1pB", "https://ibb.co/ptRwyHt",
+        "https://ibb.co/xS0JcLdt", "https://ibb.co/RGcWXCnN", "https://ibb.co/kgkjqPBR", "https://ibb.co/cntHzMW",
+        "https://ibb.co/KjjbL78J", "https://ibb.co/35NYV2VR", "https://ibb.co/W435jMrz", "https://ibb.co/CsPmFzfJ",
+        "https://ibb.co/7dNmsM0T", "https://ibb.co/1JbKfX70", "https://ibb.co/RpnYngrQ", "https://ibb.co/rf500j3P",
+        "https://ibb.co/tpKVqdMQ", "https://ibb.co/hRP3MZM5", "https://ibb.co/ZRKPzBKc", "https://ibb.co/84Mp73MN",
+        "https://ibb.co/4wQVvgBk", "https://ibb.co/LDbNGdVQ", "https://ibb.co/5xX4zxqw", "https://ibb.co/ymVQnvjx",
+        "https://ibb.co/zMs99sn", "https://ibb.co/nNVPBbNP", "https://ibb.co/SDLZkm5b", "https://ibb.co/s9kQtgx1",
+        "https://ibb.co/3YjvC9f3", "https://ibb.co/s9t1kvN2", "https://ibb.co/5h3z7123", "https://ibb.co/78snTYY",
+        "https://ibb.co/GQPHThzS", "https://ibb.co/rfvP746g", "https://ibb.co/mrTrZxCP", "https://ibb.co/JRQGcNNz",
+        "https://ibb.co/gbpBNNzN", "https://ibb.co/5Wzwxhv7", "https://ibb.co/FLC37qMs", "https://ibb.co/Kp0dKsbZ",
+        "https://ibb.co/C32YCPYn", "https://ibb.co/ycFC77Kz", "https://ibb.co/pBdjzs02", "https://ibb.co/gLYdzkX0",
+        "https://ibb.co/Y711Wgd4", "https://ibb.co/LztHWWjZ", "https://ibb.co/svj6WhdK", "https://ibb.co/HDKzdPKc",
+        "https://ibb.co/HZmjVL9", "https://ibb.co/prBf0bHM", "https://ibb.co/cKHM4ZqC", "https://ibb.co/wrzj3112",
+        "https://ibb.co/Rkhdf3Lv", "https://ibb.co/6RnnWyzM", "https://ibb.co/BJWvNg7", "https://ibb.co/R4gCsfB5",
+        "https://ibb.co/RkyZ63Dq", "https://ibb.co/5XjfZKgz", "https://ibb.co/wh3yMNF9", "https://ibb.co/LDrwF4jX",
+        "https://ibb.co/hp3V7nN", "https://ibb.co/4gsCBbZk", "https://ibb.co/1GsGxvXZ", "https://ibb.co/DgkWscFM",
+        "https://ibb.co/zhRcpkL6", "https://ibb.co/sJ5jhDmh", "https://ibb.co/Ndr82j3v", "https://ibb.co/8nDSNx7X",
+        "https://ibb.co/5g8CbDn5", "https://ibb.co/ccFCxXXV", "https://ibb.co/nst9KGxq", "https://ibb.co/rKVsz86s",
+        "https://ibb.co/KcSLrxCh", "https://ibb.co/qMrnqmC4", "https://ibb.co/NgzZV96N", "https://ibb.co/fzGZQ4fy",
+        "https://ibb.co/dJsPZRxJ", "https://ibb.co/9m2cBmgK", "https://ibb.co/yBhXTxcR", "https://ibb.co/vvcnsHmV",
+        "https://ibb.co/TqLRr49k", "https://ibb.co/4Zxs23kX", "https://ibb.co/SXZTHv7z", "https://ibb.co/pjxpVvZn",
+        "https://ibb.co/KjKBXVD8", "https://ibb.co/4ZJSmD2W", "https://ibb.co/twXzLdpR", "https://ibb.co/MxN9zVWk",
+        "https://ibb.co/QjM0qpXM"
+    ],
     level: { // 모험가 레벨 리뉴얼 설정
         expBase: 1000,
         expPerLevel: 1000,
@@ -6350,9 +6378,7 @@ function canUsePlainChatFastPath(data, petData, petSkillData, sender, room, mess
 function replyChatExperienceResult(data, petData, guildData, sender, room, chatExpResult, replier) {
     if (chatExpResult && chatExpResult.levelUps.length > 0) {
         var chatLevelMessage = buildAdventureLevelUpMessage(data, petData, guildData, sender, chatExpResult.levelUps);
-        replier.reply(chatLevelMessage);
-        var chatMajorLevel = getHighestMajorPromotionLevel(chatExpResult.levelUps);
-        if (chatMajorLevel > 0) noticeMsgExceptRoom("🏆 호이월드 모험가 대승급 소식!\n[" + checkRank(data, petData, guildData, sender) + "] 님이\nLv." + chatMajorLevel + " " + getAdventureLevelTitle(chatMajorLevel) + "에 도달했습니다!", room);
+        replyAdventureLevelResult(data, petData, guildData, sender, chatExpResult.levelUps, room, replier, chatLevelMessage);
     }
     var chatBoosterDepletionMessage = chatExpResult ? buildAdventureBoosterDepletionMessage(data, petData, guildData, sender, chatExpResult.boosterResult) : "";
     if (chatBoosterDepletionMessage) replier.reply(chatBoosterDepletionMessage);
@@ -7793,7 +7819,9 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
             if (monsterSlotResult.changed || monsterSlotQuestChanged) { endDataSaveTransaction(); beginDataSaveTransaction(); } // 지급 확정 후 전송 오류로 보상·판수를 되돌리지 않음
             if (monsterSlotResult.pendingReply) {
                 var monsterSlotDelivery = getMonsterSlotDelivery(monsterSlotNextState, sender, monsterSlotKind, monsterSlotDeliveryStore);
-                publishMonsterSlotDelivery(replier, monsterSlotDelivery, monsterSlotDeliveryStore, monsterSlotDeliveryFile, monsterSlotEventId, monsterSlotResult.codexCardKey);
+                publishMonsterSlotDelivery(replier, monsterSlotDelivery, monsterSlotDeliveryStore, monsterSlotDeliveryFile, monsterSlotEventId,
+                    monsterSlotResult.codexCardKey, monsterSlotResult.promotion);
+                if (monsterSlotResult.promotion) noticeMsgExceptRoom(monsterSlotResult.promotion.notice, room);
             } else if (!monsterSlotResult.silent) {
                 var monsterSlotReplyText = monsterSlotKind === "move" && monsterSlotResult.changed
                     ? appendMonsterSlotRegionView(monsterSlotResult.text, monsterSlotNextState.region)
@@ -8774,9 +8802,8 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
             var attendanceResult = processAttendanceForUser(data, petData, petSkillData, guildData, sender);
             if (attendanceResult.ok) {
                 saveJsonFile(data, filePath);
-                replier.reply(buildAttendanceCompleteMessage(data, petData, guildData, sender, attendanceResult));
-                var attendanceMajorLevel = getHighestMajorPromotionLevel(attendanceResult.levelUps);
-                if (attendanceMajorLevel > 0) noticeMsgExceptRoom("🏆 호이월드 모험가 대승급 소식!\n[" + checkRank(data, petData, guildData, sender) + "] 님이\nLv." + attendanceMajorLevel + " " + getAdventureLevelTitle(attendanceMajorLevel) + "에 도달했습니다!", room);
+                replyAdventureLevelResult(data, petData, guildData, sender, attendanceResult.levelUps, room, replier,
+                    buildAttendanceCompleteMessage(data, petData, guildData, sender, attendanceResult));
             } else {
                 replier.reply(attendanceResult.message);
             }
@@ -9057,7 +9084,10 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     if (dollResult.success) replier.reply(getDollNoticeCard(dollResult.doll.id) || getDollEmoji(dollResult.doll.name));
                     replier.reply(buildDollDrawMessage(data, petData, guildData, dollCatalogCache, sender, dollResult));
                 }
-                if (dollResult.success && dollResult.experience.levelUps.length > 0) replier.reply(buildAdventureLevelUpMessage(data, petData, guildData, sender, dollResult.experience.levelUps));
+                if (dollResult.success && dollResult.experience.levelUps.length > 0) {
+                    replyAdventureLevelResult(data, petData, guildData, sender, dollResult.experience.levelUps, room, replier,
+                        buildAdventureLevelUpMessage(data, petData, guildData, sender, dollResult.experience.levelUps));
+                }
             } catch (dollReplyError) { debuggerLog("[인형 전송 오류] " + dollReplyError); }
             var dollNoticeRows = dollRequest.kind === "box" ? dollResult.results : [dollResult];
             for (var dollNoticeIndex = 0; dollNoticeIndex < dollNoticeRows.length; dollNoticeIndex++) {
@@ -11938,8 +11968,13 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     if (resetMarbleResult) replier.reply("🎲 길드마블 정리: 경기 " + resetMarbleResult.closed + "개 종료 · 모집 " + resetMarbleResult.cancelled + "개 취소 · 정산 대기 " + resetMarbleResult.pending + "개");
                     if (ctx.miniGameRecoveryBlocked) replier.reply("⏸️ 미니게임 지급 확인 중이라 미니게임의 일일 초기화는 보류했어요. 기존 기록은 보존했어요.");
                     if (resetAutoAttendanceResult.noticeMessage) {
+                        var attendancePromotions = resetAutoAttendanceResult.promotions;
+                        for (var ap = 0; ap < attendancePromotions.length; ap++) {
+                            if (attendancePromotions[ap].card) replyProfileMessage(replier, attendancePromotions[ap].card, "모험가 승급 이미지");
+                        }
                         if (ctx.isDev) replier.reply(resetAutoAttendanceResult.noticeMessage);
                         else noticeMsg(resetAutoAttendanceResult.noticeMessage);
+                        for (var an = 0; an < attendancePromotions.length; an++) noticeMsgExceptRoom(attendancePromotions[an].notice, room);
                     }
                     replier.reply(resetAutoAttendanceResult.message);
                     return;
@@ -12469,7 +12504,8 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
 
                     //  doPetExploreInterval에 petExploreData 전달
                     var automaticRoundKey = isManualPetExploreSettlement ? null : request.petExploreTick.scheduleId + ":" + request.petExploreTick.sequence;
-                    var out = doPetExploreInterval(data, petData, homeData, guildData, petExploreData, petSkillData, automaticRoundKey);
+                    var explorePromotions = []; // 정산 저장 뒤 보낼 참가자별 승급 안내
+                    var out = doPetExploreInterval(data, petData, homeData, guildData, petExploreData, petSkillData, automaticRoundKey, explorePromotions);
 
                     if (!isManualPetExploreSettlement) {
                         petExploreData.automaticSettlement = { scheduleId: request.petExploreTick.scheduleId, sequence: request.petExploreTick.sequence };
@@ -12495,7 +12531,11 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         return;
                     }
 
+                    for (var ep = 0; ep < explorePromotions.length; ep++) {
+                        if (explorePromotions[ep].card) replyProfileMessage(replier, explorePromotions[ep].card, "모험가 승급 이미지");
+                    }
                     noticeMsg(out);
+                    for (var en = 0; en < explorePromotions.length; en++) noticeMsgExceptRoom(explorePromotions[en].notice, room);
                     if (manualPetExploreSettlementMessage) replier.reply(manualPetExploreSettlementMessage);
                 }
                 if (msg.startsWith("/럭키오픈")) {
@@ -12898,7 +12938,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     }
                     var growthPotionMessage = growthPotionPrefix + "🧪 성장물약 사용 완료!\n━━━━━━━━━━━━━\n" + growthPotion.itemName + "\n\n🧪 사용 수량: " + numberWithCommas(growthPotionCount) + "개\n📊 획득 경험치: +" + numberWithCommas(growthPotionResult.gainedExperience) + " EXP\n🎒 남은 수량: " + numberWithCommas(growthPotionResult.remainingCount) + "개\n━━━━━━━━━━━━━\n※ 티어 보너스·호월신의 가호 미적용";
                     if (growthPotionResult.levelUps.length > 0) growthPotionMessage += "\n\n" + buildAdventureLevelUpMessage(data, petData, guildData, sender, growthPotionResult.levelUps);
-                    replier.reply(growthPotionMessage);
+                    replyAdventureLevelResult(data, petData, guildData, sender, growthPotionResult.levelUps, room, replier, growthPotionMessage);
                     return;
                 }
                 if (msg === "/호여" || /^\/호여\s+\d+$/.test(msg)) {
@@ -20289,7 +20329,8 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                                     }
                                     saveJsonFile(data, filePath);
                                 }
-                                replier.reply(cleanupQuestHeader + "\n" + resultMsg.trim());
+                                replyAdventureLevelResult(data, petData, guildData, sender, questRewardResult.levelUps, room, replier,
+                                    cleanupQuestHeader + "\n" + resultMsg.trim());
                                 if (questRewardResult.boosterDepletionMessage) replier.reply(questRewardResult.boosterDepletionMessage);
                                 if (questRewardResult.dailyClaimed && hasPetSkill(petSkillData, sender, "일일루틴")) {
                                     // 일일루틴B등급: 추가 포인트 지급 (1억 포인트)
@@ -20650,7 +20691,8 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                                 throw adventureQuestAutoSaveError;
                             }
                             replier.reply(buildAdventureQuestCompleteMessage(data, petData, guildData, sender, automaticHomeStageResult, true));
-                            if (automaticHomeStageResult.levelUps.length > 0) replier.reply(buildAdventureLevelUpMessage(data, petData, guildData, sender, automaticHomeStageResult.levelUps));
+                            if (automaticHomeStageResult.levelUps.length > 0) replyAdventureLevelResult(data, petData, guildData, sender, automaticHomeStageResult.levelUps, room, replier,
+                                buildAdventureLevelUpMessage(data, petData, guildData, sender, automaticHomeStageResult.levelUps));
                             return;
                         }
                     }
@@ -20747,8 +20789,9 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         var adventureQuestSuccessMessage = buildAdventureQuestCompleteMessage(data, petData, guildData, sender, adventureQuestResult, false);
                         if (automaticStage9Result) adventureQuestSuccessMessage += "\n\n" + buildAdventureQuestCompleteMessage(data, petData, guildData, sender, automaticStage9Result, true);
                         replier.reply(adventureQuestSuccessMessage);
-                        if (adventureQuestResult.levelUps.length > 0) replier.reply(buildAdventureLevelUpMessage(data, petData, guildData, sender, adventureQuestResult.levelUps));
-                        if (automaticStage9Result && automaticStage9Result.levelUps.length > 0) replier.reply(buildAdventureLevelUpMessage(data, petData, guildData, sender, automaticStage9Result.levelUps));
+                        var questLevelUps = adventureQuestResult.levelUps.concat(automaticStage9Result ? automaticStage9Result.levelUps : []);
+                        if (questLevelUps.length > 0) replyAdventureLevelResult(data, petData, guildData, sender, questLevelUps, room, replier,
+                            buildAdventureLevelUpMessage(data, petData, guildData, sender, questLevelUps));
                         return;
                     }
                 }
@@ -20764,7 +20807,8 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         var rewardResult = claimQuestReward(data, petData, guildData, petSkillData, sender);
                         if (rewardResult.claimed) {
                             saveJsonFile(data, filePath);
-                            replier.reply(buildQuestRankHeader(data, petData, guildData, sender) + "\n" + rewardResult.message);
+                            replyAdventureLevelResult(data, petData, guildData, sender, rewardResult.levelUps, room, replier,
+                                buildQuestRankHeader(data, petData, guildData, sender) + "\n" + rewardResult.message);
                             if (rewardResult.boosterDepletionMessage) replier.reply(rewardResult.boosterDepletionMessage);
                             if (rewardResult.dailyClaimed && hasPetSkill(petSkillData, sender, "일일루틴")) {
                                 // 일일루틴B등급: 추가 포인트 지급 (3억 포인트)
@@ -23129,9 +23173,9 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     }
                     replier.reply(result);
                     if (castleBoosterDepletionMessage && autoDailyQuestInternalDepth <= 0) replier.reply(castleBoosterDepletionMessage);
-                    if (castleLevelUpMessage && autoDailyQuestInternalDepth <= 0) replier.reply(castleLevelUpMessage);
-                    var castleMajorLevel = getHighestMajorPromotionLevel(castleTierExpResult.levelUps);
-                    if (castleMajorLevel > 0) noticeMsgExceptRoom("🏆 호이월드 모험가 대승급 소식!\n[" + checkRank(data, petData, guildData, sender) + "] 님이\nLv." + castleMajorLevel + " " + getAdventureLevelTitle(castleMajorLevel) + "에 도달했습니다!", room);
+                    if (castleLevelUpMessage && autoDailyQuestInternalDepth <= 0) {
+                        replyAdventureLevelResult(data, petData, guildData, sender, castleTierExpResult.levelUps, room, replier, castleLevelUpMessage);
+                    }
 
                     if (hasPetSkill(petSkillData, sender, "정신승리")) {
                         if (!isWinFlag) replier.reply("[" + checkRank(data, petData, guildData, sender) + "] : 지는 게 이기는 거야..");
@@ -23776,9 +23820,9 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     }
                     replier.reply(resultMsg);
                     if (miniBoosterDepletionMessage && autoDailyQuestInternalDepth <= 0) replier.reply(miniBoosterDepletionMessage);
-                    if (miniLevelUpMessage && autoDailyQuestInternalDepth <= 0) replier.reply(miniLevelUpMessage);
-                    var miniMajorLevel = getHighestMajorPromotionLevel(miniTierExpResult.levelUps);
-                    if (miniMajorLevel > 0) noticeMsgExceptRoom("🏆 호이월드 모험가 대승급 소식!\n[" + checkRank(data, petData, guildData, sender) + "] 님이\nLv." + miniMajorLevel + " " + getAdventureLevelTitle(miniMajorLevel) + "에 도달했습니다!", room);
+                    if (miniLevelUpMessage && autoDailyQuestInternalDepth <= 0) {
+                        replyAdventureLevelResult(data, petData, guildData, sender, miniTierExpResult.levelUps, room, replier, miniLevelUpMessage);
+                    }
 
                     let itemName = "미니펫뽑기🐹(/미니펫오픈)";
                     if (hasPetSkill(petSkillData, sender, "헌터")) {
@@ -44423,13 +44467,42 @@ function buildAdventureLevelUpMessage(data, petData, guildData, user, levelUps, 
     return out;
 }
 
-// 한 번의 레벨업 목록에서 가장 높은 대승급 레벨을 반환하는 함수
-function getHighestMajorPromotionLevel(levelUps) {
-    var highestLevel = 0;
+// 레벨로 현재 적용되는 모험가 칭호 카드 주소를 찾는 함수
+function getAdventureLevelCard(level) {
+    var index = Math.min(100, Math.floor((Math.max(1, parseInt(level, 10) || 1)) / 10));
+    var url = GLOBAL_CONFIG.levelCards[index];
+    return typeof url === "string" && /^https:\/\/ibb\.co\/[A-Za-z0-9]+$/.test(url) ? url : "";
+}
+
+// 대승급을 우선하고 같은 종류면 가장 높은 기준 레벨을 고르는 함수
+function getAdventurePromotion(levelUps) {
+    var best = null;
     for (var i = 0; levelUps && i < levelUps.length; i++) {
-        if (levelUps[i].type === "major" && levelUps[i].level > highestLevel) highestLevel = levelUps[i].level;
+        var row = levelUps[i];
+        if (row.type === "level") continue;
+        if (!best || row.type === best.type && row.level > best.level || row.type === "major" && best.type !== "major") best = row;
     }
-    return highestLevel;
+    return best;
+}
+
+// 저장된 성장 결과의 개인 카드와 대상 방에 보낼 승급 알림을 만드는 함수
+function buildAdventurePromotionDelivery(finalLevel, levelUps, nickname) {
+    var promotion = getAdventurePromotion(levelUps);
+    if (!promotion) return null;
+    var url = getAdventureLevelCard(promotion.level);
+    var heading = promotion.type === "major" ? "🏆 대승급 달성!" : "🎖️ 승급 달성!";
+    return { card: getAdventureLevelCard(finalLevel), notice: "[🎯 전체알림]\n[" + nickname + "]님 " + heading + "\n" +
+        getAdventureLevelTitle(promotion.level) + " · Lv." + promotion.level + (url ? "\n\n" + url : "") };
+}
+
+// 저장 후 기존 성장 본문과 승급 카드·전체알림을 순서대로 전송하는 함수
+function replyAdventureLevelResult(data, petData, guildData, user, levelUps, room, replier, body) {
+    var member = data.member[user], promotion = getAdventurePromotion(levelUps);
+    if (!promotion) { replier.reply(body); return; }
+    var delivery = buildAdventurePromotionDelivery(member.lv, levelUps, checkRank(data, petData, guildData, user));
+    if (delivery.card) replyProfileMessage(replier, delivery.card, "모험가 승급 이미지");
+    replyProfileMessage(replier, body, "모험가 성장 결과");
+    noticeMsgExceptRoom(delivery.notice, room);
 }
 
 // 레벨 리뉴얼 전환 대상과 고액 부스터 보유 현황을 집계하는 함수
@@ -44906,10 +44979,10 @@ function replyProfileMessage(replier, message, label) {
     try {
         if (replier.reply(message) !== false) return;
     } catch (error) {
-        debuggerLog("[ERROR : " + label + " 전송 실패] " + error);
+        try { debuggerLog("[ERROR : " + label + " 전송 실패] " + error); } catch (ignored) {}
         return;
     }
-    debuggerLog("[ERROR : " + label + " 전송 실패]");
+    try { debuggerLog("[ERROR : " + label + " 전송 실패]"); } catch (ignored) {}
 }
 
 // 현재 티어와 정확히 대응하는 무기의 장착 효과 상태를 표시한다.
@@ -45531,18 +45604,15 @@ function noticeMsg(msg, targetRooms) {
     } finally { recordMainRequestDuration(ctx.diagnosticRequest, "noticeMs", startedAt); }
 }
 
-// 대승급 공지를 원래 대화방과 중복되지 않게 전체 방에 전송하는 함수
+// 승급이 발생한 방을 제외하고 각 공지 대상 방에 한 번만 전송하는 함수
 function noticeMsgExceptRoom(msg, originRoom) {
-    msg = formatNicknameRankMessage(msg);
-    var ctx = getCurrentContext();
-    if (ctx.isDev) {
-        var devRoom = isDebuggerFlag ? testRoom : room8;
-        if (devRoom !== originRoom) Api.replyRoom(devRoom, ctx.header(msg));
-        return;
-    }
-    var rooms = getNoticeTargetRooms(ctx);
+    var rooms = getNoticeTargetRooms(getCurrentContext()), sent = Object.create(null);
     for (var i = 0; i < rooms.length; i++) {
-        if (rooms[i] !== originRoom) Api.replyRoom(rooms[i], msg);
+        var room = rooms[i];
+        if (room === originRoom || sent[room]) continue;
+        sent[room] = true;
+        try { noticeMsg(msg, [room]); }
+        catch (error) { try { debuggerLog("[ERROR : 모험가 승급 공지 전송 실패] " + error); } catch (ignored) {} }
     }
 }
 function debuggerToggle() {
@@ -45885,7 +45955,7 @@ function runHoiPassPremiumAutoAttendance(data, petData, petSkillData, guildData,
     var alreadyCount = 0;
     var inactiveCount = 0;
     var failedCount = 0;
-    var noticeMessages = [];
+    var noticeMessages = [], promotions = [];
     for (var user in data.member) {
         if (!data.member.hasOwnProperty(user) || !data.member[user]) continue;
         var settings = data.member[user].premiumAutomation;
@@ -45900,6 +45970,8 @@ function runHoiPassPremiumAutoAttendance(data, petData, petSkillData, guildData,
                 changed = true;
                 successCount++;
                 noticeMessages.push(attendanceResult.noticeMessage);
+                var promotion = buildAdventurePromotionDelivery(data.member[user].lv, attendanceResult.levelUps, checkRank(data, petData, guildData, user));
+                if (promotion) promotions.push(promotion);
                 appendPetMusouAutomationLog(data, { feature: "AUTO_ATTENDANCE", action: "RUN", user: user, result: "SUCCESS", reason: "", processedAt: formatDateTime(new Date()) });
             } else if (attendanceResult.already) {
                 alreadyCount++;
@@ -45921,7 +45993,7 @@ function runHoiPassPremiumAutoAttendance(data, petData, petSkillData, guildData,
         noticeMessage = "[👑호이패스 프리미엄 자동출첵 기능👑]\n[자동출첵 유저 리스트]" + allsee + "\n\n" + noticeMessages.join("\n\n") + "\n\n==========";
     }
     var lines = ["🐺 호이패스 프리미엄 자동출첵", "━━━━━━━━━━━━━━━", "출석 완료: " + successCount + "명", "당일 출석 완료로 제외: " + alreadyCount + "명", "프리미엄 비활성으로 제외: " + inactiveCount + "명", "처리 실패: " + failedCount + "명"];
-    return { changed: changed, noticeMessage: noticeMessage, noticeMessages: noticeMessages, message: lines.join("\n") };
+    return { changed: changed, noticeMessage: noticeMessage, noticeMessages: noticeMessages, promotions: promotions, message: lines.join("\n") };
 }
 
 // 펫무쌍 티켓 이벤트 저장 구조를 member.json 안에 보장하는 함수
@@ -50719,6 +50791,7 @@ function claimQuestReward(data, petData, guildData, petSkillData, sender) {
         if (premiumBoosterDepletionMessage) boosterDepletionMessage = premiumBoosterDepletionMessage;
         if (premiumExperienceResult.levelUps.length > 0 && !getAutoDailyBatchContext()) premiumRewardMessage += "\n\n" + buildAdventureLevelUpMessage(data, petData, guildData, sender, premiumExperienceResult.levelUps);
         messages.push(premiumRewardMessage);
+        questExperience.push(premiumExperienceResult);
     }
 
     if (status.weeklyComplete) {
@@ -50768,6 +50841,7 @@ function claimQuestReward(data, petData, guildData, petSkillData, sender) {
         dailyClaimed: dailyClaimed,
         passDailyClaimed: passDailyClaimed,
         premiumDailyClaimed: premiumDailyClaimed,
+        levelUps: questExperience.reduce(function (all, row) { return all.concat(row.levelUps); }, []),
         experienceRewardTotal: experienceRewardTotal,
         experienceRewardBoosterTotal: experienceRewardBoosterTotal,
         experienceRewardBoosterUsed: roundToTwo(experienceRewardBoosterUsed),
@@ -50794,16 +50868,13 @@ function getAutoDailyBatchContext() {
     return autoDailyBatchThreadLocal.get();
 }
 
-// 자동일퀘에서 발생한 레벨 상승 안내를 해당 경험치 지급 시점에 바로 전송하는 함수
+// 자동일퀘의 레벨 상승 결과를 모아 저장이 끝난 뒤 안내하는 함수
 function replyAutoDailyAdventureLevelUps(data, user, levelUps) {
     var batch = getAutoDailyBatchContext();
     if (!batch || !(levelUps instanceof Array) || levelUps.length < 1) return;
     batch.levelUpCount += levelUps.length;
     batch.levelUpPointReward += levelUps.length * GLOBAL_CONFIG.level.bonusPoint;
-    if (!batch.replier) return;
-    var petData = batch.files[resolveActiveDataPath(memberPetPath)];
-    var guildData = batch.files[resolveActiveDataPath(guildPath)];
-    batch.replier.reply(buildAdventureLevelUpMessage(data, petData, guildData, user, levelUps));
+    batch.levelUps = batch.levelUps.concat(levelUps);
 }
 
 // 자동일퀘 대상 데이터를 메모리에 고정해 반복 파일 입출력을 막는 함수
@@ -50814,6 +50885,7 @@ function beginAutoDailyBatch(snapshot, petSkillData, replier) {
         dirtyPaths: {},
         committing: false,
         replier: replier,
+        levelUps: [],
         levelUpCount: 0,
         levelUpPointReward: 0,
         totalExperience: 0,
@@ -51285,6 +51357,10 @@ function runAutoDailyQuest(room, sender, isGroupChat, imageDB, packageName, repl
         var resultMessage = buildAutoDailyQuestMessage(sender, before, after, rewardResult, capturedMessages, autoDailyIssues);
         var autoDailyBoosterDepletionMessage = buildAdventureBoosterDepletionMessage(after.data, after.petData, after.guildData, sender, { usedBooster: rewardResult.autoDailyBoosterUsed || 0 });
         commitAutoDailyBatch();
+        if (completedAutoDailyBatch.levelUps.length) {
+            replyAdventureLevelResult(after.data, after.petData, after.guildData, sender, completedAutoDailyBatch.levelUps, room, replier,
+                buildAdventureLevelUpMessage(after.data, after.petData, after.guildData, sender, completedAutoDailyBatch.levelUps));
+        }
         return { message: resultMessage, boosterDepletionMessage: autoDailyBoosterDepletionMessage };
     } finally {
         clearAutoDailyBatch();
@@ -66402,7 +66478,7 @@ function buildPetExploreLevelUpSummary(levelUpMessages) {
 }
 
 /** 정산 1회 실행 */
-function doPetExploreInterval(data, petData, homeData, guildData, petExploreData, petSkillData, automaticRoundKey) {
+function doPetExploreInterval(data, petData, homeData, guildData, petExploreData, petSkillData, automaticRoundKey, promotions) {
     if (!data || !data.member) return null;
 
     petExploreData = initPetExploreData(petExploreData);
@@ -66561,6 +66637,8 @@ function doPetExploreInterval(data, petData, homeData, guildData, petExploreData
 
             // 결과 라인
             var memberFormat = checkRank(data, petData, guildData, user);
+            var explorePromotion = buildAdventurePromotionDelivery(data.member[user].lv, exploreExperienceReward.levelUps, memberFormat);
+            if (explorePromotion && promotions) promotions.push(explorePromotion);
             var line = "[" + memberFormat + "]" + getExploreDungeonName(finalDungeon, petExploreData) + (success ? "성공(✅)" : "실패(❌)");
             line += "\n획득: " + rewardText;
             line += "\n📊 총 획득 경험치: +" + formatAdventureExperience(exploreExperienceReward.totalExperience) + "exp";
@@ -81728,9 +81806,10 @@ function appendPublicNoticeCard(text, url) {
 }
 
 // 미전송 응답만 순서대로 보내고 진행 상태를 회원 파일과 별도로 확정하는 함수
-function publishMonsterSlotDelivery(replier, delivery, store, path, eventId, codexCardKey) {
+function publishMonsterSlotDelivery(replier, delivery, store, path, eventId, codexCardKey, promotion) {
     var pending = delivery.pending, progress = delivery.progress, sent = progress.sent;
     if (sent === 0 && (!pending.text || replyMonsterSlotSafely(replier, appendMonsterSlotCodexCard(pending.text, codexCardKey), "결과"))) sent = 1;
+    if (sent === 1 && promotion && promotion.card) replyProfileMessage(replier, promotion.card, "모험가 승급 이미지");
     if (sent === 1 && (!pending.levelUpMessage || replyMonsterSlotSafely(replier, pending.levelUpMessage, "레벨업 안내"))) sent = 2;
     if (sent === progress.sent) return;
     var events = progress.events.slice();
@@ -81922,11 +82001,12 @@ function executeMonsterSlotRequest(data, pets, homes, guilds, skills, user, nick
         result.critical = critical.critical;
         text = buildMonsterSlotResult(data, user, nickname, result, pets[user], effective);
         codexCardKey = getMonsterSlotCodexCardKey(state.region, result);
+        var promotion = buildAdventurePromotionDelivery(data.member[user].lv, result.experience.levelUps, nickname);
         pendingReply = { id: String(java.util.UUID.randomUUID()), text: text, levelUpMessage: buildAdventureLevelUpMessage(data, pets, guilds, user, result.experience.levelUps, nickname) };
         state.pendingReply = pendingReply;
         if (result.grade === 3) notice = buildMonsterSlotJackpotNotice(nickname, result);
     }
     if (pendingReply && !state.deliveryKey) state.deliveryKey = getJsonValueFingerprint(pendingReply.id);
     rememberMonsterSlotEvent(state, eventId);
-    return { changed: true, text: text, notice: notice, pendingReply: pendingReply, codexCardKey: codexCardKey };
+    return { changed: true, text: text, notice: notice, pendingReply: pendingReply, codexCardKey: codexCardKey, promotion: promotion };
 }

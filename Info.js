@@ -118,6 +118,34 @@ const GLOBAL_CONFIG = {
 		additionalServerAdminRooms: ["원탁의 호월", "호이월드 GM 관리자방", "주문기록방"],
 		orderLogRoom: "주문기록방"
 	},
+	levelCards: [
+        "https://ibb.co/wNJDvxwX", "https://ibb.co/PsPnsPyL", "https://ibb.co/LhdTqwdK", "https://ibb.co/Nd1c5khS",
+        "https://ibb.co/qMRvHq2J", "https://ibb.co/YB6GfMbJ", "https://ibb.co/ks1VMvzC", "https://ibb.co/8L7146XK",
+        "https://ibb.co/QFygmKDV", "https://ibb.co/kVWFMG1B", "https://ibb.co/Q7n6cyjd", "https://ibb.co/rR15Qn4c",
+        "https://ibb.co/G4TMtz3r", "https://ibb.co/rY36zB5", "https://ibb.co/Mx8xP1pB", "https://ibb.co/ptRwyHt",
+        "https://ibb.co/xS0JcLdt", "https://ibb.co/RGcWXCnN", "https://ibb.co/kgkjqPBR", "https://ibb.co/cntHzMW",
+        "https://ibb.co/KjjbL78J", "https://ibb.co/35NYV2VR", "https://ibb.co/W435jMrz", "https://ibb.co/CsPmFzfJ",
+        "https://ibb.co/7dNmsM0T", "https://ibb.co/1JbKfX70", "https://ibb.co/RpnYngrQ", "https://ibb.co/rf500j3P",
+        "https://ibb.co/tpKVqdMQ", "https://ibb.co/hRP3MZM5", "https://ibb.co/ZRKPzBKc", "https://ibb.co/84Mp73MN",
+        "https://ibb.co/4wQVvgBk", "https://ibb.co/LDbNGdVQ", "https://ibb.co/5xX4zxqw", "https://ibb.co/ymVQnvjx",
+        "https://ibb.co/zMs99sn", "https://ibb.co/nNVPBbNP", "https://ibb.co/SDLZkm5b", "https://ibb.co/s9kQtgx1",
+        "https://ibb.co/3YjvC9f3", "https://ibb.co/s9t1kvN2", "https://ibb.co/5h3z7123", "https://ibb.co/78snTYY",
+        "https://ibb.co/GQPHThzS", "https://ibb.co/rfvP746g", "https://ibb.co/mrTrZxCP", "https://ibb.co/JRQGcNNz",
+        "https://ibb.co/gbpBNNzN", "https://ibb.co/5Wzwxhv7", "https://ibb.co/FLC37qMs", "https://ibb.co/Kp0dKsbZ",
+        "https://ibb.co/C32YCPYn", "https://ibb.co/ycFC77Kz", "https://ibb.co/pBdjzs02", "https://ibb.co/gLYdzkX0",
+        "https://ibb.co/Y711Wgd4", "https://ibb.co/LztHWWjZ", "https://ibb.co/svj6WhdK", "https://ibb.co/HDKzdPKc",
+        "https://ibb.co/HZmjVL9", "https://ibb.co/prBf0bHM", "https://ibb.co/cKHM4ZqC", "https://ibb.co/wrzj3112",
+        "https://ibb.co/Rkhdf3Lv", "https://ibb.co/6RnnWyzM", "https://ibb.co/BJWvNg7", "https://ibb.co/R4gCsfB5",
+        "https://ibb.co/RkyZ63Dq", "https://ibb.co/5XjfZKgz", "https://ibb.co/wh3yMNF9", "https://ibb.co/LDrwF4jX",
+        "https://ibb.co/hp3V7nN", "https://ibb.co/4gsCBbZk", "https://ibb.co/1GsGxvXZ", "https://ibb.co/DgkWscFM",
+        "https://ibb.co/zhRcpkL6", "https://ibb.co/sJ5jhDmh", "https://ibb.co/Ndr82j3v", "https://ibb.co/8nDSNx7X",
+        "https://ibb.co/5g8CbDn5", "https://ibb.co/ccFCxXXV", "https://ibb.co/nst9KGxq", "https://ibb.co/rKVsz86s",
+        "https://ibb.co/KcSLrxCh", "https://ibb.co/qMrnqmC4", "https://ibb.co/NgzZV96N", "https://ibb.co/fzGZQ4fy",
+        "https://ibb.co/dJsPZRxJ", "https://ibb.co/9m2cBmgK", "https://ibb.co/yBhXTxcR", "https://ibb.co/vvcnsHmV",
+        "https://ibb.co/TqLRr49k", "https://ibb.co/4Zxs23kX", "https://ibb.co/SXZTHv7z", "https://ibb.co/pjxpVvZn",
+        "https://ibb.co/KjKBXVD8", "https://ibb.co/4ZJSmD2W", "https://ibb.co/twXzLdpR", "https://ibb.co/MxN9zVWk",
+        "https://ibb.co/QjM0qpXM"
+	],
 	level: { // 모험가 레벨 표시 설정
 		expBase: 1000,
 		expPerLevel: 1000,
@@ -521,6 +549,15 @@ function buildAdventureStatProgress(state) {
         parts.push(trees[i].emoji + trees[i].name + "(" + (completed ? value[0] : value[1]) + "/" + (completed ? value[0] : value[0] + 1) + ")");
     }
     return parts.join(" ");
+}
+
+// 현재 모험가 칭호 링크를 조회 본문 앞에 한 건만 전송하는 함수
+function replyInfoLevelCard(replier, level) {
+    var index = Math.min(100, Math.floor((Math.max(1, parseInt(level, 10) || 1)) / 10));
+    var url = GLOBAL_CONFIG.levelCards[index];
+    if (typeof url !== "string" || !/^https:\/\/ibb\.co\/[A-Za-z0-9]+$/.test(url)) return;
+    try { replier.reply(url); }
+    catch (error) { try { debuggerLog("[ERROR : 모험가 조회 이미지 전송 실패] " + error); } catch (ignored) {} }
 }
 
 // Info에서 /레벨 출력 메시지를 만드는 함수
@@ -1039,7 +1076,11 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
 			}
 		}
 		if (msg === "/레벨") {
-			if (data.member[sender]) replier.reply(buildInfoLevelMessage(data, petData, guildData, sender) + "\n📖 전체 매력 내역: /내정보 매력");
+			if (data.member[sender]) {
+				var levelInfo = buildInfoLevelMessage(data, petData, guildData, sender) + "\n📖 전체 매력 내역: /내정보 매력";
+				replyInfoLevelCard(replier, data.member[sender].lv);
+				replier.reply(levelInfo);
+			}
 		}
 		if (msg === "/내정보 매력") {
 			if (!data.member || !data.member[sender]) return;
