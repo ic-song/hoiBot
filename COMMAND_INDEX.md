@@ -9026,6 +9026,8 @@ Status: VERIFIED
 
 # /스케줄
 
+- 하루 단위 콘텐츠에서 펫 챌린지의 한국 시간 00:01 정산과 도전·순위·보상표 명령을 안내한다.
+
 Status: VERIFIED
 
 ## Files / Helpers
