@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "2.988"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "2.989"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -82181,16 +82181,14 @@ function buildMonsterSlotResult(data, user, nickname, result, pet, effectiveUpgr
     var petDisplay = (pet.newimg || pet.petimg || "") + String(pet.petname || "").trim(); // 현재 외형이 없으면 기본 외형과 이름을 사용
     var text = result.premium ? cfg.premiumHeader : "";
     if (result.grade === 3) text += "🎰🎉 JACKPOT! 잭팟 당첨! 🎉🎰\n";
-    text += "[" + nickname + "] 의 🎰 몬스터 슬롯\n━━━━━━━━━━\n🧭 모험가 Lv." + member.lv + " · 🐾 " + petDisplay + "\n";
+    text += "🎰 [" + nickname + "] 몬스터 슬롯\n━━━━━━━━━━━━\n";
     var highest = result.access.highest;
     if (getMonsterSlotRegion(highest).minimum > region.minimum) {
-        text += "━━━━━━━━━━━━\n🧭 " + formatMonsterSlotRegionName(highest) + " 입장 가능!\n👉 /슬롯사냥터 " + highest + "\n";
+        text += "🧭 " + formatMonsterSlotRegionName(highest) + " 입장 가능!\n👉 /슬롯사냥터 " + highest + "\n━━━━━━━━━━━━\n";
     }
-    text += "━━━━━━━━━━━━\n📍 " + formatMonsterSlotRegionName(state.region) + (region.minimum > result.raid ? " · 👣 한 걸음 더📙" : "") + "\n🅟×" + rates.point + "🔺 · EXP×" + rates.exp + "🔺\n";
-    if (result.unlimited) text += "🧪 테스트 계정 · 사냥 무제한" + (state.fever ? " · 🔥 피버 " + state.fever + "판 남음" : "");
-    else text += state.fever ? "🎮 기본 " + result.remaining + "판 · 🔥 피버 " + state.fever + "판 남음" : "🎮 남은 기본 " + result.remaining + "판";
-    text += " · 🎰: " + numberWithCommas(result.tickets) + "개\n";
-    if (result.access.bonus && !result.unlimited) text += "✨ " + (result.access.bonus === 2 ? MONSTER_SLOT_SKILLS.two : MONSTER_SLOT_SKILLS.one) + "📙 · 일일 기본 +" + result.access.bonus + "판\n";
+    text += formatMonsterSlotRegionName(state.region) + " · 🎰 " + numberWithCommas(result.tickets) + "개\n└ 🅟×" + rates.point + "🔺 · EXP×" + rates.exp + "🔺\n";
+    if (!result.unlimited && result.remaining > 0) text += "🎮 기본 " + result.remaining + "판" + (state.fever ? " · 🔥 피버 " + state.fever + "판" : "") + " 남음\n";
+    else if (state.fever) text += "🔥 피버 " + state.fever + "판 남음\n";
     var display = function (symbols) { return symbols.map(function (symbol) { return region.monsters[symbol].emoji; }).join("  "); };
     var center = result.grade === 3 ? "🎰 🎰 🎰" : display(result.symbols);
     text += "\n▪️➖️  ➖️  ➖️▪️   ●\n▫️" + display(result.top) + "▫️   ┃\n▶️" + center + "◀️ ━━┛\n▫️" + display(result.bottom) + "▫️\n▪️➖️  ➖️  ➖️▪️\n\n";
@@ -82211,13 +82209,19 @@ function buildMonsterSlotResult(data, user, nickname, result, pet, effectiveUpgr
     }
     var exp = result.experience, booster = exp.boosterResult;
     text += "🅟 +" + numberWithCommas(result.point) + " · 📊 +" + numberWithCommas(exp.total) + "exp\n";
-    text += booster.usedBooster === 0 ? "▫️ 가호 미적용\n" : booster.usedBooster === booster.requiredBooster ? "✨ 가호 적용 완료 · 경험치 ×3\n" : "✨ 가호 일부 적용\n";
+    if (booster.usedBooster > 0) text += booster.usedBooster === booster.requiredBooster ? "✨ 가호 적용 완료 · 경험치 ×3\n" : "✨ 가호 일부 적용\n";
     if (result.feverTriggered) text += "🔥 FEVER! 추가 5판 획득!\n";
     if (result.drops.length) {
         text += "\n🎁 드랍템\n";
         for (var d = 0; d < result.drops.length; d++) { var drop = result.drops[d]; text += drop.label + " +" + numberWithCommas(drop.count) + "개\n"; if (drop.item === cfg.items.box) text += "👉 개봉: /득템오픈\n"; }
     }
-    text += "━━━━━━━━━━\n📖 /몬스터슬롯도감 " + state.region + "\n📋 공격 상세" + (codex && codex.scoreChange ? "·완료보상 안내" : "") + "\n" + allsee + "\n⚔️ 공격 상세정보\n━━━━━━━━━━━━\n👾 레이드매력: " + numberWithCommas(result.raid) + "\n⭐ 펫강화: " + pet.upgrade + "강\n💥 치명타 " + (result.critical ? "발동" : "미발동") + " · 확률 " + getCritChance(effectiveUpgrade) + "%\n🔺 치명타 데미지: " + getCritMultiplier(effectiveUpgrade).toFixed(2) + "배\n⚔️ 적용 데미지: " + numberWithCommas(result.damage) + "\n\n";
+    text += "━━━━━━━━━━━━\n📋 사냥·도감 상세 보기" + allsee + "\n📖 /몬스터슬롯도감 " + state.region +
+        "\n🧭 모험가 Lv." + member.lv + " · 🐾 " + petDisplay + "\n";
+    if (result.unlimited) text += "🧪 테스트 계정 · 사냥 무제한\n";
+    else text += "🎮 기본 " + result.remaining + "판 · 🔥 피버 " + state.fever + "판 남음\n";
+    if (region.minimum > result.raid) text += "👣 한 걸음 더📙 적용\n";
+    if (result.access.bonus && !result.unlimited) text += "✨ " + (result.access.bonus === 2 ? MONSTER_SLOT_SKILLS.two : MONSTER_SLOT_SKILLS.one) + "📙 · 일일 기본 +" + result.access.bonus + "판\n";
+    text += "━━━━━━━━━━━━\n⚔️ 공격 상세정보\n━━━━━━━━━━━━\n👾 레이드매력: " + numberWithCommas(result.raid) + "\n⭐ 펫강화: " + pet.upgrade + "강\n💥 치명타 " + (result.critical ? "발동" : "미발동") + " · 확률 " + getCritChance(effectiveUpgrade) + "%\n🔺 치명타 데미지: " + getCritMultiplier(effectiveUpgrade).toFixed(2) + "배\n⚔️ 적용 데미지: " + numberWithCommas(result.damage) + "\n\n";
     if (result.grade >= 2) text += "판정: " + (result.grade === 3 ? "잭팟" : "보스 토벌") + " · " + (result.symbol + 1) + "번 " + monster.name + " 3개 일치\n";
     text += "🅟 공격 데미지의 2%: " + numberWithCommas(result.basis) + "\n";
     if (result.grade === 3) text += "잭팟 20억 + 기준 ×15 · 사냥터 ×" + rates.point + "\n";
@@ -82228,9 +82232,9 @@ function buildMonsterSlotResult(data, user, nickname, result, pet, effectiveUpgr
             text += rewardLabel + "\n" + (result.grade === 2 ? "보스 최소: 1,000만" : "일반 최소: 500만") + " · 사냥터 ×" + rates.point + "\n";
         } else text += rewardLabel + " · 사냥터 ×" + rates.point + "\n";
     }
-    text += "최종 지급: " + numberWithCommas(result.point) + "\n━━━━━━━━━━━━\n📊 기본 " + cfg.experience[result.grade] + " + " + (data.member[user].rank ? data.member[user].rank.tier : "새싹") + " 티어 " + result.tier + "\n사냥터 ×" + rates.exp + " → " + numberWithCommas(result.expBeforeBooster) + "exp\n✨ 가호 추가 +" + numberWithCommas(booster.extraExperience) + "exp\n가호 소비 " + numberWithCommas(booster.usedBooster) + "개 · 남은 가호 " + numberWithCommas(data.member[user].boostercnt || 0) + "개\n최종 지급: " + numberWithCommas(exp.total) + "exp\n\n";
+    text += "최종 지급: " + numberWithCommas(result.point) + "\n━━━━━━━━━━━━\n📊 기본 " + cfg.experience[result.grade] + " + " + (data.member[user].rank ? data.member[user].rank.tier : "새싹") + " 티어 " + result.tier + "\n사냥터 ×" + rates.exp + " → " + numberWithCommas(result.expBeforeBooster) + "exp\n" + (booster.usedBooster === 0 ? "▫️ 가호 미적용\n" : "") + "✨ 가호 추가 +" + numberWithCommas(booster.extraExperience) + "exp\n가호 소비 " + numberWithCommas(booster.usedBooster) + "개 · 남은 가호 " + numberWithCommas(data.member[user].boostercnt || 0) + "개\n최종 지급: " + numberWithCommas(exp.total) + "exp\n\n";
     var required = getLevelRequiredExperience(member.lv), percent = required > 0 ? member.exp / required * 100 : 0;
-    text += "🌟 모험가 Lv." + member.lv + "\nEXP " + numberWithCommas(member.exp) + "/" + numberWithCommas(required) + " · " + percent.toFixed(2) + "%";
+    text += "🌟 EXP " + numberWithCommas(member.exp) + "/" + numberWithCommas(required) + " · " + percent.toFixed(2) + "%";
     if (codex && codex.scoreChange) text += "\n\n" + buildMonsterSlotCodexHuntDetail(codex, monster);
     return text;
 }
