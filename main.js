@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "3.021"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "3.022"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -44387,7 +44387,7 @@ function applyAdventureExperienceBooster(member, baseExperience) {
     var boostedBaseExperience = GLOBAL_CONFIG.level.boosterExtraMultiplier > 0 ? roundToTwo(extraExperience / GLOBAL_CONFIG.level.boosterExtraMultiplier) : 0;
     if (member) member.boostercnt = availableBooster - usedBooster;
     var autoDailyBatch = getAutoDailyBatchContext();
-    if (autoDailyBatch) {
+    if (autoDailyBatch && !autoDailyBatch.market) {
         autoDailyBatch.boosterExperience = roundToTwo(autoDailyBatch.boosterExperience + extraExperience);
         autoDailyBatch.boosterUsed += usedBooster;
     }
@@ -44997,7 +44997,7 @@ function addMemberExperienceWithTierBonus(data, user, baseExperience, excludeTie
     var boosterResult = applyAdventureExperienceBooster(member, subtotal);
     member.exp = roundToTwo((Number(member.exp) || 0) + boosterResult.totalExperience);
     var autoDailyBatch = getAutoDailyBatchContext();
-    if (autoDailyBatch) {
+    if (autoDailyBatch && !autoDailyBatch.market) {
         autoDailyBatch.totalExperience = roundToTwo((autoDailyBatch.totalExperience || 0) + boosterResult.totalExperience);
         autoDailyBatch.tierExperience = roundToTwo((autoDailyBatch.tierExperience || 0) + bonus);
     }
@@ -51067,7 +51067,7 @@ function getAutoDailyBatchContext() {
 // 자동일퀘의 레벨 상승 결과를 모아 저장이 끝난 뒤 안내하는 함수
 function replyAutoDailyAdventureLevelUps(data, user, levelUps) {
     var batch = getAutoDailyBatchContext();
-    if (!batch || !(levelUps instanceof Array) || levelUps.length < 1) return;
+    if (!batch || batch.market || !(levelUps instanceof Array) || levelUps.length < 1) return;
     batch.levelUpCount += levelUps.length;
     batch.levelUpPointReward += levelUps.length * GLOBAL_CONFIG.level.bonusPoint;
     batch.levelUps = batch.levelUps.concat(levelUps);
