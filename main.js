@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "2.996"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "2.997"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -62620,6 +62620,11 @@ function hasPetChallengeNameFinalConsonant(name) {
     return last >= 0xAC00 && last <= 0xD7A3 && (last - 0xAC00) % 28 !== 0;
 }
 
+// 닉네임 장식과 기존 길드명·마크를 그대로 이어 붙이는 함수
+function formatPetChallengeRankMember(record) {
+    return "[" + record.rankName + "]" + (record.guild ? " " + record.guild : "");
+}
+
 // 승인된 협공 결과에 실제 기믹·공격 판정과 기록을 표시하는 함수
 function buildPetChallengeResult(result) {
     var active = result.active, best = result.record.highest, before = result.record.previous;
@@ -62639,7 +62644,7 @@ function buildPetChallengeResult(result) {
     if (!before) lines.push("🏁 첫 기록 등록 · " + place + " 진입");
     else if (result.record.surpassed.length) {
         lines.push("🚀 " + before.rank + "등 → " + place + " · 추월!");
-        result.record.surpassed.forEach(function (row) { lines.push("└ [" + row.record.rankName + "] [(" + row.record.guild + "] 추월"); });
+        result.record.surpassed.forEach(function (row) { lines.push("└ " + formatPetChallengeRankMember(row.record) + " 추월"); });
     } else lines.push((result.record.improved ? "✨ 최고 기록 경신 · " : "🏆 최고 기록 유지 · ") + place);
     lines.push("🎟️ 오늘 도전 " + active.attempt + "/" + config.dailyLimit + "회 · 남은 도전 " + (config.dailyLimit - active.attempt) + "회", "👉 /펫도전순위");
     return lines.join("\n");
@@ -62653,7 +62658,7 @@ function buildPetChallengeRanking(game, rank, day) {
     if (!rows.length) lines.push("아직 등록된 공격 기록이 없어요.");
     for (var i = 0; i < rows.length; i++) {
         var row = rows[i], target = row.rank <= 3 ? lines : rest;
-        target.push((medals[row.rank - 1] || "") + (row.tied ? "공동 " : "") + row.rank + "등 [" + row.record.rankName + "] [(" + row.record.guild + "]",
+        target.push((medals[row.rank - 1] || "") + (row.tied ? "공동 " : "") + row.rank + "등 " + formatPetChallengeRankMember(row.record),
             "└ 👾 " + numberWithCommas(row.record.attack));
     }
     lines.push("━━━━━━━━━━━━", "🕛 00:01에 최종 결과가 확정돼요.");
@@ -62672,7 +62677,7 @@ function buildPetChallengeFinalNotice(final) {
     var rest = [], medals = ["🏆 ", "🥈 ", "🥉 "];
     for (var i = 0; i < final.rows.length; i++) {
         var row = final.rows[i], target = row.rank <= 3 ? lines : rest;
-        target.push((medals[row.rank - 1] || "") + (row.tied ? "공동 " : "") + row.rank + "등 [" + row.record.rankName + "] [(" + row.record.guild + "]",
+        target.push((medals[row.rank - 1] || "") + (row.tied ? "공동 " : "") + row.rank + "등 " + formatPetChallengeRankMember(row.record),
             "└ 👾 " + numberWithCommas(row.record.attack));
     }
     lines.push("━━━━━━━━━━━━", "🎉 공동 1등을 포함한 모든 1등이 우승!", "🔄 " + next.name + " 도전이 열렸어요.", "이전 요일의 기록과 도전 횟수는 초기화됐어요.");
