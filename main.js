@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "3.015"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "3.016"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -6403,7 +6403,7 @@ var manualResetSessions = {}; // 확인 대기는 컴파일 시 소멸하며 디
 var miniPetEditSessions = {}; // 환경·실제 계정별 하나의 이름/외형 변경 대기
 var dataCleanupSessions = {}; // 환경·사용자·방별 데이터 정리 확인 대기만 메모리에 보관
 var monsterSlotSplitSessions = {}; // 환경·사용자·방별 슬롯 분리 확인 대기
-var petChallengeHistoryMigrationSessions = {}; // 환경·사용자·방별 이관 확인 및 승인 대기
+var petChallengeHistoryMigrationSessions = {}; // 환경·사용자·방별 이관 미리보기 확인 대기
 var messageFilterCaches = {};
 var miniGameTimers = {};
 var miniGameCatalogCaches = {};
@@ -6977,7 +6977,9 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
             replier.reply(GLOBAL_CONFIG.monsterSlotStorage.copy.complete);
             return;
         }
-        var dataCleanupAction = getDataCleanupAction(msg, dataCleanupSessions[dataCleanupKey]);
+        var historyMigrationAction = getPetChallengeHistoryMigrationAction(ctx.isDev && msg === "/1" ? "1" : msg, petChallengeHistoryMigrationSessions[dataCleanupKey]);
+        if (!historyMigrationAction && msg.charAt(0) === "/") delete petChallengeHistoryMigrationSessions[dataCleanupKey];
+        var dataCleanupAction = historyMigrationAction ? null : getDataCleanupAction(msg, dataCleanupSessions[dataCleanupKey]);
         if (dataCleanupAction && (!isManualResetRoom(room) || !(isAdmin(sender) || isMaster(sender)))) {
             delete dataCleanupSessions[dataCleanupKey];
             if (isManualResetRoom(room)) replier.reply("⛔ 사용 권한이 없습니다.");
@@ -7030,7 +7032,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
             if (!isManualResetRoom(room) && !orderLogTextCleanup) return;
             if (!(orderLogTextCleanup ? isMaster(sender) : isManualResetEntryAllowed(resetDirectEntry, sender, {}, {}))) { replier.reply("⛔ 사용 권한이 없습니다."); return; }
         }
-        if (isManualResetInput(msg) && (!/^\d+(?:[ \t]+[^\r\n]+)?$/.test(msg) || resetSameScope)) {
+        if (!historyMigrationAction && isManualResetInput(msg) && (!/^\d+(?:[ \t]+[^\r\n]+)?$/.test(msg) || resetSameScope)) {
             if (!isManualResetRoom(room)) return;
             var resetSessionKey = resetProbeKey;
             var resetSession = manualResetSessions[resetSessionKey];
@@ -7304,10 +7306,14 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
         else if (String(msg).replace(/^[ \t]+/, "").charAt(0) === "/") delete howolDramaSessions[dramaSessionKey];
         if (!slotSplitAction && msg.charAt(0) === "/") delete monsterSlotSplitSessions[dataCleanupKey];
         if (!dataCleanupAction && msg.charAt(0) === "/") delete dataCleanupSessions[dataCleanupKey]; // 다른 명령으로 넘어가면 숫자 확인 대기를 해제
-        var historyMigrationCommand = /^\/데이터이관(?:[ \t]+(확인|승인|취소))?$/.exec(msg);
-        if (historyMigrationCommand) {
+        if (historyMigrationAction) {
             if (isManualResetRoom(room) && (isAdmin(sender) || isMaster(sender))) {
-                runPetChallengeHistoryMigration(data, dataCleanupKey, historyMigrationCommand[1] || "", replier);
+                if (historyMigrationAction === "preview") {
+                    delete dataCleanupSessions[dataCleanupKey];
+                    delete manualResetSessions[dataCleanupKey];
+                    delete adventureStatSessions[getAdventureStatSessionKey(sender, room, ctx.isDev)];
+                }
+                runPetChallengeHistoryMigration(data, dataCleanupKey, historyMigrationAction, replier);
             } else replier.reply("⛔ 사용 권한이 없습니다.");
             return;
         }
@@ -62821,10 +62827,28 @@ function publishPetChallengeQuestionHistory(data, store) {
     ]);
 }
 
-// 확인한 이력 원문이 유효 시간 안에 그대로일 때만 같은 방의 승인으로 이관하는 함수
+// 이관 미리보기가 있는 사용자·방에서만 일반 확인 입력을 이관에 연결하는 함수
+function getPetChallengeHistoryMigrationAction(msg, session) {
+    if (msg === "/데이터이관") return "preview";
+    if (!session) return null;
+    if (msg === "/확인" || msg === "1") return "confirm";
+    if (msg === "/데이터이관 취소") return "cancel";
+    return null;
+}
+
+// 회원의 진행 상태를 유지하며 개인 출제 필드만 이관 표식으로 바꾸는 함수
+function movePetChallengeQuestionHistory(data, history) {
+    Object.keys(history.users).forEach(function (key) {
+        data.petChallenge.players[key].questionHistoryRecorded = true;
+        delete data.petChallenge.players[key].banks;
+    });
+    data.petChallengeQuestionHistory = { version: 1 };
+}
+
+// 같은 범위의 미리보기 원문을 재검증한 뒤 한 번의 확인으로 이관하는 함수
 function runPetChallengeHistoryMigration(data, sessionKey, action, replier) {
     var sessions = petChallengeHistoryMigrationSessions, pending = sessions[sessionKey], now = Date.now();
-    if (action === "취소") {
+    if (action === "cancel") {
         delete sessions[sessionKey];
         replier.reply("데이터 이관을 취소했어요.");
         return;
@@ -62839,21 +62863,21 @@ function runPetChallengeHistoryMigration(data, sessionKey, action, replier) {
     if (file.exists() || new java.io.File(path + ".rollback").exists()) throw new Error("펫 챌린지 출제 파일과 이관 표식이 일치하지 않습니다.");
     if (isServerRaidLocked(data)) { replier.reply("❌ 레이드 진행·정산 중에는 데이터를 정리할 수 없습니다."); return; }
     var history = getLegacyPetChallengeQuestionHistory(data), fingerprint = getJsonValueFingerprint(history);
-    if (action === "승인" && pending && pending.confirmed && pending.expiresAt > now && pending.fingerprint === fingerprint) {
+    if (action === "confirm" && pending && pending.expiresAt > now && pending.fingerprint === fingerprint) {
         delete sessions[sessionKey];
-        Object.keys(history.users).forEach(function (key) {
-            data.petChallenge.players[key].questionHistoryRecorded = true;
-            delete data.petChallenge.players[key].banks;
-        });
-        data.petChallengeQuestionHistory = { version: 1 };
+        movePetChallengeQuestionHistory(data, history);
         publishPetChallengeQuestionHistory(data, history);
         replier.reply("✅ 펫 챌린지 출제 이력 이관이 완료됐어요.");
         return;
     }
-    var confirmed = action === "확인" && pending && pending.expiresAt > now && pending.fingerprint === fingerprint;
-    sessions[sessionKey] = { fingerprint: fingerprint, confirmed: !!confirmed, expiresAt: now + config.migrationTimeoutMs };
-    replier.reply("펫 챌린지 출제 이력 · " + Object.keys(history.users).length + "계정\n☞ /데이터이관 " +
-        (confirmed ? "승인" : "확인") + " /데이터이관 취소");
+    var plan = buildMemberSplitSavePlan(data), original = JSON.stringify(plan ? plan.member : data);
+    var preview = JSON.parse(original);
+    movePetChallengeQuestionHistory(preview, history);
+    sessions[sessionKey] = { fingerprint: fingerprint, expiresAt: now + config.migrationTimeoutMs };
+    replier.reply("펫 챌린지 출제 이력 · " + Object.keys(history.users).length + "계정\n" +
+        "member.json: " + numberWithCommas(original.length) + "자 → " + numberWithCommas(JSON.stringify(preview).length) + "자\n" +
+        config.questionHistoryFile + ": " + numberWithCommas(JSON.stringify(history).length) + "자\n" +
+        "☞ /확인 또는 1 · /데이터이관 취소");
 }
 
 // 개인 미출제 목록에서만 보안 난수로 하나를 고르고 반복 완화 이력을 같이 남기는 함수

@@ -846,7 +846,7 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
 			msg = stripDevCommandPrefix(msg);
 			if (msg === "/ㅍㅍㅍ") msg = "ㅍㅍㅍ"; // 기존 포인트 단축어로 DEV 입력 정규화
 		}
-		if (getMessageFilterRequest(msg) || /^\/데이터이관(?:[ \t]+(?:확인|승인|취소))?$/.test(msg)) return; // 관리 명령은 Main에서만 처리
+		if (getMessageFilterRequest(msg) || /^\/데이터이관(?:[ \t]+취소)?$/.test(msg)) return; // 관리 명령은 Main에서만 처리
 		if (/^\/(?:길드서버이동|미니펫이름|미니펫외형)(?:\s|$)/.test(msg)) return; // 변경과 응답은 Main의 확인 흐름에서만 처리
 		if (msg === "/세율5적용") return; // 1회 세율 보정의 권한·저장·응답은 Main에서만 처리
 		if (ctx.isDev && /^\/(?:\d+(?:[ \t]+[^\r\n]+)?|1삭제|2취소)$/.test(msg)) msg = msg.substring(1);
