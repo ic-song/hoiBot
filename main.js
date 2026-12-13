@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "3.004"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "3.005"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -5743,13 +5743,13 @@ blockedNicknameTerms: [
             goals: ["/스탯 확인", "힘·집중·교감 중 한 계열 확인", "힘에 스탯 포인트 1개 투자", "힘 100단계 달성 상태 확인"]
         },
         gemTutorial: {
-            npcStart: "/보석정보에서 빈 슬롯을 확인하고 /보석오픈 1로 보석을 뽑아보자냥! /보석가방에서 뽑은 보석의 번호를 확인해 빈 슬롯에 장착한 뒤 확정까지 해봐.",
-            npcComplete: "보석을 뽑고 장착까지 마쳤구나! /보석정보에서 장착 위치와 효과를 확인해보라냥.",
+            npcStart: "/보석정보에서 빈 슬롯을 확인해보자냥! 새로 뽑거나 /보석가방에 있는 보석의 번호를 확인해 빈 슬롯에 장착한 뒤 확정까지 해봐.",
+            npcComplete: "보석 장착까지 마쳤구나! /보석정보에서 장착 위치와 효과를 확인해보라냥.",
             fullNpcComplete: "보석을 뽑고 기존 장착 상태도 확인했구나! /보석정보에서 위치와 효과를 다시 볼 수 있다냥.",
-            record: "보석을 오픈하고 가방번호·슬롯번호를 확인해 빈 슬롯에 장착했다.",
+            record: "보석가방에서 번호를 확인해 보석을 빈 슬롯에 장착했다.",
             fullRecord: "보석을 오픈하고 가방을 살펴본 뒤 기존 보석 장착 상태를 확인했다.",
-            commands: ["/보석정보 → /보석오픈 1", "/보석가방", "/보석장착 슬롯번호 보석가방번호", "/보석장착확인", "장착 후 효과 확인: /보석정보"],
-            goals: ["/보석정보 확인", "보석 오픈 성공", "/보석가방 확인", "뽑은 보석을 빈 슬롯에 장착 확정", "기존 보석 장착 상태 확인"]
+            commands: ["/보석정보 · 보석이 없으면 /보석오픈 1", "/보석가방", "/보석장착 슬롯번호 보석가방번호", "/보석장착확인", "장착 후 효과 확인: /보석정보"],
+            goals: ["/보석정보 확인", "보석 확보 (오픈 또는 보석가방)", "/보석가방 확인", "보석을 빈 슬롯에 장착 확정", "기존 보석 장착 상태 확인"]
         },
         marketTutorial: {
             npcStart: "/자유시장판매가이드로 이용법을 읽고 /자유시장도 둘러보자냥! /자유시장검색 아이템이름으로 궁금한 물건을 찾아봐.",
@@ -20753,6 +20753,15 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         getAdventureGemSummary(data, sender) : null;
 
                     if (prepareAdventureQuestStage(data, sender, adventureQuestHomeInfo, adventureQuestHomeData)) adventureQuestChanged = true;
+                    var pendingGemGoal = getAdventureQuestGemProgress(data.member[sender]);
+                    if (adventureQuestGemSummary && pendingGemGoal && !pendingGemGoal.gemEquipped) {
+                        var gemReceiptOwner = getAdventureGemAccountId(data, sender);
+                        var gemQuestReceiptPath = gemReceiptOwner ? DATA_ROOT_PATH + getAdventureGemFileName(gemReceiptOwner, true) : null;
+                        if (gemQuestReceiptPath && new java.io.File(resolveActiveDataPath(gemQuestReceiptPath)).exists()) {
+                            var gemQuestReceipts = requireAdventureGemReceipts(loadJsonFile(gemQuestReceiptPath), gemReceiptOwner);
+                            if (restoreAdventureQuestGemEquip(pendingGemGoal, adventureQuestState.stageStartedAt, gemQuestReceipts.rows)) adventureQuestChanged = true;
+                        }
+                    }
                     if ((msg === "/모험가퀘스트" || msg === "/퀘스트완료") && adventureQuestState.currentStage === 22 &&
                         readAdventureQuestPetInfoReceipts(data, sender, adventureQuestState)) adventureQuestChanged = true;
                     if ((msg === "/모험가퀘스트" || msg === "/퀘스트완료") && adventureQuestState.currentStage === 25 &&
@@ -64699,19 +64708,22 @@ function getAdventureQuestGemProgress(member) {
         (!Array.isArray(state.completedStages) || state.completedStages.indexOf(18) === -1) ? state.progress : null;
 }
 
-// 단계 중 실제로 뽑은 보석의 ID와 빈 슬롯 장착 성공을 저장하는 함수
-function recordAdventureQuestGemMutation(progress, result, store) {
-    if (!progress) return;
-    if (result.kind === "draw") {
-        var bagIds = Object.create(null), bag = getAdventureGemBag(store);
-        for (var j = 0; j < bag.length; j++) bagIds[bag[j].id] = true;
-        var drawn = (progress.gemDrawnIds || []).filter(function (id) { return bagIds[id]; });
-        for (var i = 0; i < result.results.length; i++) drawn.push(result.results[i].gem.id);
-        progress.gemDrawnIds = drawn;
-        progress.gemOpened = true;
-    } else if (result.kind === "equip" && progress.gemDrawnIds && progress.gemDrawnIds.indexOf(result.gem.id) !== -1) {
-        progress.gemEquipped = true;
-    }
+// 보석 오픈과 모험가의 빈 슬롯 장착만 해당 단계 기록에 반영하는 함수
+function recordAdventureQuestGemMutation(progress, result) {
+    if (!progress || !result.changed) return;
+    if (result.kind === "draw") progress.gemOpened = true;
+    else if (result.kind === "equip") progress.gemEquipped = true;
+}
+
+// 이전 규칙에서 누락된 장착을 이미 저장된 모험가 보석 처리 기록으로 복구하는 함수
+function restoreAdventureQuestGemEquip(progress, stageStartedAt, receipts) {
+    if (progress.gemEquipped || typeof stageStartedAt !== "string" || !/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(stageStartedAt)) return false;
+    var equipped = receipts.some(function (row) {
+        return row.result.kind === "equip" && row.result.changed === true &&
+            row.result.gem && row.result.gem.slot > 0 && formatDateTime(row.at) >= stageStartedAt;
+    });
+    if (equipped) progress.gemEquipped = true;
+    return equipped;
 }
 
 // 열린 모험가 슬롯 전체에 실제 보석이 있는지 판정하는 함수
@@ -64915,7 +64927,7 @@ function getAdventureQuestCompletionCheck(data, petData, petSkillData, homeData,
     if (stage === 18) {
         var gemSlots = gemSummary ? getAdventureGemSlots(data, user, gemSummary).total : 0;
         var hasFullGemSlots = gemSummary && hasAdventureQuestFullGemSlots(gemSlots, gemSummary.count);
-        return { complete: !!p.gemInfoViewed && !!p.gemBagViewed && !!p.gemOpened && !!(p.gemEquipped || p.gemFullConfirmed),
+        return { complete: !!p.gemInfoViewed && !!p.gemBagViewed && !!(p.gemEquipped || p.gemOpened && p.gemFullConfirmed),
             fullGemSlots: !p.gemEquipped && !!(p.gemFullConfirmed || hasFullGemSlots) };
     }
     if (stage === 19) return { complete: GLOBAL_CONFIG.adventureQuest.slotTutorial.goals.every(function (goal) { return !!p[goal[0]]; }) };
@@ -65010,7 +65022,7 @@ function getAdventureQuestGoalLines(state, check, onlyIncomplete) {
     }
     if (stage === 18) {
         var gemNames = GLOBAL_CONFIG.adventureQuest.gemTutorial.goals;
-        var gemTargets = [[gemNames[0], p.gemInfoViewed], [gemNames[1], p.gemOpened], [gemNames[2], p.gemBagViewed],
+        var gemTargets = [[gemNames[0], p.gemInfoViewed], [gemNames[1], p.gemOpened || p.gemEquipped], [gemNames[2], p.gemBagViewed],
             [gemNames[check.fullGemSlots ? 4 : 3], p.gemEquipped || p.gemFullConfirmed]];
         return gemTargets.filter(function (target) { return !onlyIncomplete || !target[1]; }).map(function (target) {
             return (target[1] ? "[✅] " : "[⬜] ") + target[0] + " · " + (target[1] ? "1" : "0") + "/1회";
@@ -65210,7 +65222,7 @@ function appendAdventureQuestGemStageCommands(lines, progress, fullGemSlots, onl
         for (var i = 0; i < commands.length; i++) lines.push("👉 " + commands[i]);
     } else {
         if (!progress.gemInfoViewed || fullGemSlots && !progress.gemFullConfirmed && !progress.gemEquipped) lines.push("👉 /보석정보");
-        if (!progress.gemOpened) lines.push("👉 /보석오픈 1");
+        if (!progress.gemOpened && !progress.gemEquipped) lines.push(fullGemSlots ? "👉 /보석오픈 1" : "👉 보석이 없으면 /보석오픈 1");
         if (!progress.gemBagViewed) lines.push("👉 /보석가방");
         if (!fullGemSlots && !progress.gemEquipped) lines.push("👉 빈 슬롯 선택: " + commands[2] + " → " + commands[3]);
     }
@@ -80545,7 +80557,7 @@ function runAdventureGemEntry(data, petData, guildData, user, action, request, r
         owner = member.serverRaidAccount.id; store.owner = owner; receipts.owner = owner;
         getCurrentContext().adventureGemReplyKey = getAdventureGemSessionKey(owner, user);
     }
-    recordAdventureQuestGemMutation(questGemProgress, result, store);
+    recordAdventureQuestGemMutation(questGemProgress, result);
     member.adventureGemInitialized = true; store.receiptVersion = 1;
     receipts.rows.push({ id: request.adventureGemRequestId, command: command, at: now, result: result });
     if (receipts.rows.length > config.receiptLimit) receipts.rows.splice(0, receipts.rows.length - config.receiptLimit);
@@ -82600,7 +82612,7 @@ function buildMonsterSlotRegions(nickname, premium, state, raid, access, member)
         var eligible = row.minimum <= access.limit, skillEntry = eligible && row.minimum > raid;
         var status = skillEntry ? (selected ? "📍👣" : "👣") : selected ? (eligible ? "📍" : "📍🔒 현재 선택 · 입장 불가") : eligible ? "✅" : "🔒";
         var area = selected ? current : getMonsterSlotAreaCollection(fragments, no);
-        text += status + " " + no + ". " + row.name + " · 필요 " + (row.minimum ? formatMonsterSlotThreshold(row.minimum) : "없음") + (skillEntry ? "\n   한 걸음 더📙로 입장 가능" : "") + "\n   🅟×" + r.point + "🔺 · EXP×" + r.exp + "🔺\n   🐾 " + row.monsters.map(function (monster) { return monster.emoji; }).join("  ") + "\n   " + formatMonsterSlotAreaCollection(area) + "\n────────────\n";
+        text += status + " " + (j + 1) + ". " + row.name + " · 이동 " + no + "번 · 필요 " + (row.minimum ? formatMonsterSlotThreshold(row.minimum) : "없음") + (skillEntry ? "\n   한 걸음 더📙로 입장 가능" : "") + "\n   🅟×" + r.point + "🔺 · EXP×" + r.exp + "🔺\n   🐾 " + row.monsters.map(function (monster) { return monster.emoji; }).join("  ") + "\n   " + formatMonsterSlotAreaCollection(area) + "\n────────────\n";
     }
     if (stepRegion) text += "👣 한 걸음 더📙 적용 사냥터\n✅ " + highName + "\n" + highRateText + "👉 /슬롯사냥터 " + highest + "\n" + divider + "\n" + (region.minimum <= access.limit ? "🎰 사냥: /슬롯\n" : "") + "📚 안내: /몬스터슬롯가이드 2\n";
     return text.replace(/\n$/, "");

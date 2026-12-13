@@ -7822,7 +7822,7 @@ Status: VERIFIED
 # /모험가퀘스트 · /퀘스트완료 · /퀘스트기록 · /퀘스트타이틀
 
 - 진행·완료 화면의 보상이 있는 경우 `appendAdventureQuestCompletionRewards`로 행동 안내 뒤에 보상 세 줄을 접는다. 미완료·종료 조회에는 이 영역을 붙이지 않는다.
-- 단계 확장 작업에서 17단계는 스탯 조회·실제 힘 투자와 최대 성장 확인, 18단계는 보석 개체 ID와 기존 슬롯 확인, 20단계는 자유시장 가이드·정상 조회·검색 응답을 기록한다.
+- 단계 확장 작업에서 17단계는 스탯 조회·실제 힘 투자와 최대 성장 확인, 18단계는 신규·기존 가방 보석의 모험가 빈 슬롯 장착과 기존 슬롯 확인을 인정하며, 누락된 장착은 해당 단계의 저장 영수증으로 복구한다, 20단계는 자유시장 가이드·정상 조회·검색 응답을 기록한다.
 - 19단계는 슬롯사냥터·정상 사냥·전체 도감 조회, 21단계는 인형 가이드·뽑기·도감, 22단계는 펫정보·펫정보가이드 5, 23단계는 가방·가호 적용, 24단계는 통합 가이드·일정·타이틀을 확인한다. 25단계는 기믹 은행 8개가 준비된 환경에서 펫 챌린지 가이드·길드 소속·정상 도전 결과를 확인한다.
 
 Status: VERIFIED
@@ -9323,6 +9323,7 @@ Status: VERIFIED
 - applyMonsterSlotHunt, classifyMonsterSlot, pickMonsterSlotWeighted, scaleMonsterSlotInteger
 - applyMonsterSlotBox, grantMonsterSlotItem
 - buildMonsterSlotRegions, buildMonsterSlotResult, buildMonsterSlotLocked, buildMonsterSlotJackpotNotice
+- 전체 사냥터는 입장 조건순의 표시 순번과 실제 이동 명령 번호를 함께 표기한다.
 - buildMonsterSlotResult는 동행 펫과 실제 처치 몬스터의 조각·보상 상태를 표시한다.
 - applyMonsterSlotCodexHunt, buildMonsterSlotCodexMessage, getMonsterSlotCodexScore, recordMonsterSlotAdventureQuest
 - 상위 사냥터 입장 조건을 충족하는 동안 매 사냥 결과의 동행 펫과 현재 사냥터 사이에 이동 안내를 표시한다. 조회·이동·사냥은 현재 레이드매력과 장착 스킬을 기준으로 입장 가능 지역을 계산한다.
