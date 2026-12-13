@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "2.983"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "2.984"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -82083,31 +82083,37 @@ function buildMonsterSlotLocked(nickname, premium, state, raid, access) {
 }
 
 // 현재 위치·이동 목표·몬스터를 먼저 표시하고 전체 지역만 접는 함수
-function buildMonsterSlotRegions(nickname, premium, state, raid, access) {
-    var cfg = GLOBAL_CONFIG.monsterSlot, region = getMonsterSlotRegion(state.region), highest = access.highest, rates = getMonsterSlotRates(state.region);
+function buildMonsterSlotRegions(nickname, premium, state, raid, access, member) {
+    var region = getMonsterSlotRegion(state.region), highest = access.highest, rates = getMonsterSlotRates(state.region);
     var highRegion = getMonsterSlotRegion(highest), stepRegion = highRegion.minimum > raid;
-    var text = (premium ? cfg.premiumHeader : "") + "🗺️ 슬롯 사냥터 · [" + nickname + "] 님\n━━━━━━━━━━━━\n📍 " + formatMonsterSlotRegionName(state.region) + (region.minimum > raid && region.minimum <= access.limit ? " · 👣 한 걸음 더📙" : "") + "\n🅟×" + rates.point + "🔺 · EXP×" + rates.exp + "🔺\n━━━━━━━━━━━━\n";
+    var fragments = getMonsterSlotViewFragments(member), current = getMonsterSlotAreaCollection(fragments, state.region);
+    var divider = "━━━━━━━━━━";
+    var text = monsterSlotHeader(nickname, premium, "") + "🗺️ 슬롯 사냥터\n" + divider + "\n📍 " + formatMonsterSlotRegionName(state.region) +
+        (region.minimum > raid && region.minimum <= access.limit ? " · 👣 한 걸음 더📙" : "") + "\n🅟×" + rates.point + " · EXP×" + rates.exp +
+        "\n" + formatMonsterSlotAreaCollection(current) + "\n" + divider + "\n";
     var highRates = getMonsterSlotRates(highest), highName = formatMonsterSlotRegionName(highest);
     var highRateText = "🅟×" + highRates.point + "🔺 · EXP×" + highRates.exp + "🔺\n";
-    if (stepRegion) text += "👣 한 걸음 더📙 적용\n✅ " + highName + " 입장 가능\n" + highRateText + "👉 /슬롯사냥터 " + highest + "\n━━━━━━━━━━━━\n";
-    else if (access.step) text += "👣 현재 추가로 열리는 사냥터가 없어요.\n━━━━━━━━━━━━\n";
-    else if (highRegion.minimum > region.minimum) text += "✅ " + highName + " 입장 가능\n" + highRateText + "━━━━━━━━━━━━\n";
-    if (access.next) text += "🎯 다음 목표: " + formatMonsterSlotRegionName(access.next) + "\n👾" + (stepRegion ? " " : "") + numberWithCommas(access.nextMinimum - raid) + " 더 필요해요." + (stepRegion ? " · 한 걸음 더 적용 기준" : "") + "\n━━━━━━━━━━━━\n";
-    else text += "모든 사냥터 입장 가능\n━━━━━━━━━━━━\n";
-    text += "원하는 번호로 이동: /슬롯사냥터 번호\n예: /슬롯사냥터 " + highest + "\n\n🐾 현재 사냥터 몬스터\n";
-    for (var m = 0; m < region.monsters.length; m++) text += (m + 1) + ". " + region.monsters[m].emoji + " " + region.monsters[m].name + (m === region.monsters.length - 1 ? " · 잭팟 몬스터" : "") + "\n";
-    text += region.minimum <= access.limit ? "🎰 사냥하기: /슬롯\n" : "🧭 " + highName + "까지 입장 가능\n👉 /슬롯사냥터 " + highest + "\n";
-    text += "━━━━━━━━━━━━\n📖 전체 사냥터" + allsee + "\n🗺️ 전체 사냥터\n[" + nickname + "] 님\n━━━━━━━━━━━━\n👾 내 레이드매력: " + numberWithCommas(raid) + "\n📍 현재 · ✅ 입장 가능" + (stepRegion ? " · 👣 스킬로 입장 가능" : "") + " · 🔒 조건 미달\n\n";
+    if (stepRegion) text += "👣 한 걸음 더📙 적용\n✅ " + highName + " 입장 가능\n" + highRateText + "👉 /슬롯사냥터 " + highest + "\n" + divider + "\n";
+    else if (access.step) text += "👣 현재 추가로 열리는 사냥터가 없어요.\n" + divider + "\n";
+    else if (highRegion.minimum > region.minimum) text += "✅ " + highName + " 입장 가능\n" + highRateText + divider + "\n";
+    if (access.next) text += "🎯 다음 목표: " + formatMonsterSlotRegionName(access.next) + "\n👾" + (stepRegion ? " " : "") + numberWithCommas(access.nextMinimum - raid) + " 더 필요해요." + (stepRegion ? " · 한 걸음 더 적용 기준" : "") + "\n" + divider + "\n";
+    else text += "모든 사냥터 입장 가능\n" + divider + "\n";
+    text += "🐾 현재 사냥터 몬스터\n" + buildMonsterSlotAreaMonsters(region, current).join("\n") + "\n" + divider + "\n";
+    text += region.minimum <= access.limit ? "🎰 /슬롯\n" : "🧭 " + highName + "까지 입장 가능\n👉 /슬롯사냥터 " + highest + "\n";
+    text += "🗺️ 이동: /슬롯사냥터 번호\n📖 /몬스터슬롯도감 " + state.region + "\n🗺️ 전체 사냥터\n" + allsee + "\n" +
+        "⭐ 수집 단계\n★ 10개 → ★★ 30개\n★★★ 60개 → ★★★★ 100개 완성\n각 단계 첫 달성마다 보상!\n" + divider +
+        "\n👾 내 레이드매력: " + numberWithCommas(raid) + "\n📍 현재 · ✅ 입장 가능" + (stepRegion ? " · 👣 스킬로 입장 가능" : "") + " · 🔒 조건 미달\n\n";
     var ordered = []; // 성장 순서로 정렬해도 이동 번호는 그대로 표시
     for (var i = 1; i <= getMonsterSlotRegionCount(); i++) ordered.push(i);
     ordered.sort(function (a, b) { return getMonsterSlotRegion(a).minimum - getMonsterSlotRegion(b).minimum || a - b; });
     for (var j = 0; j < ordered.length; j++) {
-        var no = ordered[j], row = getMonsterSlotRegion(no), r = getMonsterSlotRates(no), current = state.region === no;
+        var no = ordered[j], row = getMonsterSlotRegion(no), r = getMonsterSlotRates(no), selected = state.region === no;
         var eligible = row.minimum <= access.limit, skillEntry = eligible && row.minimum > raid;
-        var status = skillEntry ? (current ? "📍👣" : "👣") : current ? (eligible ? "📍" : "📍🔒 현재 선택 · 입장 불가") : eligible ? "✅" : "🔒";
-        text += status + " " + no + ". " + row.name + " · 필요 " + (row.minimum ? formatMonsterSlotThreshold(row.minimum) : "없음") + (skillEntry ? "\n   한 걸음 더📙로 입장 가능" : "") + "\n   🅟×" + r.point + "🔺 · EXP×" + r.exp + "🔺\n   🐾 " + row.monsters.map(function (monster) { return monster.emoji; }).join("  ") + "\n────────────\n";
+        var status = skillEntry ? (selected ? "📍👣" : "👣") : selected ? (eligible ? "📍" : "📍🔒 현재 선택 · 입장 불가") : eligible ? "✅" : "🔒";
+        var area = selected ? current : getMonsterSlotAreaCollection(fragments, no);
+        text += status + " " + no + ". " + row.name + " · 필요 " + (row.minimum ? formatMonsterSlotThreshold(row.minimum) : "없음") + (skillEntry ? "\n   한 걸음 더📙로 입장 가능" : "") + "\n   🅟×" + r.point + "🔺 · EXP×" + r.exp + "🔺\n   🐾 " + row.monsters.map(function (monster) { return monster.emoji; }).join("  ") + "\n   " + formatMonsterSlotAreaCollection(area) + "\n────────────\n";
     }
-    if (stepRegion) text += "👣 한 걸음 더📙 적용 사냥터\n✅ " + highName + "\n" + highRateText + "👉 /슬롯사냥터 " + highest + "\n━━━━━━━━━━━━\n" + (region.minimum <= access.limit ? "🎰 사냥: /슬롯\n" : "") + "📚 안내: /몬스터슬롯가이드 2\n";
+    if (stepRegion) text += "👣 한 걸음 더📙 적용 사냥터\n✅ " + highName + "\n" + highRateText + "👉 /슬롯사냥터 " + highest + "\n" + divider + "\n" + (region.minimum <= access.limit ? "🎰 사냥: /슬롯\n" : "") + "📚 안내: /몬스터슬롯가이드 2\n";
     return text.replace(/\n$/, "");
 }
 
@@ -82341,30 +82347,65 @@ function appendMonsterSlotRegionView(text, regionNo) {
     return text + "\n━━━━━━━━━━━━\n🖼️ 사냥터 전경\n" + url;
 }
 
+// 사냥터와 도감 조회에서 회원의 저장 조각만 읽는 함수
+function getMonsterSlotViewFragments(member) {
+    var own = member.monsterSlotCodex, fragments = own ? own.fragments : {};
+    if (!fragments || typeof fragments !== "object" || Array.isArray(fragments)) throw new Error("몬스터 슬롯 도감 조각 원본 확인 필요");
+    return fragments;
+}
+
+// 사냥터 한 곳의 조각을 기존 번호로 모아 수집률과 완성 종수를 집계하는 함수
+function getMonsterSlotAreaCollection(fragments, regionNo) {
+    var cfg = GLOBAL_CONFIG.monsterSlotCodex, ceiling = cfg.stages[cfg.stages.length - 1];
+    var area = { fragments: 0, complete: 0, counts: [] };
+    for (var m = 1; m <= cfg.fragments.length; m++) {
+        var key = regionNo + ":" + m;
+        var count = Object.prototype.hasOwnProperty.call(fragments, key) ? requireMonsterSlotInteger(fragments[key]) : 0;
+        if (count > ceiling) throw new Error("몬스터 슬롯 도감 조각 원본 확인 필요");
+        area.counts.push(count);
+        area.fragments += count;
+        if (count === ceiling) area.complete++;
+    }
+    return area;
+}
+
+// 현재 사냥터와 지역 목록의 수집 진행 바를 표시하는 함수
+function formatMonsterSlotAreaCollection(area) {
+    var steps = GLOBAL_CONFIG.monsterSlotCodex.stages, total = area.counts.length;
+    var rate = area.fragments / (steps[steps.length - 1] * total), filled = Math.floor(rate * total); // 수집률을 기준으로 채운 칸 수
+    return "🧩 " + "▰▰▰▰▰".slice(0, filled) + "▱▱▱▱▱".slice(filled) + " " +
+        (rate * 100).toFixed(1) + "% · 🏅 완성 " + area.complete + "/" + total;
+}
+
+// 현재 사냥터와 지역 도감에서 같은 몬스터별 단계와 다음 조각 목표를 표시하는 함수
+function buildMonsterSlotAreaMonsters(region, area) {
+    var steps = GLOBAL_CONFIG.monsterSlotCodex.stages, lines = [];
+    for (var i = 0; i < area.counts.length; i++) {
+        var monster = region.monsters[i], count = area.counts[i], stage = getMonsterSlotCodexStage(count);
+        var stars = "★★★★".slice(0, stage) + "☆☆☆☆".slice(stage);
+        var progress = stage === steps.length ? "✅ 완성" : "🧩" + count + "/" + steps[stage];
+        lines.push(monster.emoji + " " + monster.name, stars + " " + (stage ? stage + "단계" : "수집 전") + " · " + progress);
+    }
+    return lines;
+}
+
 // 실제 보상표와 수집 기록을 도감 전체·지역 조회 화면에 연결하는 함수
 function buildMonsterSlotCodexMessage(member, state, nickname, premium, selected) {
     var cfg = GLOBAL_CONFIG.monsterSlotCodex, own = member.monsterSlotCodex;
-    var fragments = own ? own.fragments : {}, effect = getMonsterSlotCodexCharmPercent(member).toFixed(2);
+    var fragments = getMonsterSlotViewFragments(member), effect = getMonsterSlotCodexCharmPercent(member).toFixed(2);
     var head = monsterSlotHeader(nickname, premium, "").trim(), divider = "━━━━━━━━━━";
     var ceiling = cfg.stages[cfg.stages.length - 1], monsterCount = cfg.fragments.length;
     var maxPerArea = ceiling * monsterCount, areas = getMonsterSlotRegionCount();
     var lines = [head], stageCounts = [0, 0, 0, 0, 0], total = 0, point = 0, diamond = 0, maxPoint = 0, maxDiamond = 0;
-    if (!fragments || typeof fragments !== "object" || Array.isArray(fragments)) throw new Error("몬스터 슬롯 도감 조각 원본 확인 필요");
     var summaries = [];
     for (var regionNo = 1; regionNo <= areas; regionNo++) {
-        var row = cfg.rewards[regionNo - 1], area = { fragments: 0, complete: 0, counts: [] };
+        var row = cfg.rewards[regionNo - 1], area = getMonsterSlotAreaCollection(fragments, regionNo);
         for (var s = 0; s < cfg.stages.length; s++) {
             maxPoint += row[0][s] * monsterCount;
             maxDiamond += row[1][s] * monsterCount;
         }
-        for (var symbol = 1; symbol <= monsterCount; symbol++) {
-            var key = regionNo + ":" + symbol;
-            var amount = Object.prototype.hasOwnProperty.call(fragments, key) ? requireMonsterSlotInteger(fragments[key]) : 0;
-            if (amount > ceiling) throw new Error("몬스터 슬롯 도감 조각 원본 확인 필요");
-            var stage = getMonsterSlotCodexStage(amount);
-            area.counts.push(amount);
-            area.fragments += amount;
-            if (amount === ceiling) area.complete++;
+        for (var symbol = 0; symbol < area.counts.length; symbol++) {
+            var stage = getMonsterSlotCodexStage(area.counts[symbol]);
             stageCounts[stage]++;
             for (var achieved = 0; achieved < stage; achieved++) {
                 point += row[0][achieved];
@@ -82381,15 +82422,8 @@ function buildMonsterSlotCodexMessage(member, state, nickname, premium, selected
     }
     if (selected) {
         var target = getMonsterSlotRegion(selected), details = summaries[selected - 1], reward = cfg.rewards[selected - 1];
-        var rate = details.fragments / maxPerArea, filled = Math.floor(rate * monsterCount);
-        lines.push("📖 " + target.name + " 도감", divider, "🧩 " + "▰▰▰▰▰".slice(0, filled) + "▱▱▱▱▱".slice(filled) + " " +
-            (rate * 100).toFixed(1) + "% · 🏅 완성 " + details.complete + "/" + monsterCount, divider);
-        for (var i = 0; i < monsterCount; i++) {
-            var monster = target.monsters[i], count = details.counts[i], level = getMonsterSlotCodexStage(count);
-            var stars = "★★★★".slice(0, level) + "☆☆☆☆".slice(level);
-            var progress = level === cfg.stages.length ? "✅ 완성" : "🧩" + count + "/" + cfg.stages[level];
-            lines.push(monster.emoji + " " + monster.name, stars + " " + (level ? level + "단계" : "수집 전") + " · " + progress);
-        }
+        lines.push("📖 " + target.name + " 도감", divider, formatMonsterSlotAreaCollection(details), divider);
+        lines = lines.concat(buildMonsterSlotAreaMonsters(target, details));
         lines.push(divider, "★ 달성 단계 · 🧩 현재/다음 목표", "🎰 /슬롯", "🎁 단계·완료보상 안내", allsee,
             "⭐ 수집 단계", "★ 10개 → ★★ 30개", "★★★ 60개 → ★★★★ 100개 완성", "각 단계 첫 달성마다 보상!", divider,
             "✨ 전체 도감 영구 효과", "⚔️ +" + effect + "% · 👾 +" + effect + "%", "단계 달성으로 자동 적용되며 사냥터를 옮겨도 유지돼요.", "전체 도감: /몬스터슬롯도감", divider,
@@ -82433,7 +82467,7 @@ function executeMonsterSlotRequest(data, pets, homes, guilds, skills, user, nick
     requireMonsterSlotInteger(raid);
     var access = request.kind === "open" ? null : getMonsterSlotAccess(skills, user, raid);
     var result, text, notice = null, pendingReply = null;
-    if (request.kind === "regions") return { changed: false, text: buildMonsterSlotRegions(nickname, premium, state, raid, access) };
+    if (request.kind === "regions") return { changed: false, text: buildMonsterSlotRegions(nickname, premium, state, raid, access, data.member[user]) };
     if (request.kind === "move") {
         var region = getMonsterSlotRegion(request.no);
         if (region.minimum > access.limit) {
