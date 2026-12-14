@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "3.022"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "3.023"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -12627,6 +12627,12 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     return;
                 }
 
+                if (msg === "/자동탐험상태") {
+                    var exploreStatusData = loadJsonFile(petExplorePath);
+                    replier.reply(buildPetExploreScheduleStatus(data, exploreStatusData, ctx.isDev));
+                    return;
+                }
+
                 if (msg == "/자동탐험시작" && (isMaster(sender) || (room === room90 && (isAdmin(sender) || sender === "오픈채팅봇")))) {
                     stopAllIntervals(data, ctx.isDev);
                     startInterval(data, room, replier, setint, ctx.isDev);
@@ -12673,14 +12679,13 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     var explorePromotions = []; // 정산 저장 뒤 보낼 참가자별 승급 안내
                     var out = doPetExploreInterval(data, petData, homeData, guildData, petExploreData, petSkillData, automaticRoundKey, explorePromotions);
 
+                    petExploreData.lastSettlementAt = Date.now(); // 빈 회차를 포함해 정상 종료한 마지막 정산
                     if (!isManualPetExploreSettlement) {
                         petExploreData.automaticSettlement = { scheduleId: request.petExploreTick.scheduleId, sequence: request.petExploreTick.sequence };
-                        saveJsonFile(data, filePath); saveJsonFile(petExploreData, petExplorePath);
+                        saveJsonFile(data, filePath);
                     }
-                    if (out) {
-                        petExploreData.lastRoundAt = Date.now();
-                        saveJsonFile(petExploreData, petExplorePath);
-                    }
+                    if (out) petExploreData.lastRoundAt = petExploreData.lastSettlementAt;
+                    saveJsonFile(petExploreData, petExplorePath);
                     finishFreeMarketMutation(request);
                     var manualPetExploreSettlementMessage = "";
                     if (isManualPetExploreSettlement) {
@@ -12691,7 +12696,6 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     }
 
                     if (!out) {
-                        if (!isManualPetExploreSettlement) saveJsonFile(data, filePath);
                         if (manualPetExploreSettlementMessage) replier.reply(manualPetExploreSettlementMessage);
                         if (msg == "/펫탐험시작") replier.reply("현재 탐험 인원이 없습니다.");
                         return;
@@ -44107,18 +44111,34 @@ function isPetExploreTickPending(data, store, tick) {
     if (previous !== undefined && (!previous || typeof previous.scheduleId !== "string" || !isPointShopSafeCount(previous.sequence))) throw new Error("자동탐험 회차 기록 오류");
     return !previous || previous.scheduleId !== tick.scheduleId || previous.sequence < tick.sequence;
 }
+// 환경별 타이머를 예약하고 실제 콜백 시각으로 다음 예정 시각을 갱신하는 함수
 function startInterval(data, room, replier, intervalMinutes, isDev) {
     var scheduleId = String(java.util.UUID.randomUUID()), sequence = 0; // 시작·수동 정산마다 이전 예약과 구분
+    var startedAt = Date.now(), intervalMs = intervalMinutes * 60 * 1000;
+    var schedule = { id: scheduleId, nextAt: new java.util.concurrent.atomic.AtomicLong(startedAt + intervalMs) };
     var runtime = petExploreIntervals[isDev ? "DEV" : "PROD"];
     runtime.handle = intervalWithMinutes(intervalMinutes, function () {
-        if (String(runtime.schedule.get()) !== scheduleId) return;
-        var previous = petExploreTickThreadLocal.get();
-        petExploreTickThreadLocal.set({ scheduleId: scheduleId, sequence: ++sequence, triggeredAt: Date.now() });
+        var current = runtime.schedule.get();
+        if (!current || current.id !== scheduleId) return;
+        var triggeredAt = Date.now(), previous = petExploreTickThreadLocal.get();
+        schedule.nextAt.set(triggeredAt + intervalMs);
+        petExploreTickThreadLocal.set({ scheduleId: scheduleId, sequence: ++sequence, triggeredAt: triggeredAt });
         try { response(room, isDev ? "dev/펫탐험자동정산" : "/펫탐험자동정산", "오픈채팅봇", true, replier, null, null); }
         finally { petExploreTickThreadLocal.set(previous); }
     });
-    runtime.schedule.set(scheduleId);
-    data.previnterval = Date.now(); data.exploreScheduleId = scheduleId;
+    runtime.schedule.set(schedule);
+    data.previnterval = startedAt; data.exploreScheduleId = scheduleId;
+}
+
+// 현재 실행의 예약과 마지막 확정 정산 시각을 한국시간으로 표시하는 함수
+function buildPetExploreScheduleStatus(data, store, isDev) {
+    var runtime = petExploreIntervals[isDev ? "DEV" : "PROD"], schedule = runtime.schedule.get();
+    var active = runtime.handle != null && schedule && schedule.id === data.exploreScheduleId;
+    var lastAt = store.lastSettlementAt === undefined ? store.lastRoundAt : store.lastSettlementAt; // 기존 운영 파일은 마지막 결과 시각 사용
+    var last = isPointShopSafeCount(lastAt) && lastAt > 0 ? formatServerRaidKstTime(lastAt) : "기록 없음";
+    var next = active ? formatServerRaidKstTime(Number(schedule.nextAt.get())) : "예약 없음";
+    return "⛰️ 자동탐험 상태 (한국시간)\n" +
+        "자동탐험: " + (active ? "켜짐" : "꺼짐") + "\n마지막 정산: " + last + "\n다음 정산 예정: " + next;
 }
 // 수동 펫탐험 정산 완료와 다음 자동 정산 시간을 안내하는 함수
 function buildManualPetExploreSettlementMessage(intervalMinutes) {
