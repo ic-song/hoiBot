@@ -8098,6 +8098,17 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
             if (gmRequest.action === "view") { replier.reply(buildGmEducationStatus(gmStore, data, gmTarget, gmContext)); return; }
             var gmCoursePlan = getGmEducationPlan(gmStore, data.member[gmTarget]);
             var gmHeading = "[" + getGuildMarbleRankLabel(gmTarget, gmContext) + "] 님의 호월 교육\n━━━━━━━━━━━━\n";
+            var gmLegacyChapter = gmCoursePlan.legacyChapters[gmRequest.chapter]; // 입력 수업을 인정받은 구과정 챕터 번호
+            if (gmLegacyChapter) {
+                var gmRecognition = gmHeading + "✅ " + gmRequest.chapter + "챕터 · " + gmEducationConfig.chapters[gmRequest.chapter - 1].title +
+                    "\n└ 기존 " + gmLegacyChapter + "챕터 이수로 인정됐습니다.\n━━━━━━━━━━━━\n";
+                if (gmCoursePlan.next) {
+                    gmRecognition += "▶ 다음 교육: " + gmCoursePlan.next + "챕터 · " + gmEducationConfig.chapters[gmCoursePlan.next - 1].title + "\n📖 GM 매뉴얼: /교육 " + gmCoursePlan.next;
+                } else {
+                    gmRecognition += "🎓 호월 교육 수료 · " + gmChapterCount + "/" + gmChapterCount;
+                }
+                replier.reply(gmRecognition); return;
+            }
             if (gmCoursePlan.done[gmRequest.chapter]) { replier.reply(gmHeading + "이미 완료한 챕터입니다.\n교육·보상·실적은 중복 처리되지 않습니다."); return; }
             if (gmRequest.chapter !== gmCoursePlan.next) { replier.reply(gmHeading + gmCoursePlan.next + "챕터를 먼저 완료해 주세요.\n▶ 다음 교육: " + gmCoursePlan.next + "챕터 · " + gmEducationConfig.chapters[gmCoursePlan.next - 1].title); return; }
             if (!data.member[sender]) { replier.reply("교육을 담당할 GM 계정을 먼저 등록해 주세요."); return; }
@@ -38156,18 +38167,22 @@ function getGmEducationLesson(entry) {
 // 확정 이수를 검증하고 다음 미이수 수업을 계산
 function getGmEducationSequence(chapters) {
     var done = {}, next = 1, current = false;
+    var legacyChapters = {}; // 현행 수업 번호별 구과정 이수 번호
     for (var i = 0; i < chapters.length; i++) {
         var entry = chapters[i], lesson = getGmEducationLesson(entry);
         if (entry.chapter !== i + 1 || done[lesson]) throw new Error("교육 지급 순서 또는 중복 오류");
         if (Object.prototype.hasOwnProperty.call(entry, "lesson")) {
             current = true;
             if (lesson !== next) throw new Error("미이수 챕터 순서 오류");
-        } else if (current) throw new Error("신규 교육 뒤에 구 교육 기록이 있습니다.");
+        } else {
+            if (current) throw new Error("신규 교육 뒤에 구 교육 기록이 있습니다.");
+            legacyChapters[lesson] = entry.chapter;
+        }
         done[lesson] = true;
         while (done[next]) next++;
     }
     var legacyGraduate = chapters.length >= 12 && !Object.prototype.hasOwnProperty.call(chapters[11], "lesson");
-    return { count: chapters.length, next: next > getGmEducationChapterCount() ? 0 : next, done: done, legacyGraduate: legacyGraduate };
+    return { count: chapters.length, next: next > getGmEducationChapterCount() ? 0 : next, done: done, legacyChapters: legacyChapters, legacyGraduate: legacyGraduate };
 }
 
 // 지급 영수증이 확인된 이수 기록으로 진도를 계산
@@ -38393,13 +38408,15 @@ function buildGmEducationStatus(store, data, user, context) {
     var max = getGmEducationChapterCount();
     var text = "[" + getGuildMarbleRankLabel(user, context) + "] 님의 호월 교육\n━━━━━━━━━━━━\n📚 교육 진행: " + count + "/" + max + "\n";
     if (count === max) return text + "🎓 호월 교육 수료 · " + max + "/" + max + "\n전체 챕터를 완료했습니다.\n교육은 계정당 1회만 받을 수 있습니다.";
-    var completed = [], remaining = [];
-    for (var i = 1; i <= max; i++) {
-        if (plan.done[i]) completed.push(i);
-        else remaining.push(i);
+    if (plan.legacyGraduate) {
+        text += "✅ 기존 12챕터 수료 인정\n📌 추가 교육: " + (max - count) + "개 남음";
+    } else {
+        var completed = [];
+        for (var i = 1; i <= max; i++) {
+            if (plan.done[i]) completed.push(i);
+        }
+        text += count === 0 ? "🌱 교육 시작 전" : "✅ 완료 챕터: " + completed.join(", ");
     }
-    if (plan.legacyGraduate) text += "✅ 기존 12챕터 수료 인정\n📌 남은 교육: " + remaining.join(" → ");
-    else text += count === 0 ? "🌱 교육 시작 전" : "✅ 완료 챕터: " + completed.join(", ");
     return text + "\n━━━━━━━━━━━━\n▶ 다음 교육: " + plan.next + "챕터 · " + GLOBAL_CONFIG.gmEducation.chapters[plan.next - 1].title + "\n📖 GM 매뉴얼: /교육 " + plan.next;
 }
 
@@ -51733,29 +51750,20 @@ function formatPackageRewardSummary(rewards) {
     return parts.join(", ");
 }
 
-// 최신순 목록을 상품 단위로 나눠 첫 제목 뒤에만 전체보기를 넣는 함수
+// 최신순 패키지 목록과 이용 안내를 한 메시지로 보내는 함수
 function replyPackageList(replier, entries) {
     var message = "📦 패키지 리스트" + allsee, exampleNumber = 0;
     if (!entries.length) { replier.reply(message + "\n\n등록된 패키지가 없습니다."); return; }
     for (var i = 0; i < entries.length; i++) {
         var info = entries[i], enabled = info.enabled !== false;
         if (!exampleNumber && enabled) exampleNumber = i + 1;
-        var row = (i + 1) + ". " + (info.name || getPackageBagItemName(info) || "이름없음") + (enabled ? "" : " [비활성]") +
+        message += "\n\n" + (i + 1) + ". " + (info.name || getPackageBagItemName(info) || "이름없음") + (enabled ? "" : " [비활성]") +
             "\n설명: " + (info.desc || "-") + "\n구성: " + formatPackageRewardSummary(info.rewards);
-        if (message.length + row.length + 2 > GLOBAL_CONFIG.adventureGem.messageLimit && message) {
-            replier.reply(message);
-            message = "";
-        }
-        message += (message ? "\n\n" : "") + row;
     }
     var footer = "지급 방법:\n/패키지지급 이름 리스트번호 갯수\n새 상품이 1번입니다. 최신 목록번호를 확인하세요.\n대상·상품·수량 확인 후 다음 메시지에 숫자만 입력하세요.\n✅ 1 지급 · ❌ 2 취소" +
         "\n\n추가/제거 방법:\n/패키지추가방법\n/패키지제거 리스트번호\n/패키지리스트제거 리스트번호\n/패키지활성 리스트번호";
     if (exampleNumber) footer += "\n\n예시:\n/패키지지급 거품 남 " + exampleNumber + " 1";
-    if (message.length + footer.length + 2 > GLOBAL_CONFIG.adventureGem.messageLimit) {
-        replier.reply(message);
-        message = "";
-    }
-    replier.reply((message ? message + "\n\n" : "") + footer);
+    replier.reply(message + "\n\n" + footer);
 }
 
 // 패키지 추가 방법 안내 메시지 생성 함수
