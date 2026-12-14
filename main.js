@@ -3738,6 +3738,7 @@ const GLOBAL_CONFIG = {
         choices: "✅ 지급하려면 1\n❌ 취소하려면 2\n👉 채팅에 숫자만 입력해 주세요.",
         changed: "⚠️ 패키지 목록이 변경됐어요.\n/패키지리스트에서 번호를 다시 확인해 주세요." },
     gmEducation: {
+        curriculum: 2, previousLessonOrder: [1, 2, 4, 3, 13, 14, 5, 6, 15, 7, 8, 11, 9, 16, 10, 12], // 앞선 16챕터 번호별 현행 번호
         version: 1, fileName: "gmEducation.json", pendingName: "gmEducationPending.json", rewardItem: "다이아상자💎(소)",
         rooms: ["교육방", "교육방2", "교육방3"],
         commandGuideLines: [
@@ -3772,7 +3773,7 @@ const GLOBAL_CONFIG = {
             "※ 위 예시는 다음 교육이 4챕터인 경우예요.",
             "※ 채크랭크는 실제 교육할 아이디로 바꿔 입력하세요.",
             "※ 완료할 숫자는 대상의 다음 미완료 챕터예요.",
-            "※ 기존 12챕터 수료자는 5 → 6 → 9 → 14 순서로 새 수업만 진행해요.",
+            "※ 기존 12챕터 수료자는 13 → 14 → 15 → 16 순서로 새 수업만 진행해요.",
             "━━━━━━━━━━━━",
             "📖 교육 안내·조회",
             "",
@@ -3825,22 +3826,22 @@ const GLOBAL_CONFIG = {
             "💡 명령어 목록을 다시 보려면 /교육명령어를 입력하세요."
         ],
         chapters: [
-            {"id":1,"emoji":"🌱","title":"내 정보와 가방","body":"처음 왔어요. 어디부터 볼까요?\n👉 /내정보\n\n위에서 내 레벨과 동행펫을 찾아요.\n그 아래에는 매력과 보유 재화가 나와요.\n📖 상세 메뉴·활동 보기를 펼쳐 보세요.\n└ /내정보 장비 → 장착한 펫스킬\n└ /내정보 혜택 → 오늘 받은 보상\n\n🎒 받은 아이템은 /가방에 있어요.\n스타터를 받았다면 가호와 홈뱃지 큐브를\n찾아보세요. 다시 받을 필요는 없어요.\n\n📅 오늘 할 일 /퀘스트 · 일정 /스케줄\n처음이라면 GM과 /모험시작 조건을 확인해요.\n━━━━━━━━━━━━\n✅ GM과 확인\n받은 가호는 어디서 찾을까요?\n🎁 첫 완료 보상 · 다이아상자💎(소) 1개"},
-            {"id":2,"emoji":"🧭","title":"레벨과 매력","body":"레벨이 올랐어요. 뭐가 달라졌죠?\n👉 /레벨\n\n레벨이 오를 때마다 스탯을 1개 받아요.\n남은 포인트와 효과는 /스탯에서 봐요.\n💪 힘 → 캐슬 매력\n🎯 집중 → 레이드 매력\n🐾 교감 → 펫 강화 수치\n종합매력은 /내정보에서 확인해요.\n\n힘이 0/3일 때 1개를 넣으면 1/3이에요.\n3/3을 채워야 그 단계의 효과가 생겨요.\n⚠️ 투자한 스탯은 초기화할 수 없어요.\n\n✨ 가호가 충분하면 기본 경험치에\n티어 경험치를 더한 뒤 3배로 받아요.\n예) (기본 1 + 티어 30) × 3 = 93 EXP\n📖 매력과 성장 /펫성장가이드 3\n━━━━━━━━━━━━\n✅ GM과 확인\n힘이 1/3이면 효과가 생겼을까요?\n🎁 첫 완료 보상 · 다이아상자💎(소) 1개"},
-            {"id":3,"emoji":"🐾","title":"펫과 친밀도","body":"펫스킬을 한 칸 더 쓰고 싶어요.\n👉 /펫정보\n\n🐾 친밀도 옆의 레벨을 찾아보세요.\n친밀도 100레벨마다 기본 칸이 늘어요.\n└ Lv.199 → 기본 1칸\n└ Lv.200 → 기본 2칸\n\n기본은 최대 30칸, 추가분까지 최대 100칸!\n내 장착 한도는 /펫스킬에서 봐요.\n\n[[PET:👾 종합·친밀도 순위 밑은 오늘 등수예요.|📊 종합 순위와 친밀도 순위는 따로 봐요.]]\n[[PET:기록이 없으면 미참여(/펫도전)로 떠요.|🧭 모험가 레벨은 /레벨에서 봐요.]]\n[[PET:누적 우승은 /내정보의 동행펫 아래에 있어요.|펫 친밀도와 모험가 레벨은 따로 올라요.]]\n📖 장착 칸 /펫스킬가이드 4\n━━━━━━━━━━━━\n✅ GM과 확인\n친밀도 Lv.200이면 기본 몇 칸일까요?\n🎁 첫 완료 보상 · 다이아상자💎(소) 1개"},
-            {"id":4,"emoji":"📜","title":"퀘스트와 보상","body":"오늘 할 일과 다음 목표는 어디서 봐요?\n👉 /모험가퀘스트\n\n🧭 모험가퀘스트는 단계별로 이어져요.\n현재 단계에서 덜 채운 목표를 찾아보세요.\n전부 채운 뒤 /퀘스트완료로 보상을 받아요.\n지난 단계는 /퀘스트기록에 남아요.\n\n📅 오늘 할 일은 /퀘스트에서 확인해요.\n일일 목표를 다 채웠다면 /일퀘완료예요.\n모험가퀘스트와 받는 방법이 달라요.\n\n🎰 19단계 사냥은 교육 6에서 배워요.\n[[PET:👾 25단계 펫 챌린지는 교육 14에 있어요.|🏆 다른 대전은 교육 14에서 살펴봐요.]]\n📖 일일·주간 /펫정보가이드 5\n━━━━━━━━━━━━\n✅ GM과 확인\n일일 목표를 다 채웠을 때 어떤 명령을 쓸까요?\n🎁 첫 완료 보상 · 다이아상자💎(소) 1개"},
-            {"id":5,"emoji":"🗺️","title":"펫탐험","body":"어디로 탐험을 보낼까요?\n👉 /지도\n\n지역 번호와 입장 조건을 먼저 봐요.\n⛏️ 1·2번 광산\n⚔️ 3·4번 던전\n🌀 5·6번 미궁\n\n예를 들어 3번 던전을 골랐다면\n/탐 3으로 탐험을 준비해요.\n성공률 20.4%는 성공할 가능성이에요.\n성공 여부는 정산 결과에서 확인해요.\n\n🎟️ 입장권은 정산 때 다시 확인해요.\n📖 탐험 상세 보기를 펼치면\n입장 조건과 확률 계산을 볼 수 있어요.\n━━━━━━━━━━━━\n✅ GM과 확인\n성공률 20.4%가 뜨면 탐험에 성공했나요?\n🎁 첫 완료 보상 · 다이아상자💎(소) 1개"},
-            {"id":6,"emoji":"🎰","title":"몬스터슬롯과 도감","body":"사냥해서 얻은 조각은 어디에 쓸까요?\n👉 /슬롯사냥터\n\n입장할 곳의 포인트·EXP 배율을 비교해요.\n이동과 지역 조회는 같은 번호를 써요.\n⚠️ /슬롯은 실제로 한 판을 시작해요.\n피버판 → 기본판 → 대전권 순서로 써요.\n\n🧩 불도마뱀 조각이 9개 있을 때\n같은 조각을 1개 더 얻으면 1단계예요.\n다른 몬스터의 조각은 따로 모아요.\n같은 몬스터가 2개 맞으면 사냥 성공!\n2개 일치는 모든 몬스터의 조각 확률이 50%예요.\n3개가 맞으면 미완성 몬스터의 조각을 꼭 받아요.\n📖 자세한 확률 /몬스터슬롯가이드 3\n\n📜 모험가퀘스트 19단계라면\n① /슬롯사냥터로 목록 보기 · 번호 없이\n② /슬롯으로 사냥하기 · 꽝도 인정\n③ /몬스터슬롯도감 열기 · 번호 없이\n교육 중에는 실제로 돌리지 않아도 돼요.\n📖 도감 보상 /몬스터슬롯가이드 8\n━━━━━━━━━━━━\n✅ GM과 확인\n불도마뱀 조각 9개에 다른 조각을 더하면요?\n🎁 첫 완료 보상 · 다이아상자💎(소) 1개"},
-            {"id":7,"emoji":"📙","title":"펫스킬과 티어","body":"받은 스킬이 지금 적용 중인가요?\n👉 /펫스킬\n\n🎒 /펫스킬가방 → 가진 스킬\n📙 /펫스킬 → 장착한 스킬\n가방에만 두면 장착 효과를 못 받아요.\n\n🏅 /티어에서 전용 무기 이름 옆의\n‘적용’ 또는 ‘미적용중’을 확인해요.\n티어 전용 무기는 한 종류만 장착해요.\n🧮 티어계산 확인하기 → 다음 티어 준비물\n\n🔎 예시 /펫스킬정보 한 걸음 더\n장착 중에는 다음 입장 단계까지 열려요. 중간 사냥터도 포함해 최대 55번까지예요.\n📖 목록과 확률 /펫스킬목록 · /펫스킬확률\n⚠️ 컬렉션에 등록한 재료는 사라져요.\n━━━━━━━━━━━━\n✅ GM과 확인\n전용 무기를 갖고 있어요. 적용 여부는요?\n🎁 첫 완료 보상 · 다이아상자💎(소) 1개"},
-            {"id":8,"emoji":"🐹","title":"미니펫","body":"뽑은 미니펫의 매력이 왜 안 올랐죠?\n👉 /미니펫정보\n\n매력이 10만인 미니펫을 예로 볼게요.\n🏅 대표에 장착 → 10만 적용\n🥈 보조에 장착 → 5만 적용\n🎒 가방에 보관 → 장착 효과 없음\n\n[[AUTO:🔎 /미니펫자동조합에서 ‘가능’은|🔎 /미니펫가방에서 재료를 확인해요.]]\n[[AUTO:재료가 충분하다는 뜻이에요.|조합할 등급에 따라 필요한 재료가 달라요.]]\n[[AUTO:조회는 소모가 없고 확정해야 결과가 나와요.|조합 전에 대상과 성공 확률을 확인해요.]]\n[[AUTO:⚠️ 일반 자동조합은 실패해도 2마리를 써요.|⚠️ 조합에 쓴 미니펫은 사라져요.]]\n[[AUTO:엘리트·마스터는 직접 골라 조합해요.|판매나 정리 전에 대상을 다시 확인해요.]]\n\n⚠️ 직접 조합은 입력하면 바로 실행돼요.\n강화 한도는 마스터 1,000강,\n엘리트와 나머지 등급은 300강이에요.\n📖 조합 방법 /미니펫가이드 14\n━━━━━━━━━━━━\n✅ GM과 확인\n매력 10만인 미니펫을 보조에 두면요?\n🎁 첫 완료 보상 · 다이아상자💎(소) 1개"},
-            {"id":9,"emoji":"💎","title":"모험가 보석","body":"보석을 고를 때 무엇부터 볼까요?\n👉 /보석정보\n\n❤️ 루비 → 캐슬 매력\n🩵 사파이어 → 레이드 매력\n💚 에메랄드 → 두 매력 모두\n└ 같은 등급 루비와 사파이어를 조합해요.\n\n모험가 레벨 10마다 기본 1칸이 열려요.\n확장권으로 연 칸도 여기서 확인해요.\n\n🔎 예시 /보석장착 2 5\n└ 2는 /보석정보의 장착 칸 번호\n└ 5는 /보석가방의 보석 번호\n\n⚠️ 보석을 교체하면 원래 보석이 사라져요.\n지금은 번호만 구분해 보세요.\n📖 빈칸과 교체 /보석가이드 3\n━━━━━━━━━━━━\n✅ GM과 확인\n2번 칸에 가방 5번 보석을 끼울 때 순서는요?\n🎁 첫 완료 보상 · 다이아상자💎(소) 1개"},
-            {"id":10,"emoji":"📿","title":"펜던트","body":"내가 착용한 펜던트는 몇 번일까요?\n👉 /펜던트정보 0\n\n0번은 지금 착용한 펜던트예요.\n보관 중인 번호는 /펜던트가방에서 봐요.\n\n[창조★2][⚒️5/5][💚1/2](+10)\n└ ★2 승급 2단계\n└ ⚒️ 내구도 5회 중 5회 남음\n└ 💚 열린 2칸 중 1칸 사용\n└ +10 강화 10단계\n\n강화 5단계마다 보석 칸이 하나 열려요.\n펜던트에는 에메랄드만 들어가요.\n⚠️ 귀속해제 없이 교체하면\n기존 펜던트가 사라져요.\n📖 강화와 복원 /펜던트가이드\n━━━━━━━━━━━━\n✅ GM과 확인\n💚1/2라면 어떤 보석을 몇 개 더 낄 수 있나요?\n🎁 첫 완료 보상 · 다이아상자💎(소) 1개"},
-            {"id":11,"emoji":"🏡","title":"펫홈과 가구","body":"집을 한 평 넓히면 뭐가 바뀌죠?\n👉 /가구정보\n\n🏡 10평에서 11평이 됐다면\n⚔️ 캐슬 매력 +110,000\n👾 레이드 매력 +110,000\n└ 두 매력을 합쳐 +220,000이에요.\n\n🪑 가구는 어디에 있는지도 중요해요.\n장착한 가구는 /가구정보에서,\n보관 중인 가구는 /가구가방에서 봐요.\n집 평수와 장착할 수 있는 칸은 따로 봐요.\n\n⚠️ 별채에 등록한 가구는 사라져요.\n스킬 조건이 달라져 매력이 줄 수도 있어요.\n📖 평수와 효과 /가구가이드 3\n━━━━━━━━━━━━\n✅ GM과 확인\n1평을 늘리면 캐슬 매력만 22만이 오를까요?\n🎁 첫 완료 보상 · 다이아상자💎(소) 1개"},
-            {"id":12,"emoji":"💟","title":"홈뱃지와 큐브","body":"같은 뱃지인데 왜 효과가 다르죠?\n👉 /홈뱃지\n\n1번 대표 → 캐슬·레이드·펫강화·펫탐험\n2번 보조 → 캐슬·레이드만 적용\n\n장착할 때는 보유 뱃지 번호를 써요.\n큐브는 장착 자리 → 옵션 → 시도 횟수예요.\n선택한 옵션만 바뀌어요.\n예) 14번 뱃지가 대표라면 자리는 1번!\n📖 소모량 /홈뱃지큐브가이드 6\n📊 현재 확률과 보호 조건 /큐브확률\n\n⚠️ 승계하면 받는 뱃지의 원래 옵션은\n사라지고 보낸 쪽 옵션 4개는 0%가 돼요.\n30초 안에 ‘승계한다’ 또는 ‘안한다’를 입력해요.\n📖 승계 전 확인 /홈뱃지큐브가이드 11\n━━━━━━━━━━━━\n✅ GM과 확인\n14번 뱃지를 보조에 끼웠다면 큐브 자리는요?\n🎁 첫 완료 보상 · 다이아상자💎(소) 1개"},
-            {"id":13,"emoji":"🏰","title":"길드와 길드전쟁","body":"길드에 들어가면 바로 전쟁에 나가나요?\n👉 /길드목록\n\n가입했다면 /길드정보에서 소속을 봐요.\n전쟁 역할은 따로 편성해요.\n👥 /전쟁편성 → 내 역할\n🗺️ /길드전쟁 → 점령지와 남은 횟수\n\n🌾 [0] 보급쟁탈은 쟁탈권을 써요.\n⚔️ [1]~[9] 거점 공격은 공격권을 써요.\n\n📦 /길드보급은 군량미를 보태는 명령이에요.\n조건을 갖춘 미편성 보급대원이 하루 한 번\n지원해요. 교육 중에는 설명만 들어도 돼요.\n📖 보급 조건 /길드전쟁가이드 12\n🎲 길드마블 /마블가이드\n━━━━━━━━━━━━\n✅ GM과 확인\n[0] 보급쟁탈에는 무엇을 쓸까요?\n🎁 첫 완료 보상 · 다이아상자💎(소) 1개"},
-            {"id":14,"emoji":"👾","title":"펫 챌린지와 대전","body":"[[PET:문제를 틀려도 순위에 들어갈까요?|오늘 열리는 대전은 어떻게 찾을까요?]]\n[[PET:👉 /펫도전순위|👉 /스케줄]]\n\n[[PET:길드원은 하루 2번 도전할 수 있어요.|캐슬대전과 미니펫대전의 일정을 봐요.]]\n[[PET:계정 최초 /펫도전은 안내만 나와요.|참여 시간과 조건은 종목마다 달라요.]]\n[[PET:그다음부터 실제 도전이 시작돼요.|서버대전의 참여 조건도 따로 확인해요.]]\n\n[[PET:🎯 기믹 성공 시 바로 받는 포인트|📅 참여 전에 확인할 것]]\n[[PET:월~토는 3억, 일요일은 두 단계 성공 시 6억!|신청 시간과 결과 발표 시간을 구분해요.]]\n\n[[PET:🏆 매일 00:01에 전날 최고 공격 기록으로|🏆 결과에서 내 기록과 보상을 확인해요.]]\n[[PET:순위를 정해 다이아상자 1~10개를 줘요.|일정은 대전마다 다를 수 있어요.]]\n[[PET:오답·시간 초과여도 공격 기록이 있으면 돼요.|지금 참여할 수 없어도 괜찮아요.]]\n[[PET:📖 등수별 보상 /펫챌린지가이드 5|📖 다른 콘텐츠 /가이드]]\n\n[[PET:📜 모험가퀘스트 25단계에 들어간 뒤|📜 모험가퀘스트 진행은 /모험가퀘스트]]\n[[PET:/펫챌린지가이드 목차나 1~6 중 하나를|지난 단계 기록은 /퀘스트기록]]\n[[PET:한 번 보세요. 길드 가입과 오늘 도전 결과는|교육에서는 대전을 직접 할 필요가 없어요.]]\n[[PET:이미 했다면 그대로 인정돼요.|내용을 알아두고 다음에 참여해 보세요.]]\n[[PET:📅 캐슬·미니펫·서버대전 /스케줄|📅 다음 일정도 /스케줄에서 확인해요.]]\n━━━━━━━━━━━━\n✅ GM과 확인\n[[PET:오답이어도 공격 기록이 남으면 어떤 보상을 받나요?|대전 일정을 어디에서 확인하나요?]]\n🎁 첫 완료 보상 · 다이아상자💎(소) 1개"},
-            {"id":15,"emoji":"🏪","title":"아이템조합과 거래","body":"재료가 충분한지 먼저 알아볼까요?\n[[CAT:👉 /아이템조합 부족|👉 /가방]]\n\n[[CAT:💎 다이아상자 조합 예시|🎒 만들고 싶은 아이템의 재료를 확인해요.]]\n[[CAT:/아이템조합 5 → 최대 몇 개 만들 수 있는지|보유 수량과 필요한 수량을 비교해요.]]\n[[CAT:/아이템조합 5 100 → 100개 견적|고급 티켓이 필요하면 /티어를 먼저 봐요.]]\n[[CAT:미리보기에서는 재료와 포인트를 쓰지 않아요.|제작 전에는 재료와 비용을 확인해요.]]\n⚠️ /고급티켓조합 5는 재료가 충분하면\n즉시 5장을 만들어요. 예시만 보세요.\n\n🏪 /자유시장에서는 묶음 가격을 봐요.\n예) 거래 가능한 물품 10개에 100다이아\n└ 1개당 10다이아예요.\n거래현황의 판매가는 수수료를 떼기 전이에요.\n다이아상자는 거래할 수 없어요.\n거래 전 상대와 수량을 다시 확인해요.\n📦 /가방거래등록만 수량을 입력해요.\n미니펫과 가구는 하나씩 등록해요.\n🛒 구매는 /자유시장의 구매번호\n✏️ 가격 수정·취소는 /내판매상품의 관리번호\n📖 판매 수칙 /자유시장판매가이드\n━━━━━━━━━━━━\n✅ GM과 확인\n물품 10개가 100다이아면 개당 얼마죠?\n🎁 첫 완료 보상 · 다이아상자💎(소) 1개"},
-            {"id":16,"emoji":"🎁","title":"패스와 혜택","body":"내가 받은 혜택은 어디서 봐요?\n👉 /내정보 혜택\n\n👑 호이패스와 프리미엄 기간은 따로 봐요.\n패스별로 오늘 지급 여부도 확인해요.\n\n🎟️ 기간권이 든 패키지를 받았다면\n① /패키지가방에서 패키지 확인\n② 개봉 후 /가방에서 이용권 확인\n③ 이용권을 사용하면 기간 시작\n\n후원은 선택이에요. 구매 없이도 수료해요.\n상품 구성·횟수 제한·문의처는 /후원에서 봐요.\n지급 문의 시 아이디와 상품명을 알려주세요.\n🔒 쿠폰 번호는 공개 채팅에 올리지 마세요.\n\n📚 나중에 다시 찾을 때는 /가이드를 보세요.\n━━━━━━━━━━━━\n✅ GM과 확인\n패키지를 받으면 바로 기간이 시작되나요?\n🎁 첫 완료 보상 · 다이아상자💎(소) 1개"}
+            {"id":1,"emoji":"🌱","title":"시작 안내","body":"처음 왔어요. 어디부터 볼까요?\n👉 /내정보\n\n위에서 내 레벨과 동행펫을 찾아요.\n그 아래에는 매력과 보유 재화가 나와요.\n📖 상세 메뉴·활동 보기를 펼쳐 보세요.\n└ /내정보 장비 → 장착한 펫스킬\n└ /내정보 혜택 → 오늘 받은 보상\n\n🎒 받은 아이템은 /가방에 있어요.\n스타터를 받았다면 가호와 홈뱃지 큐브를\n찾아보세요. 다시 받을 필요는 없어요.\n\n📅 오늘 할 일 /퀘스트 · 일정 /스케줄\n처음이라면 GM과 /모험시작 조건을 확인해요.\n━━━━━━━━━━━━\n✅ GM과 확인\n받은 가호는 어디서 찾을까요?\n🎁 첫 완료 보상 · 다이아상자💎(소) 1개"},
+            {"id":2,"emoji":"⭐","title":"레벨·종합매력","body":"레벨이 올랐어요. 뭐가 달라졌죠?\n👉 /레벨\n\n레벨이 오를 때마다 스탯을 1개 받아요.\n남은 포인트와 효과는 /스탯에서 봐요.\n💪 힘 → 캐슬 매력\n🎯 집중 → 레이드 매력\n🐾 교감 → 펫 강화 수치\n종합매력은 /내정보에서 확인해요.\n\n힘이 0/3일 때 1개를 넣으면 1/3이에요.\n3/3을 채워야 그 단계의 효과가 생겨요.\n⚠️ 투자한 스탯은 초기화할 수 없어요.\n\n✨ 가호가 충분하면 기본 경험치에\n티어 경험치를 더한 뒤 3배로 받아요.\n예) (기본 1 + 티어 30) × 3 = 93 EXP\n📖 매력과 성장 /펫성장가이드 3\n━━━━━━━━━━━━\n✅ GM과 확인\n힘이 1/3이면 효과가 생겼을까요?\n🎁 첫 완료 보상 · 다이아상자💎(소) 1개"},
+            {"id":3,"emoji":"🧭","title":"퀘스트","body":"오늘 할 일과 다음 목표는 어디서 봐요?\n👉 /모험가퀘스트\n\n🧭 모험가퀘스트는 단계별로 이어져요.\n현재 단계에서 덜 채운 목표를 찾아보세요.\n전부 채운 뒤 /퀘스트완료로 보상을 받아요.\n지난 단계는 /퀘스트기록에 남아요.\n\n📅 오늘 할 일은 /퀘스트에서 확인해요.\n일일 목표를 다 채웠다면 /일퀘완료예요.\n모험가퀘스트와 받는 방법이 달라요.\n\n🎰 19단계 사냥은 교육 14에서 배워요.\n[[PET:👾 25단계 펫 챌린지는 교육 16에 있어요.|🏆 다른 대전은 교육 16에서 살펴봐요.]]\n📖 일일·주간 /펫정보가이드 5\n━━━━━━━━━━━━\n✅ GM과 확인\n일일 목표를 다 채웠을 때 어떤 명령을 쓸까요?\n🎁 첫 완료 보상 · 다이아상자💎(소) 1개"},
+            {"id":4,"emoji":"🐾","title":"펫·친밀도","body":"펫스킬을 한 칸 더 쓰고 싶어요.\n👉 /펫정보\n\n🐾 친밀도 옆의 레벨을 찾아보세요.\n친밀도 100레벨마다 기본 칸이 늘어요.\n└ Lv.199 → 기본 1칸\n└ Lv.200 → 기본 2칸\n\n기본은 최대 30칸, 추가분까지 최대 100칸!\n내 장착 한도는 /펫스킬에서 봐요.\n\n[[PET:👾 종합·친밀도 순위 밑은 오늘 등수예요.|📊 종합 순위와 친밀도 순위는 따로 봐요.]]\n[[PET:기록이 없으면 미참여(/펫도전)로 떠요.|🧭 모험가 레벨은 /레벨에서 봐요.]]\n[[PET:누적 우승은 /내정보의 동행펫 아래에 있어요.|펫 친밀도와 모험가 레벨은 따로 올라요.]]\n📖 장착 칸 /펫스킬가이드 4\n━━━━━━━━━━━━\n✅ GM과 확인\n친밀도 Lv.200이면 기본 몇 칸일까요?\n🎁 첫 완료 보상 · 다이아상자💎(소) 1개"},
+            {"id":5,"emoji":"📙","title":"펫스킬","body":"받은 스킬이 지금 적용 중인가요?\n👉 /펫스킬\n\n🎒 /펫스킬가방 → 가진 스킬\n📙 /펫스킬 → 장착한 스킬\n가방에만 두면 장착 효과를 못 받아요.\n\n🏅 /티어에서 전용 무기 이름 옆의\n‘적용’ 또는 ‘미적용중’을 확인해요.\n티어 전용 무기는 한 종류만 장착해요.\n🧮 티어계산 확인하기 → 다음 티어 준비물\n\n🔎 예시 /펫스킬정보 한 걸음 더\n장착 중에는 다음 입장 단계까지 열려요. 중간 사냥터도 포함해 최대 55번까지예요.\n📖 목록과 확률 /펫스킬목록 · /펫스킬확률\n⚠️ 컬렉션에 등록한 재료는 사라져요.\n━━━━━━━━━━━━\n✅ GM과 확인\n전용 무기를 갖고 있어요. 적용 여부는요?\n🎁 첫 완료 보상 · 다이아상자💎(소) 1개"},
+            {"id":6,"emoji":"🐣","title":"미니펫","body":"뽑은 미니펫의 매력이 왜 안 올랐죠?\n👉 /미니펫정보\n\n매력이 10만인 미니펫을 예로 볼게요.\n🏅 대표에 장착 → 10만 적용\n🥈 보조에 장착 → 5만 적용\n🎒 가방에 보관 → 장착 효과 없음\n\n[[AUTO:🔎 /미니펫자동조합에서 ‘가능’은|🔎 /미니펫가방에서 재료를 확인해요.]]\n[[AUTO:재료가 충분하다는 뜻이에요.|조합할 등급에 따라 필요한 재료가 달라요.]]\n[[AUTO:조회는 소모가 없고 확정해야 결과가 나와요.|조합 전에 대상과 성공 확률을 확인해요.]]\n[[AUTO:⚠️ 일반 자동조합은 실패해도 2마리를 써요.|⚠️ 조합에 쓴 미니펫은 사라져요.]]\n[[AUTO:엘리트·마스터는 직접 골라 조합해요.|판매나 정리 전에 대상을 다시 확인해요.]]\n\n⚠️ 직접 조합은 입력하면 바로 실행돼요.\n강화 한도는 마스터 1,000강,\n엘리트와 나머지 등급은 300강이에요.\n📖 조합 방법 /미니펫가이드 14\n━━━━━━━━━━━━\n✅ GM과 확인\n매력 10만인 미니펫을 보조에 두면요?\n🎁 첫 완료 보상 · 다이아상자💎(소) 1개"},
+            {"id":7,"emoji":"📿","title":"펜던트","body":"내가 착용한 펜던트는 몇 번일까요?\n👉 /펜던트정보 0\n\n0번은 지금 착용한 펜던트예요.\n보관 중인 번호는 /펜던트가방에서 봐요.\n\n[창조★2][⚒️5/5][💚1/2](+10)\n└ ★2 승급 2단계\n└ ⚒️ 내구도 5회 중 5회 남음\n└ 💚 열린 2칸 중 1칸 사용\n└ +10 강화 10단계\n\n강화 5단계마다 보석 칸이 하나 열려요.\n펜던트에는 에메랄드만 들어가요.\n⚠️ 귀속해제 없이 교체하면\n기존 펜던트가 사라져요.\n📖 강화와 복원 /펜던트가이드\n━━━━━━━━━━━━\n✅ GM과 확인\n💚1/2라면 어떤 보석을 몇 개 더 낄 수 있나요?\n🎁 첫 완료 보상 · 다이아상자💎(소) 1개"},
+            {"id":8,"emoji":"🏡","title":"펫홈·가구","body":"집을 한 평 넓히면 뭐가 바뀌죠?\n👉 /가구정보\n\n🏡 10평에서 11평이 됐다면\n⚔️ 캐슬 매력 +110,000\n👾 레이드 매력 +110,000\n└ 두 매력을 합쳐 +220,000이에요.\n\n🪑 가구는 어디에 있는지도 중요해요.\n장착한 가구는 /가구정보에서,\n보관 중인 가구는 /가구가방에서 봐요.\n집 평수와 장착할 수 있는 칸은 따로 봐요.\n\n⚠️ 별채에 등록한 가구는 사라져요.\n스킬 조건이 달라져 매력이 줄 수도 있어요.\n📖 평수와 효과 /가구가이드 3\n━━━━━━━━━━━━\n✅ GM과 확인\n1평을 늘리면 캐슬 매력만 22만이 오를까요?\n🎁 첫 완료 보상 · 다이아상자💎(소) 1개"},
+            {"id":9,"emoji":"⚔️","title":"대전·길드","body":"길드에 들어가면 바로 전쟁에 나가나요?\n👉 /길드목록\n\n가입했다면 /길드정보에서 소속을 봐요.\n전쟁 역할은 따로 편성해요.\n👥 /전쟁편성 → 내 역할\n🗺️ /길드전쟁 → 점령지와 남은 횟수\n\n🌾 [0] 보급쟁탈은 쟁탈권을 써요.\n⚔️ [1]~[9] 거점 공격은 공격권을 써요.\n\n📦 /길드보급은 군량미를 보태는 명령이에요.\n조건을 갖춘 미편성 보급대원이 하루 한 번\n지원해요. 교육 중에는 설명만 들어도 돼요.\n📖 보급 조건 /길드전쟁가이드 12\n🎲 길드마블 /마블가이드\n━━━━━━━━━━━━\n✅ GM과 확인\n[0] 보급쟁탈에는 무엇을 쓸까요?\n🎁 첫 완료 보상 · 다이아상자💎(소) 1개"},
+            {"id":10,"emoji":"🏪","title":"거래·이용 수칙","body":"재료가 충분한지 먼저 알아볼까요?\n[[CAT:👉 /아이템조합 부족|👉 /가방]]\n\n[[CAT:💎 다이아상자 조합 예시|🎒 만들고 싶은 아이템의 재료를 확인해요.]]\n[[CAT:/아이템조합 5 → 최대 몇 개 만들 수 있는지|보유 수량과 필요한 수량을 비교해요.]]\n[[CAT:/아이템조합 5 100 → 100개 견적|고급 티켓이 필요하면 /티어를 먼저 봐요.]]\n[[CAT:미리보기에서는 재료와 포인트를 쓰지 않아요.|제작 전에는 재료와 비용을 확인해요.]]\n⚠️ /고급티켓조합 5는 재료가 충분하면\n즉시 5장을 만들어요. 예시만 보세요.\n\n🏪 /자유시장에서는 묶음 가격을 봐요.\n예) 거래 가능한 물품 10개에 100다이아\n└ 1개당 10다이아예요.\n거래현황의 판매가는 수수료를 떼기 전이에요.\n다이아상자는 거래할 수 없어요.\n거래 전 상대와 수량을 다시 확인해요.\n📦 /가방거래등록만 수량을 입력해요.\n미니펫과 가구는 하나씩 등록해요.\n🛒 구매는 /자유시장의 구매번호\n✏️ 가격 수정·취소는 /내판매상품의 관리번호\n📖 판매 수칙 /자유시장판매가이드\n━━━━━━━━━━━━\n✅ GM과 확인\n물품 10개가 100다이아면 개당 얼마죠?\n🎁 첫 완료 보상 · 다이아상자💎(소) 1개"},
+            {"id":11,"emoji":"💟","title":"홈뱃지·큐브","body":"같은 뱃지인데 왜 효과가 다르죠?\n👉 /홈뱃지\n\n1번 대표 → 캐슬·레이드·펫강화·펫탐험\n2번 보조 → 캐슬·레이드만 적용\n\n장착할 때는 보유 뱃지 번호를 써요.\n큐브는 장착 자리 → 옵션 → 시도 횟수예요.\n선택한 옵션만 바뀌어요.\n예) 14번 뱃지가 대표라면 자리는 1번!\n📖 소모량 /홈뱃지큐브가이드 6\n📊 현재 확률과 보호 조건 /큐브확률\n\n⚠️ 승계하면 받는 뱃지의 원래 옵션은\n사라지고 보낸 쪽 옵션 4개는 0%가 돼요.\n30초 안에 ‘승계한다’ 또는 ‘안한다’를 입력해요.\n📖 승계 전 확인 /홈뱃지큐브가이드 11\n━━━━━━━━━━━━\n✅ GM과 확인\n14번 뱃지를 보조에 끼웠다면 큐브 자리는요?\n🎁 첫 완료 보상 · 다이아상자💎(소) 1개"},
+            {"id":12,"emoji":"🎁","title":"후원 안내","body":"내가 받은 혜택은 어디서 봐요?\n👉 /내정보 혜택\n\n👑 호이패스와 프리미엄 기간은 따로 봐요.\n패스별로 오늘 지급 여부도 확인해요.\n\n🎟️ 기간권이 든 패키지를 받았다면\n① /패키지가방에서 패키지 확인\n② 개봉 후 /가방에서 이용권 확인\n③ 이용권을 사용하면 기간 시작\n\n후원은 선택이에요. 구매 없이도 수료해요.\n상품 구성·횟수 제한·문의처는 /후원에서 봐요.\n지급 문의 시 아이디와 상품명을 알려주세요.\n🔒 쿠폰 번호는 공개 채팅에 올리지 마세요.\n\n📚 나중에 다시 찾을 때는 /가이드를 보세요.\n━━━━━━━━━━━━\n✅ GM과 확인\n패키지를 받으면 바로 기간이 시작되나요?\n🎁 첫 완료 보상 · 다이아상자💎(소) 1개"},
+            {"id":13,"emoji":"🗺️","title":"펫탐험","body":"탐험에 성공했는지 언제 알 수 있을까요?\n👉 /지도\n\n지도에서 3번 지역을 찾아보세요.\n⛏️ 1·2번 광산\n⚔️ 3·4번 던전\n🌀 5·6번 미궁\n\n🗺️ 3번 던전의 탐험 화면 예시\n└ 성공률 20.4%\n\n이 숫자는 성공할 가능성을 보여 줘요.\n‘탐험 상세 보기’를 펼치면\n어떤 아이템을 쓸 예정인지 알 수 있어요.\n🎟️ 정산할 때 입장권을 다시 확인하고\n그때 성공 여부가 결정돼요.\n━━━━━━━━━━━━\n✅ GM과 확인\n성공률이 80%라면 이미 성공한 걸까요?\n📖 관련 가이드 · /티어가이드 3\n└ 내 성공률은 /지도 → 내 탐험 상세보기\n🎁 첫 완료 보상 · 다이아상자💎(소) 1개"},
+            {"id":14,"emoji":"🎰","title":"몬스터슬롯과 도감","body":"조각이 10개인데 왜 도감이 안 찼죠?\n👉 /슬롯사냥터\n\n🐾 현재 사냥터 몬스터를 살펴보세요.\n\n🧩 조각은 같은 몬스터끼리 모아요.\n🦎 불도마뱀 9개 + 불도마뱀 1개\n└ 불도마뱀 10개로 1단계 달성!\n🦎 불도마뱀 9개 + 용암뱀 1개\n└ 불도마뱀 9개, 용암뱀 1개로 남아요.\n\n⚠️ /슬롯을 입력하면 사냥이 시작돼요.\n교육 중에는 도감만 살펴봐요.\n━━━━━━━━━━━━\n✅ GM과 확인\n불도마뱀 9개와 용암뱀 2개가 있어요.\n불도마뱀 1단계에 필요한 조각은요?\n📖 관련 가이드 · /몬스터슬롯가이드 8\n🎁 첫 완료 보상 · 다이아상자💎(소) 1개"},
+            {"id":15,"emoji":"💎","title":"모험가 보석","body":"장착 칸 번호와 보석 번호, 뭐가 먼저죠?\n👉 /보석정보\n\n💎 빈칸과 보석을 하나씩 골라 볼까요?\n① /보석정보 → 비어 있는 장착 칸 번호\n② /보석가방 → 넣고 싶은 보석 번호\n\n🔎 입력하지 말고 예시만 읽어 보세요.\n/보석장착 2 5\n└ 2번 칸에 가방 5번 보석을 넣는 순서예요.\n\n⚠️ 이미 보석이 있는 칸을 교체하면\n원래 보석이 사라져요.\n━━━━━━━━━━━━\n✅ GM과 확인\n3번 빈칸에 가방 7번 보석을 넣으려면\n두 숫자를 어떤 순서로 말하면 될까요?\n📖 관련 가이드 · /보석가이드 3\n🎁 첫 완료 보상 · 다이아상자💎(소) 1개"},
+            {"id":16,"emoji":"👾","title":"펫 챌린지와 대전","body":"펫 챌린지에서 문제를 틀리면 보상은요?\n👉 /펫도전순위\n\n받는 시점에 따라 두 가지로 나눠 봐요.\n\n🎯 문제를 맞히면 바로 받는 포인트\n└ 월~토 3억, 일요일 두 단계 성공 시 6억\n└ 오답이거나 시간이 초과되면 0이에요.\n\n🏆 공격 기록으로 받는 일일 순위 상자\n└ 매일 00:01에 전날 최고 기록으로 집계해요.\n└ 공격 기록이 남으면 틀려도 순위에 따라\n   다이아상자 1~10개를 받아요.\n\n📅 다른 대전 일정 /스케줄\n━━━━━━━━━━━━\n✅ GM과 확인\n어제 문제를 틀렸지만 공격 기록은 남았어요.\n어떤 보상을 받을 수 있을까요?\n📖 관련 가이드 · /펫챌린지가이드 5\n🎁 첫 완료 보상 · 다이아상자💎(소) 1개","unavailableBody":"오늘 열리는 대전은 어디서 볼까요?\n👉 /스케줄\n\n캐슬대전이나 미니펫대전을 찾아보세요.\n같은 대전에도 시간이 여러 개 보일 수 있어요.\n\n📝 신청 시간 → 참가를 신청할 때\n🏆 결과 발표 시간 → 내 기록을 확인할 때\n\n대전마다 참여 조건과 일정이 달라요.\n지금 참가하지 않아도 시간을 구분하면 돼요.\n━━━━━━━━━━━━\n✅ GM과 확인\n캐슬대전에 참가하고 싶어요.\n어디에서 어떤 시간을 먼저 볼까요?\n📖 관련 가이드 · /가이드 1\n🎁 첫 완료 보상 · 다이아상자💎(소) 1개"}
         ]
     },
     miniGames: {
@@ -8087,7 +8088,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     }
                     gmCourseLines.push(gmEducationConfig.chapters[gmCourseIndex].emoji + " " + (gmCourseIndex + 1) + "챕터 · " + gmEducationConfig.chapters[gmCourseIndex].title);
                 }
-                replier.reply(["📚 호월 교육 · GM 안내", "━━━━━━━━━━━━", "① /교육 아이디 → 다음 챕터 확인", "② /교육 숫자 → 함께 읽고 설명", "③ 이해했다면 /교육완료 아이디 숫자", "", "🎁 첫 완료마다 " + gmEducationConfig.rewardItem + " 1개", "📖 전체 " + gmChapterCount + "챕터와 진행 방법" + allsee, "━━━━━━━━━━━━", gmCourseLines.join("\n"), "━━━━━━━━━━━━", "처음이면 1챕터부터 순서대로 진행해요.", "이전 이수자는 표시된 다음 챕터부터 시작해요.", "구 과정 수료자는 5 → 6 → 9 → 14만 배워요.", "조회와 예시 설명만으로도 수료할 수 있어요.", "같은 수업은 한 번만 보상과 실적을 받아요.", "숫자 닉네임은 /교육 @닉네임 또는 계정 ID로 조회해요.", "📊 실적 /교육실적", "📖 전체 명령어 /교육명령어"].join("\n")); return;
+                replier.reply(["📚 호월 교육 · GM 안내", "━━━━━━━━━━━━", "① /교육 아이디 → 다음 챕터 확인", "② /교육 숫자 → 함께 읽고 설명", "③ 이해했다면 /교육완료 아이디 숫자", "", "🎁 첫 완료마다 " + gmEducationConfig.rewardItem + " 1개", "📖 전체 " + gmChapterCount + "챕터와 진행 방법" + allsee, "━━━━━━━━━━━━", gmCourseLines.join("\n"), "━━━━━━━━━━━━", "처음이면 1챕터부터 순서대로 진행해요.", "이전 이수자는 표시된 다음 챕터부터 시작해요.", "구 과정 수료자는 13 → 14 → 15 → 16만 배워요.", "조회와 예시 설명만으로도 수료할 수 있어요.", "같은 수업은 한 번만 보상과 실적을 받아요.", "숫자 닉네임은 /교육 @닉네임 또는 계정 ID로 조회해요.", "📊 실적 /교육실적", "📖 전체 명령어 /교육명령어"].join("\n")); return;
             }
             if (gmRequest.action === "view" && /^(?:[1-9]|1[0-6])$/.test(gmRequest.input)) { replier.reply(buildGmEducationManual(Number(gmRequest.input))); return; }
             if (gmRequest.action === "stats" && gmRequest.input === "전체") { replier.reply(buildGmEducationStats(gmStore, data, null, gmContext, true, gmStatsRequest.month)); return; }
@@ -8120,7 +8121,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     gmIdsChanged = true;
                 }
             }
-            var gmPending = { version: 1, accountId: data.member[gmTarget].serverRaidAccount.id, user: gmTarget, gmId: data.member[sender].serverRaidAccount.id, gmUser: sender, chapter: gmCoursePlan.count + 1, lesson: gmRequest.chapter, txId: String(java.util.UUID.randomUUID()), at: new Date().toISOString(), completionClock: 1 };
+            var gmPending = { version: 1, accountId: data.member[gmTarget].serverRaidAccount.id, user: gmTarget, gmId: data.member[sender].serverRaidAccount.id, gmUser: sender, chapter: gmCoursePlan.count + 1, lesson: gmRequest.chapter, curriculum: gmEducationConfig.curriculum, txId: String(java.util.UUID.randomUUID()), at: new Date().toISOString(), completionClock: 1 };
             requireGmEducationPending(gmPending);
             var gmPlan = applyGmEducationPending(data, gmStore, gmPending); // 지급량·순서·가방을 저장 전에 모두 검증
             try {
@@ -38150,39 +38151,51 @@ function getGmEducationChapterCount() {
     return GLOBAL_CONFIG.gmEducation.chapters ? GLOBAL_CONFIG.gmEducation.chapters.length : GLOBAL_CONFIG.gmEducation.chapterCount;
 }
 
-// chapter는 지급 순번, lesson은 현재 매뉴얼의 표시 번호다.
-// 구 이수 기록을 현재 수업 번호로 변환
+// 이수 당시의 과정에서 사용한 수업 번호를 현재 번호로 읽는 함수
 function getGmEducationLesson(entry) {
-    if (!entry || typeof entry.chapter !== "number" || Math.floor(entry.chapter) !== entry.chapter || entry.chapter < 1 || entry.chapter > getGmEducationChapterCount()) throw new Error("교육 지급 순번 오류");
-    if (Object.prototype.hasOwnProperty.call(entry, "lesson")) {
-        if (typeof entry.lesson !== "number" || Math.floor(entry.lesson) !== entry.lesson || entry.lesson < 1 || entry.lesson > getGmEducationChapterCount()) throw new Error("교육 챕터 번호 오류");
-        return entry.lesson;
+    var max = getGmEducationChapterCount(), config = GLOBAL_CONFIG.gmEducation;
+    if (!entry || typeof entry.chapter !== "number" || Math.floor(entry.chapter) !== entry.chapter || entry.chapter < 1 || entry.chapter > max) throw new Error("교육 지급 순번 오류");
+    if (entry.curriculum !== undefined && entry.curriculum !== config.curriculum) throw new Error("교육 과정 번호 오류");
+    if (!Object.prototype.hasOwnProperty.call(entry, "lesson")) {
+        if (entry.curriculum !== undefined || entry.chapter > 12) throw new Error("신규 교육 챕터 번호 누락");
+        return entry.chapter;
     }
-    // 구 12챕터 수업을 새 번호로 읽되 과거 실적·영수증은 바꾸지 않는다.
-    var legacy = [1, 2, 4, 3, 7, 8, 10, 11, 13, 15, 12, 16];
-    if (entry.chapter > legacy.length) throw new Error("신규 교육 챕터 번호 누락");
-    return legacy[entry.chapter - 1];
+    if (typeof entry.lesson !== "number" || Math.floor(entry.lesson) !== entry.lesson || entry.lesson < 1 || entry.lesson > max) throw new Error("교육 챕터 번호 오류");
+    return entry.curriculum === config.curriculum ? entry.lesson : config.previousLessonOrder[entry.lesson - 1];
 }
 
-// 확정 이수를 검증하고 다음 미이수 수업을 계산
+// 당시 과정의 순서를 검증하고 현재 과정의 다음 미이수 수업을 계산하는 함수
 function getGmEducationSequence(chapters) {
-    var done = {}, next = 1, current = false;
-    var legacyChapters = {}; // 현행 수업 번호별 구과정 이수 번호
+    var config = GLOBAL_CONFIG.gmEducation, max = getGmEducationChapterCount();
+    var done = {}, next = 1, previousDone = {}, previousNext = 1;
+    var previousCourse = false, currentCourse = false;
+    var legacyChapters = {}; // 구 12챕터 이수를 인정받은 수업 번호
     for (var i = 0; i < chapters.length; i++) {
         var entry = chapters[i], lesson = getGmEducationLesson(entry);
         if (entry.chapter !== i + 1 || done[lesson]) throw new Error("교육 지급 순서 또는 중복 오류");
-        if (Object.prototype.hasOwnProperty.call(entry, "lesson")) {
-            current = true;
+        if (entry.curriculum === config.curriculum) {
+            currentCourse = true;
             if (lesson !== next) throw new Error("미이수 챕터 순서 오류");
         } else {
-            if (current) throw new Error("신규 교육 뒤에 구 교육 기록이 있습니다.");
-            legacyChapters[lesson] = entry.chapter;
+            if (currentCourse) throw new Error("신규 교육 뒤에 구 교육 기록이 있습니다.");
+            var previousLesson;
+            if (Object.prototype.hasOwnProperty.call(entry, "lesson")) {
+                previousCourse = true;
+                previousLesson = entry.lesson;
+                if (previousLesson !== previousNext) throw new Error("미이수 챕터 순서 오류");
+            } else {
+                if (previousCourse) throw new Error("신규 교육 뒤에 구 교육 기록이 있습니다.");
+                previousLesson = config.previousLessonOrder.indexOf(lesson) + 1;
+                legacyChapters[lesson] = entry.chapter;
+            }
+            previousDone[previousLesson] = true;
+            while (previousDone[previousNext]) previousNext++;
         }
         done[lesson] = true;
         while (done[next]) next++;
     }
     var legacyGraduate = chapters.length >= 12 && !Object.prototype.hasOwnProperty.call(chapters[11], "lesson");
-    return { count: chapters.length, next: next > getGmEducationChapterCount() ? 0 : next, done: done, legacyChapters: legacyChapters, legacyGraduate: legacyGraduate };
+    return { count: chapters.length, next: next > max ? 0 : next, done: done, legacyChapters: legacyChapters, legacyGraduate: legacyGraduate };
 }
 
 // 지급 영수증이 확인된 이수 기록으로 진도를 계산
@@ -38368,7 +38381,7 @@ function applyGmEducationPending(data, store, pending) {
     if ((paidChapter === pending.chapter && !paid) || (alreadyComplete && !paid)) throw new Error("교육 복구 지급 키 불일치");
     if (alreadyComplete) {
         var completed = row.chapters[count - 1];
-        if (completed.lesson !== pending.lesson) throw new Error("교육 복구 챕터 불일치");
+        if (completed.lesson !== pending.lesson || completed.curriculum !== pending.curriculum) throw new Error("교육 복구 챕터 불일치");
         if (completed.gmId !== pending.gmId || completed.gmUser !== pending.gmUser || (completed.completedAt && completed.completedAt !== completedAt)) throw new Error("교육 복구 담당자 불일치");
     }
     if (!paid) {
@@ -38389,6 +38402,7 @@ function applyGmEducationPending(data, store, pending) {
         if (!row) row = store.users["$" + pending.accountId] = { user: account.user, chapters: [] };
         var newEntry = { chapter: pending.chapter, txId: pending.txId, gmId: pending.gmId, gmUser: pending.gmUser, completedAt: completedAt };
         if (Object.prototype.hasOwnProperty.call(pending, "lesson")) newEntry.lesson = pending.lesson;
+        if (pending.curriculum !== undefined) newEntry.curriculum = pending.curriculum;
         row.chapters.push(newEntry);
     }
     return { memberChanged: memberChanged, storeChanged: !alreadyComplete, user: account.user };
@@ -38426,7 +38440,8 @@ function buildGmEducationManual(chapter) {
     var context = getCurrentContext(), combination = GLOBAL_CONFIG.itemCombination;
     var showCatalog = context.isDev || combination.catalogEnabled;
     var gates = { CAT: showCatalog, AUTO: showCatalog && (context.isDev || combination.autoEnabled), PET: arePetChallengeBanksInstalled() };
-    var body = row.body.replace(/\[\[(AUTO|CAT|PET):([^\r\n|]*)\|([^\r\n]*?)\]\]/g, function (match, name, on, off) {
+    var manualBody = row.unavailableBody && !gates.PET ? row.unavailableBody : row.body;
+    var body = manualBody.replace(/\[\[(AUTO|CAT|PET):([^\r\n|]*)\|([^\r\n]*?)\]\]/g, function (match, name, on, off) {
         return gates[name] ? on : off;
     });
     return "📚 호월 교육 · " + chapter + "/" + getGmEducationChapterCount() + "\n" + row.emoji + " " + row.title + "\n━━━━━━━━━━━━" + allsee + "\n" + body;
@@ -38448,7 +38463,7 @@ function buildGmEducationStats(store, data, target, context, all, month) {
             var entry = chapters[j], key = "$" + entry.gmId, gmAccount = accounts[entry.gmId];
             var gmName = gmAccount ? getGuildMarbleRankLabel(gmAccount.user, context) : entry.gmUser;
             if (!all && entry.gmId !== targetId) continue;
-            var lessonLabel = entry.lesson === undefined ? "구 과정 " + entry.chapter : String(entry.lesson);
+            var lessonLabel = entry.lesson === undefined ? "구 과정 " + entry.chapter : String(getGmEducationLesson(entry));
             if (!entry.completedAt) {
                 legacy.push("[" + gmName + "] → [" + studentName + "] · " + lessonLabel + "챕터 · 완료 날짜 없음");
                 continue;
