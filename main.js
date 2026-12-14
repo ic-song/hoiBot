@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "3.027"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "3.029"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -6328,8 +6328,8 @@ const MASTER_MINIPET_COMBINATION_REWARDS = [
 // 펫탐험
 var petExploreTickThreadLocal = new java.lang.ThreadLocal(); // 자동 예약 회차를 접수 요청에만 전달
 var petExploreIntervals = {
-    PROD: { handle: null, schedule: new java.util.concurrent.atomic.AtomicReference() },
-    DEV: { handle: null, schedule: new java.util.concurrent.atomic.AtomicReference() }
+    PROD: { handle: null, schedule: new java.util.concurrent.atomic.AtomicReference(), departure: new java.util.concurrent.atomic.AtomicReference() },
+    DEV: { handle: null, schedule: new java.util.concurrent.atomic.AtomicReference(), departure: new java.util.concurrent.atomic.AtomicReference() }
 };
 
 //인터벌
@@ -6766,7 +6766,7 @@ function drainResponseQueue() {
             request.queueRoot = true;
             request.queueStartedAt = Date.now();
             updateResponseQueueStage(request, "실행 전 확인");
-            if (!request.petExploreTick && !request.petChallengeTick && Date.now() - request.receivedAt > GLOBAL_CONFIG.commandQueue.maxWaitMs) {
+            if (!request.petExploreTick && !request.petExploreDeparture && !request.petChallengeTick && Date.now() - request.receivedAt > GLOBAL_CONFIG.commandQueue.maxWaitMs) {
                 responseQueueExpiredCount.incrementAndGet();
                 updateResponseQueueStage(request, "대기 만료");
                 // 임시 안내 중지: notifyResponseQueue(request, "⚠️ 대기가 길어 실행하지 않았어요. 명령어를 다시 입력해 주세요.");
@@ -6794,6 +6794,7 @@ function drainResponseQueue() {
 // 원래 입력과 접수 정보를 기존 데이터 처리 흐름에 전달하는 함수
 function executeResponseRequest(request) {
     if (request.petChallengeTick) { runScheduledPetChallengeWork(request.petChallengeTick, request.receivedAt); return; }
+    if (request.petExploreDeparture && request.petExploreDeparture.runtime.departure.get() !== request) return;
     var command = isDevCommandMessage(request.msg) ? stripDevCommandPrefix(request.msg) : request.msg;
     var diagnostic = command === "/개발자노트" || command === "/요청횟수" ?
         { command: command, stage: "공통 처리 진입", replied: false, attempted: false, allowed: null, error: null, notified: false } : null;
@@ -6811,6 +6812,7 @@ function executeResponseRequest(request) {
         if (diagnostic) diagnostic.error = String(executionError);
         throw executionError;
     } finally {
+        if (request.petExploreDeparture) request.petExploreDeparture.runtime.departure.compareAndSet(request, null);
         if (diagnostic && !diagnostic.replied) {
             diagnostic.notified = notifyResponseQueue(request, buildOperatorReadFailureMessage(request, diagnostic));
         }
@@ -7280,6 +7282,13 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
 
         recoverAdventureRecordPending(); // 회원을 읽기 전에 중단된 기록·회원·분리 저장본을 함께 복구
         addResponseTiming("컨텐츠 복구 검사", contentRecoveryStartedAt);
+        if (request.petExploreDeparture) {
+            if (request.petExploreDeparture.runtime.departure.get() === request) {
+                updateResponseQueueStage(request, "펫탐험 정산");
+                runQueuedPetExploreDeparture(request, ctx, room, sender, replier, territoryEntryGuildData, territoryEntryTransaction);
+            }
+            return;
+        }
         var memberStorageCleanupAllowed = msg === "/데이터정리" && (isAdmin(sender) || isMaster(sender));
         if (request.operatorReadDiagnostic) request.operatorReadDiagnostic.stage = "회원 데이터 로드";
         var initialMemberLoadStartMs = Date.now();
@@ -12653,72 +12662,19 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     return;
                 }
 
-                if ((msg === "/펫탐험자동정산" && request.petExploreTick) || (msg == "/펫탐험정산" && (isMaster(sender) || sender == "오픈채팅봇" || (room === room90 && isAdmin(sender))))) {
-
-                    var homeData = loadJsonFile(homeDataFile);
-
-                    var isManualPetExploreSettlement = msg == "/펫탐험정산"; // 관리자 즉시 정산 여부
-
-                    var petExploreData = loadJsonFile(petExplorePath);
-                    petExploreData = initPetExploreData(petExploreData);
-                    cleanupInvalidPetExploreUsers(petExploreData, data);
-                    if (!isManualPetExploreSettlement && !isPetExploreTickPending(data, petExploreData, request.petExploreTick)) return;
-                    if (!isManualPetExploreSettlement) data.previnterval = request.petExploreTick.triggeredAt;
-                    beginFreeMarketMutation(request, data, petData, petSkillData, replier, [petExplorePath]);
-                    // 현재 정산 조건을 충족한 실제 탐험 예정 인원을 계산한다.
-                    var totalCnt = getExploreTotalCount(data, petExploreData, guildData);
-                    var shouldAnnounceExploreStart = true;
-                    if (shouldAnnounceExploreStart) {
-                        var message = "⛰️탐험 시작 5초 전⛰️";
-                        message += "\n이미지링크:https://ibb.co/d4zDKYsF";
-                        message += "\n👥" + totalCnt + "명의 탐험자들이 준비를 마치며";
-                        message += "\n광산(던전) 앞에서 출발을 알립니다!!";
-                        message += "\n\n뿌우📯 뿌우📯 뿌우📯 뿌우📯 뿌우우~📯";
-                        // message += "\n[[❌명령어를 절대 입력하지 말아주세요❌]]";
-                        noticeMsg(message);
-                        updateResponseQueueStage(request, "펫탐험 출발 대기");
-                        var petExploreWaitStartedAt = Date.now(); // 출발 예고 대기와 정산 작업을 구분
-                        java.lang.Thread.sleep(GLOBAL_CONFIG.petExplore.startNoticeWaitMs);
-                        addResponseTiming("펫탐험 출발 대기", petExploreWaitStartedAt);
-                        updateResponseQueueStage(request, "펫탐험 정산");
-                    }
-
-                    // 출발 시 실제 참가자의 일일 탐험 횟수를 반영한다.
-                    incrementDailyExploreCountForParticipants(data, petExploreData);
-
-                    //  doPetExploreInterval에 petExploreData 전달
-                    var automaticRoundKey = isManualPetExploreSettlement ? null : request.petExploreTick.scheduleId + ":" + request.petExploreTick.sequence;
-                    var explorePromotions = []; // 정산 저장 뒤 보낼 참가자별 승급 안내
-                    var out = doPetExploreInterval(data, petData, homeData, guildData, petExploreData, petSkillData, automaticRoundKey, explorePromotions);
-
-                    petExploreData.lastSettlementAt = Date.now(); // 빈 회차를 포함해 정상 종료한 마지막 정산
-                    if (!isManualPetExploreSettlement) {
-                        petExploreData.automaticSettlement = { scheduleId: request.petExploreTick.scheduleId, sequence: request.petExploreTick.sequence };
-                        saveJsonFile(data, filePath);
-                    }
-                    if (out) petExploreData.lastRoundAt = petExploreData.lastSettlementAt;
-                    saveJsonFile(petExploreData, petExplorePath);
-                    finishFreeMarketMutation(request);
-                    var manualPetExploreSettlementMessage = "";
-                    if (isManualPetExploreSettlement) {
-                        stopAllIntervals(data, ctx.isDev);
-                        startInterval(data, room, replier, setint, ctx.isDev); // 수동 정산 완료 시각부터 60분 주기로 재시작
-                        saveJsonFile(data, filePath);
-                        manualPetExploreSettlementMessage = buildManualPetExploreSettlementMessage(setint);
-                    }
-
-                    if (!out) {
-                        if (manualPetExploreSettlementMessage) replier.reply(manualPetExploreSettlementMessage);
-                        if (msg == "/펫탐험시작") replier.reply("현재 탐험 인원이 없습니다.");
-                        return;
-                    }
-
-                    for (var ep = 0; ep < explorePromotions.length; ep++) {
-                        if (explorePromotions[ep].card) replyProfileMessage(replier, explorePromotions[ep].card, "모험가 승급 이미지");
-                    }
-                    noticeMsg(out);
-                    for (var en = 0; en < explorePromotions.length; en++) noticeMsgExceptRoom(explorePromotions[en].notice, room);
-                    if (manualPetExploreSettlementMessage) replier.reply(manualPetExploreSettlementMessage);
+                if ((msg === "/펫탐험자동정산" && request.petExploreTick) || (msg === "/펫탐험정산" && canSettlePetExploreManually(sender, room))) {
+                    var explorerStore = initPetExploreData(loadJsonFile(petExplorePath));
+                    var manualExplore = msg === "/펫탐험정산";
+                    if (!manualExplore && !isPetExploreTickPending(data, explorerStore, request.petExploreTick)) return;
+                    var departureRuntime = petExploreIntervals[ctx.isDev ? "DEV" : "PROD"];
+                    if (departureRuntime.departure.get()) return;
+                    // 접수 단계의 공통 변경을 저장한 뒤, 정산에는 이 요청의 데이터 객체를 넘기지 않는다.
+                    saveJsonFile(petData, memberPetPath, false, null, true);
+                    saveJsonFile(data, filePath, false, null, true);
+                    endDataSaveTransaction(); beginDataSaveTransaction();
+                    updateResponseQueueStage(request, "펫탐험 출발 대기");
+                    schedulePetExploreDeparture(request, departureRuntime, manualExplore, getExploreTotalCount(data, explorerStore, guildData));
+                    return;
                 }
                 if (msg.startsWith("/럭키오픈")) {
                     let args = msg.split(" ");
@@ -35992,6 +35948,10 @@ function loadJsonFile(path, memberStoreMode) {
         }
         let file = new java.io.File(path);
         if (file.exists()) {
+            var chatReadTransaction = memberStoreMode === "chat" && memberReadContext && transactionLockAcquired &&
+                dataTransactionLock.getHoldCount() > 1 ? getDataSaveTransaction() : null; // 로드 반환 후에도 호출자가 잠금을 보유하는 채팅만 대상
+            var chatReadLength = chatReadTransaction ? file.length() : null;
+            var chatReadModified = chatReadTransaction ? file.lastModified() : null;
             let fileContent = FileStream.read(path, "utf-8"); // 명시적으로 UTF-8 인코딩 사용
             var loadedData = isProtectedManagedJsonPath(path) ? parseManagedJsonContent(fileContent, path) : parseJsonContent(fileContent, path);
             loadedData = normalizeGuildCombatLoadedData(path, loadedData);
@@ -36006,7 +35966,10 @@ function loadJsonFile(path, memberStoreMode) {
                         buildMemberSplitSavePlan(loadedData); // 본문 참조는 검증하고 운영 로그 읽기만 늦춘다.
                         var snapshotMigrations = {};
                         snapshotMigrations[MEMBER_STORAGE_SPLIT_CONFIG.key] = copyJsonObjectShallow(splitMarker);
-                        memberReadContext.plainChatMemberRead = { path: path, text: String(fileContent), source: { migrations: snapshotMigrations } };
+                        memberReadContext.plainChatMemberRead = {
+                            path: path, text: String(fileContent), source: { migrations: snapshotMigrations },
+                            data: loadedData, transaction: chatReadTransaction, length: chatReadLength, modified: chatReadModified
+                        };
                     }
                     if (splitMarker && splitMarker.phase === "COMPLETE" && memberStoreMode !== "bootstrap" && memberStoreMode !== "chat") {
                         var splitLogs = readPublishedMemberSplitStore(splitMarker, "logs");
@@ -36842,6 +36805,17 @@ function getMemberSplitSaveSource(path, text, chatRead) {
     return parseJsonContent(text, path);
 }
 
+// 잠금을 유지한 채팅 읽기의 회원 원문을 다시 읽어야 하는지 확인하는 함수
+function getLockedPlainChatMemberText(path, data, chatRead) {
+    if (!chatRead || chatRead !== getCurrentContext().plainChatMemberRead || chatRead.path !== path ||
+        chatRead.data !== data || !chatRead.transaction || chatRead.transaction !== getDataSaveTransaction() ||
+        chatRead.transaction.failed || chatRead.transaction.rollingBack || chatRead.transaction.entries[path] ||
+        dataTransactionLock.getHoldCount() < 2) return null;
+    var file = new java.io.File(path);
+    if (!file.exists() || file.length() !== chatRead.length || file.lastModified() !== chatRead.modified) return null;
+    return chatRead.text;
+}
+
 // JSON 파일 저장 함수 (공통 마무리 저장만 변경 없는 회원·펫의 쓰기 생략 허용)
 function saveJsonFile(data, path, skipManagedBackup, rollbackSnapshotText, skipUnchanged, plainChatMemberRead) {
     assertMonsterSlotStorageReady();
@@ -36945,8 +36919,12 @@ function saveJsonFile(data, path, skipManagedBackup, rollbackSnapshotText, skipU
                 if (splitPlan) {
                     if (isJsonRollbackSnapshot(rollbackSnapshotText)) rollbackSnapshotText = FileStream.read(rollbackSnapshotText.snapshotPath, "utf-8");
                     if (!getDataSaveTransaction()) { beginDataSaveTransaction(); splitOwnTransaction = true; }
-                    var currentMemberSplitText = comparedFileText === null ? FileStream.read(path, "utf-8") : comparedFileText;
                     var canReuseChatRead = !data.__adventureRecordContext && !splitPlan.context && splitPlan.writes.length === 0;
+                    var currentMemberSplitText = comparedFileText;
+                    if (currentMemberSplitText === null && canReuseChatRead) {
+                        currentMemberSplitText = getLockedPlainChatMemberText(path, data, plainChatMemberRead);
+                    }
+                    if (currentMemberSplitText === null) currentMemberSplitText = FileStream.read(path, "utf-8");
                     var currentMemberSplitData = getMemberSplitSaveSource(path, currentMemberSplitText, canReuseChatRead ? plainChatMemberRead : null);
                     var currentMemberSplitMarker = getMemberSplitMarker(currentMemberSplitData);
                     var inputMemberSplitMarker = getMemberSplitMarker(data);
@@ -44143,6 +44121,89 @@ function isPetExploreTickPending(data, store, tick) {
     if (previous !== undefined && (!previous || typeof previous.scheduleId !== "string" || !isPointShopSafeCount(previous.sequence))) throw new Error("자동탐험 회차 기록 오류");
     return !previous || previous.scheduleId !== tick.scheduleId || previous.sequence < tick.sequence;
 }
+// 기존 수동 정산 권한을 접수와 예약 실행에서 확인하는 함수
+function canSettlePetExploreManually(sender, room) {
+    return isMaster(sender) || sender === "오픈채팅봇" || room === room90 && isAdmin(sender);
+}
+
+// 출발을 예고한 뒤 별도 정산 요청을 MQ에 넣는 함수
+function schedulePetExploreDeparture(request, runtime, manual, totalCnt) {
+    var departure = {
+        room: request.room, msg: request.msg, sender: request.sender, isGroupChat: request.isGroupChat,
+        replier: request.replier, imageDB: request.imageDB, packageName: request.packageName,
+        callbackEvent: request.callbackEvent, petExploreTick: request.petExploreTick, admissionRateChecked: true,
+        petExploreDeparture: { runtime: runtime, manual: manual }
+    };
+    if (!runtime.departure.compareAndSet(null, departure)) return;
+    // 예고 시간이 지나면 현재 작업이 끝나는 즉시 정산하도록 예약을 넣는다.
+    function enqueueDeparture() {
+        responseQueueLock.lock();
+        try {
+            if (runtime.departure.get() !== departure) return;
+            departure.receivedAt = Date.now();
+            departure.queueAhead = 0;
+            departure.queuedBehind = responseQueueActiveState.get();
+            responseQueue.unshift(departure);
+            if (startQueuedResponseWorker()) return;
+            responseQueue.shift();
+            setTimeout(enqueueDeparture, GLOBAL_CONFIG.petExplore.startNoticeWaitMs);
+        } catch (departureError) {
+            runtime.departure.compareAndSet(departure, null);
+            debuggerLog("펫탐험 정산 예약 실패: " + departureError);
+        } finally { responseQueueLock.unlock(); }
+    }
+    try {
+        noticeMsg("⛰️탐험 시작 5초 전⛰️" +
+            "\n이미지링크:https://ibb.co/d4zDKYsF" +
+            "\n👥" + totalCnt + "명의 탐험자들이 준비를 마치며" +
+            "\n광산(던전) 앞에서 출발을 알립니다!!" +
+            "\n\n뿌우📯 뿌우📯 뿌우📯 뿌우📯 뿌우~📯");
+        setTimeout(enqueueDeparture, GLOBAL_CONFIG.petExplore.startNoticeWaitMs);
+    } catch (departureError) {
+        runtime.departure.compareAndSet(departure, null);
+        throw departureError;
+    }
+}
+
+// 새로 읽은 참가자와 현재 예약으로 탐험 회차를 정산하는 함수
+function runQueuedPetExploreDeparture(request, ctx, room, sender, replier, entryGuildData, entryTransaction) {
+    var manual = request.petExploreDeparture.manual, tick = request.petExploreTick;
+    if (manual && !canSettlePetExploreManually(sender, room)) return;
+    if (getServerRaidAdmissionBlock(room, request.msg, sender, request.isGroupChat)) return;
+    var data = loadJsonFile(filePath), petExploreData = initPetExploreData(loadJsonFile(petExplorePath));
+    if (!manual && !isPetExploreTickPending(data, petExploreData, tick)) return;
+    var petData = loadJsonFile(memberPetPath), petSkillData = loadJsonFile(petSkillDataPath);
+    var homeData = loadJsonFile(homeDataFile), guildData = getResponseGuildData(entryGuildData, entryTransaction);
+    cleanupInvalidPetExploreUsers(petExploreData, data);
+    if (!manual) data.previnterval = tick.triggeredAt;
+    beginFreeMarketMutation(request, data, petData, petSkillData, replier, [petExplorePath]);
+    incrementDailyExploreCountForParticipants(data, petExploreData);
+    var automaticRoundKey = manual ? null : tick.scheduleId + ":" + tick.sequence; // 자동 회차의 중복 지급을 구분하는 키
+    var promotions = [];
+    var result = doPetExploreInterval(data, petData, homeData, guildData, petExploreData, petSkillData, automaticRoundKey, promotions);
+    petExploreData.lastSettlementAt = Date.now(); // 참가자가 없는 정상 종료도 기록한다.
+    if (!manual) {
+        petExploreData.automaticSettlement = { scheduleId: tick.scheduleId, sequence: tick.sequence };
+        saveJsonFile(data, filePath);
+    }
+    if (result) petExploreData.lastRoundAt = petExploreData.lastSettlementAt;
+    saveJsonFile(petExploreData, petExplorePath);
+    finishFreeMarketMutation(request);
+    if (manual) {
+        stopAllIntervals(data, ctx.isDev);
+        startInterval(data, room, replier, setint, ctx.isDev);
+        saveJsonFile(data, filePath);
+    }
+    if (result) {
+        for (var i = 0; i < promotions.length; i++) {
+            if (promotions[i].card) replyProfileMessage(replier, promotions[i].card, "모험가 승급 이미지");
+        }
+        noticeMsg(result);
+        for (var j = 0; j < promotions.length; j++) noticeMsgExceptRoom(promotions[j].notice, room);
+    }
+    if (manual) replier.reply(buildManualPetExploreSettlementMessage(setint));
+}
+
 // 환경별 타이머를 예약하고 실제 콜백 시각으로 다음 예정 시각을 갱신하는 함수
 function startInterval(data, room, replier, intervalMinutes, isDev) {
     var scheduleId = String(java.util.UUID.randomUUID()), sequence = 0; // 시작·수동 정산마다 이전 예약과 구분
@@ -44180,6 +44241,7 @@ function buildManualPetExploreSettlementMessage(intervalMinutes) {
 function stopAllIntervals(data, isDev) {
     var runtime = petExploreIntervals[isDev ? "DEV" : "PROD"], handle = runtime.handle;
     runtime.schedule.set(null);
+    runtime.departure.set(null); // 정산 예고 중 리셋·재시작도 이전 예약을 취소한다.
     runtime.handle = null;
     delete data.exploreScheduleId; // 이미 접수된 예약은 저장된 예약 ID 검사에서도 제외
     delete data.intervalIDs; // 이전 실행에서 저장한 스케줄러 번호는 재사용할 수 없음
