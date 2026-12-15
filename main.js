@@ -63324,7 +63324,10 @@ function applyPetChallengeRequest(data, args, deps) {
     if (args.eventId && player.events.indexOf(args.eventId) !== -1 ||
         args.command === "start" && !args.eventId && player.firstAt && args.room === player.firstRoom &&
             args.receivedAt - player.firstAt < config.legacyDuplicateMs) return { changed: changed };
-    if (player.delivery) return { changed: changed };
+    if (player.delivery) {
+        if (args.command !== "start" || !expirePetChallengeDelivery(game, player, args.receivedAt)) return { changed: changed };
+        changed = true;
+    }
     var active = player.active;
     if (active && args.receivedAt < active.openedAt) return { changed: changed };
     var text = "", member = data.member[args.user];
@@ -63400,11 +63403,12 @@ function finishPetChallengeDelivery(game, player, outcome, sentAt) {
     if (outcome === "sent" && sentAt - delivery.requestedAt > config.deliveryMs) outcome = "uncertain";
     if (outcome === "uncertain") {
         delivery.status = "uncertain";
+        delivery.uncertainAt = sentAt; // 발송 호출이 늦게 끝난 경우에도 응답 시간을 확보한다.
         return false;
     }
     delete player.delivery;
     if (outcome === "cancelled") {
-        if (delivery.kind === "followUp" && game.day === delivery.day) player.used--;
+        if (delivery.kind === "followUp" && game.day === delivery.day && player.used > 0) player.used--;
         if (delivery.kind !== "intro") player.active = null;
         return delivery.kind !== "intro";
     }
@@ -63420,6 +63424,35 @@ function finishPetChallengeDelivery(game, player, outcome, sentAt) {
     return false;
 }
 
+// 남은 발송 예약과 진행 중인 도전이 같은 회차와 방을 가리키는지 확인하는 함수
+function getCancellablePetChallengeDelivery(game, player) {
+    var delivery = player && player.delivery;
+    if (!delivery || !isPointShopSafeCount(delivery.day) || delivery.day > game.day) return null;
+    var active = player.active;
+    if (delivery.kind === "intro") return active ? null : delivery;
+    if (delivery.kind !== "firstQuestion" && delivery.kind !== "followUp") return null;
+    return active && active.day === delivery.day && active.room === delivery.room ? delivery : null;
+}
+
+var petChallengeDeliveryRecoveryStartedAt = Date.now(); // 결과 기록 없이 재시작한 경우에도 늦은 발송에 대비한다.
+
+// 발송 확인 시간과 기믹 응답 시간이 모두 지난 시각을 반환하는 함수
+function getPetChallengeDeliveryExpiry(game, player) {
+    var delivery = getCancellablePetChallengeDelivery(game, player);
+    if (!delivery || !isPointShopSafeCount(delivery.requestedAt) || !delivery.requestedAt) return 0;
+    var config = GLOBAL_CONFIG.petChallenge;
+    var lastSendAt = isPointShopSafeCount(delivery.uncertainAt) ? delivery.uncertainAt : petChallengeDeliveryRecoveryStartedAt;
+    return Math.max(delivery.requestedAt + config.deliveryMs, lastSendAt) + config.stageMs;
+}
+
+// 기한이 지난 발송 예약은 결과를 만들지 않고 취소하는 함수
+function expirePetChallengeDelivery(game, player, now) {
+    var expiresAt = getPetChallengeDeliveryExpiry(game, player);
+    if (!expiresAt || now < expiresAt) return false;
+    finishPetChallengeDelivery(game, player, "cancelled", now);
+    return true;
+}
+
 // 지정 회원의 마감된 회차에 남은 도전 발송 대기만 취소하는 함수
 function recoverPetChallengeDelivery(data, user, now) {
     if (!data.member || !Object.prototype.hasOwnProperty.call(data.member, user)) return false;
@@ -63427,15 +63460,8 @@ function recoverPetChallengeDelivery(data, user, now) {
     if (!game || game.version !== 1 || !game.players || !isPointShopSafeCount(game.day)) return false;
     var account = getGuildWarAccountId(data, user);
     var player = account && game.players["$" + account];
-    var delivery = player && player.delivery;
-    if (!delivery || !isPointShopSafeCount(delivery.day) || delivery.day >= game.day) return false;
-
-    if (delivery.kind === "intro") {
-        if (player.active) return false;
-    } else {
-        if (delivery.kind !== "firstQuestion" && delivery.kind !== "followUp") return false;
-        if (!player.active || player.active.day !== delivery.day || player.active.room !== delivery.room) return false;
-    }
+    var delivery = getCancellablePetChallengeDelivery(game, player);
+    if (!delivery || delivery.day >= game.day) return false;
     finishPetChallengeDelivery(game, player, "cancelled", now);
     return true;
 }
@@ -63453,8 +63479,9 @@ function getPetChallengeWorkAt(game) {
     }
     var keys = Object.keys(game.players);
     for (var i = 0; i < keys.length; i++) {
-        var active = game.players[keys[i]].active;
-        if (active && !game.players[keys[i]].delivery && (!at || active.deadline < at)) at = active.deadline;
+        var player = game.players[keys[i]];
+        var due = player.delivery ? getPetChallengeDeliveryExpiry(game, player) : player.active && player.active.deadline;
+        if (due && (!at || due < at)) at = due;
     }
     return at;
 }
@@ -63486,16 +63513,21 @@ function schedulePetChallengeWork(ctx, game, retry) {
     }, Math.max(1, due - Date.now()));
 }
 
-// 제한 시간이 지났고 아직 결과가 없는 도전을 확정하는 함수
+// 발송이 미확정된 예약을 정리하고 정상 발송된 도전의 시간 초과를 확정하는 함수
 function settlePetChallengeDue(game, now, data) {
-    var notices = [], keys = Object.keys(game.players);
+    var notices = [], keys = Object.keys(game.players), changed = false;
     for (var i = 0; i < keys.length; i++) {
         var key = keys[i], player = game.players[key], active = player.active;
-        if (!active || player.delivery || active.deadline > now) continue;
+        if (player.delivery) {
+            if (expirePetChallengeDelivery(game, player, now)) changed = true;
+            continue;
+        }
+        if (!active || active.deadline > now) continue;
         finishPetChallengeAttempt(game, player, key, getPetChallengeTutorialMember(data, key, active), "timeout");
         notices.push({ player: player, message: player.pendingResult });
+        changed = true;
     }
-    return { changed: notices.length > 0, notices: notices };
+    return { changed: changed, notices: notices };
 }
 
 // 재시작 시 이미 호출했을 수 있는 공지는 재발송하지 않고, 다음 방 하나만 발송 대기로 확정하는 함수
