@@ -1069,6 +1069,11 @@ const HOI_GUIDE_COPY = {
         [9,"shared","/소식픽해제\n└ 픽 설정 해제 후 최신 소식 노출로 복귀\n🔑 MASTER · ADMIN"],
         [1,"registeredAdmin","/관리자감추기\n└ 본인 관리자 타이틀을 숨기거나 다시 표시\n🔑 등록된 관리자"],
         [1,"adminIdentity","/인증 아이디 사유\n└ 신규 유저의 유입 검색 내용 또는 지인소개를 등록하고 인증 완료 처리\n🔑 ADMIN"],
+        [1,"masterIdentity","📢 호월특가·후원 안내\n└ 서버관리자방 · MASTER 전용\n/호특 내용\n/후원 내용\n※ 저장 후 일대일톡에서 /호특 또는 /후원으로 조회","호특 후원 호월특가"],
+        [1,"masterIdentity","/일톡변경 방링크주소 정수\n└ 일대일톡 링크와 숫자 비밀번호 변경\n🔑 MASTER\n📍 서버관리자"],
+        [1,"masterIdentity","/커뮤변경 방링크주소 정수\n└ 커뮤니티 링크와 숫자 비밀번호 변경\n🔑 MASTER\n📍 서버관리자"],
+        [1,"masterIdentity","/일톡비번\n└ 일대일톡 링크와 비밀번호 조회\n🔑 MASTER · ADMIN\n📍 통합스텝"],
+        [1,"masterIdentity","/커뮤비번\n└ 커뮤니티 링크와 비밀번호 조회\n🔑 MASTER · ADMIN\n📍 통합스텝"],
         [4,"passOperator","/호패프리미엄추가 아이디 YY.MM.DD\n└ 지정 종료일로 프리미엄 추가\n🔑 MASTER · 호이 남 · 주문기록방 오픈채팅봇"],
         [4,"passOperator","/호패프리미엄삭제, 아이디\n└ 프리미엄 삭제 및 전용 혜택 해제\n🔑 MASTER · 호이 남 · 주문기록방 오픈채팅봇"],
         [4,"passOperator","/호이패스추가, 아이디 YY.MM.DD\n/호이패스추가, 아이디 영구권\n└ 일반 호이패스의 종료일 또는 영구권 등록\n🔑 MASTER · 호이 남 · 주문기록방 오픈채팅봇"],
@@ -4349,6 +4354,13 @@ const GLOBAL_CONFIG = {
         additionalServerAdminRooms: ["원탁의 호월", "호이월드 GM 관리자방", "주문기록방"],
         orderLogRoom: "주문기록방"
     },
+    serverRoomSettings: {
+        storageSuffix: "_운영설정/roomSettings.json",
+        openChatLink: /^https:\/\/open\.kakao\.com\/o\/[A-Za-z0-9]+(?![\s\S])/,
+        notices: { "호특": { key: "specialOffer", label: "호월특가" }, "후원": { key: "donation", label: "후원" } },
+        privateChat: { key: "privateChat", label: "일대일톡", title: "일대일톡" },
+        community: { key: "community", label: "커뮤니티", title: "호이월드 커뮤니티" }
+    },
     recordRoom: { archivePageSize: 20 }, // 보관소에서 누락 없이 조회할 페이지당 기록 수
     maintenance: { // MAIN 명령어의 임시 테스트방 한정 설정
         testRoomOnly: false
@@ -6476,6 +6488,17 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
         var statusContext = createCommandContext(false, room), statusPrevious = enterCommandContext(statusContext);
         try { if (isAdminIdentity(sender) || isMasterIdentity(sender)) Api.replyRoom(room, buildResponseQueueStatusMessage(room === testRoom)); }
         finally { exitCommandContext(statusPrevious); }
+        return;
+    }
+    var roomSettingsRequest = getServerRoomSettingsRequest(msg);
+    if (roomSettingsRequest) {
+        // 방 입장 비밀번호와 안내 원문을 공통 요청·오류 기록에 전달하지 않는다.
+        try {
+            var roomSettingsReply = runServerRoomSettingsCommand(roomSettingsRequest, room, sender, isGroupChat);
+            if (roomSettingsReply !== null) replier.reply(roomSettingsReply);
+        } catch (roomSettingsError) {
+            debuggerLog("[ERROR : 방 운영 설정] /" + roomSettingsRequest.command);
+        }
         return;
     }
     var callbackEvent = getServerRaidCallbackEvent(arguments, packageName);
@@ -56247,11 +56270,13 @@ function buildFreeMarketHomeMessage(data, petData, guildData, market, user, petS
         output.push("🧳 등록 중: " + rows.length + "건", "✅ 판매 중: " + selling.length + "건 · 🔒 구매 대기: " + waiting.length + "건");
         if (!rows.length) output.push("📭 등록한 판매 상품이 없습니다.");
         else {
-            output.push("", "【📦 내 판매상품 보기】" + allsee);
-            if (selling.length) output.push(divider, "✅ 판매 중", "", blocks(selling));
+            output.push(divider, "【📦 내 판매상품 보기】" + allsee, divider,
+                "✏️ /자유시장가격수정 [관리번호] [판매금액]", "❌ /자유시장취소 [관리번호]",
+                "※ 가격 수정 시 구매 대기가 다시 시작됩니다.", divider);
+            if (selling.length) output.push("✅ 판매 중", "", blocks(selling));
             if (waiting.length) {
-                if (selling.length) output.push("");
-                output.push(divider, "🔒 구매 대기", "", blocks(waiting));
+                if (selling.length) output.push("", divider);
+                output.push("🔒 구매 대기", "", blocks(waiting));
             }
         }
     } else {
@@ -63074,7 +63099,11 @@ function buildPetChallengeQuestion(active, question, now, replay) {
     if (calendar.weekday === 0) title += " · " + active.stage + "/2단계";
     var lines = [title, calendar.boss, "━━━━━━━━━━━━"];
     if (active.stage === 2) lines.push("✅ 룬 암호 해독! 이어서 궁극기를 피하세요.");
-    lines.push("🧩 " + question.label, question.prompt);
+    var prompt = question.prompt; // 채점에는 쓰지 않는 화면용 제시어
+    if (active.bank === "tue-reverse") {
+        prompt = prompt.replace("…단,", "...단,").replace(/\r?\n([^\r\n]+)$/, '\n\n"$1"\n');
+    }
+    lines.push("🧩 " + question.label, prompt);
     if (question.hint) lines.push(question.hint);
     var reward = calendar.weekday === 0 ? "2단계 모두 성공하면" : "성공하면";
     var amount = calendar.weekday === 0 ? config.sundayReward : config.weekdayReward;
@@ -63765,6 +63794,89 @@ function buildPetChallengeGuideMessage(msg, rank) {
     return "[" + rank + "] 님\n" + HOI_GUIDE_COPY.petChallengeGuide[index].replace("\n[ALLSEE]", allsee);
 }
 
+// 안내·입장정보 명령만 전체 이름으로 구분하고 안내 원문의 공백을 보존하는 함수
+function getServerRoomSettingsRequest(message) {
+    var isDev = isDevCommandMessage(message);
+    if (isDev) {
+        message = message.substring("dev/".length).replace(/^\s+/, "");
+        if (message.charAt(0) !== "/") message = "/" + message;
+    }
+    var match = /^\/(호특|후원|일톡변경|커뮤변경|일톡비번|커뮤비번)(?=\s|$)/.exec(message);
+    if (!match) return null;
+    var command = match[1];
+    return { command: command, suffix: message.substring(match[0].length), isDev: isDev };
+}
+
+// 방·역할을 검사한 요청만 운영 설정을 읽거나 변경하는 함수
+function runServerRoomSettingsCommand(request, room, sender, isGroupChat) {
+    var config = GLOBAL_CONFIG.serverRoomSettings;
+    var notice = config.notices[request.command];
+    var change = request.command === "일톡변경" || request.command === "커뮤변경";
+    var exact = request.suffix === "";
+    var ctx = createCommandContext(request.isDev, room);
+    var previous = enterCommandContext(ctx);
+    dataTransactionLock.lock();
+    try {
+        var master = Master.indexOf(sender) !== -1;
+        var admin = Admins.indexOf(sender) !== -1;
+        var serverMaster = isGroupChat === true && room === room92 && master;
+        var staffOperator = isGroupChat === true && room === room91 && (master || admin);
+        var noticeLookup = notice && isGroupChat === false && exact;
+        if (notice && !noticeLookup && !serverMaster || change && !serverMaster) return null;
+        if (!notice && !change && (!exact || !staffOperator)) return null;
+
+        var body = notice && !noticeLookup ? request.suffix.replace(/^(?:\r\n|\s)/, "") : null; // 명령과 본문 사이의 첫 구분자만 제거
+        if (body !== null && !body.trim()) return null;
+
+        var header = "";
+        if (!noticeLookup) {
+            var memberData = loadJsonFile(filePath);
+            header = "[" + (memberData.member[sender] ? checkRank(memberData, null, null, sender, true) : sender) + "] 님\n";
+        }
+        var credentials = change ? /^[ \t]+(\S+)[ \t]+([0-9]+)[ \t]*(?![\s\S])/.exec(request.suffix) : null;
+        if (change && (!credentials || !config.openChatLink.test(credentials[1]))) {
+            return header + "❌ 방 링크와 숫자 비밀번호를 확인해 주세요.\n👉 /" + request.command + " 방링크주소 비밀번호";
+        }
+
+        // 운영 비밀번호와 안내 원문은 게임 데이터 백업 범위 밖에 두며 DEV와 PROD를 나눈다.
+        var path = ctx.rootPath.slice(0, -1) + config.storageSuffix;
+        var target = new java.io.File(path), rollback = new java.io.File(path + ".rollback");
+        var hasTarget = target.exists();
+        var hasRollback = !hasTarget && rollback.exists();
+        var sourcePath = hasRollback ? path + ".rollback" : path; // 게시 도중 중단되면 직전 확정본을 읽는다.
+        var settings = hasTarget || hasRollback ? parseJsonContent(FileStream.read(sourcePath, "utf-8"), sourcePath) : {};
+        if (!settings || typeof settings !== "object" || Array.isArray(settings)) throw new Error("운영 안내 저장 형식 오류");
+
+        if (noticeLookup) {
+            var savedNotice = settings[notice.key];
+            return typeof savedNotice === "string" && savedNotice.trim() ? savedNotice : "아직 등록된 안내가 없습니다.";
+        }
+        if (notice || change) {
+            if (hasRollback && !rollback.renameTo(target)) throw new Error("운영 안내 원본 복구 실패");
+            if (notice) {
+                settings[notice.key] = body;
+                writeVerifiedJsonFile(path, settings, true);
+                return header + "✅ " + notice.label + " 안내를 저장했습니다.";
+            }
+            var changingRoom = request.command === "일톡변경" ? config.privateChat : config.community;
+            settings[changingRoom.key] = { link: credentials[1], password: credentials[2] };
+            writeVerifiedJsonFile(path, settings, true);
+            return header + "✅ " + changingRoom.label + " 링크와 비밀번호를 변경했습니다.";
+        }
+
+        var requestedRoom = request.command === "일톡비번" ? config.privateChat : config.community;
+        var entry = settings[requestedRoom.key];
+        if (!entry || typeof entry.link !== "string" || !config.openChatLink.test(entry.link) ||
+            typeof entry.password !== "string" || !/^[0-9]+(?![\s\S])/.test(entry.password)) {
+            return header + "❌ " + requestedRoom.label + " 입장 정보가 아직 등록되지 않았습니다.";
+        }
+        return header + "💬 " + requestedRoom.title + " 입장 안내\n━━━━━━━━━━━━\n🔑 비밀번호: " + entry.password + "\n🔗 " + entry.link;
+    } finally {
+        dataTransactionLock.unlock();
+        exitCommandContext(previous);
+    }
+}
+
 // 검증된 관리자 명령만 실제 권한 규격에 맞춰 도움말에 표시하는 함수
 function getAdminGuideRows(sender, room, data, isGroupChat, isDev, readGuilds) {
     var master = isMaster(sender), admin = isAdmin(sender);
@@ -63809,7 +63921,7 @@ function getAdminGuideRows(sender, room, data, isGroupChat, isDev, readGuilds) {
     }).map(function (row) {
         var vault = GLOBAL_CONFIG.sealedVault;
         var text = row[2].replace("{boosterMax}", vault.boosterCycle - 1).replace("{pityMax}", vault.platinumPityCount - 1);
-        return [row[0], row[1], text];
+        return [row[0], row[1], text, row[3]];
     });
 }
 
@@ -63853,7 +63965,9 @@ function buildAdminGuideFullMessages(rows) {
 
 // 목차·분야·검색·전체보기의 원문 응답을 생성하는 순수 조회 함수
 function buildAdminGuideMessages(message, sender, room, data, isGroupChat, isDev, readGuilds) {
-    if (!(isMaster(sender) || isAdmin(sender))) return ["🔒 관리자 전용 명령어입니다."];
+    var allowedRoom = room === room90 || room === testRoom || room === room91 || room === room92 ||
+        GLOBAL_CONFIG.permissions.additionalServerAdminRooms.indexOf(room) !== -1;
+    if (isGroupChat !== true || !allowedRoom || Master.indexOf(sender) === -1) return ["🔒 MASTER 전용 명령어입니다."];
     if (message === "/관리자명령어") return [HOI_GUIDE_COPY.adminGuideMenu];
     var rows = getAdminGuideRows(sender, room, data, isGroupChat, isDev, readGuilds);
     if (message === "/관리자명령어 전체") return buildAdminGuideFullMessages(rows);
@@ -63863,7 +63977,7 @@ function buildAdminGuideMessages(message, sender, room, data, isGroupChat, isDev
         var keyword = (search[1] || "").trim().replace(/^\//, "");
         if (!keyword) return ["🔎 검색할 단어를 입력해주세요.\n예: /관리자명령어 검색 패스"];
         var term = keyword.toLowerCase();
-        var matches = rows.filter(function (row) { return row[2].toLowerCase().indexOf(term) !== -1; });
+        var matches = rows.filter(function (row) { return (row[3] || row[2]).toLowerCase().indexOf(term) !== -1; });
         if (!matches.length) return ["🔎 ‘" + keyword + "’ 검색 결과가 없습니다.\n🛠 /관리자명령어"];
         var items = matches.map(function (row) { return row[2]; });
         var top = "🔎 ‘" + keyword + "’ 검색 · " + items.length + "개" + divider;
@@ -69914,7 +70028,7 @@ function runSealedVaultOpen(sender, data, petData, guildData, msg, randomFn) {
     if (haveKeyCount < openCount) {
         return createSealedVaultCommandResult(
             "❌ [" + checkRank(data, petData, guildData, sender) + "] 님\n해방의 열쇠가 부족합니다.\n" +
-            "━━━━━━━━━━━━━━━\n필요한 열쇠: " + openCount + "개\n보유한 열쇠: " + haveKeyCount + "개\n부족한 열쇠: " + (openCount - haveKeyCount) + "개\n\n해방의 열쇠🗝️는 후원에서 구매할 수 있습니다.\nhttps://hoiland123.tistory.com/700\n\n아이템조합을 원하시면 \"해방열쇠조합\"을 적어보세요.",
+            "━━━━━━━━━━━━━━━\n필요한 열쇠: " + openCount + "개\n보유한 열쇠: " + haveKeyCount + "개\n부족한 열쇠: " + (openCount - haveKeyCount) + "개\n\n해방의 열쇠🗝️는 후원이나\n/다이아상점에서 구매할 수 있습니다.",
             false
         );
     }
