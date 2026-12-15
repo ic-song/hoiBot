@@ -5684,6 +5684,7 @@ blockedNicknameTerms: [
         enabled: true, // 문제은행이 설치된 경로에서 가이드·도전·25단계를 함께 공개
         bankDir: "petChallengeBanks/",
         questionHistoryFile: "petChallengeQuestionHistory.json",
+        recoveryCommand: /^\/펫도전복구[ \t]+(\S(?:[^\r\n]*\S)?)$/,
         migrationTimeoutMs: 60000,
         bankSize: 500,
         stageMs: 15000,
@@ -7663,6 +7664,21 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                 replyServerRaidSafely(replier, buildServerRaidCurrentStatus(data, sender, Date.now()));
                 return;
             }
+            return;
+        }
+        var petChallengeRecovery = GLOBAL_CONFIG.petChallenge.recoveryCommand.exec(msg);
+        if (petChallengeRecovery && petChallengeRecovery[0] === msg) {
+            if (!isAdmin(sender) && !isMaster(sender)) {
+                replier.reply("❌ 해당 명령어를 사용할 권한이 없습니다.");
+                return;
+            }
+            if (!recoverPetChallengeDelivery(data, petChallengeRecovery[1], request.receivedAt)) {
+                replier.reply("정리 대상이 없습니다.");
+                return;
+            }
+            saveJsonFile(data, filePath);
+            endDataSaveTransaction(); beginDataSaveTransaction();
+            replier.reply("✅ 데이터 수동복구 완료");
             return;
         }
         if (msg === "/정산") {
@@ -34260,6 +34276,7 @@ function isExclusiveDataMutationCommandMessage(msg) {
     if (command.trim() === "ㅎㅈ") return true;
     if (/^[ \t]*ㅁㄱ[ \t]*$/.test(command)) return true;
     if (isDevCommandMessage(command)) command = stripDevCommandPrefix(command);
+    if (GLOBAL_CONFIG.petChallenge.recoveryCommand.test(command)) return true;
     if (command === "/자동조합확정") return true;
     if (command === "/데이터분리" || command === "/분리") return true;
     if (command === "/할인쿠폰파일생성") return true;
@@ -63401,6 +63418,26 @@ function finishPetChallengeDelivery(game, player, outcome, sentAt) {
     player.active.openedAt = sentAt;
     player.active.deadline = sentAt + config.stageMs;
     return false;
+}
+
+// 지정 회원의 마감된 회차에 남은 도전 발송 대기만 취소하는 함수
+function recoverPetChallengeDelivery(data, user, now) {
+    if (!data.member || !Object.prototype.hasOwnProperty.call(data.member, user)) return false;
+    var game = data.petChallenge;
+    if (!game || game.version !== 1 || !game.players || !isPointShopSafeCount(game.day)) return false;
+    var account = getGuildWarAccountId(data, user);
+    var player = account && game.players["$" + account];
+    var delivery = player && player.delivery;
+    if (!delivery || !isPointShopSafeCount(delivery.day) || delivery.day >= game.day) return false;
+
+    if (delivery.kind === "intro") {
+        if (player.active) return false;
+    } else {
+        if (delivery.kind !== "firstQuestion" && delivery.kind !== "followUp") return false;
+        if (!player.active || player.active.day !== delivery.day || player.active.room !== delivery.room) return false;
+    }
+    finishPetChallengeDelivery(game, player, "cancelled", now);
+    return true;
 }
 
 // 저장된 도전 만료 또는 확정 공지 발송의 다음 시각을 반환하는 함수
