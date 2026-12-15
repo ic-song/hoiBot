@@ -2497,7 +2497,7 @@ Status: PARTIAL
 
 Status: PARTIAL
 
-- `main.js`: `buildAdminGuideMessages`, `getAdminGuideRows`, `buildAdminGuideFullMessages`.
+- `main.js`: `canOpenAdminGuide`, `buildAdminGuideMessages`, `getAdminGuideRows`, `buildAdminGuideFullMessages`. 게임 공통 제한 전에 도움말 권한을 확인한다.
 - 기존 허용 단체방에서 MASTER 명단에 있는 사용자만 10개 분야 목차, 분야·검색·전체보기를 연다. 공통 주문기록방 봇 예외는 열람 권한을 부여하지 않는다. 각 항목에는 실제 개별 명령의 실행 권한이 표시된다.
 - 길드 강제제명은 닉네임으로 안내하며 펫무쌍 시작·종료는 각각 기존 실행 권한으로 표시한다. 봉인금고 설정 범위는 실제 검증에 쓰는 설정에서 계산한다.
 - 1번 분야에 호월특가·후원 안내와 입장 정보 변경·조회 명령을 표시한다. 저장된 안내·링크·비밀번호는 도움말에서 읽지 않는다.

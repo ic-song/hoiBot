@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "3.032"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "3.033"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -6895,8 +6895,19 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
         publishMainDiagnosticOwner(request);
         prevCtx = enterCommandContext(ctx);
         commandContextEntered = true;
+        var admissionCommand = getServerRaidAdmissionCommand(msg);
+        if (/^\/관리자명령어(?:\s|$)/.test(admissionCommand)) {
+            // 게임 제한보다 먼저 도움말 권한을 판정하고 목차·거절 응답에는 회원 파일을 읽지 않는다.
+            var guideMemberData = canOpenAdminGuide(sender, room, isGroupChat) && admissionCommand !== "/관리자명령어" ? loadJsonFile(filePath) : null;
+            var adminGuideMessages = buildAdminGuideMessages(admissionCommand, sender, room, guideMemberData, isGroupChat, ctx.isDev, function () {
+                return loadJsonFile(guildPath);
+            });
+            var guideReplier = createContextReplier(replier, ctx);
+            for (var guideIndex = 0; guideIndex < adminGuideMessages.length; guideIndex++) guideReplier.reply(adminGuideMessages[guideIndex]);
+            return;
+        }
         // 메신저봇전용: 관리자가 03에서 전달한 원본을 발급 경로에 설치
-        if (getServerRaidAdmissionCommand(msg) === "/할인쿠폰파일생성") {
+        if (admissionCommand === "/할인쿠폰파일생성") {
             if (canInstallSupportCouponCatalog(sender, isGroupChat)) {
                 updateResponseQueueStage(request, "후원 할인쿠폰 원본 설치");
                 runSupportCouponInstall(ctx, createContextReplier(replier, ctx));
@@ -6907,7 +6918,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
             adventureGemNoticeBootstrapped[ctx.rootPath] = true;
             scheduleAdventureGemNotices(createCommandContext(ctx.isDev, ctx.permissionRoom), GLOBAL_CONFIG.adventureGem.noticeDelayMs);
         }
-        var diamondPermissionCommand = getServerRaidAdmissionCommand(msg);
+        var diamondPermissionCommand = admissionCommand;
         if ((/^\/다이아(?:명령어|기준설정|시세설정|상점(?:추가|삭제|관리|판매기록))(?:\s|$)/.test(diamondPermissionCommand) || /^\/포인트(?:기준설정|다이아통계|통계(?:다이아)?)(?:\s|$)/.test(diamondPermissionCommand)) && !isMaster(sender)) {
             var diamondPermissionData = loadJsonFile(filePath, "bootstrap"), diamondPermissionGuild = loadJsonFile(guildPath);
             var diamondPermissionNick = checkRank(diamondPermissionData, null, diamondPermissionGuild, sender);
@@ -7899,13 +7910,6 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
         var guildWarCommandStart = Date.now(); // 길드전 진입부터 저장·전송까지의 실행 시간
         if (runGuildWarEntry(ctx, sender, room, msg, replier, guildWarCommandStart, data, request.callbackEvent, territoryEntryGuildData, territoryEntryTransaction)) {
             addResponseTiming("명령 실행", guildWarCommandStart);
-            return;
-        }
-        if (/^\/관리자명령어(?:\s|$)/.test(msg)) {
-            var adminGuideMessages = buildAdminGuideMessages(msg, sender, room, data, isGroupChat, ctx.isDev, function () {
-                return getResponseGuildData(territoryEntryGuildData, territoryEntryTransaction);
-            });
-            for (var guideIndex = 0; guideIndex < adminGuideMessages.length; guideIndex++) replier.reply(adminGuideMessages[guideIndex]);
             return;
         }
         if (/^\/가이드(?:\s|$)/.test(msg)) {
@@ -63963,11 +63967,16 @@ function buildAdminGuideFullMessages(rows) {
     });
 }
 
-// 목차·분야·검색·전체보기의 원문 응답을 생성하는 순수 조회 함수
-function buildAdminGuideMessages(message, sender, room, data, isGroupChat, isDev, readGuilds) {
+// 기존 허용방과 실제 MASTER 명단을 대조해 관리자 도움말 열람 권한을 확인하는 함수
+function canOpenAdminGuide(sender, room, isGroupChat) {
     var allowedRoom = room === room90 || room === testRoom || room === room91 || room === room92 ||
         GLOBAL_CONFIG.permissions.additionalServerAdminRooms.indexOf(room) !== -1;
-    if (isGroupChat !== true || !allowedRoom || Master.indexOf(sender) === -1) return ["🔒 MASTER 전용 명령어입니다."];
+    return isGroupChat === true && allowedRoom && Master.indexOf(sender) !== -1;
+}
+
+// 목차·분야·검색·전체보기의 원문 응답을 생성하는 순수 조회 함수
+function buildAdminGuideMessages(message, sender, room, data, isGroupChat, isDev, readGuilds) {
+    if (!canOpenAdminGuide(sender, room, isGroupChat)) return ["🔒 MASTER 전용 명령어입니다."];
     if (message === "/관리자명령어") return [HOI_GUIDE_COPY.adminGuideMenu];
     var rows = getAdminGuideRows(sender, room, data, isGroupChat, isDev, readGuilds);
     if (message === "/관리자명령어 전체") return buildAdminGuideFullMessages(rows);
