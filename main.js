@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "3.034"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "3.035"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -49783,7 +49783,7 @@ function buildUpcomingSupportPassLines(data, petData, guildData, configs, today)
         people++;
         var nickname = checkRank(data, petData, guildData, user, true);
         Object.keys(grouped).forEach(function (endDate) {
-            buckets[endDate].users.push({ nickname: nickname, passes: grouped[endDate] });
+            buckets[endDate].users.push({ nickname: nickname, passes: grouped[endDate], order: people });
         });
     });
     var lines = ["⏰ 3일 이내 패스 만료 예정"];
@@ -49794,6 +49794,7 @@ function buildUpcomingSupportPassLines(data, petData, guildData, configs, today)
         if (!bucket.users.length) return;
         if (lines[lines.length - 1] !== divider) lines.push("");
         lines.push(bucket.label + " · " + date, "");
+        bucket.users.sort(function (a, b) { return b.passes.length - a.passes.length || a.order - b.order; });
         bucket.users.forEach(function (row) {
             lines.push("[" + row.nickname + "]");
             row.passes.forEach(function (name, index) {
@@ -84031,9 +84032,11 @@ function buildMonsterSlotRegions(nickname, premium, state, raid, access, member)
     var text = monsterSlotHeader(nickname, premium, "") + "🗺️ 슬롯 사냥터\n" + divider + "\n";
     var highRates = getMonsterSlotRates(highest), highName = formatMonsterSlotRegionName(highest);
     var highRateText = "🅟×" + highRates.point + "🔺 · EXP×" + highRates.exp + "🔺\n";
-    if (stepRegion) text += "👣 한 걸음 더📙 적용\n✅ " + highName + " 입장 가능\n" + highRateText + "👉 /슬롯사냥터 " + getMonsterSlotDisplayNumber(highest) + "\n" + divider + "\n";
+    var hasHigherRegion = highRegion.minimum > region.minimum;
+    if (stepRegion) text += "👣 한 걸음 더📙 적용\n" + (hasHigherRegion ?
+        "✅ " + highName + " 입장 가능\n" + highRateText + "👉 /슬롯사냥터 " + getMonsterSlotDisplayNumber(highest) + "\n" : "") + divider + "\n";
     else if (access.step) text += "👣 현재 추가로 열리는 사냥터가 없어요.\n" + divider + "\n";
-    else if (highRegion.minimum > region.minimum) text += "✅ " + highName + " 입장 가능\n" + highRateText + divider + "\n";
+    else if (hasHigherRegion) text += "✅ " + highName + " 입장 가능\n" + highRateText + divider + "\n";
     if (access.next) text += "🎯 다음 목표: " + formatMonsterSlotRegionName(access.next) + "\n👾" + (stepRegion ? " " : "") + numberWithCommas(access.nextMinimum - raid) + " 더 필요해요." + (stepRegion ? " · 한 걸음 더 적용 기준" : "") + "\n" + divider + "\n";
     else text += "모든 사냥터 입장 가능\n" + divider + "\n";
     text += "📍 " + formatMonsterSlotRegionName(state.region) +
@@ -84470,8 +84473,8 @@ function formatMonsterSlotCodexRankRate(fragments, maximum) {
 // 조각 동점일 때 완성 종수와 단계 합계의 실제 격차를 표시한다.
 function formatMonsterSlotCodexRankTieGap(own, other) {
     if (own.fragments !== other.fragments) return "";
-    if (own.complete !== other.complete) return "🏅 " + other.user + " 님과 완성 몬스터 " + Math.abs(own.complete - other.complete) + "종 차이!";
-    return "⭐ " + other.user + " 님과 달성 단계 합계 " + Math.abs(own.stages - other.stages) + "단계 차이!";
+    if (own.complete !== other.complete) return "🏅 " + normalizePendingUserIdBaseName(other.user) + " 님과 완성 몬스터 " + Math.abs(own.complete - other.complete) + "종 차이!";
+    return "⭐ " + normalizePendingUserIdBaseName(other.user) + " 님과 달성 단계 합계 " + Math.abs(own.stages - other.stages) + "단계 차이!";
 }
 
 // 내 목표와 공동 순위를 제외한 앞뒤 경쟁 상대를 안내한다.
@@ -84485,7 +84488,7 @@ function buildMonsterSlotCodexRankGaps(rows, ownIndex, topLimit) {
         else if (next) lines.push(formatMonsterSlotCodexRankTieGap(own, next) ||
             "👑 왕좌를 지켜라! 2위와 조각 " + numberWithCommas(own.fragments - next.fragments) + "개 차이!");
         if (own.shared && next) lines.push(formatMonsterSlotCodexRankTieGap(own, next) ||
-            "💨 " + next.rank + "위 " + next.user + " 님이 " + numberWithCommas(own.fragments - next.fragments) + "개 차이로 추격 중!");
+            "💨 " + next.rank + "위 " + normalizePendingUserIdBaseName(next.user) + " 님이 " + numberWithCommas(own.fragments - next.fragments) + "개 차이로 추격 중!");
         return lines;
     }
     var target = own.rank <= 3 ? 1 : own.rank <= 10 ? 3 : own.rank <= topLimit ? 10 : own.rank <= 100 ? topLimit : own.rank <= 500 ? 100 : 500;
@@ -84493,13 +84496,13 @@ function buildMonsterSlotCodexRankGaps(rows, ownIndex, topLimit) {
     if (goal) {
         var goalName = goal.rank === target ? target + "위" : "TOP " + target;
         var icon = target === 3 ? "🥉" : target === topLimit ? "🏆" : target >= 100 ? "🎯" : "🔥";
-        lines.push(formatMonsterSlotCodexRankTieGap(own, goal) || icon + " " + goalName + (target === 1 ? " " + goal.user + " 님과" : (goal.rank === target ? "와" : "과")) +
+        lines.push(formatMonsterSlotCodexRankTieGap(own, goal) || icon + " " + goalName + (target === 1 ? " " + normalizePendingUserIdBaseName(goal.user) + " 님과" : (goal.rank === target ? "와" : "과")) +
             " 조각 " + numberWithCommas(goal.fragments - own.fragments) + "개 차이!");
     }
     if (previous && (!goal || previous.rank !== goal.rank)) lines.push(formatMonsterSlotCodexRankTieGap(own, previous) ||
-        "🔥 " + previous.rank + "위 " + previous.user + " 님과 조각 " + numberWithCommas(previous.fragments - own.fragments) + "개 차이!");
+        "🔥 " + previous.rank + "위 " + normalizePendingUserIdBaseName(previous.user) + " 님과 조각 " + numberWithCommas(previous.fragments - own.fragments) + "개 차이!");
     if (next) lines.push(formatMonsterSlotCodexRankTieGap(own, next) ||
-        "💨 " + next.rank + "위 " + next.user + " 님이 " + numberWithCommas(own.fragments - next.fragments) + "개 차이로 추격 중!");
+        "💨 " + next.rank + "위 " + normalizePendingUserIdBaseName(next.user) + " 님이 " + numberWithCommas(own.fragments - next.fragments) + "개 차이로 추격 중!");
     return lines;
 }
 
