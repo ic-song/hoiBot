@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "3.033"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "3.034"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -11040,13 +11040,13 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         equipDetail = equipCommentName + equipCommentSeparator + equippedSkillData.equipComment;
                     }
                     if (normalizePetSkillName(equipName) === "징집명령") {
-                        equipDetail = buildPetSkillMsg(data, petData, guildData, sender, "징집명령");
+                        equipDetail = buildPetSkillMsg(data, petData, guildData, sender, "징집명령", true);
                     }
                     if (normalizePetSkillName(equipName) === "망한건 맞아") {
-                        equipDetail = buildPetSkillMsg(data, petData, guildData, sender, "망한건 맞아");
+                        equipDetail = buildPetSkillMsg(data, petData, guildData, sender, "망한건 맞아", true);
                     }
                     if (normalizePetSkillName(equipName) === "창조림" && hasEquippedCreationMiniPet(petData, sender)) {
-                        equipDetail = buildPetSkillMsg(data, petData, guildData, sender, "창조림");
+                        equipDetail = buildPetSkillMsg(data, petData, guildData, sender, "창조림", true);
                     }
                     if (normalizePetSkillName(equipName) === "로열 하우스") {
                         var homeDataForRoyal = loadJsonFile(homeDataFile);
@@ -32239,6 +32239,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                 var miniPetAllKey = (ctx.isDev ? "DEV:" : "PROD:") + sender;
                 var miniPetAllConfirmed = false, miniPetAllCollectionData, miniPetAllCollectionSnapshot;
                 if (/^\/(?:미니펫컬렉션등록|미니펫컬렉션만능|펫스킬컬렉션등록|펫스킬컬렉션만능)(?:\s|$)/.test(msg)) delete miniPetCollectionAllPending[miniPetAllKey];
+                if (userState[sender] && /^\/펫스킬컬렉션(?:등록|만능)(?:\s|$)/.test(msg)) delete userState[sender].petSkillCollection;
                 if (msg === "/펫스킬컬렉션") {
                     if (castleSiegeFlag) return;
                     var petSkillCollection = ensurePetSkillCollection(petSkillData, sender);
@@ -32338,7 +32339,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                             return;
                         }
                         var petSkillCollectionMaxCount = petSkillCollectionConfig.maxCounts[petSkillCollectionSkillData.grade];
-                        if (petSkillCollectionMaxCount === undefined) {
+                        if (petSkillCollectionSkillData.collectionEligible === false || petSkillCollectionMaxCount === undefined) {
                             replier.reply("⚠️ 펫스킬 컬렉션 등록 대상이 아닙니다:\n" + formatPetSkillName(petSkillCollectionSkillName) + "[" + petSkillCollectionSkillData.grade + "]");
                             return;
                         }
@@ -32445,7 +32446,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                             petSkillCollectionSkippedLines.push("[" + petSkillCollectionDisplayNumber + "번] " + formatPetSkillName(petSkillCollectionPicked.name) + "\n└ 가방 정보가 변경되어 등록에서 제외되었습니다.");
                             continue;
                         }
-                        if (petSkillCollectionCurrentMax === undefined) {
+                        if (petSkillCollectionCurrentSkillData.collectionEligible === false || petSkillCollectionCurrentMax === undefined) {
                             petSkillCollectionSkippedLines.push("[" + petSkillCollectionDisplayNumber + "번] " + formatPetSkillName(petSkillCollectionPicked.name) + "[" + petSkillCollectionCurrentSkillData.grade + "]\n└ 펫스킬 컬렉션 등록 대상이 아닙니다.");
                             continue;
                         }
@@ -41494,7 +41495,7 @@ function getGuildTerritoryAttackerNames(g, petSkillData) {
 
 
 // 펫 스킬 발동 메시지 빌드 함수
-function buildPetSkillMsg(data, petData, guildData, user, skillName) {
+function buildPetSkillMsg(data, petData, guildData, user, skillName, omitRank) {
     var PET_SKILL_TRIGGER_MESSAGES = {
         "전투형 지휘관": [
             "전투형 지휘관📙 [{rank}] 길드마스터가 직접 전장에 나섭니다!",
@@ -41584,9 +41585,12 @@ function buildPetSkillMsg(data, petData, guildData, user, skillName) {
         ]
     };
 
-    var rank = checkRank(data, petData, guildData, user);
     var normalizedSkillName = normalizePetSkillName(skillName);
     var lines = PET_SKILL_TRIGGER_MESSAGES[normalizedSkillName] || [];
+    if (omitRank && lines.length > 0) {
+        return lines[Math.floor(Math.random() * lines.length)].replace(" [{rank}] :", ":").replace(" [{rank}]", "");
+    }
+    var rank = checkRank(data, petData, guildData, user);
     if (lines.length === 0) {
         return formatPetSkillName(normalizedSkillName) + " [" + rank + "] 효과가 발동했습니다!";
     }
@@ -57296,8 +57300,7 @@ function buildPetSkillCollectionMessage(data, petData, guildData, user, collecti
         lines.push("[" + grade + "] 1개당 " + config.rewardItemName + " " + numberWithCommas(config.rewardCounts[grade]) + "개");
     }
     lines.push("");
-    lines.push("📊펫스킬 컬렉션 보러가기📊");
-    lines.push(allsee);
+    lines.push("📊펫스킬 컬렉션 보러가기📊" + allsee);
     lines.push("");
     lines = lines.concat(buildPetSkillCollectionProgressLines(collection));
     lines.push("");
