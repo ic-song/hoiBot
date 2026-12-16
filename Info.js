@@ -62,6 +62,7 @@ const GLOBAL_CONFIG = {
         { name: "⚖️ 심판의 문", minimum: 4750000000, pointRate: 56250, expRate: 18875 }
     ],
     monsterSlotStorage: { fileName: "monsterSlot.json", pendingName: "monsterSlotPending.json" },
+    monsterSlotCodex: { effectScoreBase: 27500, totalScore: 41250 },
     guildCombatItems: {
         maxSafe: 9007199254740991,
         items: [
@@ -2492,8 +2493,9 @@ function getMiniPetModeCharm(user, petData) {
 // 회원에 저장한 몬스터슬롯 도감 단계 점수를 MAIN과 같은 영구 비율로 계산하는 함수
 function getMonsterSlotCodexScore(member) {
 	if (!member || member.monsterSlotCodex === undefined) return 0;
-	var totalScore = 27500; // 전체 275종의 마지막 단계 점수 합계
-	if (!member.monsterSlotCodex || member.monsterSlotCodex.version !== 1) throw new Error("몬스터 슬롯 도감 버전 확인 필요");
+	var config = GLOBAL_CONFIG.monsterSlotCodex;
+	var totalScore = member.monsterSlotCodex && member.monsterSlotCodex.version === 2 ? config.totalScore : config.effectScoreBase;
+	if (!member.monsterSlotCodex || (member.monsterSlotCodex.version !== 1 && member.monsterSlotCodex.version !== 2)) throw new Error("몬스터 슬롯 도감 버전 확인 필요");
 	var score = member.monsterSlotCodex.score;
 	if (typeof score !== "number" || !isFinite(score) || score < 0 || score > totalScore || Math.floor(score) !== score) {
 		throw new Error("몬스터 슬롯 도감 누적 점수 원본 확인 필요");
@@ -3200,8 +3202,8 @@ function buildSelfInfoCharm(data, petData, guildData, homeData, petSkillData, ti
 		}
 		details.push(formatSelfInfoCharmPair(c.doll, r.doll, false, true));
 	}
-	var codexPercent = (getMonsterSlotCodexScore(member) * 100 / 27500).toFixed(2);
-	var complete = member.monsterSlotCodex ? member.monsterSlotCodex.complete : 0;
+	var codexPercent = (getMonsterSlotCodexScore(member) * 100 / GLOBAL_CONFIG.monsterSlotCodex.effectScoreBase).toFixed(2);
+	var complete = member.monsterSlotCodex && member.monsterSlotCodex.version === 2 ? member.monsterSlotCodex.complete : 0;
 	details.push("━━━━━━━━━━━━", "📖 몬스터슬롯 도감", "🏅 완성 " + complete + "/275종",
 		"⚔️ 캐슬 +" + codexPercent + "%", "👾 레이드 +" + codexPercent + "%", "└ 영구 적용", "👉 /몬스터슬롯도감");
 	details.push("━━━━━━━━━━━━", "📊 종합매력 계산", "캐슬 " + numberWithCommas(castle), "+ 레이드 " + numberWithCommas(raid),
