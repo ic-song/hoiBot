@@ -5412,7 +5412,27 @@ const GLOBAL_CONFIG = {
         pinCost: 50000000 // 댓글핀 등록 비용
     },
     petHomeDisplay: { // 펫홈 화면 표시 설정
-        furniturePreviewCount: 3 // 펫홈에 표시할 종류별 대표 가구 개수
+        furniturePreviewCount: 3, // 펫홈에 표시할 종류별 대표 가구 개수
+        badgeImageBase: "https://hoi-world.netlify.app/album/badge-",
+        badgeImageIds: [
+            "F01", "F02", "F03", "F04", "F05", "F06", "F07", "F08", "F09", "M01", "M02", "M03",
+            "M04", "M05", "M06", "C01", "C02", "C03", "C04", "C05", "C06", "C07", "C08", "L01",
+            "L02", "L03", "L04", "L05", "L06", "L07", "R01", "R02", "R03", "R04", "R05", "R06",
+            "R07", "R08", "V01", "V02", "V03", "V04", "V05", "V06", "V07", "P01", "P02", "P03",
+            "P04", "P05", "P06", "P07", "P08", "P09", "P10", "A01", "A02", "A03", "A04", "A05",
+            "A06", "A07", "A08", "A09", "S01", "S02", "S03", "S04", "S05", "S06", "S07", "S08",
+            "S09", "S10", "S11", "S12", "S13", "HB001", "HB002", "HB003", "HB004", "HB005", "HB006", "HB007",
+            "HB008", "HB009", "HB010", "HB011", "HB012", "HB013", "HB014", "HB015", "HB016", "HB017", "HB018", "HB019",
+            "HB020", "HB021", "HB022", "HB023", "HB024", "HB025", "HB026", "HB027", "HB028", "HB029", "HB030", "HB031",
+            "HB032", "HB033", "HB034", "HB035", "HB036", "HB037", "HB038", "HB039", "HB040", "HB041", "HB042", "HB043",
+            "HB044", "HB045", "HB046", "HB047", "HB048", "HB049", "HB050", "HB051", "HB052", "HB053", "HB054", "HB055",
+            "HB056", "HB057", "MBTI01", "MBTI02", "MBTI03", "MBTI04", "MBTI05", "MBTI06", "MBTI07", "MBTI08", "MBTI09", "MBTI10",
+            "MBTI11", "MBTI12", "MBTI13", "MBTI14", "MBTI15", "MBTI16", "MBTI17", "MBTI18", "MBTI19", "MBTI20", "LOVE01", "LOVE02",
+            "LOVE03", "LOVE04", "LOVE05", "LOVE06", "LOVE07", "LOVE08", "LOVE09", "LOVE10", "LOVE11", "LOVE12", "LOVE13", "LOVE14",
+            "LOVE15", "LOVE16", "LOVE17", "LOVE18", "LOVE19", "LOVE20", "LOVE21", "LOVE22", "LOVE23", "LOVE24", "LOVE25", "LOVE26",
+            "LOVE27", "LOVE28", "LOVE29", "LOVE30", "LOVE31", "LOVE32", "LOVE33", "LOVE34", "LOVE35", "LOVE36", "LOVE37", "LOVE38",
+            "LOVE39", "LOVE40", "LOVE41", "LOVE42", "LOVE43", "LOVE44", "LOVE45", "LOVE46", "LOVE47", "LOVE48", "LOVE49", "LOVE50"
+        ]
     },
     petHomeActivity: { // 펫홈 마음표현·활동 알림 설정
         maxAlerts: 100,
@@ -27387,12 +27407,15 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         }
                         var badgeInfoSocial = getPetHomeSocialUser(petHomeActivityDataForBadgeView, sender);
                         var badgeInfoStatus = petHomeStringListContains(badgeInfoSocial.badges, badgeInfo.id) ? "✅ 보유 중" : (petHomeStringListContains(badgeInfoSocial.deletedBadgeIds, badgeInfo.id) ? "🗑 영구 삭제" : "▫️ 미획득");
+                        saveJsonFile(petHomeActivityDataForBadgeView, petHomeActivityFile);
+                        replyPetHomeBadgeImage(replier, badgeInfo.id);
                         replier.reply(
                             "[" + checkRank(data, petData, guildData, sender) + "] 님\n" +
                             badgeInfo.emoji + " " + badgeInfo.name + " [" + badgeInfo.id + "]\n" +
                             "━━━━━━━━━━━━\n" + badgeInfoStatus + "\n" +
                             "진행도: " + getPetHomeBadgeProgressText(petHomeActivityDataForBadgeView, sender, badgeInfo)
                         );
+                        return;
                     }
                     saveJsonFile(petHomeActivityDataForBadgeView, petHomeActivityFile);
                     return;
@@ -27566,7 +27589,9 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     }
                     clearHomeBadgeMutationState(sender);
                     replier.reply(badgeMutationReply + (badgeMutationDelete ? "" : "\n━━━━━━━━━━━━\n[1] 대표  " + getPetHomeEquippedBadgeSlotText(petHomeActivityDataForBadgeMutation, sender, 0) + "\n[2] 보조  " + getPetHomeEquippedBadgeSlotText(petHomeActivityDataForBadgeMutation, sender, 1) + "\n최종 효과: " + buildHomeBadgeCubeEffectSummary(data, sender)));
-                    if (isDebuggerFlag && (msg.indexOf("/홈뱃지장착 ") === 0 || msg === "홈뱃지교체")) {
+                    var didEquipHomeBadge = msg.indexOf("/홈뱃지장착 ") === 0 || msg === "홈뱃지교체";
+                    if (didEquipHomeBadge) replyPetHomeBadgeImage(replier, badgeMutationNextIds[0]);
+                    if (isDebuggerFlag && didEquipHomeBadge) {
                         try {
                             var homeBadgeDebugHomeData = loadJsonFile(homeDataFile);
                             var homeBadgeDebugExploreData = loadJsonFile(petExplorePath);
@@ -27696,9 +27721,9 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     homeData = initSweetHomeUser(homeData, targetName);
                     let userHome = homeData[targetName];
                     var feedMigrationResultForHome = ensurePetHomeFeedList(userHome);
-                    // 다른 회원의 집에 방문할 때만 활동 파일을 읽고 방문을 기록
+                    var petHomeActivityDataForVisit = requirePetHomeActivityData(loadJsonFile(petHomeActivityFile));
+                    // 다른 회원의 집에 방문할 때만 방문을 기록
                     if (targetName !== sender) {
-                        var petHomeActivityDataForVisit = requirePetHomeActivityData(loadJsonFile(petHomeActivityFile));
                         var hadPreviousVisitCnt = userHome.hasOwnProperty("visitCnt");
                         var previousVisitCnt = userHome.visitCnt || 0;
                         var hadPreviousVisitors = petHomeActivityDataForVisit.recentVisitors.hasOwnProperty(targetName);
@@ -27744,8 +27769,12 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     initPetHomeCommentsData(homeCommentsData);
                     if (homeCommentsNeedTrim) saveJsonFile(homeCommentsData, petHomeCommentsFile, false, homeCommentsSnapshot);
                     if (feedMigrationResultForHome.migrated && targetName === sender) saveJsonFile(homeData, homeDataFile);
-                    replier.reply(buildPetHomeVillageMessage(data, petData, petSkillData, guildData, homeData, targetName, placedArr, maxSlots) + "\n━━━━━━ ✦ ━━━━━━\n" +
-                        buildPetHomeCommentsMessage(data, petData, guildData, targetName, getPetHomeCommentList(homeCommentsData, targetName), getPetHomePinnedCommentList(homeCommentsData, targetName), true));
+                    var homeBadge = getPetHomeRepresentativeBadge(petHomeActivityDataForVisit, targetName);
+                    var homeBadgeText = homeBadge ? getPetHomeBadgeSlotTextById(petHomeActivityDataForVisit, targetName, homeBadge.id) : "";
+                    var homeVillageMessage = buildPetHomeVillageMessage(homeData, petSkillData, targetName, nickName, placedArr, maxSlots, homeBadgeText);
+                    var homeGuestbookMessage = buildPetHomeCommentsMessage(data, petData, guildData, targetName, getPetHomeCommentList(homeCommentsData, targetName), getPetHomePinnedCommentList(homeCommentsData, targetName), homeVillageMessage.details);
+                    if (homeBadge) replyPetHomeBadgeImage(replier, homeBadge.id);
+                    replier.reply(homeVillageMessage.summary + "\n" + homeGuestbookMessage);
                     return;
                 }
                 if (msg === "/홈알림" || msg === "ㅎㄹ") {
@@ -27790,6 +27819,8 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         throw homeAlertSaveError;
                     }
                     if (homeProfile) homeProfile.stages.push({ label: "읽음·일일 횟수 저장", ms: getPetHomePerformanceElapsed(homeProfile) - homeSaveStart });
+                    var alertOwnerBadge = getPetHomeRepresentativeBadge(petHomeActivityDataForAlert, sender);
+                    if (alertOwnerBadge) replyPetHomeBadgeImage(replier, alertOwnerBadge.id);
                     replier.reply(homeAlertMessage);
                     return;
                 }
@@ -27888,11 +27919,11 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
 
                     // 저장 완료 뒤 응답 실패는 마음 지급과 일퀘 진행도를 되돌리지 않음
                     try {
-                        replier.reply(
-                            "💞 " + checkRank(data, petData, guildData, heartTargetName) + "님의 펫홈에\n[" +
-                            buildPetHomeHeartAllocationText(heartAllocations) +
-                            "] 마음을 표현했습니다!\n\n남은 마음: " + (heartUsageStatus.unlimited ? "무제한" : (heartUsageStatus.remaining - heartUseCount) + "개")
-                        );
+                        var heartTargetBadge = getPetHomeRepresentativeBadge(petHomeActivityDataForHeart, heartTargetName);
+                        var heartRemaining = heartUsageStatus.unlimited ? "무제한" : (heartUsageStatus.remaining - heartUseCount) + "개";
+                        var heartResultText = buildPetHomeHeartResultMessage(checkRank(data, petData, guildData, heartTargetName), heartTargetBadge, heartAllocations, heartUseCount, heartRemaining);
+                        if (heartTargetBadge) replyPetHomeBadgeImage(replier, heartTargetBadge.id);
+                        replier.reply(heartResultText);
                     } catch (heartReplyError) {
                         try { debuggerLog("[마음 응답 전송 오류] " + heartReplyError); } catch (heartReplyLogError) {}
                     }
@@ -60885,6 +60916,24 @@ function getPetHomeEquippedBadgeText(activityData, user) {
     return getPetHomeEquippedBadgeSlotText(activityData, user, 0);
 }
 
+// 실제로 장착·보유 중인 대표 홈뱃지의 정의를 반환하는 함수
+function getPetHomeRepresentativeBadge(activityData, user) {
+    var social = getPetHomeSocialUser(activityData, user);
+    var id = social.equippedBadgeIds ? social.equippedBadgeIds[0] : social.equippedBadgeId;
+    return id && petHomeStringListContains(social.badges, id) ? getPetHomeBadgeById(id) : null;
+}
+
+// 등록된 홈뱃지의 공유 주소를 별도 말풍선으로 보내는 함수
+function replyPetHomeBadgeImage(replier, id) {
+    var config = GLOBAL_CONFIG.petHomeDisplay;
+    if (config.badgeImageIds.indexOf(id) === -1) return;
+    try {
+        replier.reply(config.badgeImageBase + id.toLowerCase() + "/");
+    } catch (error) {
+        try { debuggerLog("[홈뱃지 이미지 전송 실패] " + error); } catch (logError) {}
+    }
+}
+
 // 홈뱃지 네 옵션의 현재 최종 적용값을 한 줄로 생성하는 함수
 function buildHomeBadgeCubeEffectSummary(data, user) {
     return "⚔️+" + formatHomeBadgeCubeCardPercent(getHomeBadgeCubeActiveOptionPercent(data, user, "castle")) +
@@ -61984,15 +62033,28 @@ function addPetHomeHeartAllocationAlerts(activityData, targetUser, actorId, allo
     }
 }
 
-// 유형별 마음표현 결과를 사용자 안내 문구로 변환하는 함수
-function buildPetHomeHeartAllocationText(allocations) {
+// 받은 사람의 대표 뱃지와 보낸 사람의 남은 마음을 보여주는 함수
+function buildPetHomeHeartResultMessage(targetName, badge, allocations, total, remaining) {
+    var lines = ["🏡 [" + targetName + "] 님의 펫홈"];
+    if (badge) lines.push("대표 뱃지: " + badge.emoji + " " + badge.name);
+    lines.push("━━━━━━━━━━━━");
     var parts = [];
     var heartTypes = GLOBAL_CONFIG.petHomeActivity.heartTypes;
     for (var i = 0; i < heartTypes.length; i++) {
-        var count = allocations[heartTypes[i].key] || 0;
-        if (count > 0) parts.push(heartTypes[i].label + heartTypes[i].emoji + " x" + count);
+        var type = heartTypes[i], count = allocations[type.key] || 0;
+        if (count > 0) parts.push({ label: type.label + type.emoji, count: count });
     }
-    return parts.join(" | ");
+    if (parts.length === 1) {
+        lines.push(parts[0].label + " " + parts[0].count + "개를 보냈어요!");
+    } else {
+        lines.push("💌 마음 " + total + "개를 보냈어요!");
+        for (var partIndex = 0; partIndex < parts.length; partIndex += 2) {
+            var first = parts[partIndex], second = parts[partIndex + 1];
+            lines.push(first.label + " ×" + first.count + (second ? " · " + second.label + " ×" + second.count : ""));
+        }
+    }
+    lines.push("", "💞 내 남은 마음: " + remaining);
+    return lines.join("\n");
 }
 
 // 특정 유저의 펫홈 댓글 목록을 반환하는 함수
@@ -62025,17 +62087,18 @@ function isPinnedPetHomeComment(comment, pinnedComments) {
 }
 
 // 별채별 현재 성장 상태와 다음 면적 안내를 생성하는 함수
-function buildPetHomeVillageStatus(homeData, petSkillData, user, detail, charm) {
+function buildPetHomeVillageStatus(homeData, petSkillData, user, charm, compact) {
     var home = homeData[user];
     if (!charm) charm = getPetHomeFurnitureCharm(homeData, petSkillData, user);
     var limit = getPetHomeVillageLevelLimit(home), config = GLOBAL_CONFIG.petHomeVillage;
-    var out = "🏛️ 루미에르 빌리지\n📐 " + (Number(home.floor) || 0) + "평 · 각 별채 Lv." + limit + "까지\n💞 빌리지 종매 버프 +" + charm.percent + "% 적용 중\n";
+    var out = compact ? "🏛️ 루미에르 빌리지 · 종매 +" + charm.percent + "%\n" :
+        "🏛️ 루미에르 빌리지\n📐 " + (Number(home.floor) || 0) + "평 · 각 별채 Lv." + limit + "까지\n💞 빌리지 종매 버프 +" + charm.percent + "% 적용 중\n";
     var keys = ["grand", "royal", "arcana"], labels = ["🏠 그랑 별채", "🏰 로열 별채", "👑 아르카나 별채"];
     for (var i = 0; i < keys.length; i++) {
         var state = charm.state[keys[i]], locked = state.level >= limit;
         out += labels[i] + " · Lv." + state.level + " · [📦" + state.progress + "/" + config.materialsPerLevel + "]" + (locked ? " · 🔒 집 확장 필요" : "") + "\n";
-        if (detail) out += "└ 레벨당 +" + config[keys[i] + "Percent"] + "%p · 현재 +" + state.level * config[keys[i] + "Percent"] + "%\n";
-        if (locked && detail) out += "└ 집 " + ((state.level + 1) * config.areaPerLevel) + "평부터 Lv." + (state.level + 1) + " 성장 가능\n";
+        if (!compact) out += "└ 레벨당 +" + config[keys[i] + "Percent"] + "%p · 현재 +" + state.level * config[keys[i] + "Percent"] + "%\n";
+        if (locked && !compact) out += "└ 집 " + ((state.level + 1) * config.areaPerLevel) + "평부터 Lv." + (state.level + 1) + " 성장 가능\n";
     }
     return out.trim();
 }
@@ -62046,19 +62109,26 @@ function formatPetHomeFurniture(item, includeGrade) {
 }
 
 // 장착 순서를 건드리지 않고 종류별 가장 매력이 높은 가구 세 개를 표시하는 함수
-function buildPetHomeVillageMessage(data, petData, petSkillData, guildData, homeData, user, placed, maxSlots) {
+function buildPetHomeVillageMessage(homeData, petSkillData, user, nickname, placed, maxSlots, badgeText) {
     var home = homeData[user], charm = getPetHomeFurnitureCharm(homeData, petSkillData, user);
-    var out = "🏡 [" + checkRank(data, petData, guildData, user) + "] 님의 펫홈\n━━━━━━ ✦ ━━━━━━\n🏡 " + (home.houseName || "서울역 4번출구🚉") + " [+" + (home.floor || 0) + "평]\n💞 가구 종합매력 +" + numberWithCommas(charm.total) + "\n────── ✧ ──────\n";
-    out += buildPetHomeVillageStatus(homeData, petSkillData, user, false, charm) + "\n━━━━━━ ✦ ━━━━━━\n✨ 우리 집 자랑 가구 TOP " + GLOBAL_CONFIG.petHomeDisplay.furniturePreviewCount + "(🪑" + placed.length + "/" + maxSlots + ")\n\n";
+    var lines = ["🏡 [" + nickname + "] 님의 펫홈"];
+    if (badgeText) lines.push("대표 뱃지: " + badgeText);
+    lines.push("🏡 " + (home.houseName || "서울역 4번출구🚉") + " [+" + (home.floor || 0) + "평]",
+        "💞 가구 종합매력 +" + numberWithCommas(charm.total), "━━━━━━ ✦ ━━━━━━",
+        buildPetHomeVillageStatus(homeData, petSkillData, user, charm, true), "────── ✧ ──────",
+        "✨ 자랑 가구 TOP " + GLOBAL_CONFIG.petHomeDisplay.furniturePreviewCount + " (🪑" + placed.length + "/" + maxSlots + ")");
     var sorted = sortFurnitureList(placed.slice(0)), seen = {}, count = 0;
     for (var i = 0; i < sorted.length && count < GLOBAL_CONFIG.petHomeDisplay.furniturePreviewCount; i++) {
         var key = "$" + sorted[i].name;
         if (Object.prototype.hasOwnProperty.call(seen, key)) continue;
         seen[key] = true;
-        out += (++count) + ". " + formatPetHomeFurniture(sorted[i], false) + "\n";
+        lines.push((++count) + ". " + formatPetHomeFurniture(sorted[i], false));
     }
-    if (count === 0) out += "🪑 아직 장착한 가구가 없어요.\n";
-    return out + "🔎 가구·별채 상세: /가구정보 " + user;
+    if (count === 0) lines.push("🪑 아직 장착한 가구가 없어요.");
+    return {
+        summary: lines.join("\n"),
+        details: "────── ✧ ──────\n📐 각 별채 Lv." + getPetHomeVillageLevelLimit(home) + "까지\n🔎 가구·별채 상세: /가구정보 " + user
+    };
 }
 
 // 발동 중인 가구스킬만 기존 판정과 동일한 기준으로 설명하는 함수
@@ -62081,7 +62151,7 @@ function buildPetHomeFurnitureInfoMessage(data, petData, petSkillData, guildData
     var limit = getFurnitureMaxSlots(data, petData, user, home.floor || 0, petSkillData);
     var out = "🪑 [" + checkRank(data, petData, guildData, user) + "] 님의 가구정보\n━━━━━━ ✦ ━━━━━━\n🏡 " + (home.houseName || "서울역 4번출구🚉") + " [+" + (home.floor || 0) + "평]\n🪑 가구 장착 " + placed.length + "/" + limit + "\n\n";
     out += "💞 가구 종합매력 +" + numberWithCommas(charm.total) + "\n⚔️ 캐슬매력 +" + numberWithCommas(charm.castle) + "\n└ 평수 보너스 +" + numberWithCommas(charm.floorApplied) + "\n👾 레이드매력 +" + numberWithCommas(charm.raid) + "\n└ 평수 보너스 +" + numberWithCommas(charm.floorApplied) + "\n────── ✧ ──────\n";
-    out += buildPetHomeVillageStatus(homeData, petSkillData, user, true, charm) + "\n━━━━━━ ✦ ━━━━━━\n📖 계산·스킬·장착 상세\n" + allsee + "\n📊 종매 계산\n💡 가구 매력은 캐슬·레이드에 각각 적용돼요.\n예) 가구 매력 10만\n⚔️ 캐슬 +10만 · 👾 레이드 +10만\n└ 💞 가구 종매 +20만\n\n";
+    out += buildPetHomeVillageStatus(homeData, petSkillData, user, charm, false) + "\n━━━━━━ ✦ ━━━━━━\n📖 계산·스킬·장착 상세\n" + allsee + "\n📊 종매 계산\n💡 가구 매력은 캐슬·레이드에 각각 적용돼요.\n예) 가구 매력 10만\n⚔️ 캐슬 +10만 · 👾 레이드 +10만\n└ 💞 가구 종매 +20만\n\n";
     out += "🪑 장착 가구 종매 +" + numberWithCommas(charm.furniture * 2) + "💞\n📙 가구스킬 종매 +" + numberWithCommas((charm.royal + charm.arcana) * 2) + "💞\n└ 기본 합계 " + numberWithCommas(charm.base * 2) + "💞\n🏛️ 기본 합계의 " + charm.percent + "% 추가 → +" + numberWithCommas(charm.villageBonus * 2) + "💞\n";
     if (charm.interior) out += "📙 인테리어 장인 추가 +" + numberWithCommas(charm.interior * 2) + "💞 · 별채 버프 제외\n";
     out += "📐 펫홈 평수 보너스\n보유 평수: " + (home.floor || 0) + "평\n⚔️ 캐슬매력: " + (home.floor || 0) + " × " + numberWithCommas(GLOBAL_CONFIG.petHomeFloor.perMode) + " = +" + numberWithCommas(charm.floor) + "\n👾 레이드매력: " + (home.floor || 0) + " × " + numberWithCommas(GLOBAL_CONFIG.petHomeFloor.perMode) + " = +" + numberWithCommas(charm.floor) + "\n💞 평수 보너스 합계: +" + numberWithCommas(charm.floorApplied * 2) + "\n※ 빌리지·인테리어 퍼센트 버프를 적용하지 않습니다.\n";
@@ -62201,23 +62271,26 @@ function trimPetHomeComments(comments, pinnedComments) {
 }
 
 // 펫홈 댓글 확인 메시지를 생성하는 함수
-function buildPetHomeCommentsMessage(data, petData, guildData, targetName, comments, pinnedComments, embedded) {
-    var out = (embedded ? "" : "[" + checkRank(data, petData, guildData, targetName) + "] 님의 방명록\n") + "✍️ 방명록 · 댓글 " + comments.length + "개\n";
-    if (comments.length === 0 && pinnedComments.length === 0) return out + "아직 작성된 댓글이 없어요.";
+function buildPetHomeCommentsMessage(data, petData, guildData, targetName, comments, pinnedComments, homeDetails) {
+    var lines = homeDetails ? ["✍️ 방명록 " + comments.length + "개 · 📌 고정 댓글 " + pinnedComments.length + "개", allsee] :
+        ["[" + checkRank(data, petData, guildData, targetName) + "] 님의 방명록", "✍️ 방명록 · 댓글 " + comments.length + "개"];
+    if (comments.length === 0 && pinnedComments.length === 0 && !homeDetails) return lines.concat("아직 작성된 댓글이 없어요.").join("\n");
     if (pinnedComments.length > 0) {
-        out += "❤️ 집주인이 좋아하는 댓글\n";
+        if (!homeDetails) lines.push("❤️ 집주인이 좋아하는 댓글");
         for (var i = 0; i < pinnedComments.length; i++) {
             var pin = pinnedComments[i];
-            out += (i + 1) + ". 📌 [" + checkRank(data, petData, guildData, pin.from) + "]: " + pin.text + "\n";
-            if (i === 0) out += allsee + "\n";
+            lines.push((i + 1) + ". 📌 [" + checkRank(data, petData, guildData, pin.from) + "]: " + pin.text);
+            if (i === 0 && !homeDetails) lines.push(allsee);
         }
-    } else out += allsee + "\n";
-    if (comments.length > 0) out += "────── ✧ ──────\n💬 최근 방명록 댓글\n";
+    } else if (!homeDetails) lines.push(allsee);
+    if (homeDetails) lines.push(homeDetails);
+    if (comments.length > 0) lines.push(homeDetails ? "━━━━━━ ✦ ━━━━━━" : "────── ✧ ──────", "💬 최근 방명록 댓글");
     for (var j = comments.length - 1; j >= 0; j--) {
         var comment = comments[j];
-        out += (comments.length - j) + ". [" + checkRank(data, petData, guildData, comment.from) + "]: " + comment.text + "\n";
+        lines.push((comments.length - j) + ". [" + checkRank(data, petData, guildData, comment.from) + "]: " + comment.text);
     }
-    return out.trim();
+    if (homeDetails && comments.length === 0 && pinnedComments.length === 0) lines.push("아직 작성된 댓글이 없어요.");
+    return lines.join("\n").trim();
 }
 
 // 펫스윗홈
