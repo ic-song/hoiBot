@@ -8225,13 +8225,13 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
         }
 
         if ((/^\/계삭진행(?:\s|$)/.test(msg) || /^\/계정잠수삭제(?:\s|$)/.test(msg) || msg === "/데이터정리") && new java.io.File(resolveActiveDataPath(DATA_ROOT_PATH + "dollIndex.json")).exists() && (isMasterIdentity(sender) || (msg === "/데이터정리" && isAdminIdentity(sender)))) {
-            ctx.dollDeletion = { index: requireDollStore(loadJsonFile(DATA_ROOT_PATH + "dollIndex.json")), stores: [], snapshots: [], dirty: false };
-            ctx.dollDeletion.indexSnapshot = createJsonRollbackSnapshot(ctx.dollDeletion.index);
+            var dollDeletionLoadStartedAt = Date.now();
+            ctx.dollDeletion = { index: requireDollStore(loadJsonFile(DATA_ROOT_PATH + "dollIndex.json")), stores: [], changedSlots: [], indexChanged: false };
             for (var dollDeleteSlot = 0; dollDeleteSlot < GLOBAL_CONFIG.doll.shardCount; dollDeleteSlot++) {
                 var dollDeleteStore = requireDollStore(loadJsonFile(DATA_ROOT_PATH + "dollRecords_" + dollDeleteSlot + ".json"));
                 ctx.dollDeletion.stores.push(dollDeleteStore);
-                ctx.dollDeletion.snapshots.push(createJsonRollbackSnapshot(dollDeleteStore));
             }
+            addResponseTiming("삭제 전 인형 기록 로드", dollDeletionLoadStartedAt);
         }
         if (getDiceTournamentRequest(msg)) {
             var tournamentGuildData = loadJsonFile(guildPath);
@@ -14199,7 +14199,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         return;
                     }
 
-                    // 데이터 한번만 로드
+                    var accountDeletionLoadStartedAt = Date.now();
                     var titleData = loadJsonFile(memberTitlePath);
                     var petTitleData = loadJsonFile(petTitlePath);
                     var miniPetTitleDeleteData = loadJsonFile(miniPetTitlePath);
@@ -14217,6 +14217,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     var punchRankDeleteData = ensurePunchRankData(loadJsonFile(punchRankPath));
                     var boardDeleteData = loadJsonFile(boardPath);
                     var packageLogDeleteData = loadJsonFile(packageLogPath);
+                    addResponseTiming("계정 삭제 자료 로드", accountDeletionLoadStartedAt);
 
                     var successList = [];
                     var failList = [];
@@ -14306,7 +14307,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         packageLogData: packageLogDeleteData
                     }, successList);
 
-                    // 저장은 딱 1번씩만
+                    var accountDeletionSaveStartedAt = Date.now();
                     saveJsonFile(guildData, guildPath);
                     saveJsonFile(titleData, memberTitlePath);
                     saveJsonFile(data, filePath);
@@ -14327,6 +14328,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     saveJsonFile(freeMarketData, freeMarketPath);
                     saveJsonFile(boardDeleteData, boardPath);
                     saveJsonFile(packageLogDeleteData, packageLogPath);
+                    addResponseTiming("계정 삭제 저장", accountDeletionSaveStartedAt);
 
                     //결과 출력
                     var out = "✅ 계정삭제 완료\n";
@@ -36623,13 +36625,13 @@ function stringifyMemberSplitStore(store, dataText) {
     return header.substring(0, header.length - 1) + ',"data":' + dataText + header.substring(header.length - 1);
 }
 
-// 분리 저장 슬롯의 최초 상태를 트랜잭션에 등록하고 검증 저장하는 함수
-function writeMemberSplitSlot(path, text, verifiedMemberCopy) {
+// 분리 저장 슬롯과 관련 파일의 최초 상태를 트랜잭션에 등록하고 검증 저장하는 함수
+function writeMemberSplitSlot(path, text, verifiedMemberCopy, retainExistingFile) {
     var transaction = getDataSaveTransaction(), entry = transaction && transaction.entries[path];
     if (transaction && transaction.failed) throw new Error("Data save transaction already failed");
     if (transaction && !entry) {
         var existed = new java.io.File(path).exists();
-        var retainOriginal = existed && /^(member_back2?|(serverRaidData|memberOperationLogs)(_next|_back2?)?)\.json$/.test(String(new java.io.File(path).getName())); // 큰 회원 백업·분리 파일만 원본 이동으로 사본 비용 절감
+        var retainOriginal = existed && (retainExistingFile === true || /^(member_back2?|(serverRaidData|memberOperationLogs)(_next|_back2?)?)\.json$/.test(String(new java.io.File(path).getName()))); // 지정된 파일은 원본 이동으로 사본 비용 절감
         entry = { path: path, snapshotText: null, snapshotPath: existed && !retainOriginal ? createTransactionFileSnapshot(path) : null, snapshotOnPublish: retainOriginal, created: !existed, saved: false };
         transaction.entries[path] = entry;
         transaction.order.push(path);
@@ -37611,14 +37613,6 @@ function saveJsonFile(data, path, skipManagedBackup, rollbackSnapshotText, skipU
             autoDailyBatch.dirtyPaths[path] = true;
             return;
         }
-        var dollDeletionState = getCurrentContext().dollDeletion;
-        if (path === resolveActiveDataPath(filePath) && dollDeletionState && dollDeletionState.dirty) {
-            for (var dollDeletionSlot = 0; dollDeletionSlot < dollDeletionState.stores.length; dollDeletionSlot++) {
-                if (getJsonValueFingerprint(dollDeletionState.stores[dollDeletionSlot]) !== dollDeletionState.snapshots[dollDeletionSlot].fingerprint) saveJsonFile(dollDeletionState.stores[dollDeletionSlot], DATA_ROOT_PATH + "dollRecords_" + dollDeletionSlot + ".json", false, dollDeletionState.snapshots[dollDeletionSlot]);
-            }
-            saveJsonFile(dollDeletionState.index, DATA_ROOT_PATH + "dollIndex.json", false, dollDeletionState.indexSnapshot);
-            dollDeletionState.dirty = false;
-        }
         var splitPlan = path === resolveActiveDataPath(filePath) && typeof MEMBER_STORAGE_SPLIT_CONFIG !== "undefined" ? buildMemberSplitSavePlan(data) : null;
         var jsonText = splitPlan ? splitPlan.member : data;
         if (!jsonText || typeof jsonText !== "object") {
@@ -37628,6 +37622,19 @@ function saveJsonFile(data, path, skipManagedBackup, rollbackSnapshotText, skipU
         var transactionEntryResult = null;
         var splitOwnTransaction = false;
         try {
+            var dollDeletionState = getCurrentContext().dollDeletion;
+            if (path === resolveActiveDataPath(filePath) && dollDeletionState) {
+                // 바뀐 인형 파일만 게시하고, 명령 실패에 대비해 교체 직전 원본을 보존한다.
+                for (var dollDeletionSlot = 0; dollDeletionSlot < dollDeletionState.changedSlots.length; dollDeletionSlot++) {
+                    if (dollDeletionState.changedSlots[dollDeletionSlot]) {
+                        var dollDeletionPath = resolveActiveDataPath(DATA_ROOT_PATH + "dollRecords_" + dollDeletionSlot + ".json");
+                        writeMemberSplitSlot(dollDeletionPath, dollDeletionState.stores[dollDeletionSlot], null, true);
+                    }
+                }
+                if (dollDeletionState.indexChanged) writeMemberSplitSlot(resolveActiveDataPath(DATA_ROOT_PATH + "dollIndex.json"), dollDeletionState.index, null, true);
+                dollDeletionState.changedSlots.length = 0;
+                dollDeletionState.indexChanged = false;
+            }
             if (path === resolveActiveDataPath(filePath) || path === resolveActiveDataPath(guildPath)) {
                 var rankingSavePendingPath = resolveActiveDataPath(DATA_ROOT_PATH + GLOBAL_CONFIG.rewardPayout.pendingName);
                 if (!new java.io.File(rankingSavePendingPath).exists() && new java.io.File(rankingSavePendingPath+".rollback").exists()) throw new Error("순위 지급 복구 대기");
@@ -39501,7 +39508,7 @@ function runMiniGameEntry(mode, args) {
         return archives[name];
     }
     // 포인트·진행·보관 원문을 저널에 먼저 확정해 중간 종료 시 같은 결과를 완성한다.
-    function commit() {
+    function commit(allowStateOnly) {
         requireMiniGameState(state);
         var hasArchiveWrites = false;
         for (var changedName in archives) if (Object.prototype.hasOwnProperty.call(archives, changedName) && archiveChanged[changedName]) {
@@ -39510,6 +39517,13 @@ function runMiniGameEntry(mode, args) {
         var stateText = JSON.stringify(state);
         if (!memberChanged && !hasArchiveWrites && stateText === stateOriginal) return false;
         stateOriginal = null; // 저장 실패는 진입 흐름을 종료하므로 비교용 이전 문자열은 복구 원문 생성 전에 해제한다.
+        if (allowStateOnly && stateExists && pendingExists && !memberChanged && !hasArchiveWrites) {
+            // 아직 표시하지 않은 주사위 진행 한 파일은 기존 원자 교체와 .rollback 복구로 확정한다.
+            endDataSaveTransaction(); beginDataSaveTransaction();
+            writeVerifiedJsonFile(statePath, stateText, true);
+            stateOriginal = stateText;
+            return true;
+        }
         var writes = [], memberPlan = null;
         if (memberChanged) {
             memberPlan = typeof MEMBER_STORAGE_SPLIT_CONFIG !== "undefined" ? buildMemberSplitSavePlan(data) : null;
@@ -39709,7 +39723,7 @@ function runMiniGameEntry(mode, args) {
             }
         }
     }
-    commit(); // 최초 당첨·투표 마감·주사위 결과를 포인트 지급과 분리해 먼저 확정
+    commit(mode === "command" && request.kind === "dice"); // 결과를 포인트 지급과 분리해 먼저 확정
     var credit;
     try { credit = payMiniGameRewards(state, data, accounts, mode === "command" ? accountId : null, mode === "command" && (request.kind === "balance" || request.kind === "vote") && !stale && !(request.kind === "vote" && messages[0] && messages[0].indexOf("사용할 수 없는") !== -1), now); }
     catch (paymentError) {
@@ -39751,7 +39765,7 @@ function runMiniGameEntry(mode, args) {
         for (var screenIndex = 0; screenIndex < 2; screenIndex++) {
             if (outputGame.automatic && outputGame.phase === "WAIT_USER2" && outputGame.outputIndex === 2) {
                 advanceMiniGameDice(state, outputGame, catalog("dialogues"), Date.now(), true);
-                commit(); // 확정 숫자·연승·보상을 먼저 보존하고 같은 원장으로 한 번만 지급
+                commit(true); // 확정 숫자·연승·보상을 먼저 보존하고 같은 원장으로 한 번만 지급
                 try { memberChanged = payMiniGameRewards(state, data, accounts, outputGame.accountId, false, Date.now()).changed; }
                 catch (dicePaymentError) { debuggerLog("[주사위 자동 정산 복구 대기] " + dicePaymentError); }
                 commit();
@@ -74102,13 +74116,19 @@ function buildSearchAuthenticationRankingMessage(data, adminRanking) {
 
 // 삭제된 계정의 인형 도감과 순위 기록을 전용 저장소에서 제거하는 함수
 function pruneDollDeletedAccounts(data, state) {
-    for(var slot=0;slot<state.stores.length;slot++) {
-        for(var user in state.stores[slot].users) {
-            if(!Object.prototype.hasOwnProperty.call(state.stores[slot].users,user) || data.member[user]) continue;
-            delete state.stores[slot].users[user]; delete state.index.users[user]; state.dirty=true;
+    for (var slot = 0; slot < state.stores.length; slot++) {
+        var users = state.stores[slot].users;
+        for (var user in users) {
+            if (!Object.prototype.hasOwnProperty.call(users, user) || data.member[user]) continue;
+            delete users[user];
+            state.changedSlots[slot] = true;
         }
     }
-    for(var name in state.index.users) if(Object.prototype.hasOwnProperty.call(state.index.users,name) && !data.member[name]) {delete state.index.users[name];state.dirty=true;}
+    for (var name in state.index.users) {
+        if (!Object.prototype.hasOwnProperty.call(state.index.users, name) || data.member[name]) continue;
+        delete state.index.users[name];
+        state.indexChanged = true;
+    }
 }
 // 인형 이름 끝의 이모지를 단독 메시지로 반환하는 함수
 function getDollEmoji(name) {
