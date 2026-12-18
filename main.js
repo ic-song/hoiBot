@@ -852,7 +852,7 @@ const towerTips = [
 ];
 //room
 const room1 = "😏 30대 반말방｜스치면 친구됨 · 수다 보룸";
-const room2 = "2030 반말 💬 말 놓으면 금방 친해져•수다•보룸";
+const room2 = "2030대반말 💬 말 놓으면 금방 친해져•수다•보룸";
 const room3 = "🐰보룸 2030대 반말 수다｜귀엽다 올래?🍓 벙";
 const testRoom = "팻 테스트방";
 const room5 = "호이월드 커뮤니티[티어 킹 이상 입장가능]";
