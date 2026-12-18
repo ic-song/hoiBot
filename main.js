@@ -998,7 +998,7 @@ const MONSTER_SLOT_SKILLS = { step: "한 걸음 더", one: "한 판만 더", two
 const HOI_GUIDE_COPY = {
     petChallengeInvalid: "{rank} 님\n알 수 없는 명령어예요.\n👉 /펫도전\n👉 /펫도전순위\n👉 /펫도전도움말",
     petChallengeFirst: "{rank} 님, 펫 챌린지는 처음이죠?\n🏰 길드원만 하루 2회 · 👾 레이드매력으로 펫과 협공!\n⏱️ 문제는 15초 · 성공하면 포인트 보상!\n🏆 최고 기록으로 등수를 정해 00:01에 다이아상자를 드려요.\n👉 /펫도전으로 시작",
-    petChallengeGuildRequired: "{rank} 님\n🏰 길드 가입 후 참여할 수 있어요.\n도전 횟수는 차감되지 않았어요.",
+    petChallengeGuildRequired: "{rank} 님\n🏰 길드 가입 필요 · /펫챌린지가이드 6\n도전 횟수는 차감되지 않았어요.",
     petChallengeLimit: "{rank} 님\n🎟️ 오늘 도전 2회를 모두 사용했어요.\n다음 도전은 00:01부터 가능해요.",
     petChallengeClosing: "{rank} 님\n🕛 곧 오늘의 도전이 마감돼요.\n00:01부터 새 도전에 참여해주세요.\n도전 횟수는 차감되지 않았어요.",
     petChallengeDifferentRoom: "{rank} 님\n다른 대화방에서 진행 중인 도전이 있어요.\n도전을 시작한 대화방에서 답을 보내주세요.",
@@ -22315,7 +22315,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         // 장착펫 강화
                         mini = petData[sender].miniPet;
                         if (!mini) {
-                            replier.reply("❌ 강화할 미니펫이 없습니다.\n/미니펫강화 또는 /미니펫강화 {가방번호}");
+                            replier.reply("❌ 강화할 미니펫이 없습니다.\n/미니펫강화 [번호] · 📖 /미니펫가이드 5");
                             return;
                         }
                     }
@@ -27279,7 +27279,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     var homeBadgeCubeTryCount = homeBadgeCubeParts.length >= 4 ? parseInt(homeBadgeCubeParts[3], 10) : 1;
                     var homeBadgeCubeConfig = GLOBAL_CONFIG.petHomeActivity.cube;
                     if (homeBadgeCubeSlotNumber < 1 || homeBadgeCubeSlotNumber > 2) {
-                        replier.reply("❌ 장착 슬롯은 1번 또는 2번만 선택할 수 있습니다.\n사용법: /홈뱃지큐브 [장착슬롯번호] [옵션번호] [횟수]");
+                        replier.reply("❌ 대표 1번 · 보조 2번 · /홈뱃지큐브가이드 5\n사용법: /홈뱃지큐브 [장착슬롯번호] [옵션번호] [횟수]");
                         return;
                     }
                     if (homeBadgeCubeTryCount < 1 || homeBadgeCubeTryCount > homeBadgeCubeConfig.maxTryCount) {
@@ -28890,7 +28890,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     if (!placedFurnitureSplitActive && !Array.isArray(userHome.placedFurniture)) userHome.placedFurniture = placedFurnitureList;
                     // 이미 꽉 찼는지 확인
                     if (placedFurnitureList.length >= maxSlots) {
-                        replier.reply("❌[" + nickName + "]님 배치 가능한 가구 수를 초과했습니다.\n" + "현재 (" + placedFurnitureList.length + "/" + maxSlots + ")");
+                        replier.reply("❌[" + nickName + "]님 배치 가능한 가구 수를 초과했습니다.\n" + "현재 (" + placedFurnitureList.length + "/" + maxSlots + ")\n📖 장착 칸 늘리기 · /가구가이드 4");
                         return;
                     }
                     var bagIdx = pickIndex - 1; // 유저는 1부터, 실제 배열은 0부터
@@ -30598,7 +30598,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
 
                     delete userState[sender].guildJoin;
 
-                    replier.reply("✅ 길드 가입 완료!\n" + "길드: " + g.name + "(" + g.mark + ")[" + normalizeHoiServerLabel(g.server) + "]");
+                    replier.reply("✅ 길드 가입 완료!\n" + "길드: " + g.name + "(" + g.mark + ")[" + normalizeHoiServerLabel(g.server) + "]\n📖 길드 활동 · /길드가이드");
                     return;
                 }
                 if (msg === "/안한다") {
@@ -50649,7 +50649,7 @@ function getMiniUpgradeTargetInfo(sender, petData, idxParam) {
         if (!petData[sender].miniPet) {
             return {
                 ok: false,
-                message: "❌ 강화할 미니펫이 없습니다.\n/미니펫강화 또는 /미니펫강화 [미니펫가방번호]"
+                message: "❌ 강화할 미니펫이 없습니다.\n/미니펫강화 [번호] · 📖 /미니펫가이드 5"
             };
         }
         return {
@@ -50670,7 +50670,7 @@ function getMiniUpgradeTargetInfo(sender, petData, idxParam) {
         if (!petData[sender].miniPet) {
             return {
                 ok: false,
-                message: "❌ 강화할 미니펫이 없습니다.\n/미니펫강화 또는 /미니펫강화 [미니펫가방번호]"
+                message: "❌ 강화할 미니펫이 없습니다.\n/미니펫강화 [번호] · 📖 /미니펫가이드 5"
             };
         }
         return {
@@ -66874,8 +66874,7 @@ function buildAdventureStarterCompleteMessage(user, petName, intimacyGranted, me
         "━━━━━━━━━━━━━━━\n" +
         "🎒 /가방 → 지급받은 재화와 아이템 확인\n" +
         "🌟 /레벨 → 모험가 레벨 확인\n\n" +
-        "💡 게임 방법이 궁금하다면?\n" +
-        "채팅창에 ‘/가이드’를 입력해 주세요.\n\n" +
+        "📖 첫날 할 일 · /펫성장가이드 1 · 전체 /가이드\n\n" +
         "펫과 함께하는 당신만의 여정이 시작됩니다. 🌱";
 }
 
@@ -70176,7 +70175,7 @@ function buildPendantUpgradePreview(data, petData, guildData, petSkillData, send
     var info = getPendantByIndex(petData, sender, index), pendant = info.pendant;
     if (!pendant) return { ok: false, message: "해당 번호의 펜던트가 존재하지 않습니다." };
     var reason = getPendantUpgradeStopReason(data, pendant, sender);
-    if (reason) return { ok: false, message: reason };
+    if (reason) return { ok: false, message: reason + (reason === "해당 펜던트는 내구도가 0이라 강화할 수 없습니다." ? "\n📖 내구도 복원 · /펜던트가이드 5" : "") };
     var stats = calculatePendantStats(pendant), next = PENDANT_UPGRADE_TABLE[Number(pendant.upgrade || 0) + 1];
     var after = cloneFreeMarketObject(pendant); after.upgrade = Number(pendant.upgrade || 0) + 1;
     var afterStats = calculatePendantStats(after), quote = calculatePendantUpgradeQuote(Number(pendant.upgrade || 0), pendant.durability, count);
@@ -70766,7 +70765,7 @@ function buildSealedVaultStatusMessage(data, petData, guildData, user, canRefund
         lines.push("⚠️ " + getSealedVaultMonthLabel(monthKey) + " 초대형 보상이 아직 설정되지 않았습니다.");
     }
     lines.push("━━━━━━━━━━━━━━━");
-    lines.push("확인: /봉인금고");
+    lines.push("📖 이용 방법 · /봉인금고가이드");
     lines.push("개봉: /봉인금고오픈 [숫자]");
     lines.push("확률: /봉인금고확률");
     lines.push("");
@@ -74920,7 +74919,7 @@ function dollTitle(data,petData,guildData,user,label,emoji) {
 // 인형 획득 결과와 상세 경험치·잔여 재화를 출력하는 함수
 function buildDollDrawMessage(data,petData,guildData,catalog,user,result) {
     var cfg=GLOBAL_CONFIG.doll, title=dollTitle(data,petData,guildData,user,result.boxItemName ? "인형상자 개봉" : "인형뽑기"), lines=[title];
-    if(!result.ok) return lines.concat(["","🧸 뽑기에 사용할 이용권이 부족해요.","└ 인형뽑기이용권 1개가 필요해요.","","🧸 이용권 0개","└ 부족한 이용권: 1개","","━━━━━━━━━━━━","📖 상세·명령어"+allsee,"",dollCommandFooter()]).join("\n");
+    if(!result.ok) return lines.concat(["","🧸 뽑기에 사용할 이용권이 부족해요.","└ 인형뽑기이용권 1개가 필요해요.","","🧸 이용권 0개","└ 부족한 이용권: 1개","","━━━━━━━━━━━━","📖 상세·명령어"+allsee,"",dollCommandFooter(true, true)]).join("\n");
     var dividerAt=title.lastIndexOf("\n━━━━━━━━━━━━"); // 기존 머리말의 마지막 구분선 앞에 현재 티어 표시
     lines=result.boxItemName ? [title.substring(0,dividerAt)] : [title.substring(0,dividerAt),"🎟️ 티어: "+normalizeTicketTierName(data.member[user].rank ? data.member[user].rank.tier : "새싹")+" · 성공률 "+result.probability+"%"];
     if(result.probabilityUpName) lines.push((result.retried ? "├" : "└") + " 기존 "+result.baseProbability+"% + 아이템 "+result.probabilityUpPercent+"%");
@@ -74961,8 +74960,8 @@ function formatDollAmount(amount) {
     return numberWithCommas(amount);
 }
 // 인형 공통 명령어 안내를 반환하는 함수
-function dollCommandFooter(includeSpecial) {
-    return "🧸 /인형뽑기\n📖 /인형도감\n" + (includeSpecial === false ? "" : "🌟 /인형도감 스페셜\n") + "🏆 /인형순위\n📘 /인형가이드\n└ 크기·확률·수집효과 안내";
+function dollCommandFooter(includeSpecial, ticketRequired) {
+    return "🧸 /인형뽑기\n📖 /인형도감\n" + (includeSpecial === false ? "" : "🌟 /인형도감 스페셜\n") + "🏆 /인형순위\n📘 /인형가이드\n" + (ticketRequired ? "└ 이용권 받는 법 · /인형가이드 1" : "└ 크기·확률·수집효과 안내");
 }
 // 검증한 고정 목록만 등급별로 재사용하고 정렬 가능한 새 배열을 반환하는 함수
 function getDollGradeRows(catalog, grade) {
