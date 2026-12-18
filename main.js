@@ -8687,7 +8687,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     if (monsterSlotSplit) {
                         monsterSlotStore.users[monsterSlotStorageKey] = monsterSlotNextState;
                         delete data.member[sender].monsterSlot;
-                        runMonsterSlotStoragePublishEntry(data, monsterSlotStore, monsterSlotStoreText);
+                        runMonsterSlotStoragePublishEntry(data, monsterSlotStore, monsterSlotStoreText, monsterSlotStorageKey);
                     } else saveJsonFile(data, filePath);
                 }
                 else if (monsterSlotQuestChanged) {
@@ -23812,7 +23812,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                                 pointShopSuccessReplier.reply(buildPetSkillMsg(data, petData, guildData, sender, "탈세자") + "\n상점 세금의 70%가 면제됩니다.");
                             }
                             saveJsonFile(data, filePath);
-                            saveJsonFile(petData, memberPetPath);
+                            saveJsonFile(petData, memberPetPath, false, null, true);
                             var pointShopBuyerReplier = createRequesterReplier(replier, checkRank(data, petData, guildData, sender), sender); // 저장 완료 후 실제 구매자의 첫 응답 헤더 구성
                             for (var pointShopReplyIndex = 0; pointShopReplyIndex < pointShopSuccessMessages.length; pointShopReplyIndex++) {
                                 (pointShopReplyIndex === 0 ? pointShopBuyerReplier : replier).reply(pointShopSuccessMessages[pointShopReplyIndex]);
@@ -26967,7 +26967,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     }
                     var petHomeActivityDataForFollowList = requirePetHomeActivityData(loadJsonFile(petHomeActivityFile));
                     replier.reply(buildPetHomeFollowListMessage(data, petData, guildData, petHomeActivityDataForFollowList, sender, msg === "/팔로워" ? "followers" : "following"));
-                    saveJsonFile(petHomeActivityDataForFollowList, petHomeActivityFile);
+                    saveJsonFile(petHomeActivityDataForFollowList, petHomeActivityFile, false, null, true);
                     return;
                 }
                 if (msg === "/내마음") {
@@ -26978,7 +26978,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     var petHomeActivityDataForMyHeart = requirePetHomeActivityData(loadJsonFile(petHomeActivityFile));
                     var homeDataForMyHeart = loadJsonFile(homeDataFile);
                     replier.reply(buildPetHomeHeartUsageMessage(data, petData, petSkillData, guildData, petHomeActivityDataForMyHeart, homeDataForMyHeart, sender));
-                    saveJsonFile(petHomeActivityDataForMyHeart, petHomeActivityFile);
+                    saveJsonFile(petHomeActivityDataForMyHeart, petHomeActivityFile, false, null, true);
                     return;
                 }
                 if (msg === "/홈뽑기확률") {
@@ -29375,8 +29375,8 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     return;
                 }
                 if (msg === "/포인트상자오픈" || /^\/포인트상자오픈\s+\d+$/.test(msg)) {
-                    runPointBoxOpen(sender, data, petData, guildData, msg, replier);
-                    saveJsonFile(data, filePath);
+                    var openedPointBox = runPointBoxOpen(sender, data, petData, guildData, msg, replier);
+                    saveJsonFile(data, filePath, false, null, !openedPointBox); // 상자 미개봉이어도 앞서 변경된 채팅 집계는 보존
                     return;
                 }
                 if (msg.startsWith("/상자오픈")) {
@@ -37594,7 +37594,7 @@ function getLockedPlainChatMemberText(path, data, chatRead) {
     return chatRead.text;
 }
 
-// JSON 파일 저장 함수 (공통 마무리 저장만 변경 없는 회원·펫의 쓰기 생략 허용)
+// JSON 파일 저장 함수 (요청한 경로에 한해 변경 없는 관리 파일의 쓰기 생략 허용)
 function saveJsonFile(data, path, skipManagedBackup, rollbackSnapshotText, skipUnchanged, plainChatMemberRead) {
     assertMonsterSlotStorageReady();
     assertAdventurePublicationReady(path);
@@ -37678,7 +37678,8 @@ function saveJsonFile(data, path, skipManagedBackup, rollbackSnapshotText, skipU
             ensureParentFolder(path);
             var comparedFileText = null; // 변경 비교에 읽은 원문을 회원 분리 검증에서도 재사용
             if (skipUnchanged === true && rollbackSnapshotText == null &&
-                (path === resolveActiveDataPath(filePath) || path === resolveActiveDataPath(memberPetPath)) &&
+                (path === resolveActiveDataPath(filePath) || path === resolveActiveDataPath(memberPetPath) ||
+                    path === resolveActiveDataPath(petHomeActivityFile)) &&
                 (!splitPlan || splitPlan.writes.length === 0)) {
                 var unchangedAdventure = path === resolveActiveDataPath(filePath) ? data.__adventureRecordContext : null;
                 var unchangedFile = new java.io.File(path), unchangedBackup = getManagedJsonBackupPath(path);
@@ -71789,9 +71790,9 @@ function runDiamondBoxOpen(sender, data, petData, guildData, currencyLogData, ms
     replier.reply("💎 다이아상자 오픈 💎\n[" + nick + "] 님\n━━━━━━━━━━━━\n🎁 사용: 다이아상자💎 " + numberWithCommas(openCount) + "개\n✨ 획득: 다이아💎 " + numberWithCommas(openCount) + "개\n━━━━━━━━━━━━\n💰 보유 다이아: " + numberWithCommas(currentDiamond) + "개\n📦 남은 상자: " + numberWithCommas(remainBox) + "개");
 }
 
-// 1억포인트상자를 열어 포인트를 지급하는 함수
+// 1억포인트상자를 열어 포인트를 지급하고 개봉 여부를 반환하는 함수
 function runPointBoxOpen(sender, data, petData, guildData, msg, replier) {
-    if (!data || !data.member || !data.member[sender]) return;
+    if (!data || !data.member || !data.member[sender]) return false;
 
     var cmdLabel = "/포인트상자오픈";
     var boxName = "1억포인트상자🪙(/포인트상자오픈)";
@@ -71802,14 +71803,14 @@ function runPointBoxOpen(sender, data, petData, guildData, msg, replier) {
 
     if (!hasItem(data, sender, boxName, 1)) {
         replier.reply("❌[" + nick + "] 님 오픈할 상자가 없습니다.\n(" + boxName + ")");
-        return;
+        return false;
     }
 
     var want = parseOpenCountFromMsg(msg);
     var openCount = resolveOpenCount(have, want);
     if (openCount === -1) {
         replier.reply("사용법: " + cmdLabel + " 또는 " + cmdLabel + " 숫자\n예) " + cmdLabel + " 10");
-        return;
+        return false;
     }
 
     removeItem(data, sender, boxName, openCount);
@@ -71818,6 +71819,7 @@ function runPointBoxOpen(sender, data, petData, guildData, msg, replier) {
     var remainBox = bag[boxName] || 0;
 
     replier.reply("🪙 포인트상자 오픈 🪙\n[" + nick + "] 님\n━━━━━━━━━━━━\n🎁 사용: 1억포인트상자🪙 " + numberWithCommas(openCount) + "개\n✨ 획득: 🅟" + numberWithCommas(rewardPoint * openCount) + "\n━━━━━━━━━━━━\n💰 보유 포인트: 🅟" + numberWithCommas(currentPoint) + "\n📦 남은 상자: " + numberWithCommas(remainBox) + "개");
+    return true;
 }
 
 function rollDdangDungeonBox(data, sender) {
@@ -83784,10 +83786,15 @@ function requireMonsterSlotStorage(store) {
     if (!store || store.version !== 1 || !store.users || typeof store.users !== "object" || Array.isArray(store.users)) throw new Error("몬스터 슬롯 파일 원본 확인 필요");
     var day = getVaultRobberyDay(Date.now());
     for (var key in store.users) if (Object.prototype.hasOwnProperty.call(store.users, key)) {
-        if (key.charAt(0) !== "$" || key.length < 2 || store.users[key] === undefined) throw new Error("몬스터 슬롯 저장 계정 확인 필요");
-        getMonsterSlotState({ monsterSlot: store.users[key] }, day);
+        requireMonsterSlotStorageUser(store, key, day);
     }
     return store;
+}
+
+// 슬롯 저장소의 한 계정 키와 진행·응답·보상 기록을 검증하는 함수
+function requireMonsterSlotStorageUser(store, key, day) {
+    if (key.charAt(0) !== "$" || key.length < 2 || !Object.prototype.hasOwnProperty.call(store.users, key) || store.users[key] === undefined) throw new Error("몬스터 슬롯 저장 계정 확인 필요");
+    getMonsterSlotState({ monsterSlot: store.users[key] }, day);
 }
 
 // 기존 슬롯 상태를 검증한 뒤 동일한 원문 값으로 별도 저장소에 이관하는 함수
@@ -83809,14 +83816,14 @@ function migrateMonsterSlotStorage(data) {
 }
 
 // 슬롯 게시 복구 기록의 두 원문을 쓰기 전에 모두 검증하는 함수
-function requireMonsterSlotStoragePending(journal) {
+function requireMonsterSlotStoragePending(journal, verifiedSlotText) {
     if (!journal || journal.version !== 1 || !Object.prototype.hasOwnProperty.call(journal, "pending")) throw new Error("몬스터 슬롯 복구 기록 확인 필요");
     if (journal.pending === null) return journal;
     var pending = journal.pending;
     if (!pending || typeof pending.memberText !== "string" || pending.slotText !== null && typeof pending.slotText !== "string") throw new Error("몬스터 슬롯 복구 원문 확인 필요");
     var member = JSON.parse(pending.memberText), split = isMonsterSlotStorageSplit(member);
     if (split !== (pending.slotText !== null)) throw new Error("몬스터 슬롯 복구 파일 조합 확인 필요");
-    if (pending.slotText !== null) requireMonsterSlotStorage(JSON.parse(pending.slotText));
+    if (pending.slotText !== null && pending.slotText !== verifiedSlotText) requireMonsterSlotStorage(JSON.parse(pending.slotText));
     return journal;
 }
 
@@ -83866,15 +83873,21 @@ function recoverMonsterSlotStoragePublication() {
 }
 
 // 슬롯 상태와 회원 보상을 복구 가능한 하나의 게시로 확정하는 명령 진입점
-function runMonsterSlotStoragePublishEntry(data, store, previousSlotText) {
-    requireMonsterSlotStorage(store);
+function runMonsterSlotStoragePublishEntry(data, store, previousSlotText, changedUserKey) {
+    // 같은 잠금 안에서 검증한 슬롯 원본은 재사용하고 이번 명령에서 바뀐 계정만 다시 확인한다.
+    var hasVerifiedSlotSource = changedUserKey !== undefined;
+    if (hasVerifiedSlotSource) requireMonsterSlotStorageUser(store, changedUserKey, getVaultRobberyDay(Date.now()));
+    else requireMonsterSlotStorage(store);
     if (!isMonsterSlotStorageSplit(data)) throw new Error("몬스터 슬롯 분리 표식 누락");
     var plan = buildMemberSplitSavePlan(data), adventure = data.__adventureRecordContext;
     if (plan && plan.writes.length || adventure && JSON.stringify(adventure.store) !== adventure.text) throw new Error("몬스터 슬롯 처리 중 관련 없는 회원 상세 변경 감지");
     for (var user in data.member) if (Object.prototype.hasOwnProperty.call(data.member, user) && Object.prototype.hasOwnProperty.call(data.member[user], "monsterSlot")) throw new Error("몬스터 슬롯 회원 필드 잔존");
     var config = GLOBAL_CONFIG.monsterSlotStorage, pendingPath = resolveActiveDataPath(DATA_ROOT_PATH + config.pendingName);
     var slotPath = resolveActiveDataPath(DATA_ROOT_PATH + config.fileName);
-    var journal = requireMonsterSlotStoragePending({ version: 1, pending: { memberText: String(FileStream.read(resolveActiveDataPath(filePath), "utf-8")), slotText: previousSlotText } });
+    var journal = requireMonsterSlotStoragePending(
+        { version: 1, pending: { memberText: String(FileStream.read(resolveActiveDataPath(filePath), "utf-8")), slotText: previousSlotText } },
+        hasVerifiedSlotSource ? previousSlotText : undefined
+    );
     endDataSaveTransaction(); beginDataSaveTransaction(); // 앞선 공통 저장과 슬롯 게시의 복구 경계를 분리
     var previous = monsterSlotPublishingThread.get();
     monsterSlotPublishingThread.set(java.lang.Boolean.TRUE);

@@ -107,6 +107,14 @@ const GLOBAL_CONFIG = {
     howolDrama: { pendingName: "howolDramaPending.json" },
     halloween: {"stateName":"halloweenEvent.json","pendingName":"halloweenPending.json","accountPrefix":"halloweenAccount_","decoration":"_🎃👻🍬","banner":"🎃👻🍬🎃👻🍬🎃👻🍬🎃👻","roomCount":3,"placeCount":45,"rewardVersion":4,"expandedRoomCount":5,"previousRoomCount":3,"previousPlaceCount":35,"legacyRoomCount":5,"legacyPlaceCount":12}, // Main과 같은 이벤트 표시·진행 원본 검증 설정
     gmEducation: { curriculum: 2, previousLessonOrder: [1, 2, 4, 3, 13, 14, 5, 6, 15, 7, 8, 11, 9, 16, 10, 12], version: 1, fileName: "gmEducation.json", pendingName: "gmEducationPending.json", chapterCount: 16 },
+    infoCommands: [
+        "/정보", "/포인트", "ㅍㅍㅍ", "/레벨", "/내정보", "/내정보 매력", "/타이틀목록", "/펫타이틀목록",
+        "/출석목록", "/상점", "/미니펫대전순위", "/미니펫대전승률", "/미니펫승률순위", "/펫강순위",
+        "/누좋순위", "/영주수익순위", "/반지순위", "/종합순위", "ㅈㅈㅈ", "/서버순위", "/티어순위",
+        "/티어확인", "/펫상태", "/미니펫통계", "/펫정보", "/ㅎ", "ㅁㅁㅁ", "/펫매력순위",
+        "/캐슬매력순위", "/레이드매력순위", "/시련의탑순위", "/가구통계", "/서버확인", "/서버통계",
+        "/펫주인", "/포인트확인", "/캐슬전적", "/캐슬대전순위"
+    ],
     manualReset: { commands: ["/댓글초기화","/피드초기화","/펫홈방문초기화","/좋아홈초기화","/인형전체초기화","/서버대전전체초기화","/펫무쌍전체초기화","/캐슬대전초기화","/캐슬대전횟수리셋","/캐슬초기화","/영주수익순위초기화","/펀치순위초기화","/펫탐험전체전적초기화","/시련의탑시즌초기화","/길드전체초기화","/길드영지초기화","/길드게시판초기화","/공헌구매초기화","/다이아전체초기화","/레벨초기화","/좋아리셋","/주간횟수초기화","/미니펫컬렉션초기화","/펜던트장착초기화","/미가입출첵서버초기화","/관리자순위초기화","/인증초기화","/마스터초기화@@@","/피드전체삭제","/글자수전체정리","/필터데이터정리","/데이터정리","/경매초기화","/계삭진행","/계정잠수삭제"] }, // 초기화·운영 정리는 Main에서만 처리
     petHomeVillage: { materialsPerLevel: 10, areaPerLevel: 10, grandPercent: 10, royalPercent: 20, arcanaPercent: 30, maxRegister: 10, confirmationTimeoutMs: 60000, dreamSkillName: "느그 집 마련의 꿈", dreamPercent: 10, royalSkillPerMode: 150000, arcanaSkillPerMode: 500000 }, // 별채 성장·확인 설정
     messageFilter: { sharedPrefix: "hoibot.messageFilter." }, // Main과 같은 환경별 필터 메모리 공유 키
@@ -846,6 +854,15 @@ try {
     messageFilterCaches.DEV = { error: String(messageFilterDevError), text: JSON.stringify({ error: String(messageFilterDevError) }) };
 }
 
+// 데이터 로드 전에 Info가 실제 처리하는 조회 명령과 입력 형식을 확인하는 함수
+function isInfoResponseCommand(msg) {
+    return GLOBAL_CONFIG.infoCommands.indexOf(msg) !== -1 ||
+        /^\/정보 +.+$/.test(msg) ||
+        /^\/(?:타이틀목록|펫타이틀목록|미출석) /.test(msg) ||
+        /^\/(?:티어가이드|펫정보가이드)(?:\s|$)/.test(msg) ||
+        /^\/서버확인\s+\S(?:.*\S)?$/.test(msg);
+}
+
 function response(room, msg, sender, isGroupChat, replier, imageDB, packageName) {
     if (String(room) === "🥲30대반말방💬어른이된건사고였다🎙️보룸·수다·벙" || String(room) === "😎 2030 어 왔냐? 앉아 반말해🍿" || String(room) === "🚨30대 반말방💊도파민 비상사태💥" || String(room) === "🤩30대 월루 도파민 반말방❤️보룸,봇,친목" || String(room) === "🌷20대 30대 반말🌻친목/보룸/봇/벙🌻") return;
 	var ctx = createCommandContext(isDevCommandMessage(msg), room);
@@ -866,7 +883,8 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
 		if (msg === "/필터데이터정리" || msg === "/필터리스트") return;
 		for (var infoResetIndex = 0; infoResetIndex < GLOBAL_CONFIG.manualReset.commands.length; infoResetIndex++) if (msg.indexOf(GLOBAL_CONFIG.manualReset.commands[infoResetIndex]) === 0) return;
 		if (msg === "/글자수전체정리" || msg === "등록한다" || msg === "등록안한다" || msg === "/등록한다" || msg === "/등록안한다") return;
-		if ((msg.charAt(0) === "/" || ["ㅈㅈㅈ", "ㅍㅍㅍ", "ㅁㅁㅁ"].indexOf(msg) !== -1) && containsMessageFilterWord(msg, getCachedMessageFilterWords(ctx.isDev))) return;
+		if (!isInfoResponseCommand(msg)) return;
+		if (containsMessageFilterWord(msg, getCachedMessageFilterWords(ctx.isDev))) return;
 
 		if (ctx.isDev) {
 			var missingDevFiles = getMissingDevDataFiles();
@@ -876,9 +894,6 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
 			}
 			applyItemInfoContext(loadJsonFile(itemInfoPath));
 		}
-		var plainCommands = ["ㅈㅈㅈ", "ㅍㅍㅍ", "ㅁㅁㅁ"];
-		if (!msg.startsWith("/") && plainCommands.indexOf(msg) === -1) return;
-
 		// 회원 가방과 드라마 기록의 원문 게시가 완료되기 전에는 부분 결과를 표시하지 않음
 		var dramaPendingPath = ctx.rootPath + GLOBAL_CONFIG.howolDrama.pendingName;
 		if (!new java.io.File(dramaPendingPath).exists() && new java.io.File(dramaPendingPath + ".rollback").exists()) return;
