@@ -72018,10 +72018,12 @@ function buildExploreUserCheckMessage(data, petData, guildData, petExploreData, 
 function buildPetExploreStatusMessage(data, petData, homeData, guildData, petSkillData, sender) {
     var store = initPetExploreData(loadJsonFile(petExplorePath));
     cleanupInvalidPetExploreUsers(store, data); savePetExploreMigrationIfNeeded(store);
-    var key = store.userBet[sender] ? String(store.userBet[sender]) : null;
+    var selected = store.userBet[sender];
+    var key = selected || selected === 0 ? String(selected) : null;
+    var currentName = key ? getExploreDungeonName(key, store) : null;
     var p = calcExploreSuccessPercent(data, petData, homeData, petSkillData, sender, key, guildData);
     var fixed = store.autoFixedDungeon[sender], recent = store.recentResults[sender] || [], bag = data.member[sender].bag || {};
-    var lines = ["🗺️ 펫탐험 지도🗺️", "⏱ 자동탐험: 시작 후 " + setint + "분마다 정산", "━━━━━━━━━━━━", "[" + checkRank(data, petData, guildData, sender) + "] 님", "🎯 탐험 성공률: " + formatPercent1(p.totalP) + "%", "⛰️ 현재 탐험지: " + (key ? getExploreDungeonName(key, store) : "없음"), "🔁 자동탐험 고정: " + (fixed ? getExploreDungeonName(fixed, store) : "없음"), "━━━━━━━━━━━━", "📜 내 최근 탐험 (최근 5회)", recent.length ? recent.slice(0, GLOBAL_CONFIG.petExplore.rework.historyLimit).join(" ") : "최근 탐험 기록 없음", "━━━━━━━━━━━━"];
+    var lines = ["🗺️ 펫탐험 지도🗺️", "⏱ 자동탐험: 시작 후 " + setint + "분마다 정산", "━━━━━━━━━━━━", "[" + checkRank(data, petData, guildData, sender) + "] 님", "🎯 탐험 성공률: " + formatPercent1(p.totalP) + "%", "⛰️ 현재 탐험지: " + (currentName || "없음"), "🔁 자동탐험 고정: " + (fixed ? getExploreDungeonName(fixed, store) : "없음"), "━━━━━━━━━━━━", "📜 내 최근 탐험 (최근 5회)", recent.length ? recent.slice(0, GLOBAL_CONFIG.petExplore.rework.historyLimit).join(" ") : "최근 탐험 기록 없음", "━━━━━━━━━━━━"];
     if (store.reworkVersion === 1) lines.push("기존 참가 회차는 기존 기준으로 마무리한 뒤 새 지역을 선택할 수 있어요.");
     if (store.reworkResetUsers && store.reworkResetUsers[sender]) lines.push("삭제 지역 자동고정이 해제됐어요. /자동탐고정 1~6으로 다시 선택해주세요.");
     if (store.reworkVersion === 1 || store.reworkResetUsers && store.reworkResetUsers[sender]) lines.push("━━━━━━━━━━━━");
@@ -72036,7 +72038,8 @@ function buildPetExploreStatusMessage(data, petData, homeData, guildData, petSki
     lines.push("※ 6번: 종합순위 1~20등 입장 가능");
     if (isPetExploreEventMineActive(store)) lines.push("【0】 " + getExploreDungeonName("0", store) + ": " + (store.bet["0"] || []).length + "명");
     if (isGuildRaidExploreEventActive(store)) lines.push("【10】 " + getExploreDungeonName("10", store) + ": " + (store.bet["10"] || []).length + "명");
-    lines.push("━━━━━━━━━━━━", "(내 탐험 상세보기..👈)" + allsee, "🎯 내 탐험 성공률 상세");
+    var probabilityRegion = currentName ? currentName.replace(/[^가-힣A-Za-z0-9]+$/, "") : "지역 적용 전"; // 성공률 계산 기준의 탐험지명
+    lines.push("━━━━━━━━━━━━", "(내 탐험 상세보기..👈)" + allsee, "🎯 내 탐험 성공률 상세 · " + probabilityRegion);
     var labels = [["기본", "baseP"], ["티어", "tierP"], ["매력", "expP"], ["영주", "lordP"], ["🏰 호월킹덤 길드 버프", "kingdomP"], ["펫스킬", "traitP"], ["펜던트", "pendantP"], ["호프", "premiumP"], ["홈뱃지", "homeBadgeP"]], terms = [];
     for (var j = 0; j < labels.length; j++) if (p[labels[j][1]]) terms.push(labels[j][0] + " +" + formatPercent1(p[labels[j][1]]) + "%");
     var probabilityLines = []; // 실제 확률 항목을 한 줄에 최대 3개씩 배치
