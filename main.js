@@ -161,7 +161,7 @@ const PET_SKILL_LIST = [
     { name: "쇼핑광", grade: "A", rate: 1.7, effect: "상점에서 상품 구매 시 20% 할인됩니다.\n※ VIP블랙카드📙와 중복되지 않습니다." },
     { name: "티어 상승론", grade: "A", rate: 0.4, effect: "/상점의 /구매로 티어 승급티켓🎟 구매 시 구매 수량의 1%를 추가로 획득합니다." },
     { name: "징집명령", grade: "A", rate: 1.7, effect: "길드마스터 전용 스킬입니다.\n[길드전쟁] 방어 진형 선봉·중견·대장의 전투 캐슬이\n각각 2% 증가합니다.\n\n[길드영지] 길드에 가입할 수 있는 최대 인원이 1명 증가합니다." },
-    { name: "보물 사냥꾼", grade: "A", rate: 1.7, effect: "/펫탐험 성공 시 15% 확률로 탐험보상 1개를 추가 획득합니다.\n※최초 적용시 /탐 [숫자]를 입력해야 적용됩니다." },
+    { name: "보물 사냥꾼", grade: "A", rate: 1.7, effect: "1~5번·0번·10번·✡️ 이벤트 던전 성공 시 15% 확률로 같은 지역 상자 1개 추가.\n5번은 태초의 보석박스함🪎을 총 2개 받습니다.\n6번 유적·개봉 결과·포인트상자·주간상자·경험치에는 적용되지 않습니다." },
     { name: "도굴꾼", grade: "A", rate: 1.7, effect: "펫탐험 보물지도🗺️ 아이템이 소모되지 않고 효과가 적용됩니다.\n※최초 적용시 /탐 [숫자]를 입력해야 적용됩니다." },
     { name: "무쌍귀신", grade: "A", rate: 1.7, equipComment: "촹 촹 챙챙 슈슉 슈슉 윽! 악!", equipCommentNoColon: true, effect: "펫무쌍 대회 시작 시 개인 공격 횟수가 1회 증가합니다.\n펫무쌍 공격 보상 지급 시 포인트 1억을 추가로 획득합니다." },
     // { name: "기사도", grade: "A", rate: 1.8, effect: "전투 보조" },
@@ -1128,12 +1128,28 @@ const HOI_GUIDE_COPY = {
     portal: [
         "💛 후원사이트\nhttps://hoi-world.netlify.app\n━━━━━━━━━━━━\n📚 호이월드 통합 가이드\n📢 가이드는 지속적으로 업데이트 중이에요.\n━━━━━━━━━━━━\n1. 📅 일정·순위\n2. 🐾 펫·성장·탐험\n3. 💎 장비·펫홈\n4. 🎮 사냥·놀이\n5. 🏰 길드·거래·조합\n6. ⌨️ 명령어 모음 · /명령어\n━━━━━━━━━━━━\n📖 /가이드 번호\n예: /가이드 2",
         "📅 일정·순위 가이드\n━━━━━━━━━━━━\n🗓️ 콘텐츠 일정: /스케줄\n🏆 순위 안내: /순위가이드\n━━━━━━━━━━━━\n↩️ 전체 목차: /가이드",
-        "🐾 펫·성장 가이드\n━━━━━━━━━━━━\n🐾 성장 순서: /펫성장가이드\n🏅 티어·승급: /티어가이드\n🐶 펫정보: /펫정보가이드\n📙 펫스킬: /펫스킬가이드\n🐹 미니펫: /미니펫가이드\n━━━━━━━━━━━━\n↩️ 전체 목차: /가이드",
+        "🐾 펫·성장·탐험 가이드\n━━━━━━━━━━━━\n🐾 성장 순서: /펫성장가이드\n🏅 티어·승급: /티어가이드\n🐶 펫정보: /펫정보가이드\n📙 펫스킬: /펫스킬가이드\n🐹 미니펫: /미니펫가이드\n🗺️ 펫탐험: /펫탐험가이드\n━━━━━━━━━━━━\n↩️ 전체 목차: /가이드",
         "💎 장비·펫홈 가이드\n━━━━━━━━━━━━\n📿 펜던트: /펜던트가이드\n🏡 가구·펫홈: /가구가이드\n💟 홈뱃지·큐브: /홈뱃지큐브가이드\n🪽 보석: /보석가이드\n━━━━━━━━━━━━\n↩️ 전체 목차: /가이드",
         "🎮 사냥·놀이 가이드\n━━━━━━━━━━━━\n🎰 몬스터슬롯·도감: /몬스터슬롯가이드\n🧸 인형뽑기: /인형가이드\n🎲 길드마블: /마블가이드\n🔒 봉인금고: /봉인금고가이드\n━━━━━━━━━━━━\n↩️ 전체 목차: /가이드",
         "🏰 길드·거래 가이드\n━━━━━━━━━━━━\n🏰 길드: /길드가이드\n⚔️ 길드전쟁: /길드전쟁가이드\n🏪 자유시장 판매: /자유시장판매가이드\n━━━━━━━━━━━━\n↩️ 전체 목차: /가이드",
         "❗ 카테고리는 1~6 중에서 골라주세요.\n사용법: /가이드 번호\n예: /가이드 2\n↩️ 전체 목차: /가이드"
     ],
+    petExploreGuide: [
+        "{nickname}\n🗺️ 펫탐험 가이드\n━━━━━━━━━━━━\n🐾 탐험 시작과 정산\n1. 첫 탐험·지역 변경\n2. 탐험지·입장 조건\n3. 성공률·보물지도\n4. 정산·지역별 보상\n\n🧭 탐험 활용\n5. 자동탐험 고정·해제\n6. 이벤트 참여 방법\n7. 내 기록·다승 순위\n8. 탐험 펫스킬 4종\n\n🎁 상자별 보상과 확률\n9. 광산·던전 상자\n10. 보석박스함·보석뽑기\n11. 유적박스·펫스킬북\n12. 이벤트 상자 3종\n━━━━━━━━━━━━\n📖 /펫탐험가이드 번호\n예) /펫탐험가이드 10 → 박스 개봉 확률\n※ 위 번호는 가이드 번호예요.\n📚 전체 가이드: /가이드",
+        "{nickname}\n🗺️ 펫탐험 가이드 · 1/12\n【 🐾 첫 탐험·지역 변경 】[ALLSEE]\n━━━━━━━━━━━━\n👉 /탐 1\n입장권 없이 펫강화 광산에 참여해요.\n\n🗺️ /지도 → 탐험지 번호 확인\n└ /탐 2 → 친밀도 광산 선택\n└ /탐 → 1·2번 광산 중 무작위 선택\n\n한 회차에 한 곳만 참여해요.\n정산 전에는 /탐 번호로 변경할 수 있어요.\n입장권이 부족하면 신청할 수 없어요.\n변경이 안 되면 원래 탐험지를 유지해요.\n같은 곳을 다시 골라도 추가 소모는 없어요.\n\n⏱ 탐험은 60분마다 정산해요.\n└ 다음 정산 시각 · /자동탐험상태\n📍 입장 조건 · /펫탐험가이드 2\n━━━━━━━━━━━━\n📖 목차: /펫탐험가이드\n📚 전체 가이드: /가이드",
+        "{nickname}\n🗺️ 펫탐험 가이드 · 2/12\n【 🗺️ 탐험지·입장 조건 】[ALLSEE]\n━━━━━━━━━━━━\n🎟️ 던전·미궁은 신청할 때 입장권이 필요해요.\n└ 없으면 신청되지 않고, 기존 탐험은 유지돼요.\n└ 정산할 때 다시 확인하고 1개만 써요.\n\n⛰️ 광산 · 입장권 없이 참여\n【1】 펫강화 광산⭐️\n【2】 친밀도 광산🐾\n└ 광산탐험가📙 장착 시 성공률 +5%p\n\n🌋 던전 · 펫던전 입장권🌋 1개\n【3】 전도르 던전🗿\n【4】 양계장 던전🐓\n└ 던전탐험가📙 장착 시 성공률 +5%p\n└ 신청 후나 자동 참여 중 정산 때 부족하면\n   이번만 1·2번 광산 중 한 곳으로 가요.\n\n🕋 미궁 · 미궁 입장권🕋 1개\n【5】 태초의 보석 미궁🪎\n└ 성공 시 태초의 보석박스함🪎 1개\n└ 보물 사냥꾼📙 발동 시 1개 추가\n【6】 잊혀진 대마법사의 유적📙\n└ /종합순위 20위 이내만 입장해요.\n└ 보물 사냥꾼📙은 적용되지 않아요.\n\n미궁은 정산 때 조건이 맞지 않으면\n이번 회차 보상과 경험치가 없어요.\n🗺️ 도굴꾼📙은 모든 지역에서 적용돼요.\n🎁 지역별 보상 · /펫탐험가이드 4\n📙 스킬별 효과 · /펫탐험가이드 8\n━━━━━━━━━━━━\n📖 목차: /펫탐험가이드\n📚 전체 가이드: /가이드",
+        "{nickname}\n🗺️ 펫탐험 가이드 · 3/12\n【 🎯 성공률·보물지도 】[ALLSEE]\n━━━━━━━━━━━━\n🗺️ /지도 → 내 탐험 상세보기\n└ 내 성공률과 보유 아이템 확인\n🎒 /탐 번호 → 신청 후 탐험 상세 보기\n└ 이번에 사용할 아이템 확인\n\n성공률은 기본 5%에 티어·매력 등\n보너스를 더하고 지역별로 차감해요.\n성공 여부는 정산 때 결정돼요.\n\n예) 탐험가 장착 전, 지역 차감 전 60%\n⛰️ 광산 −5%p → 55%\n└ 광산탐험가📙 장착 시 60%\n🌋 던전 −7%p → 53%\n└ 던전탐험가📙 장착 시 58%\n🕋 미궁 −45%p → 15% · 두 스킬 제외\n\n🗻 탐험확률UP는 가장 높은 것 1개만 써요.\n🗺️ 보물지도 1개 → 2%로 주간상자🌼 1개\n└ 성공·실패와 관계없이 추첨해요.\n└ 도굴꾼📙은 지도 없이 적용되고\n   갖고 있는 지도도 소모하지 않아요.\n\n신청이 거절되면 아이템을 쓰지 않아요.\n정산 때 입장권과 아이템을 다시 확인해요.\n입장 후 실패하면 쓴 아이템은 돌아오지 않아요.\n📙 스킬별 효과 · /펫탐험가이드 8\n━━━━━━━━━━━━\n📖 목차: /펫탐험가이드\n📚 전체 가이드: /가이드",
+        "{nickname}\n🗺️ 펫탐험 가이드 · 4/12\n【 🎁 정산·지역별 보상 】[ALLSEE]\n━━━━━━━━━━━━\n🎁 1~6번 공통 보상\n입장하면 성공·실패 모두\n1억포인트상자🪙 1개와 경험치를 받아요.\n└ /포인트상자오픈 → 1개당 🅟 1억\n※ 입장에 실패하면 보상이 없어요.\n\n📊 기본 경험치\n광산 +3 · 던전 +5 · 미궁 +15\n└ 티어와 가호에 따라 더 받을 수 있어요.\n\n✅ 성공 시 지역 상자 1개 추가 · 주요 보상\n【1】 펫 강화석⭐ · 【2】 펫먹이🍼\n【3】 전설의 돌맹이🗿 · 【4】 치킨상자🐔\n【5】 태초의 보석박스함🪎(/모험박스오픈)\n└ 박스를 열면 보석뽑기 조각을 받아요.\n【6】 펫스킬북 조각📙 · 자동 개봉\n\n보물 사냥꾼📙 장착 시 1~5번에서 성공하면\n└ 15% 확률로 같은 지역 상자 +1개\n\n📦 수량·확률·여는 방법\n⛰️ 광산·던전 · /펫탐험가이드 9\n🪎 보석박스함 · /펫탐험가이드 10\n📙 유적박스 · /펫탐험가이드 11\n🎉 이벤트 상자 · /펫탐험가이드 12\n━━━━━━━━━━━━\n📖 목차: /펫탐험가이드\n📚 전체 가이드: /가이드",
+        "{nickname}\n🗺️ 펫탐험 가이드 · 5/12\n【 🔁 자동탐험 고정·해제 】[ALLSEE]\n━━━━━━━━━━━━\n🔒 유효한 대상 패스가 없다면\n└ 호이패스 또는 호이패스 프리미엄을\n   구독해 주세요.\n※ 초보패스로 자동탐험권🌄을 받아도 이용할 수 있어요.\n\n패스가 유효한데 이용권이 없다면\n/지도에 ‘🔒 자동탐험: 이용권 확인 필요’가 떠요.\n추가 구독은 필요하지 않아요.\n\n👉 이번 회차 수동 참여 · /탐 1 또는 /탐 2\n└ /탐 3은 펫던전 입장권🌋이 필요해요.\n━━━━━━━━━━━━\n🔁 유효한 패스와 자동탐험권🌄이 있다면\n👉 /자동탐고정 5\n└ 다음 자동 참여부터 5번으로 고정해요.\n└ 이번 탐험지는 바뀌지 않아요.\n└ 고정할 때는 미궁 입장권을 쓰지 않아요.\n└ 5번은 정산 때 입장권이 없으면 보상이 없어요.\n\n🗺️ /지도에서 확인해요.\n⛰️ 현재 탐험지: 전도르 던전🗿\n🔁 자동탐험 고정: 【5】 태초의 보석 미궁🪎\n\n👉 /자동탐고정해제\n└ 이용권이 유효하면 다음 자동 참여부터\n   1·2번 광산 중 한 곳으로 가요.\n━━━━━━━━━━━━\n📖 목차: /펫탐험가이드\n📚 전체 가이드: /가이드",
+        "{nickname}\n🗺️ 펫탐험 가이드 · 6/12\n【 🎉 이벤트 참여 방법 】[ALLSEE]\n━━━━━━━━━━━━\n🎉 /지도에 이벤트 번호가 보일 때\n💎 /탐 0 · 다이아 광산\n└ 입장권 없이 참여해요.\n👾 /탐 10 · 길드레이드던전\n└ 길드 가입 + 펫던전 입장권🌋 1개\n└ 신청할 때 조건을 확인하고 정산 때 1개 사용\n🌄 유효한 패스와 자동탐험권이 있어야 고정 가능\n└ /자동탐고정 0 · /자동탐고정 10\n\n0·10번은 입장하면 기본 경험치 +10\n✅ 성공 시 해당 상자 1개\n❌ 실패 시 펫먹이🍼 2개\n└ 입장 실패 시 보상 없음\n└ 1억포인트상자와 탐험가 2종 효과 없음\n\n✡️ 광산에서 이벤트 던전이 나왔다면?\n1·2번 광산은 정산 때 5% 확률로 바뀌어요.\n└ 광산 성공률과 광산탐험가📙 효과 유지\n└ 성패와 관계없이 기본 경험치 +5와\n   1억포인트상자🪙 1개 지급\n└ 성공 시 광산 상자 대신 이벤트박스✡️ 1개\n\n📙 보물 사냥꾼·도굴꾼 · /펫탐험가이드 8\n🎁 이벤트 상자 구성 · /펫탐험가이드 12\n━━━━━━━━━━━━\n📖 목차: /펫탐험가이드\n📚 전체 가이드: /가이드",
+        "{nickname}\n🗺️ 펫탐험 가이드 · 7/12\n【 🏆 내 기록·다승 순위 】\n━━━━━━━━━━━━\n🗺️ /지도\n└ 최근 탐험 결과 최대 5회\n└ 내 탐험 상세보기에서 승·패와 승률 확인\n\n🏆 /펫탐험순위\n30승 이상인 유저 중 50위까지 보여요.\n승수가 같으면 패배가 적은 순,\n승패가 모두 같으면 가나다순이에요.\n━━━━━━━━━━━━\n📖 목차: /펫탐험가이드\n📚 전체 가이드: /가이드",
+        "{nickname}\n🗺️ 펫탐험 가이드 · 8/12\n【 📙 탐험 펫스킬 4종 】[ALLSEE]\n━━━━━━━━━━━━\n수동·자동탐험 모두 정산할 때\n장착 중인 스킬이 적용돼요.\n\n🎯 성공률 +5%p · 최대 100%\n광산탐험가📙[B] → 1·2번과 ✡️ 전환\n던전탐험가📙[B] → 3·4번\n└ 두 스킬 중 해당 지역 효과만 받아요.\n└ 3·4번 정산 때 입장권이 부족하면 광산 기준\n└ 5·6번 미궁과 0·10번은 둘 다 제외\n\n🎁 보물 사냥꾼📙[A]\n└ 1~5번·0번·10번·✡️ 성공 시\n   15% 확률로 같은 지역 상자 +1개\n└ 5번은 태초의 보석박스함🪎만 1개 더 받아요.\n└ 6번 유적·경험치·포인트상자 제외\n\n🗺️ 도굴꾼📙[A]\n└ 전 지역에서 지도 없이도 효과 적용\n└ 보유한 지도는 소모하지 않아요.\n└ 입장 후 성패와 관계없이 2% 확률로\n   주간상자🌼 1개를 받아요.\n\n두 보상은 따로 추첨해요.\n지도가 있어도 주간상자 추첨은 한 번이에요.\n🎒 /펫스킬가방 → /펫스킬장착 [가방번호]\n✅ 장착 확인 · /펫스킬\n🔎 /펫스킬정보 보물 사냥꾼\n━━━━━━━━━━━━\n📖 목차: /펫탐험가이드\n📚 전체 가이드: /가이드",
+        "{nickname}\n🗺️ 펫탐험 가이드 · 9/12\n【 📦 광산·던전 상자 】[ALLSEE]\n━━━━━━━━━━━━\n상자 1개를 열었을 때 받는 수량이에요.\n개수를 생략하면 1개만 열려요.\n예) /강화박스오픈 3 → 최대 3개 개봉\n\n【1】 펫강화 광산⭐️ · 강화박스⭐\n└ /강화박스오픈 → 펫 강화석⭐ 70~100개\n\n【2】 친밀도 광산🐾 · 펫먹이던전박스🍼\n└ /펫먹이박스오픈 → 펫먹이🍼 40~50개\n\n【3】 전도르 던전🗿 · 전도르던전박스🗿\n└ /전도르박스오픈 → 전설의 돌맹이🗿 1개\n\n【4】 양계장 던전🐓 · 양계장던전박스🐓\n└ /양계장박스오픈 → 치킨상자🐔 10개\n└ 치킨상자 1개당 양념치킨🐔 5~10개\n└ /치킨오픈 10 → 총 50~100개\n\n✡️ 이벤트박스를 받았다면 /펫탐험가이드 12\n━━━━━━━━━━━━\n📖 목차: /펫탐험가이드\n📚 전체 가이드: /가이드",
+        "{nickname}\n🗺️ 펫탐험 가이드 · 10/12\n【 🪎 보석박스함·보석뽑기 】[ALLSEE]\n━━━━━━━━━━━━\n🪎 /탐 5 · 태초의 보석 미궁\n✅ 성공하면 태초의 보석박스함🪎 1개\n└ 보물 사냥꾼📙 발동 시 총 2개\n※ 탐험에 실패하면 박스를 받지 못해요.\n\n📦 태초의 보석박스함🪎(/모험박스오픈)\n└ /모험박스오픈 · 1개 열기\n└ /모험박스오픈 3 · 3개 열기\n└ 모두 열기 · /정리 · ㅇㅇㅇ · /전체오픈\n\n🧩 박스 1개당 보석뽑기 조각\n└ 3개 70% · 4개 25% · 5개 5%\n✨ 별도 1.5% 확률로 모험가 보석뽑기🪎 1개 추가\n※ 개봉할 때 보물 사냥꾼📙은 다시 발동하지 않아요.\n\n조각 100개 → 모험가 보석뽑기🪎 1개\n👉 /보석뽑기조합 1 · 무료 · 성공률 100%\n👉 뽑기권 사용 · /보석오픈 숫자\n━━━━━━━━━━━━\n📖 목차: /펫탐험가이드\n📚 전체 가이드: /가이드",
+        "{nickname}\n🗺️ 펫탐험 가이드 · 11/12\n【 📙 유적박스·펫스킬북 】[ALLSEE]\n━━━━━━━━━━━━\n📙 /탐 6 · 잊혀진 대마법사의 유적\n└ 미궁 입장권🕋 1장\n└ /종합순위 20위 이내\n\n✅ 성공하면 대마법사의 유적박스📜가\n즉시 열리고 아래 보상을 받아요.\n└ 펫스킬북 조각📙 3~5개\n└ 별도 1% 확률로 펫스킬북📙 1개 추가\n※ 보물 사냥꾼📙 추가 상자는 없어요.\n\n🧩 펫스킬북 조각 10개를 모았다면\n👉 /펫스킬북조합 → 펫스킬북📙 1개\n👉 /펫스킬오픈 1 → 스킬 획득\n🎒 획득한 스킬 확인 · /펫스킬가방\n━━━━━━━━━━━━\n📖 목차: /펫탐험가이드\n📚 전체 가이드: /가이드",
+        "{nickname}\n🗺️ 펫탐험 가이드 · 12/12\n【 🎉 이벤트 상자 3종 】[ALLSEE]\n━━━━━━━━━━━━\n💎 다이아광산박스 · /탐 0\n👉 /다이아박스오픈 → 다이아상자💎 1개\n└ /다이아상자오픈 → 다이아💎 1개\n\n👾 길드레이드던전박스 · /탐 10\n👉 /레이드박스오픈\n상자 1개당 아래 중 한 가지를 받아요.\n└ 80% · 펫먹이🍼 350개\n└ 10% · 땅문서📜 2개\n└ 4% · 주간상자🌼 1개\n└ 3% · 미니펫강화석패키지💫 1개\n└ 2% · 미니펫뽑기🐹 2,000개\n└ 1% · 펫스킬북📙 1개\n\n✡️ 이벤트박스 · 1·2번 광산에서 전환\n👉 /이벤박스오픈\n상자 1개당 아래 세 가지를 모두 받아요.\n└ 펫스윗홈인테리어샵🖼️ 100개\n└ 펫던전 입장권🌋 1장\n└ 양념치킨🐔 100개\n\n🎉 이벤트 입장 조건 · /펫탐험가이드 6\n━━━━━━━━━━━━\n📖 목차: /펫탐험가이드\n📚 전체 가이드: /가이드"
+    ],
+    petExploreUsage: "{nickname}\n❗ 1~12 중에서 골라주세요.\n사용법: /펫탐험가이드 번호\n예: /펫탐험가이드 1\n📖 목차: /펫탐험가이드\n📚 전체 가이드: /가이드",
     playerCommandGuide: [
         "⌨️ 호이월드 명령어 모음\n━━━━━━━━━━━━\n1. 👤 내 정보·출첵·퀘스트\n2. 🐾 펫·미니펫\n3. 📙 펫스킬·컬렉션\n4. 🗺️ 펫탐험·자동탐험\n5. 💎 펜던트·보석\n6. 🏡 펫홈·가구·홈뱃지\n7. 🎰 몬스터슬롯·도감\n8. ⚔️ 대전·레이드\n9. 🏰 길드·전쟁\n10. 🧳 가방·조합·봉인금고\n11. 🏪 자유시장·판매 관리\n12. 🏆 일정·순위\n13. 🧸 인형뽑기·펫도전\n14. 🎲 길드마블·미니게임\n15. 💎 상점·다이아·패스\n16. 💞 소셜·타이틀\n━━━━━━━━━━━━\n👉 /명령어 번호\n예: /명령어 4\n\n⚡ /단축키가이드\n📚 /가이드",
         "👤 내 정보·출첵·퀘스트 · 1/16\n━━━━━━━━━━━━\n/내정보 · 내 상태와 교육 진행도\nㅊㅊ · 출석하기 (슬래시 없이)\n/퀘스트 · 오늘 할 일\n━━━━━━━━━━━━\n📋 명령어 더 보기[ALLSEE]\n\n🌱 처음이라면\n/모험시작 · 가입 시작 또는 이어하기\n└ 시작은 출발한다 · 보류는 다음에 한다\n└ 펫 이름 1~6자 → 추천인 또는 없음\n/호여!! · 가입 안내에 따라 첫 축복 받기\n/호여 [수량] · 가방의 가호 충전\n\n👤 내 정보\n/내정보 전체 · 한 번에 보기\n/내정보 매력 · 매력 계산\n/내정보 장비 · 장착 현황\n/내정보 확률 · 탐험·뽑기·강화\n/내정보 혜택 · 패스·가호·한도\n/포인트 또는 ㅍㅍㅍ · 잔액 확인\n/레벨 · 경험치와 성장 보너스\n/스탯 · 힘·집중·교감\n/티어 · 현재 티어와 승급 조건\n/티어적용 · 티어 승급 진행\n\n📅 일일 퀘스트\n/기도 · 오늘의 기도\n/자동일퀘 · 시련의탑 → 캐슬대전 → 미니펫대전\n/일퀘완료 · 일일 보상 받기\n\n🧭 모험가 퀘스트\n/모험가퀘스트 · 현재 단계\n/퀘스트완료 · 단계 보상 받기\n/퀘스트기록 · 완료한 이야기\n/퀘스트타이틀 · 획득한 칭호\n└ 칭호 장착·해제 · /명령어 16\n━━━━━━━━━━━━\n📖 /펫성장가이드 1 · /티어가이드\n⌨️ /명령어 · 📚 /가이드",
@@ -5955,12 +5971,12 @@ blockedNicknameTerms: [
             "5": "https://hoi-world.netlify.app/album/exp5/",
             "6": "https://hoi-world.netlify.app/album/exp6/"
         },
-        rework: { mineCount: 2, commonCount: 1, regionKeys: ["1", "2", "4", "5", "8", "9"], icons: ["⭐️", "🐾", "🗿", "🐓", "💎", "📙"], historyLimit: 5, commonItem: "1억포인트상자🪙(/포인트상자오픈)" },
+        rework: { mineCount: 2, commonCount: 1, regionKeys: ["1", "2", "4", "5", "8", "9"], icons: ["⭐️", "🐾", "🗿", "🐓", "🪎", "📙"], historyLimit: 5, commonItem: "1억포인트상자🪙(/포인트상자오픈)" },
         boostItemNames: ["탐험확률UP🗻(50%)", "탐험확률UP🗻(40%)", "탐험확률UP🗻(30%)", "탐험확률UP🗻(20%)", "탐험확률UP🗻(10%)"], // 확률UP 아이템 후보(높은 것부터)
         experienceRewards: {
             mine: 3,
             dungeon: 5,
-            maze: 7,
+            maze: 15,
             event: 10
         },
         slots: {
@@ -5997,7 +6013,13 @@ blockedNicknameTerms: [
         },
         maze: {
             ticketItemName: "미궁 입장권🕋",
-            rewardItem: "펜던트미궁박스💎(/펜던트미궁박스오픈)",
+            firstName: "태초의 보석 미궁🪎",
+            rewardItem: "태초의 보석박스함🪎(/모험박스오픈)",
+            legacyPendantBox: "펜던트미궁박스💎(/펜던트미궁박스오픈)",
+            gemFragmentItem: "보석뽑기 조각🧩",
+            gemFragmentCount: 100,
+            fragmentRewards: [{ below: 0.70, count: 3 }, { below: 0.95, count: 4 }, { below: 1, count: 5 }],
+            gemTicketBonusRate: 0.015,
             archmageRewardItem: "대마법사의 유적박스📜(/대마법박스오픈)",
             pendantEnhanceMinCount: 3,
             pendantEnhanceMaxCount: 4,
@@ -8561,6 +8583,11 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
         if (/^\/가이드(?:\s|$)/.test(msg)) {
             var portalReply = replier.reply(buildHoiGuidePortal(msg, ctx.isDev || GLOBAL_CONFIG.itemCombination.catalogEnabled));
             if (msg === "/가이드" && portalReply !== false && recordAdventureQuestActivity(data, sender, 24, "portalViewed")) saveJsonFile(data, filePath);
+            return;
+        }
+        if (/^\/펫탐험가이드(?:[ \t]|$)/.test(msg)) {
+            var exploreGuideNick = data.member[sender] ? checkRank(data, null, territoryEntryGuildData, sender, true) : sender;
+            replier.reply(buildPetExploreGuide(msg, exploreGuideNick));
             return;
         }
         if (/^\/펫성장가이드(?:\s|$)/.test(msg)) { replier.reply(buildPetGrowthGuideMessage(msg)); return; }
@@ -13854,9 +13881,9 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         "└ 획득한 인형에 따라 기본 경험치가 달라집니다.\n\n" +
                         "호월신의 절약정신은 이번 충전량의 10%를 더해요. 소수점 아래는 버려요. 경험치 배율과 가호 사용량은 그대로예요.\n\n" +
                         "⛰️ 펫탐험 경험치\n" +
-                        "⛏️ 광산: 3 EXP\n" +
-                        "⚔️ 던전: 5 EXP\n" +
-                        "🌀 미궁: 7 EXP\n\n" +
+                        "⛏️ 광산: " + GLOBAL_CONFIG.petExplore.experienceRewards.mine + " EXP\n" +
+                        "⚔️ 던전: " + GLOBAL_CONFIG.petExplore.experienceRewards.dungeon + " EXP\n" +
+                        "🌀 미궁: " + GLOBAL_CONFIG.petExplore.experienceRewards.maze + " EXP\n\n" +
                         "👑 호패 프리미엄 보상\n" +
                         "경험치 보상도 가호 적용 시 3배 획득!\n\n" +
                         "※ 현재 티어의 고정 EXP를 기본 EXP에 먼저 더한 뒤\n" +
@@ -29309,6 +29336,20 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                 if (msg === "/레이드박스오픈" || /^\/레이드박스오픈\s+\d+$/.test(msg)) {
                     runGuildRaidBoxOpen(sender, data, petData, guildData, msg, replier);
                     saveJsonFile(data, filePath);
+                    return;
+                }
+                if (msg === "/모험박스오픈" || /^\/모험박스오픈[ \t]+\d+$/.test(msg)) {
+                    var mazeBoxMessage = "";
+                    var mazeBoxReply = { reply: function (text) { mazeBoxMessage = text; } };
+                    if (runExploreBoxOpen(sender, data, petData, guildData, mazeBoxReply, "/모험박스오픈",
+                            GLOBAL_CONFIG.petExplore.maze.rewardItem, msg, rollFirstMazeGemBox)) saveJsonFile(data, filePath);
+                    replier.reply(mazeBoxMessage);
+                    return;
+                }
+                if (/^\/보석뽑기조합(?:[ \t]+\d+)?$/.test(msg)) {
+                    var gemTicketCraft = combineGemDrawTicket(data, sender, msg, checkRank(data, petData, guildData, sender));
+                    if (gemTicketCraft.ok) saveJsonFile(data, filePath);
+                    replier.reply(gemTicketCraft.message);
                     return;
                 }
                 if (msg === "/펜던트미궁박스오픈" || /^\/펜던트미궁박스오픈\s+\d+$/.test(msg)) {
@@ -56051,6 +56092,23 @@ function combinePetSkillBookFragment(data, petData, guildData, sender, msg) {
     };
 }
 
+// 가방의 보석뽑기 조각으로 모험가 보석뽑기권을 확정 조합하는 함수
+function combineGemDrawTicket(data, sender, message, nickname) {
+    var config = GLOBAL_CONFIG.petExplore.maze, bag = data.member[sender].bag || {};
+    var count = Number(message.split(/[ \t]+/)[1] || 1);
+    var needed = count * config.gemFragmentCount, ticket = GLOBAL_CONFIG.adventureGem.ticketName;
+    var held = bag[config.gemFragmentItem] || 0, existing = bag[ticket] || 0;
+    if (count < 1 || !isPointShopSafeCount(needed) || !isPointShopSafeCount(existing + count)) {
+        return { ok: false, message: "사용법: /보석뽑기조합 또는 /보석뽑기조합 숫자\n예) /보석뽑기조합 1" };
+    }
+    if (held < needed) {
+        return { ok: false, message: "❌[" + nickname + "]님 " + config.gemFragmentItem + "이 부족합니다.\n필요: " + numberWithCommas(needed) + "개 / 보유: " + numberWithCommas(held) + "개" };
+    }
+    removeItem(data, sender, config.gemFragmentItem, needed);
+    addItem(data, sender, ticket, count);
+    return { ok: true, message: "✅ 모험가 보석뽑기 조합 완료\n[" + nickname + "]\n소비: " + config.gemFragmentItem + " " + numberWithCommas(needed) + "개\n획득: " + ticket + " " + numberWithCommas(count) + "개" };
+}
+
 // 펫스킬가방의 선택한 스킬을 분해하고 펫스킬북 조각을 지급하는 함수
 function decomposePetSkillFromBag(data, petData, guildData, petSkillData, sender, msg) {
     var match = String(msg || "").match(/^\/펫스킬북분해\s+(\d+)\s+(\d+)$/);
@@ -64805,6 +64863,14 @@ function buildHoiGuidePortal(message, showItemCombination) {
     return "🏰 길드·거래·조합 가이드\n━━━━━━━━━━━━\n🏰 길드: /길드가이드\n⚔️ 길드전쟁: /길드전쟁가이드\n🏪 자유시장 판매: /자유시장판매가이드\n🔨 아이템조합: /아이템조합\n└ 수량형은 번호만 넣으면 최대 수량을 미리 봐요.\n━━━━━━━━━━━━\n↩️ 전체 목차: /가이드";
 }
 
+// 펫탐험 목차 또는 번호별 가이드에서 원문의 접기 위치를 적용하는 함수
+function buildPetExploreGuide(message, nickname) {
+    var match = /^\/펫탐험가이드[ \t]+([1-9]|1[0-2])$/.exec(message);
+    var pages = HOI_GUIDE_COPY.petExploreGuide;
+    var text = message === "/펫탐험가이드" ? pages[0] : match ? pages[Number(match[1])] : HOI_GUIDE_COPY.petExploreUsage;
+    return renderHoiGuideCopy(text, nickname);
+}
+
 // 펫성장 목차·챕터 하나를 보여주고 상세 제목 뒤의 접기 위치를 적용하는 함수
 function buildPetGrowthGuideMessage(message) {
     if (message === "/펫성장가이드") return HOI_GUIDE_COPY.petGrowth[0];
@@ -68099,7 +68165,7 @@ function getExploreDungeonName(no, petExploreData) {
         5: "양계장 던전🐓",
         6: "땅문서 던전📜",
         7: "샵오픈 던전🏡",
-        8: "보물수호자 벨카르💎",
+        8: GLOBAL_CONFIG.petExplore.maze.firstName,
         9: "잊혀진 대마법사의 유적📙",
         10: GLOBAL_CONFIG.petExplore.guildRaidEvent.name,
         E: "이벤트 던전✡️"
@@ -68276,7 +68342,7 @@ function doPetExploreInterval(data, petData, homeData, guildData, petExploreData
                     removeItem(data, user, GLOBAL_CONFIG.petExplore.maze.ticketItemName, 1);
                     usedTicket = true;
                 } else {
-                    failLines.push("[" + checkRank(data, petData, guildData, user) + "]보물수호자 벨카르💎 입장 실패(❌)\n" + GLOBAL_CONFIG.petExplore.maze.ticketItemName + " 부족: 보상 제외");
+                    failLines.push("[" + checkRank(data, petData, guildData, user) + "]" + getExploreDungeonName(dk, petExploreData) + " 입장 실패(❌)\n" + GLOBAL_CONFIG.petExplore.maze.ticketItemName + " 부족: 보상 제외");
                     failCnt++;
                     continue;
                 }
@@ -68618,7 +68684,8 @@ function openExploreBoxesAllForOpenAll(sender, data, petData) {
     openAllOne("/샵오픈박스오픈", GLOBAL_CONFIG.petExplore.rewards.shopOpenBoxName, rollShopOpenDungeonBox);
     openAllOne("/다이아박스오픈", GLOBAL_CONFIG.items.diamondMineBoxName, rollDiamondMineBox);
     openAllOne("/레이드박스오픈", GLOBAL_CONFIG.petExplore.guildRaidEvent.rewardItem, rollGuildRaidBox);
-    openAllOne("/펜던트미궁박스오픈", GLOBAL_CONFIG.petExplore.maze.rewardItem, rollPendantMazeBox);
+    openAllOne("/모험박스오픈", GLOBAL_CONFIG.petExplore.maze.rewardItem, rollFirstMazeGemBox);
+    openAllOne("/펜던트미궁박스오픈", GLOBAL_CONFIG.petExplore.maze.legacyPendantBox, rollPendantMazeBox);
     openAllOne("/대마법박스오픈", GLOBAL_CONFIG.petExplore.maze.archmageRewardItem, rollArchmageMazeBox);
 
     return logs.length ? logs.join("\n\n") : "";
@@ -69882,7 +69949,7 @@ function restorePendantDurability(data, petData, guildData, sender, index) {
     var maxDurability = info.pendant.maxDurability || 5;
     if ((info.pendant.durability || 0) >= maxDurability) return { ok: false, message: "이미 내구도가 최대치입니다." };
     var itemName = GLOBAL_CONFIG.items.pendantRestoreStoneName;
-    if (!hasItem(data, sender, itemName, 1)) return { ok: false, message: "[" + checkRank(data, petData, guildData, sender) + "] 님\n펜던트 복원석🔷이 부족합니다.\n━━━━━━━━━━━━━\n펜던트 복원석🔷은 미궁 콘텐츠에서 획득할 수 있습니다." };
+    if (!hasItem(data, sender, itemName, 1)) return { ok: false, message: "[" + checkRank(data, petData, guildData, sender) + "] 님\n펜던트 복원석🔷이 부족합니다." };
     var before = info.pendant.durability || 0;
     removeItem(data, sender, itemName, 1);
     info.pendant.durability = maxDurability;
@@ -70446,6 +70513,22 @@ function editPendantDurabilityByAdmin(petData, msg) {
 }
 
 // 펜던트 미궁 박스 보상 테이블
+// 새 미궁 상자의 조각 수와 별도 뽑기권 한 개를 판정하는 함수
+function rollFirstMazeGemBox(sender, data, petData, random) {
+    var config = GLOBAL_CONFIG.petExplore.maze, rng = random || Math.random;
+    var roll = rng(), gain = {};
+    var rewards = config.fragmentRewards;
+    for (var i = 0; i < rewards.length; i++) {
+        if (roll < rewards[i].below) {
+            gain[config.gemFragmentItem] = rewards[i].count;
+            break;
+        }
+    }
+    if (rng() < config.gemTicketBonusRate) gain[GLOBAL_CONFIG.adventureGem.ticketName] = 1;
+    return { gainItems: gain };
+}
+
+// 이전 미궁에서 획득한 펜던트미궁박스의 보상을 추첨하는 함수
 function rollPendantMazeBox() {
     var gain = {};
     var minCount = GLOBAL_CONFIG.petExplore.maze.pendantEnhanceMinCount;
@@ -70460,7 +70543,7 @@ function rollPendantMazeBox() {
 
 // 펜던트 미궁 박스를 오픈하는 함수
 function runPendantMazeBoxOpen(sender, data, petData, guildData, msg, replier) {
-    runExploreBoxOpen(sender, data, petData, guildData, replier, "/펜던트미궁박스오픈", GLOBAL_CONFIG.petExplore.maze.rewardItem, msg, rollPendantMazeBox);
+    runExploreBoxOpen(sender, data, petData, guildData, replier, "/펜던트미궁박스오픈", GLOBAL_CONFIG.petExplore.maze.legacyPendantBox, msg, rollPendantMazeBox);
 }
 
 // 대마법사의 유적 박스 보상 테이블
@@ -71284,7 +71367,8 @@ function getItemCombinationCatalog() {
         [16, "🐹", "컬렉션창조 미니펫", [[draw.material, draw.creation]], 0, "/미니펫창조조합", "미니펫뽑기", "헌터 계열 스킬 장착 후 미니펫대전 추가 보상 추첨", true],
         [17, "📿", "창세 펜던트", null, 0, "/펜던트가이드", "초월 펜던트", "/펜던트가이드"],
         [18, "📿", "창조 펜던트", null, 0, "/펜던트가이드", "창세 펜던트", "/펜던트가이드"],
-        [19, "🪽", "에메랄드", null, 0, "/보석가이드 4", "루비·사파이어·보석", "/보석가이드"]
+        [19, "🪽", "에메랄드", null, 0, "/보석가이드 4", "루비·사파이어·보석", "/보석가이드"],
+        [20, "🪎", "모험가 보석뽑기", [[GLOBAL_CONFIG.petExplore.maze.gemFragmentItem, GLOBAL_CONFIG.petExplore.maze.gemFragmentCount]], 0, "/보석뽑기조합", "보석뽑기 조각·태초의 보석박스함", "/탐 5 · 태초의 보석 미궁 성공 → /모험박스오픈"]
     ];
 }
 
@@ -71901,6 +71985,7 @@ function runExploreBoxOpen(sender, data, petData, guildData, replier, cmdLabel, 
     if (extraLines.length) out += allsee + "\n" + extraLines.join("\n");
 
     replier.reply(out.trim());
+    return true;
 }
 
 function pickAndConsumeExploreUpItem(data, user) {
@@ -72103,7 +72188,7 @@ function buildPetExploreStatusMessage(data, petData, homeData, guildData, petSki
     if (autoReady) autoStatus = isExploreRegionSelectable(store, fixed) ?
         "🔁 자동탐험 고정: " + formatExploreRegionLabel(store, fixed) : "🔁 자동탐험: 1·2번 광산 중 무작위";
     var recent = store.recentResults[sender] || [], bag = data.member[sender].bag || {};
-    var lines = ["🗺️ 펫탐험 지도 🗺️", autoReady ? "⏱ 자동탐험: 시작 후 " + setint + "분마다 정산" : "⏱ 탐험 정산: " + setint + "분마다", "━━━━━━━━━━━━", "[" + checkRank(data, petData, guildData, sender) + "] 님", "🎯 탐험 성공률: " + formatPercent1(p.totalP) + "%", "⛰️ 현재 탐험지: " + (currentName || "없음"), autoStatus, "━━━━━━━━━━━━", "📜 내 최근 탐험 (최근 5회)", recent.length ? recent.slice(0, GLOBAL_CONFIG.petExplore.rework.historyLimit).join(" ") : "최근 탐험 기록 없음", "━━━━━━━━━━━━"];
+    var lines = ["🗺️ 펫탐험 지도 🗺️", "📌 /펫탐험가이드", autoReady ? "⏱ 자동탐험: 시작 후 " + setint + "분마다 정산" : "⏱ 탐험 정산: " + setint + "분마다", "━━━━━━━━━━━━", "[" + checkRank(data, petData, guildData, sender) + "] 님", "🎯 탐험 성공률: " + formatPercent1(p.totalP) + "%", "⛰️ 현재 탐험지: " + (currentName || "없음"), autoStatus, "━━━━━━━━━━━━", "📜 내 최근 탐험 (최근 5회)", recent.length ? recent.slice(0, GLOBAL_CONFIG.petExplore.rework.historyLimit).join(" ") : "최근 탐험 기록 없음", "━━━━━━━━━━━━"];
     if (store.reworkVersion === 1) lines.push("기존 참가 회차는 기존 기준으로 마무리한 뒤 새 지역을 선택할 수 있어요.");
     if (autoReady && store.reworkResetUsers && store.reworkResetUsers[sender]) lines.push("삭제 지역 자동고정이 해제됐어요. /자동탐고정 1~6으로 다시 선택해주세요.");
     if (store.reworkVersion === 1 || autoReady && store.reworkResetUsers && store.reworkResetUsers[sender]) lines.push("━━━━━━━━━━━━");
@@ -80736,7 +80821,7 @@ function buildAdventureGemInfoBlocks(data, user, store, nickname) {
         if (slots.total > GLOBAL_CONFIG.adventureGem.slotMessageBatch) blocks.push({ slotRows: "example", from: 1, to: slots.total, occupied: occupied });
         else for (var empty = 1; empty <= slots.total; empty++) if (!occupied[empty]) blocks.push("👉 " + empty + "번 슬롯: /보석장착 " + empty + " 1");
     }
-    if (!bag.length) blocks.push("입력: /보석오픈 [수량]\n🛒 구매 안내: /다이아상점");
+    if (!bag.length) blocks.push("입력: /보석오픈 [수량]\n🛒 구매 안내: /다이아상점\n📖 획득처 · /보석가이드 2");
     if (!slots.total) blocks.push("레벨 10마다 1칸\n모험가 보석슬롯추가🔓");
     blocks.push("\n※ 첫 번째 숫자는 고정 슬롯번호예요.\n※ 두 번째 숫자는 보석가방 번호예요.\n📖 모험가 슬롯·장착·교체: /보석가이드 3\n📖 에메랄드 조합·비용: /보석가이드 4");
     blocks.push("\n━━━━━━━━━━━━━\n💚 펜던트 보석 안내\n에메랄드는 모험가·펜던트 모두 장착할 수 있어요.\n펜던트 보석 확인: /펜던트정보 [번호]\n└ 0: 현재 장착 펜던트\n└ 1 이상: 펜던트가방 번호\n📦 가방번호 확인: /펜던트가방\n📖 펜던트 장착: /펜던트가이드 10");
@@ -80855,7 +80940,10 @@ function buildAdventureGemError(error, request, data, user, store, nickname) {
     if (error.error === "quantity") { reason = "❌ 수량은 1 이상의 정수로 입력해 주세요."; if (action === "/보석오픈" && getAdventureGemItemCount(data, user, config.ticketName)) example = "예시: /보석오픈 " + Math.min(10, getAdventureGemItemCount(data, user, config.ticketName)); }
     if (error.error === "syntax") { reason = "❌ 올바른 명령어를 입력해 주세요."; if (["/보석가방", "/보석정보", "/장착보석", "/보석확률", "/보석취소", "/보석장착확인", "/보석교체확인", "/보석조합확인"].indexOf(action) !== -1) usage = action; }
     if (error.error === "maximum") reason = "❌ 한 번에 최대 " + config.maxOpenCount + "개까지 보석 뽑기 가능합니다.";
-    if (error.error === "ticket") reason = "❌ [" + config.ticketName + "] 아이템이 부족합니다. (보유: " + error.held + ")";
+    if (error.error === "ticket") {
+        reason = "❌ [" + config.ticketName + "] 아이템이 부족합니다. (보유: " + error.held + ")";
+        tail = "📖 획득처 · /보석가이드 2";
+    }
     if (error.error === "slotItem") { reason = "❌ " + config.slotItemName + "가 부족해요.\n필요: " + error.count + "개 · 보유: " + error.held + "개"; if (error.held) example = "현재 사용 가능: /보석슬롯오픈 " + error.held; }
     if (error.error === "full") return [text + "❌ 보석가방이 가득 차 있어 뽑을 수 없어요.\n🎒 보석가방: " + error.bagCount + "/" + config.bagLimit + "\n" + divider + "\n보석을 판매·조합·장착해 공간을 확보해 주세요.\n🎒 보석 확인: /보석가방\n📚 정리 방법: /보석가이드 5"];
     if (error.error === "changed") reason = "❌ 선택한 보석이나 슬롯 상태가 변경되어 진행할 수 없어요. 다시 선택해 주세요.";
@@ -80922,7 +81010,7 @@ function buildAdventureGemGuideBlocks(store, nickname, page) {
             costs.join("\n") + "\n━━━━━━━━━━━━━\n⌨️ 변환 방법\n\n① /보석변환\n→ 변환 가능한 보석과 가방번호 확인\n\n② /보석변환 [보석가방번호]\n→ 선택한 보석의 변환 결과와 비용 확인\n\n③ /보석변환확인\n→ 포인트 차감 후 변환 완료\n\n❎ 취소: /보석취소\n확정 전에는 보석과 포인트가 변경되지 않아요.\n━━━━━━━━━━━━━\n🎒 보석 확인: /보석가방\n※ 목차: /보석가이드"];
     }
     if (page === 1) return ["🪽 보석 종류·등급·품질\n━━━━━━━━━━━━\n루비❤️ → 캐슬매력 · 모험가 슬롯\n사파이어🩵 → 레이드매력 · 모험가 슬롯\n에메랄드💚 → 캐슬·레이드매력 · 모험가·펜던트 슬롯\n\n🧭 모험가 보석: /레벨 · /보석정보\n💚 장착 펜던트 보석: /펜던트정보 0\n\n전체보기" + allsee + "\n━━━━━━━━━━━━\n🧭 모험가 보석\n루비·사파이어·에메랄드를 모두 장착할 수 있어요.\n/레벨에서 레벨과 보석 장착 요약을 확인해요.\n/보석정보에서 장착한 보석·빈 슬롯·매력을 확인해요.\n모험가 레벨 10마다 1칸씩 열리며, 슬롯추가 아이템으로 더 늘릴 수 있어요.\n\n💚 에메랄드 조합\n같은 등급의 루비 1개 + 사파이어 1개로 에메랄드를 조합해요.\n📖 조합 방법·비용: /보석가이드 4\n📖 변환 방법·비용: /보석가이드 6\n\n💚 펜던트 보석\n펜던트 강화 5단계마다 에메랄드 슬롯이 1칸씩 열려요.\n해당 펜던트를 장착 중일 때 보석 효과가 적용돼요.\n펜던트에 박힌 보석은 교체하지 않는 한 소멸하지 않아요.\n📖 펜던트 슬롯·장착: /펜던트가이드 10\n\n두 장착 공간은 별도이며, 각각 열린 슬롯 안에서 같은 종류를 여러 개 장착할 수 있어요.\n같은 에메랄드 1개를 양쪽에 동시에 장착할 수는 없어요.\n서로 다른 에메랄드는 모험가와 펜던트에 각각 장착할 수 있어요.\n━━━━━━━━━━━━\n📋 보석 표기 읽는 법\n등급: 하급 → 중급 → 상급 → 최상급 → 초월 → 창세 → 🌌창조\n\n루비❤️(+850만💕)[창세·A]\n→ 창세 등급 · 품질 A · 캐슬매력 +850만\n\n품질 C/B/A/S는 같은 등급 안의 매력 수준을 나타내요.\n품질 때문에 매력이 한 번 더 추가되는 것은 아니에요.\n\n에메랄드💚[창세]\n└ ⚔️ +850만 · 👾 +920만\n→ 캐슬 +850만, 레이드 +920만을 각각 적용해요.\n에메랄드는 두 수치를 표시하며 단일 품질 표시는 없어요.\n펜던트의 보석 종합매력💚에는 두 수치의 합계가 표시돼요.\n캐슬·레이드에는 각각 보석에 표시된 수치만큼 추가돼요.\n━━━━━━━━━━━━\n📖 모험가 슬롯·장착·교체: /보석가이드 3\n※ 목차: /보석가이드"];
-    if (page === 2) return ["🪎 보석뽑기·확률·100회 보장\n━━━━━━━━━━━━\n🛒 구매: /다이아상점\n\n모험가 보석뽑기🪎(/보석오픈 숫자)\n→ 1개 사용 시 보석 1개 획득\n\n모험가 보석슬롯추가🔓(/보석슬롯오픈 숫자)\n→ 1개 사용 시 모험가 보석 슬롯 영구 +1칸\n\n※ 숫자는 사용할 아이템 개수예요.\n📊 확률 확인: /보석확률\n\n전체보기" + allsee + "\n━━━━━━━━━━━━\n🪎 보석뽑기\n뽑기권을 사용하면 루비 또는 사파이어를 획득해요.\n7등급 확률과 매력 범위는 /보석확률에서 확인해요.\n에메랄드는 일반 보석뽑기에서 나오지 않아요.\n📖 에메랄드 조합·비용: /보석가이드 4\n━━━━━━━━━━━━\n🎯 100회 보장\n창세·창조를 99회 연속 얻지 못하면 다음 1회는 창세 이상을 보장해요.\n보장 회차: 창세 99.8% · 🌌창조 0.2%\n일반 뽑기와 보장 회차 모두 창세·창조를 얻으면 누적이 0으로 초기화돼요.\n여러 개를 열 때도 한 개씩 순서대로 누적·초기화를 반영해요.\n조합이나 자유시장 구매로 얻은 보석은 뽑기 누적에 영향을 주지 않아요.\n━━━━━━━━━━━━\n🎒 가방 정원\n시작할 때 보석가방이 정원 이상이면 뽑을 수 없어요.\n정원 미만에서 시작한 일괄 뽑기는 도중 정원을 넘겨도 끝까지 지급해요.\n보석 확인: /보석가방\n\n슬롯추가 아이템은 모험가 보석 슬롯에 사용해요.\n펜던트 슬롯은 강화 5단계마다 자동으로 열려요.\n📖 슬롯·장착·교체: /보석가이드 3\n※ 목차: /보석가이드"];
+    if (page === 2) return ["🪎 보석뽑기·확률·100회 보장\n━━━━━━━━━━━━\n🛒 구매: /다이아상점\n🪎 탐험: /탐 5 · 태초의 보석 미궁\n└ 성공 시 태초의 보석박스함🪎 1개\n📦 /모험박스오픈 · 1개 열기\n└ /정리 또는 ㅇㅇㅇ 로 모두 열기\n🧩 박스 1개당 보석뽑기 조각 3~5개\n└ 별도 1.5% 확률로 모험가 보석뽑기🪎 1개 추가\n🧩 조각 100개 → 모험가 보석뽑기🪎 1개\n👉 /보석뽑기조합 1\n📖 상세 확률 · /펫탐험가이드 10\n\n모험가 보석뽑기🪎(/보석오픈 숫자)\n→ 1개 사용 시 보석 1개 획득\n\n모험가 보석슬롯추가🔓(/보석슬롯오픈 숫자)\n→ 1개 사용 시 모험가 보석 슬롯 영구 +1칸\n\n※ 숫자는 사용할 아이템 개수예요.\n📊 확률 확인: /보석확률\n\n전체보기" + allsee + "\n━━━━━━━━━━━━\n🪎 보석뽑기\n뽑기권을 사용하면 루비 또는 사파이어를 획득해요.\n7등급 확률과 매력 범위는 /보석확률에서 확인해요.\n에메랄드는 일반 보석뽑기에서 나오지 않아요.\n📖 에메랄드 조합·비용: /보석가이드 4\n━━━━━━━━━━━━\n🎯 100회 보장\n창세·창조를 99회 연속 얻지 못하면 다음 1회는 창세 이상을 보장해요.\n보장 회차: 창세 99.8% · 🌌창조 0.2%\n일반 뽑기와 보장 회차 모두 창세·창조를 얻으면 누적이 0으로 초기화돼요.\n여러 개를 열 때도 한 개씩 순서대로 누적·초기화를 반영해요.\n조합이나 자유시장 구매로 얻은 보석은 뽑기 누적에 영향을 주지 않아요.\n━━━━━━━━━━━━\n🎒 가방 정원\n시작할 때 보석가방이 정원 이상이면 뽑을 수 없어요.\n정원 미만에서 시작한 일괄 뽑기는 도중 정원을 넘겨도 끝까지 지급해요.\n보석 확인: /보석가방\n\n슬롯추가 아이템은 모험가 보석 슬롯에 사용해요.\n펜던트 슬롯은 강화 5단계마다 자동으로 열려요.\n📖 슬롯·장착·교체: /보석가이드 3\n※ 목차: /보석가이드"];
     if (page === 3) return ["🔓 보석 슬롯·장착·교체\n━━━━━━━━━━━━\n🧭 모험가 보석 · 루비·사파이어·에메랄드\n확인: /레벨 → /보석정보\n장착: /보석장착 [슬롯번호] [보석가방번호]\n\n💚 펜던트 보석 · 에메랄드\n확인: /펜던트정보 0\n장착: /펜던트보석장착 [펜던트번호] [슬롯번호] [보석가방번호]\n\n※ 에메랄드는 두 공간 중 장착할 곳을 선택할 수 있어요.\n\n전체보기" + allsee + "\n━━━━━━━━━━━━\n🧭 모험가 슬롯 개방·확인\n모험가 레벨 10마다 1칸씩 열려요.\n모험가 보석슬롯추가🔓(/보석슬롯오픈 숫자) 1개당 영구 슬롯이 1칸 늘어나요.\n🛒 구매: /다이아상점\n📖 뽑기권·슬롯추가 안내: /보석가이드 2\n\n/레벨 → 모험가 레벨과 보석 장착 요약 확인\n/보석정보 → 장착 보석·고정 슬롯번호·빈 슬롯·매력 확인\n모험가 슬롯에는 루비·사파이어·에메랄드를 모두 장착할 수 있어요.\n조회만으로 보석이 장착되지는 않아요.\n\n예: /보석장착 2 5\n→ 모험가 2번 슬롯에 보석가방 5번 장착\n/보석장착 [보석가방번호]만 입력하면 보석 선택 후 슬롯을 안내해요.\n\n장착·교체 전 확인 화면을 먼저 보여줘요.\n장착한 보석을 별도로 회수하는 기능은 없어요.\n장착 중인 보석은 변환할 수 없어요.\n교체 시 기존 보석은 소멸해요.\n가방이 가득 차 있어도 장착·교체할 수 있어요.\n※ 화면에 표시된 슬롯번호와 가방번호를 확인해주세요.\n━━━━━━━━━━━━\n💚 펜던트 슬롯 개방·확인\n펜던트 강화 5단계마다 1칸씩 열려요.\n+5는 1칸, +10은 2칸, +40은 8칸이에요.\n현재 최대 8칸은 펜던트 보석 슬롯 기준이에요.\n같은 에메랄드 1개를 모험가와 펜던트에 동시에 장착할 수는 없어요.\n모험가 슬롯추가 아이템으로 펜던트 슬롯이 늘어나지는 않아요.\n펜던트에 박힌 보석은 교체하지 않는 한 소멸하지 않아요.\n보석 교체: 선택한 슬롯의 기존 보석 소멸 → 새 보석 장착\n\n예: /펜던트보석장착 0 2 3\n→ 현재 펜던트 2번 칸에 보석가방 3번 장착\n\n확인: /펜던트정보 [번호]\n0은 현재 장착 펜던트, 1 이상은 펜던트가방 번호예요.\n가방번호 확인: /펜던트가방\n📖 펜던트 슬롯·장착: /펜던트가이드 10\n📖 에메랄드 조합·비용: /보석가이드 4\n━━━━━━━━━━━━\n※ 목차: /보석가이드"];
     if (page === 4) return ["💚 에메랄드 조합과 비용\n━━━━━━━━━━━━\n같은 등급의 루비 1개 + 사파이어 1개\n→ 같은 등급의 에메랄드 1개\n\n/보석조합 [보석가방번호] [보석가방번호]\n성공률 100% · 재료 입력 순서 무관\n완성한 에메랄드는 모험가·펜던트 모두 장착할 수 있어요.\n\n전체보기" + allsee + "\n━━━━━━━━━━━━\n루비의 캐슬매력과 사파이어의 레이드매력을 그대로 계승해요.\n두 재료의 매력 수치는 달라도 돼요.\n미장착·시장 미등록 보석만 재료로 사용할 수 있어요.\n확정하면 재료 2개와 조합비가 소모돼요.\n가방이 가득 차거나 정원을 넘겨도 조합할 수 있어요.\n━━━━━━━━━━━━\n💰 등급별 조합비\n하급: 🅟1억\n중급: 🅟5억\n상급: 🅟10억\n최상급: 🅟50억\n초월: 🅟200억\n창세: 🅟500억\n🌌창조: 🅟1,000억\n━━━━━━━━━━━━\n완성된 에메랄드는 보석가방에 들어가요.\n모험가 또는 펜던트의 열린 보석 슬롯에 장착할 수 있어요.\n미장착 에메랄드는 자유시장에서 거래할 수 있어요.\n\n📖 모험가 슬롯·장착·교체: /보석가이드 3\n📖 펜던트 슬롯·장착: /펜던트가이드 10\n📖 판매·자유시장: /보석가이드 5\n📖 보석변환·비용: /보석가이드 6\n※ 목차: /보석가이드"];
     var text = "[" + nickname + "] 님\n📚 보석 가이드\n━━━━━━━━━━━━━\n🏪 판매·가방정리·자유시장\n━━━━━━━━━━━━━\n";
@@ -82085,7 +82173,7 @@ function runAdventureGemEntry(data, petData, guildData, user, action, request, r
     else if (action.kind === "sale" || action.kind === "saleRange") result = applyAdventureGemSale(data, user, store, action.start, action.end, action.kind === "saleRange");
     if (!result || result.error) {
         if (questGemProgress && action.kind === "draw" && result && (result.error === "ticket" || result.error === "full")) {
-            var questGemFailure = result.error === "ticket" ? "모험가 보석뽑기 1개가 필요해요.\n👉 준비 후 /보석오픈 1" :
+            var questGemFailure = result.error === "ticket" ? "모험가 보석뽑기 1개가 필요해요.\n📖 획득처 · /보석가이드 2\n👉 준비 후 /보석오픈 1" :
                 "보석가방이 가득 차 지금은 오픈할 수 없어요.\n👉 /보석가방을 확인해 주세요.";
             replier.reply("❌ [" + nickname + "] 님 보석 오픈 목표가 남아 있어요.\n" + questGemFailure);
             return;
