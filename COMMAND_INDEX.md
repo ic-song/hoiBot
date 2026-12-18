@@ -6809,6 +6809,7 @@ Status: VERIFIED
 - `/자동탐고정해제`
 
 ## AI Notes
+- 정규 탐험 전경 6종은 `replyExploreView`에서 표시 번호에 맞는 호이월드 앨범 공유 주소로 보낸다.
 - `calcExploreSuccessPercent` is used for the reservation/status display and the actual settlement success roll
 - `/지도`의 `buildPetExploreStatusMessage`는 상세 제목에 현재 신청한 탐험지명을 표시한다. 현재 신청이 없으면 자동 고정지 설정과 관계없이 `지역 적용 전`으로 표시한다.
 - `/탐 [숫자]` 예약 안내와 `/지도`의 상단 성공확률·상세 수식 최종값은 `formatPercent1`로 소수점 둘째 자리에서 반올림해 소수점 한 자리까지 표시한다.

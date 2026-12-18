@@ -131,32 +131,32 @@ const GLOBAL_CONFIG = {
 		orderLogRoom: "주문기록방"
 	},
 	levelCards: [
-        "https://ibb.co/wNJDvxwX", "https://ibb.co/PsPnsPyL", "https://ibb.co/LhdTqwdK", "https://ibb.co/Nd1c5khS",
-        "https://ibb.co/qMRvHq2J", "https://ibb.co/YB6GfMbJ", "https://ibb.co/ks1VMvzC", "https://ibb.co/8L7146XK",
-        "https://ibb.co/QFygmKDV", "https://ibb.co/kVWFMG1B", "https://ibb.co/Q7n6cyjd", "https://ibb.co/rR15Qn4c",
-        "https://ibb.co/G4TMtz3r", "https://ibb.co/rY36zB5", "https://ibb.co/Mx8xP1pB", "https://ibb.co/ptRwyHt",
-        "https://ibb.co/xS0JcLdt", "https://ibb.co/RGcWXCnN", "https://ibb.co/kgkjqPBR", "https://ibb.co/cntHzMW",
-        "https://ibb.co/KjjbL78J", "https://ibb.co/35NYV2VR", "https://ibb.co/W435jMrz", "https://ibb.co/CsPmFzfJ",
-        "https://ibb.co/7dNmsM0T", "https://ibb.co/1JbKfX70", "https://ibb.co/RpnYngrQ", "https://ibb.co/rf500j3P",
-        "https://ibb.co/tpKVqdMQ", "https://ibb.co/hRP3MZM5", "https://ibb.co/ZRKPzBKc", "https://ibb.co/84Mp73MN",
-        "https://ibb.co/4wQVvgBk", "https://ibb.co/LDbNGdVQ", "https://ibb.co/5xX4zxqw", "https://ibb.co/ymVQnvjx",
-        "https://ibb.co/zMs99sn", "https://ibb.co/nNVPBbNP", "https://ibb.co/SDLZkm5b", "https://ibb.co/s9kQtgx1",
-        "https://ibb.co/3YjvC9f3", "https://ibb.co/s9t1kvN2", "https://ibb.co/5h3z7123", "https://ibb.co/78snTYY",
-        "https://ibb.co/GQPHThzS", "https://ibb.co/rfvP746g", "https://ibb.co/mrTrZxCP", "https://ibb.co/JRQGcNNz",
-        "https://ibb.co/gbpBNNzN", "https://ibb.co/5Wzwxhv7", "https://ibb.co/FLC37qMs", "https://ibb.co/Kp0dKsbZ",
-        "https://ibb.co/C32YCPYn", "https://ibb.co/ycFC77Kz", "https://ibb.co/pBdjzs02", "https://ibb.co/gLYdzkX0",
-        "https://ibb.co/Y711Wgd4", "https://ibb.co/LztHWWjZ", "https://ibb.co/svj6WhdK", "https://ibb.co/HDKzdPKc",
-        "https://ibb.co/HZmjVL9", "https://ibb.co/prBf0bHM", "https://ibb.co/cKHM4ZqC", "https://ibb.co/wrzj3112",
-        "https://ibb.co/Rkhdf3Lv", "https://ibb.co/6RnnWyzM", "https://ibb.co/BJWvNg7", "https://ibb.co/R4gCsfB5",
-        "https://ibb.co/RkyZ63Dq", "https://ibb.co/5XjfZKgz", "https://ibb.co/wh3yMNF9", "https://ibb.co/LDrwF4jX",
-        "https://ibb.co/hp3V7nN", "https://ibb.co/4gsCBbZk", "https://ibb.co/1GsGxvXZ", "https://ibb.co/DgkWscFM",
-        "https://ibb.co/zhRcpkL6", "https://ibb.co/sJ5jhDmh", "https://ibb.co/Ndr82j3v", "https://ibb.co/8nDSNx7X",
-        "https://ibb.co/5g8CbDn5", "https://ibb.co/ccFCxXXV", "https://ibb.co/nst9KGxq", "https://ibb.co/rKVsz86s",
-        "https://ibb.co/KcSLrxCh", "https://ibb.co/qMrnqmC4", "https://ibb.co/NgzZV96N", "https://ibb.co/fzGZQ4fy",
-        "https://ibb.co/dJsPZRxJ", "https://ibb.co/9m2cBmgK", "https://ibb.co/yBhXTxcR", "https://ibb.co/vvcnsHmV",
-        "https://ibb.co/TqLRr49k", "https://ibb.co/4Zxs23kX", "https://ibb.co/SXZTHv7z", "https://ibb.co/pjxpVvZn",
-        "https://ibb.co/KjKBXVD8", "https://ibb.co/4ZJSmD2W", "https://ibb.co/twXzLdpR", "https://ibb.co/MxN9zVWk",
-        "https://ibb.co/QjM0qpXM"
+        "https://hoi-world.netlify.app/album/a000/", "https://hoi-world.netlify.app/album/a001/", "https://hoi-world.netlify.app/album/a002/", "https://hoi-world.netlify.app/album/a003/",
+        "https://hoi-world.netlify.app/album/a004/", "https://hoi-world.netlify.app/album/a005/", "https://hoi-world.netlify.app/album/a006/", "https://hoi-world.netlify.app/album/a007/",
+        "https://hoi-world.netlify.app/album/a008/", "https://hoi-world.netlify.app/album/a009/", "https://hoi-world.netlify.app/album/a010/", "https://hoi-world.netlify.app/album/a011/",
+        "https://hoi-world.netlify.app/album/a012/", "https://hoi-world.netlify.app/album/a013/", "https://hoi-world.netlify.app/album/a014/", "https://hoi-world.netlify.app/album/a015/",
+        "https://hoi-world.netlify.app/album/a016/", "https://hoi-world.netlify.app/album/a017/", "https://hoi-world.netlify.app/album/a018/", "https://hoi-world.netlify.app/album/a019/",
+        "https://hoi-world.netlify.app/album/a020/", "https://hoi-world.netlify.app/album/a021/", "https://hoi-world.netlify.app/album/a022/", "https://hoi-world.netlify.app/album/a023/",
+        "https://hoi-world.netlify.app/album/a024/", "https://hoi-world.netlify.app/album/a025/", "https://hoi-world.netlify.app/album/a026/", "https://hoi-world.netlify.app/album/a027/",
+        "https://hoi-world.netlify.app/album/a028/", "https://hoi-world.netlify.app/album/a029/", "https://hoi-world.netlify.app/album/a030/", "https://hoi-world.netlify.app/album/a031/",
+        "https://hoi-world.netlify.app/album/a032/", "https://hoi-world.netlify.app/album/a033/", "https://hoi-world.netlify.app/album/a034/", "https://hoi-world.netlify.app/album/a035/",
+        "https://hoi-world.netlify.app/album/a036/", "https://hoi-world.netlify.app/album/a037/", "https://hoi-world.netlify.app/album/a038/", "https://hoi-world.netlify.app/album/a039/",
+        "https://hoi-world.netlify.app/album/a040/", "https://hoi-world.netlify.app/album/a041/", "https://hoi-world.netlify.app/album/a042/", "https://hoi-world.netlify.app/album/a043/",
+        "https://hoi-world.netlify.app/album/a044/", "https://hoi-world.netlify.app/album/a045/", "https://hoi-world.netlify.app/album/a046/", "https://hoi-world.netlify.app/album/a047/",
+        "https://hoi-world.netlify.app/album/a048/", "https://hoi-world.netlify.app/album/a049/", "https://hoi-world.netlify.app/album/a050/", "https://hoi-world.netlify.app/album/a051/",
+        "https://hoi-world.netlify.app/album/a052/", "https://hoi-world.netlify.app/album/a053/", "https://hoi-world.netlify.app/album/a054/", "https://hoi-world.netlify.app/album/a055/",
+        "https://hoi-world.netlify.app/album/a056/", "https://hoi-world.netlify.app/album/a057/", "https://hoi-world.netlify.app/album/a058/", "https://hoi-world.netlify.app/album/a059/",
+        "https://hoi-world.netlify.app/album/a060/", "https://hoi-world.netlify.app/album/a061/", "https://hoi-world.netlify.app/album/a062/", "https://hoi-world.netlify.app/album/a063/",
+        "https://hoi-world.netlify.app/album/a064/", "https://hoi-world.netlify.app/album/a065/", "https://hoi-world.netlify.app/album/a066/", "https://hoi-world.netlify.app/album/a067/",
+        "https://hoi-world.netlify.app/album/a068/", "https://hoi-world.netlify.app/album/a069/", "https://hoi-world.netlify.app/album/a070/", "https://hoi-world.netlify.app/album/a071/",
+        "https://hoi-world.netlify.app/album/a072/", "https://hoi-world.netlify.app/album/a073/", "https://hoi-world.netlify.app/album/a074/", "https://hoi-world.netlify.app/album/a075/",
+        "https://hoi-world.netlify.app/album/a076/", "https://hoi-world.netlify.app/album/a077/", "https://hoi-world.netlify.app/album/a078/", "https://hoi-world.netlify.app/album/a079/",
+        "https://hoi-world.netlify.app/album/a080/", "https://hoi-world.netlify.app/album/a081/", "https://hoi-world.netlify.app/album/a082/", "https://hoi-world.netlify.app/album/a083/",
+        "https://hoi-world.netlify.app/album/a084/", "https://hoi-world.netlify.app/album/a085/", "https://hoi-world.netlify.app/album/a086/", "https://hoi-world.netlify.app/album/a087/",
+        "https://hoi-world.netlify.app/album/a088/", "https://hoi-world.netlify.app/album/a089/", "https://hoi-world.netlify.app/album/a090/", "https://hoi-world.netlify.app/album/a091/",
+        "https://hoi-world.netlify.app/album/a092/", "https://hoi-world.netlify.app/album/a093/", "https://hoi-world.netlify.app/album/a094/", "https://hoi-world.netlify.app/album/a095/",
+        "https://hoi-world.netlify.app/album/a096/", "https://hoi-world.netlify.app/album/a097/", "https://hoi-world.netlify.app/album/a098/", "https://hoi-world.netlify.app/album/a099/",
+        "https://hoi-world.netlify.app/album/a100/"
 	],
 	level: { // 모험가 레벨 표시 설정
 		expBase: 1000,
@@ -567,7 +567,7 @@ function buildAdventureStatProgress(state) {
 function replyInfoLevelCard(replier, level) {
     var index = Math.min(100, Math.floor((Math.max(1, parseInt(level, 10) || 1)) / 10));
     var url = GLOBAL_CONFIG.levelCards[index];
-    if (typeof url !== "string" || !/^https:\/\/ibb\.co\/[A-Za-z0-9]+$/.test(url)) return;
+    if (typeof url !== "string" || !/^https:\/\/hoi-world\.netlify\.app\/album\/[a-z0-9-]+\/$/.test(url)) return;
     try { replier.reply(url); }
     catch (error) { try { debuggerLog("[ERROR : 모험가 조회 이미지 전송 실패] " + error); } catch (ignored) {} }
 }
