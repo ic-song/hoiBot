@@ -29579,7 +29579,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     saveJsonFile(petExploreData, petExplorePath);
                     var eventMineOffMessage = "✅ 펫탐험 이벤트 광산이 비활성화되었습니다.\n/지도에서 다이아 광산💎【/탐 0】이 숨겨집니다.";
                     if (movedEventMineCount > 0) {
-                        eventMineOffMessage += "\n기존 다이아 광산 참가자 " + movedEventMineCount + "명은 일반 광산 1~3번으로 이동했습니다.";
+                        eventMineOffMessage += "\n기존 다이아 광산 참가자 " + movedEventMineCount + "명은 일반 광산 1~2번으로 이동했습니다.";
                     }
                     replier.reply(eventMineOffMessage);
                     return;
@@ -29610,7 +29610,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     saveJsonFile(petExploreData, petExplorePath);
                     var raidEventOffMessage = "✅ 길드레이드던전👾 이벤트가 비활성화되었습니다.\n/지도에서 길드레이드던전👾【/탐 10】이 숨겨집니다.";
                     if (movedRaidEventCount > 0) {
-                        raidEventOffMessage += "\n기존 길드레이드던전 참가자 " + movedRaidEventCount + "명은 일반 광산 1~3번으로 이동했습니다.";
+                        raidEventOffMessage += "\n기존 길드레이드던전 참가자 " + movedRaidEventCount + "명은 일반 광산 1~2번으로 이동했습니다.";
                     }
                     replier.reply(raidEventOffMessage);
                     return;
@@ -29697,16 +29697,20 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     return;
                 }
 
-                if (msg === "/자동탐고정" || /^\/자동탐고정\s+\d+$/.test(msg)) {
-                    var petExploreData = loadJsonFile(petExplorePath);
-                    petExploreData = initPetExploreData(petExploreData);
+                if (/^\/자동탐고정(?:[ \t]|$)/.test(msg)) {
+                    var petExploreData = initPetExploreData(loadJsonFile(petExplorePath));
                     cleanupInvalidPetExploreUsers(petExploreData, data);
-                    savePetExploreMigrationIfNeeded(petExploreData);
-                    var result = handleAutoExploreFixCommand(petExploreData, data, sender, msg);
-                    data = result.data;
-                    petExploreData = result.petExploreData;
-                    saveJsonFile(data, filePath);
-                    saveJsonFile(petExploreData, petExplorePath);
+                    var autoAccess = getAutoExploreAccessState(data, sender);
+                    var autoInput = /^\/자동탐고정[ \t]+(\d+)$/.exec(msg);
+                    var autoKey = autoInput ? getExploreRegionKey(autoInput[1]) : null;
+                    var autoNick = checkRank(data, petData, guildData, sender);
+                    var autoEntryBlock = null;
+                    if (autoAccess === "pass" && isExploreRegionSelectable(petExploreData, autoKey)) {
+                        var autoRankHome = autoKey === "9" ? loadJsonFile(homeDataFile) : null;
+                        autoEntryBlock = getExploreEntryBlock(data, petData, autoRankHome, petSkillData, guildData, sender, autoKey);
+                    }
+                    var result = handleAutoExploreFixCommand(petExploreData, sender, autoNick, autoKey, autoAccess, autoEntryBlock);
+                    if (result.changed) saveJsonFile(petExploreData, petExplorePath);
                     replyExploreView(replier, result.previewRegionKey, result.text);
                     return;
                 }
@@ -29716,9 +29720,8 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     petExploreData = initPetExploreData(petExploreData);
                     cleanupInvalidPetExploreUsers(petExploreData, data);
                     savePetExploreMigrationIfNeeded(petExploreData);
-                    var unfixResult = handleAutoExploreUnfixCommand(petExploreData, sender);
-                    petExploreData = unfixResult.petExploreData;
-                    saveJsonFile(petExploreData, petExplorePath);
+                    var unfixResult = handleAutoExploreUnfixCommand(petExploreData, sender, getAutoExploreAccessState(data, sender) === "ready");
+                    if (unfixResult.changed) saveJsonFile(petExploreData, petExplorePath);
                     replier.reply(unfixResult.text);
                     return;
                 }
@@ -29728,8 +29731,6 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     var petExploreData = loadJsonFile(petExplorePath);
                     petExploreData = initPetExploreData(petExploreData);
                     cleanupInvalidPetExploreUsers(petExploreData, data);
-                    savePetExploreMigrationIfNeeded(petExploreData);
-
                     if (petExploreData.reworkVersion === 1) {
                         replier.reply("기존 탐험 회차 정산 후 새 지역으로 참가해주세요. 현재 참가와 보상은 유지됩니다."); return;
                     }
@@ -29752,37 +29753,16 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         dungeonNo = String(n);
                     }
 
-                    if (dungeonNo === "8" && !hasItem(data, sender, GLOBAL_CONFIG.petExplore.maze.ticketItemName, 1)) {
-                        replier.reply("❌ [" + checkRank(data, petData, guildData, sender) + "]님 " + GLOBAL_CONFIG.petExplore.maze.ticketItemName + "이 부족하여 보물수호자 벨카르💎에 입장할 수 없습니다.");
+                    var prevDungeon = getExploreStoredRegionKey(petExploreData.userBet[sender]);
+                    var homeData = dungeonNo === "9" ? loadJsonFile(homeDataFile) : null;
+                    var entryBlock = getExploreEntryBlock(data, petData, homeData, petSkillData, guildData, sender, dungeonNo);
+                    if (entryBlock) {
+                        replier.reply(buildExploreEntryDeniedMessage(checkRank(data, petData, guildData, sender), petExploreData, dungeonNo, prevDungeon, entryBlock));
                         return;
                     }
-                    if (dungeonNo === "9") {
-                        var homeData = loadJsonFile(homeDataFile);
-                        if (!isUserInTotalRankingTop(data, petData, homeData, petSkillData, sender, GLOBAL_CONFIG.petExplore.maze.archmageRankLimit, guildData)) {
-                            replier.reply("❌ 입장 실패\n\n【6】 잊혀진 대마법사의 유적📙은\n/종합순위 20등 안에 들어간 유저만 입장할 수 있습니다.");
-                            return;
-                        }
-                        if (!hasItem(data, sender, GLOBAL_CONFIG.petExplore.maze.ticketItemName, 1)) {
-                            replier.reply("❌ 입장 실패\n\n" + GLOBAL_CONFIG.petExplore.maze.ticketItemName + "이 부족합니다.\n【6】 잊혀진 대마법사의 유적📙 탐험에는 " + GLOBAL_CONFIG.petExplore.maze.ticketItemName + "이 필요합니다.");
-                            return;
-                        }
-                    }
-
-                    if (dungeonNo === "10") {
-                        if (!getMyGuildId(data, sender)) {
-                            replier.reply("❌ [" + checkRank(data, petData, guildData, sender) + "]님 길드에 먼저 가입하셔야 길드레이드 던전 참여가 가능합니다.\n /길드목록 을 적으시고 길드가입을 먼저 해주세요.");
-                            return;
-                        }
-                        if (!hasItem(data, sender, "펫던전 입장권🌋", 1)) {
-                            replier.reply("❌ [" + checkRank(data, petData, guildData, sender) + "]님 펫던전 입장권🌋이 부족하여 길드레이드 던전👾에 입장할 수 없습니다.");
-                            return;
-                        }
-                    }
-
-                    // 이전 배팅 확인
-                    var prevDungeon = petExploreData.userBet && petExploreData.userBet[sender] ? String(petExploreData.userBet[sender]) : null;
 
                     if (prevDungeon && prevDungeon === dungeonNo) {
+                        savePetExploreMigrationIfNeeded(petExploreData);
                         if (parts.length === 2 && recordAdventureQuestExploreSelection(data, sender, dungeonNo)) saveJsonFile(data, filePath);
                         replier.reply(
                             "✅[" + checkRank(data, petData, guildData, sender) + "]님, 이미 " + getExplorePublicNumber(dungeonNo) + "번 탐험지로 설정되어 있어요.\n" + "(동일 탐험지 재선택은 아이템이 소모되지 않습니다.)"
@@ -29825,10 +29805,11 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     if (parts.length === 2) recordAdventureQuestExploreSelection(data, sender, dungeonNo);
 
                     // 저장
+                    clearPetExploreTransientSaveFlags(petExploreData);
                     saveJsonFile(petExploreData, petExplorePath);
                     saveJsonFile(data, filePath);
 
-                    if (typeof homeData === "undefined") var homeData = loadJsonFile(homeDataFile);
+                    if (homeData === null) homeData = loadJsonFile(homeDataFile);
                     var msgLine = buildExploreBetMessage(data, petData, homeData, guildData, petSkillData, petExploreData, sender, dungeonNo, prevDungeon, parts.length === 2);
                     replyExploreView(replier, parts.length === 2 ? dungeonNo : null, msgLine);
                     return;
@@ -68508,15 +68489,15 @@ function autoExploreBetting(data, petExploreData) {
         if (!data.member.hasOwnProperty(user)) continue;
         if (!data.member[user]) continue;
 
-        // 자동탐험권🌄 없으면 스킵
-        if (!hasItem(data, user, "자동탐험권🌄", 1)) continue;
+        // 다음 자동 참여에도 고정·지도와 같은 자격을 적용한다.
+        if (getAutoExploreAccessState(data, user) !== "ready") continue;
 
         // 고정 던전 우선 (이벤트 활성 시 0/10 포함), 없으면 일반 광산 선택
         var fixed = petExploreData.autoFixedDungeon[user] !== undefined ? String(petExploreData.autoFixedDungeon[user]) : null;
         var currentBet = petExploreData.userBet && petExploreData.userBet.hasOwnProperty(user) ? String(petExploreData.userBet[user]) : null;
         var dungeonNo;
         if (currentBet) continue;
-        var isFixedValid = (GLOBAL_CONFIG.petExplore.rework.regionKeys.indexOf(String(fixed)) !== -1) || (fixed === "0" && isPetExploreEventMineActive(petExploreData)) || (fixed === "10" && isGuildRaidExploreEventActive(petExploreData));
+        var isFixedValid = isExploreRegionSelectable(petExploreData, fixed);
         dungeonNo = isFixedValid ? String(fixed) : getRandomRegularMineExploreSlot();
 
         // 배열 보장
@@ -71937,20 +71918,7 @@ function buildExploreBetMessage(data, petData, homeData, guildData, petSkillData
     var nickName = checkRank(data, petData, guildData, sender);
     var bag = data.member[sender] && data.member[sender].bag ? data.member[sender].bag : {};
 
-    var dungeonNameMap = {
-        0: GLOBAL_CONFIG.petExplore.diamondMineEvent.name,
-        1: "펫강화 광산⭐️",
-        2: "친밀도 광산🐾",
-        3: "행운의 광산🍀",
-        4: "전도르 던전🗿",
-        5: "양계장 던전🐓",
-        6: "땅문서 던전📜",
-        7: "샵오픈 던전🏡",
-        8: "보물수호자 벨카르💎",
-        9: "잊혀진 대마법사의 유적📙",
-        10: GLOBAL_CONFIG.petExplore.guildRaidEvent.name,
-    };
-    var targetName = dungeonNameMap[dungeonNo] || dungeonNo + "번 던전";
+    var targetName = getExploreDungeonName(dungeonNo, petExploreData);
 
     // 공용 확률(정산/지도 동일): 기본 + 티어 + 매력 + 영주
     var p = null;
@@ -71978,7 +71946,7 @@ function buildExploreBetMessage(data, petData, homeData, guildData, petSkillData
         var chance = "성공률 " + formatPercent1(p.totalP) + "%";
         var icon = maze ? "🕋" : "🌋";
         var top = ["⛰️ [" + nickName + "] 님의 탐험 " + (changing ? "변경" : "준비")];
-        if (changing) top.push((dungeonNameMap[prevDungeon] || prevDungeon + "번") + " → " + targetName);
+        if (changing) top.push(getExploreDungeonName(prevDungeon, petExploreData) + " → " + targetName);
         else top.push(targetName + (dungeonNo === "9" ? "" : " · " + chance));
         if ((changing || dungeonNo === "9") && hasTicket) top.push("└ " + chance + " · " + icon + " 1개 사용 예정");
         else if (hasTicket) top.push("└ " + (maze ? "🕋 미궁" : "🌋") + " 입장권 1개 사용 예정");
@@ -72009,7 +71977,7 @@ function buildExploreBetMessage(data, petData, homeData, guildData, petSkillData
     var out = "⛰️ [" + nickName + "] 님이\n" + targetName + " 탐험을 준비합니다.\n";
 
     if (prevDungeon && prevDungeon !== dungeonNo) {
-        out += "\n(탐험 변경: " + (dungeonNameMap[prevDungeon] || prevDungeon + "번") + " → " + targetName + ")\n";
+        out += "\n(탐험 변경: " + getExploreDungeonName(prevDungeon, petExploreData) + " → " + targetName + ")\n";
     }
 
     out += "\n⛰️탐험 성공확률(" + formatPercent1(p.totalP) + "%)\n";
@@ -72028,7 +71996,7 @@ function buildExploreBetMessage(data, petData, homeData, guildData, petSkillData
         if (hasItem(data, sender, "펫던전 입장권🌋", 1)) out += "입장🌋: 1개 사용 예정(정산 시 재확인)\n";
         else out += "펫던전 입장권🌋 이(가) 없습니다. 정산 시 보상에서 제외됩니다.\n";
     } else {
-        out += "입장🌋: 0개 사용(탐1~3)\n";
+        out += "입장🌋: 0개 사용(탐1~2)\n";
     }
 
     // 보물지도 표기
@@ -72058,21 +72026,8 @@ function buildExploreUserCheckMessage(data, petData, guildData, petExploreData, 
     var legacy = petExploreData && petExploreData.reworkVersion === 1;
     var targetDungeon = parts.length >= 2 ? (legacy ? String(parts[1]) : getExploreRegionKey(parts[1])) : null;
     if (parts.length >= 2 && targetDungeon === null) return "사용법: /탐험유저확인 1~6 (별도 이벤트: 0·10)";
-    var dungeonKeys = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"];
-    if (!legacy) dungeonKeys = ["0"].concat(GLOBAL_CONFIG.petExplore.rework.regionKeys, ["10", "11"]);
-    var dungeonNameMap = {
-        0: GLOBAL_CONFIG.petExplore.diamondMineEvent.name,
-        1: "펫강화 광산⭐️",
-        2: "친밀도 광산🐾",
-        3: "행운의 광산🍀",
-        4: "전도르 던전🗿",
-        5: "양계장 던전🐓",
-        6: "땅문서 던전📜",
-        7: "샵오픈 던전🏡",
-        8: "보물수호자 벨카르💎",
-        9: "잊혀진 대마법사의 유적📙",
-        10: GLOBAL_CONFIG.petExplore.guildRaidEvent.name,
-    };
+    var dungeonKeys = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10"];
+    if (!legacy) dungeonKeys = ["0"].concat(GLOBAL_CONFIG.petExplore.rework.regionKeys, ["10"]);
     if (!petExploreData || typeof petExploreData !== "object") {
         return "❌ 펫탐험 데이터를 불러올 수 없습니다.";
     }
@@ -72089,7 +72044,7 @@ function buildExploreUserCheckMessage(data, petData, guildData, petExploreData, 
             var summaryKey = dungeonKeys[s];
             var summaryArr = petExploreData.bet[summaryKey];
             if (!Array.isArray(summaryArr)) summaryArr = [];
-            summary += "【" + (legacy ? summaryKey : getExplorePublicNumber(summaryKey)) + "】 " + (dungeonNameMap[summaryKey] || summaryKey + "번") + ": " + summaryArr.length + "명\n";
+            summary += "【" + (legacy ? summaryKey : getExplorePublicNumber(summaryKey)) + "】 " + getExploreDungeonName(summaryKey, petExploreData) + ": " + summaryArr.length + "명\n";
         }
         return summary.trim();
     }
@@ -72105,7 +72060,7 @@ function buildExploreUserCheckMessage(data, petData, guildData, petExploreData, 
     fixedUsers.sort();
 
     var out = "🧭 펫탐험 유저 확인\n";
-    out += "대상: 【" + (legacy ? targetDungeon : getExplorePublicNumber(targetDungeon)) + "】 " + (dungeonNameMap[targetDungeon] || targetDungeon + "번") + "\n";
+    out += "대상: 【" + (legacy ? targetDungeon : getExplorePublicNumber(targetDungeon)) + "】 " + getExploreDungeonName(targetDungeon, petExploreData) + "\n";
     out += "현재 참여: " + targetArr.length + "명\n";
     out += "자동탐고정: " + fixedUsers.length + "명\n";
     out += "━━━━━━━━━━━━\n";
@@ -72139,15 +72094,19 @@ function buildExploreUserCheckMessage(data, petData, guildData, petExploreData, 
 function buildPetExploreStatusMessage(data, petData, homeData, guildData, petSkillData, sender) {
     var store = initPetExploreData(loadJsonFile(petExplorePath));
     cleanupInvalidPetExploreUsers(store, data); savePetExploreMigrationIfNeeded(store);
-    var selected = store.userBet[sender];
-    var key = selected || selected === 0 ? String(selected) : null;
+    var key = getExploreStoredRegionKey(store.userBet[sender]);
     var currentName = key ? getExploreDungeonName(key, store) : null;
     var p = calcExploreSuccessPercent(data, petData, homeData, petSkillData, sender, key, guildData);
-    var fixed = store.autoFixedDungeon[sender], recent = store.recentResults[sender] || [], bag = data.member[sender].bag || {};
-    var lines = ["🗺️ 펫탐험 지도🗺️", "⏱ 자동탐험: 시작 후 " + setint + "분마다 정산", "━━━━━━━━━━━━", "[" + checkRank(data, petData, guildData, sender) + "] 님", "🎯 탐험 성공률: " + formatPercent1(p.totalP) + "%", "⛰️ 현재 탐험지: " + (currentName || "없음"), "🔁 자동탐험 고정: " + (fixed ? getExploreDungeonName(fixed, store) : "없음"), "━━━━━━━━━━━━", "📜 내 최근 탐험 (최근 5회)", recent.length ? recent.slice(0, GLOBAL_CONFIG.petExplore.rework.historyLimit).join(" ") : "최근 탐험 기록 없음", "━━━━━━━━━━━━"];
+    var access = getAutoExploreAccessState(data, sender);
+    var autoReady = access === "ready", fixed = getExploreStoredRegionKey(store.autoFixedDungeon[sender]);
+    var autoStatus = access === "pass" ? "🔒 자동탐험: 패스 구독 필요" : "🔒 자동탐험: 이용권 확인 필요";
+    if (autoReady) autoStatus = isExploreRegionSelectable(store, fixed) ?
+        "🔁 자동탐험 고정: " + formatExploreRegionLabel(store, fixed) : "🔁 자동탐험: 1·2번 광산 중 무작위";
+    var recent = store.recentResults[sender] || [], bag = data.member[sender].bag || {};
+    var lines = ["🗺️ 펫탐험 지도 🗺️", autoReady ? "⏱ 자동탐험: 시작 후 " + setint + "분마다 정산" : "⏱ 탐험 정산: " + setint + "분마다", "━━━━━━━━━━━━", "[" + checkRank(data, petData, guildData, sender) + "] 님", "🎯 탐험 성공률: " + formatPercent1(p.totalP) + "%", "⛰️ 현재 탐험지: " + (currentName || "없음"), autoStatus, "━━━━━━━━━━━━", "📜 내 최근 탐험 (최근 5회)", recent.length ? recent.slice(0, GLOBAL_CONFIG.petExplore.rework.historyLimit).join(" ") : "최근 탐험 기록 없음", "━━━━━━━━━━━━"];
     if (store.reworkVersion === 1) lines.push("기존 참가 회차는 기존 기준으로 마무리한 뒤 새 지역을 선택할 수 있어요.");
-    if (store.reworkResetUsers && store.reworkResetUsers[sender]) lines.push("삭제 지역 자동고정이 해제됐어요. /자동탐고정 1~6으로 다시 선택해주세요.");
-    if (store.reworkVersion === 1 || store.reworkResetUsers && store.reworkResetUsers[sender]) lines.push("━━━━━━━━━━━━");
+    if (autoReady && store.reworkResetUsers && store.reworkResetUsers[sender]) lines.push("삭제 지역 자동고정이 해제됐어요. /자동탐고정 1~6으로 다시 선택해주세요.");
+    if (store.reworkVersion === 1 || autoReady && store.reworkResetUsers && store.reworkResetUsers[sender]) lines.push("━━━━━━━━━━━━");
     var keys = GLOBAL_CONFIG.petExplore.rework.regionKeys;
     for (var i = 0; i < keys.length; i++) {
         if (i % 2 === 0) {
@@ -72169,7 +72128,11 @@ function buildPetExploreStatusMessage(data, petData, homeData, guildData, petSki
     if (p.itemP) finalProbabilityTerms.push("확률UP +" + formatPercent1(p.itemP) + "%");
     if (p.penaltyP) finalProbabilityTerms.push("디버프 -" + p.penaltyP + "%");
     if (finalProbabilityTerms.length) probabilityLines.push(finalProbabilityTerms.join(" / "));
-    lines.push(probabilityLines.join("\n") + " = " + formatPercent1(p.totalP) + "%", "━━━━━━━━━━━━", "🎫 자동탐험 설정", "/자동탐고정 1~6 : 탐험지 고정", "/자동탐고정해제 : 고정 해제", "━━━━━━━━━━━━", "🛍️ 아이템 보유 현황", "보물지도🗺️: " + ((bag["보물지도🗺️"] || 0) > 0 ? numberWithCommas(bag["보물지도🗺️"]) + "개" : "X"));
+    lines.push(probabilityLines.join("\n") + " = " + formatPercent1(p.totalP) + "%", "━━━━━━━━━━━━");
+    if (autoReady) lines.push("🎫 자동탐험 설정", "/자동탐고정 " + getExploreSelectableNumbers(store) + " : 탐험지 고정", "/자동탐고정해제 : 고정 해제");
+    else if (access === "pass") lines.push("🌄 자동탐험권", "└ 호이패스 또는 호이패스 프리미엄을", "   구독해 주세요.", "👉 수동 탐험: /탐 [번호]");
+    else lines.push("🌄 자동탐험권", "└ 이미 이용 중인 패스가 있어요.", "👉 수동 탐험: /탐 [번호]");
+    lines.push("━━━━━━━━━━━━", "🛍️ 아이템 보유 현황", "보물지도🗺️: " + ((bag["보물지도🗺️"] || 0) > 0 ? numberWithCommas(bag["보물지도🗺️"]) + "개" : "X"));
     for (var u = 0; u < GLOBAL_CONFIG.petExplore.boostItemNames.length; u++) { var item = GLOBAL_CONFIG.petExplore.boostItemNames[u]; if (bag[item] > 0) lines.push(item + ": " + numberWithCommas(bag[item]) + "개"); }
     lines.push("펫던전 입장권🌋: " + numberWithCommas(bag["펫던전 입장권🌋"] || 0) + "개", GLOBAL_CONFIG.petExplore.maze.ticketItemName + ": " + numberWithCommas(bag[GLOBAL_CONFIG.petExplore.maze.ticketItemName] || 0) + "개", "━━━━━━━━━━━━", "📈 내 탐험 전적");
     var record = store.record && store.record[sender] || { win: 0, lose: 0 }, count = record.win + record.lose;
@@ -72270,109 +72233,90 @@ function getExploreItemBonusPercent(data, user) {
     return 0;
 }
 
-function handleAutoExploreFixCommand(petExploreData, data, sender, msg) {
-    // msg 예: "/자동탐고정 4"
-    if (!petExploreData) petExploreData = {};
-    if (!petExploreData.autoFixedDungeon) petExploreData.autoFixedDungeon = {};
+// 이전에 숫자로 저장된 이벤트 0번도 지역 키로 읽는 함수
+function getExploreStoredRegionKey(value) {
+    return value || value === 0 ? String(value) : null;
+}
 
-    var parts = msg.trim().split(/\s+/);
-    if (parts.length < 2) {
-        var usageRange = (isPetExploreEventMineActive(petExploreData) ? "0, 1~6" : "1~6");
-        if (isGuildRaidExploreEventActive(petExploreData)) usageRange += ", 10";
-        var usageExample = (isGuildRaidExploreEventActive(petExploreData) ? "10" : (isPetExploreEventMineActive(petExploreData) ? "0" : "4"));
-        var usageText = "사용법: /자동탐고정 " + usageRange + "\n(예: /자동탐고정 " + usageExample + ")";
-        return { text: usageText, petExploreData: petExploreData, data: data };
+// 정규 지역과 현재 열린 이벤트에서 선택할 수 있는 번호인지 확인하는 함수
+function isExploreRegionSelectable(store, key) {
+    return GLOBAL_CONFIG.petExplore.rework.regionKeys.indexOf(key) !== -1 ||
+        key === "0" && isPetExploreEventMineActive(store) || key === "10" && isGuildRaidExploreEventActive(store);
+}
+
+// 현재 열려 있는 지역을 사용자에게 보이는 번호 순서로 안내하는 함수
+function getExploreSelectableNumbers(store) {
+    return (isPetExploreEventMineActive(store) ? "0, " : "") + "1~6" + (isGuildRaidExploreEventActive(store) ? ", 10" : "");
+}
+
+// 표시 번호와 이름을 함께 쓰는 자동 고정 안내를 만드는 함수
+function formatExploreRegionLabel(store, key) {
+    return "【" + getExplorePublicNumber(key) + "】 " + getExploreDungeonName(key, store);
+}
+
+// 유효 패스와 실제 이용권 보유 여부를 동일한 자동탐험 자격으로 판정하는 함수
+function getAutoExploreAccessState(data, user) {
+    if (!hasActiveAutoExplorePass(data, user)) return "pass";
+    return getAutoExploreTicketCount(data, user) > 0 ? "ready" : "ticket";
+}
+
+// 수동 신청에서 차감하지 않고 필요한 입장 조건을 확인하는 함수
+function getExploreEntryBlock(data, petData, homeData, petSkillData, guildData, user, key) {
+    if (key === "9" && !isUserInTotalRankingTop(data, petData, homeData, petSkillData, user, GLOBAL_CONFIG.petExplore.maze.archmageRankLimit, guildData)) {
+        return { reason: "└ 🏆 종합순위 20위 이내만 입장할 수 있어요.", next: "👉 /종합순위" };
+    }
+    if (key === "10" && !getMyGuildId(data, user)) return { reason: "└ 🏰 길드 가입이 필요해요.", next: "👉 /길드목록" };
+    if (isMazeExploreSlot(key) && !hasItem(data, user, GLOBAL_CONFIG.petExplore.maze.ticketItemName, 1)) {
+        return { reason: "└ 🕋 미궁 입장권 1개가 필요해요." };
+    }
+    if ((isRegularDungeonExploreSlot(key) || key === "10") && !hasItem(data, user, "펫던전 입장권🌋", 1)) {
+        return { reason: "└ 🌋 펫던전 입장권 1개가 필요해요." };
+    }
+    return null;
+}
+
+// 입장 거절 사유 한 건을 기존 참여지나 해당 조건 안내와 함께 출력하는 함수
+function buildExploreEntryDeniedMessage(nickname, store, key, previous, block) {
+    return ["⛰️ [" + nickname + "] 님의 탐험", "❌ " + getExploreDungeonName(key, store) + " 입장 불가", block.reason,
+        previous ? "📍 기존 탐험 유지: " + getExploreDungeonName(previous, store) : block.next || "👉 광산 탐험: /탐 1 또는 /탐 2"].join("\n");
+}
+
+// 자격과 지역을 확인하고 다음 회차의 자동 고정지만 변경하는 함수
+function handleAutoExploreFixCommand(petExploreData, sender, nickname, key, access, entryBlock) {
+    var heading = "[" + nickname + "] 님\n";
+    var selectable = isExploreRegionSelectable(petExploreData, key);
+    if (access === "ticket") return { text: heading + "🔒 자동탐험권🌄 확인이 필요해요.\n└ 이미 이용 중인 패스가 있어요.\n👉 /지도" };
+    if (access === "pass") {
+        var hint = entryBlock ? "👉 광산 탐험: /탐 1 또는 /탐 2" : "👉 수동 탐험: /탐 " + (selectable ? getExplorePublicNumber(key) : "[번호]");
+        return { text: heading + "🔒 자동탐험권🌄이 필요해요.\n└ 호이패스 또는 호이패스 프리미엄을\n   구독해 주세요.\n" + hint };
+    }
+    if (!selectable) return { text: "사용법: /자동탐고정 " + getExploreSelectableNumbers(petExploreData) + "\n(예: /자동탐고정 4)" };
+    if (petExploreData.reworkVersion === 1) return { text: "기존 탐험 회차 정산 후 새 지역으로 고정해주세요." };
+    var label = formatExploreRegionLabel(petExploreData, key);
+    if (getExploreStoredRegionKey(petExploreData.autoFixedDungeon[sender]) === key) {
+        return { text: heading + "ℹ️ 이미 " + label + "에 고정돼 있어요." };
     }
 
-    if (parts.length !== 2 || !/^\d+$/.test(parts[1])) return { text: "사용법: /자동탐고정 1~6", petExploreData: petExploreData, data: data };
-    if (petExploreData.reworkVersion === 1) return { text: "기존 탐험 회차 정산 후 새 지역으로 고정해주세요.", petExploreData: petExploreData, data: data };
-    var n = getExploreRegionKey(parts[1]);
-    var fixedNo = parseInt(n, 10);
-    var isValid = (GLOBAL_CONFIG.petExplore.rework.regionKeys.indexOf(n) !== -1) || (n === "0" && isPetExploreEventMineActive(petExploreData)) || (n === "10" && isGuildRaidExploreEventActive(petExploreData));
-    if (!isValid) {
-        var validRange = (isPetExploreEventMineActive(petExploreData) ? "0, 1~6" : "1~6");
-        if (isGuildRaidExploreEventActive(petExploreData)) validRange += ", 10";
-        var validExample = (isGuildRaidExploreEventActive(petExploreData) ? "10" : (isPetExploreEventMineActive(petExploreData) ? "0" : "2"));
-        var validText = validRange + " 중 하나만 입력해줘!\n예) /자동탐고정 " + validExample;
-        return { text: validText, petExploreData: petExploreData, data: data };
-    }
-
-    var nameMap = {
-        0: "다이아 광산💎",
-        1: "펫강화 광산⭐️",
-        2: "친밀도 광산🐾",
-        3: "행운의 광산🍀",
-        4: "전도르 던전🗿",
-        5: "양계장 던전🐓",
-        6: "땅문서 던전📜",
-        7: "샵오픈 던전🏡",
-        8: "보물수호자 벨카르💎",
-        9: "잊혀진 대마법사의 유적📙",
-        10: "길드레이드던전👾",
-    };
-
-    // 동일 고정 재입력은 그냥 안내만(소모 없음)
-    var prevFixed = petExploreData.autoFixedDungeon[sender] ? String(petExploreData.autoFixedDungeon[sender]) : null;
-    if (prevFixed && prevFixed === n) {
-        return {
-            text: "✅ 이미 자동탐험지가 " + nameMap[n] + " (탐" + getExplorePublicNumber(n) + ") 로 고정되어 있어!",
-            petExploreData: petExploreData,
-            data: data
-        };
-    }
-
-    // 고정 저장만 (티켓/아이템 검증 및 소모는 하지 않음)
-    petExploreData.autoFixedDungeon[sender] = n;
+    petExploreData.autoFixedDungeon[sender] = key;
     if (petExploreData.reworkResetUsers) delete petExploreData.reworkResetUsers[sender];
-
-    // (선택) 안내 문구: 던전/미궁은 입장권 필요하다는 정보를 제공(소모X)
-    if (isRegularDungeonExploreSlot(n) || isMazeExploreSlot(n) || n === "10") {
-        var ticketGuide = "";
-        if (n === "10") {
-            ticketGuide = "※ 탐10 자동탐험은 길드 가입과 펫던전 입장권🌋이 필요하며\n소모는 탐험 시작 시점에 처리됩니다.\n펫던전 입장권🌋이 부족하면 보상에서 제외됩니다.";
-        } else if (isMazeExploreSlot(n)) {
-            ticketGuide = "※ 탐" + n + " 자동탐험은 " + GLOBAL_CONFIG.petExplore.maze.ticketItemName + "이 필요하며\n소모는 탐험 시작 시점에 처리됩니다.\n" + GLOBAL_CONFIG.petExplore.maze.ticketItemName + "이 부족하면 보상에서 제외됩니다.";
-            if (n === "9") ticketGuide += "\n탐6은 /종합순위 20등 안에 들어가야 입장할 수 있습니다.";
-        } else {
-            ticketGuide = "※ 탐3~4 자동탐험은 펫던전 입장권🌋이 필요하며\n소모는 탐험 시작 시점에 처리됩니다.\n펫던전 입장권🌋을 전부 소모하면 탐 1~2으로 이동합니다.";
-        }
-        return {
-            text:
-                "✅ 자동탐험 고정 완료!\n내 자동탐험지: " +
-                nameMap[n] +
-                " (탐" +
-                getExplorePublicNumber(n) +
-                ")\n" +
-                ticketGuide +
-                "\n\n자동탐험권🌄(호이패스,초보패스,호이패스 프리미엄) 구독자만 이용가능합니다.",
-            previewRegionKey: n,
-            petExploreData: petExploreData,
-            data: data
-        };
-    }
-
-    return {
-        text: "✅ 자동탐험 고정 완료!\n내 자동탐험지: " + nameMap[n] + " (탐" + getExplorePublicNumber(n) + ")\n\n*탐험고정은 자동탐험권🌄이 필요하며 호이패스, 초보패스, 호이패스 프리미엄 구독자가 이용할 수 있습니다.",
-        previewRegionKey: n,
-        petExploreData: petExploreData,
-        data: data
-    };
+    clearPetExploreTransientSaveFlags(petExploreData);
+    var text = heading + "✅ 자동탐험 고정 완료!\n└ " + label;
+    if (isRegularDungeonExploreSlot(key)) text += "\n🌋 정산 시 펫던전 입장권 1개\n※ 정산 시 부족하면 1·2번 광산 중 무작위 이동";
+    else if (key === "8") text += "\n🕋 정산 시 미궁 입장권 1개\n※ 정산 시 부족하면 이번 회차 보상 없음";
+    else if (key === "9") text += "\n🕋 정산 시 미궁 입장권 1개\n🏆 종합순위 20위 이내\n※ 정산 시 조건 미충족이면 이번 회차 보상 없음";
+    else if (key === "10") text += "\n🌋 정산 시 펫던전 입장권 1개\n🏰 길드 가입 필요\n※ 정산 시 조건 미충족이면 이번 회차 보상 없음";
+    return { text: text, changed: true, previewRegionKey: key };
 }
 
 // 사용자의 자동탐험 고정 설정을 해제하는 함수
-function handleAutoExploreUnfixCommand(petExploreData, sender) {
-    if (!petExploreData) petExploreData = {};
-    if (!petExploreData.autoFixedDungeon) petExploreData.autoFixedDungeon = {};
-    if (!petExploreData.autoFixedDungeon.hasOwnProperty(sender)) {
-        return {
-            text: "ℹ️ 설정된 자동탐험 고정이 없습니다.",
-            petExploreData: petExploreData
-        };
+function handleAutoExploreUnfixCommand(petExploreData, sender, autoReady) {
+    if (!Object.prototype.hasOwnProperty.call(petExploreData.autoFixedDungeon, sender)) {
+        return { text: "ℹ️ 설정된 자동탐험 고정이 없습니다." };
     }
     delete petExploreData.autoFixedDungeon[sender];
     return {
-        text: "✅ 자동탐험 고정을 해제했습니다.\n다음 자동탐험부터 기본 탐험지 중 하나가 무작위로 선택됩니다.",
-        petExploreData: petExploreData
+        text: "✅ 자동탐험 고정을 해제했습니다." + (autoReady ? "\n다음 자동탐험부터 기본 탐험지 중 하나가 무작위로 선택됩니다." : ""),
+        changed: true
     };
 }
 
