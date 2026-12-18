@@ -1577,6 +1577,7 @@ const GLOBAL_CONFIG = {
         "D1876": "https://ibb.co/LXjxXqXx?v=2"
     },
     rareNoticeCards: {
+        petSkillBook: { S: "https://hoi-world.netlify.app/album/r10/", SS: "https://hoi-world.netlify.app/album/r11/", SSS: "https://hoi-world.netlify.app/album/r12/" },
         miniPetCreation: "https://ibb.co/PscDTR4q",
         pendantCreation: "https://ibb.co/dwgmDcYK?v=4",
         furnitureArcana: "https://ibb.co/RkG9jG5j",
@@ -11500,10 +11501,11 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         return;
                     }
 
-                    var pickedSkillMap = {};
+                    if (request.petSkillBookOpenComplete) return;
+                    var pickedSkillMap = {}, pickedSkills = [];
                     for (var so = 0; so < skillOpenCount; so++) {
                         var pickedSkill = pickRandomPetSkill();
-                        addPetSkillToBag(petSkillData, sender, pickedSkill.name, 1);
+                        pickedSkills.push(pickedSkill);
                         var skillKey = pickedSkill.name + "|" + pickedSkill.grade;
                         if (!pickedSkillMap[skillKey]) {
                             pickedSkillMap[skillKey] = { name: pickedSkill.name, grade: pickedSkill.grade, count: 0 };
@@ -11511,10 +11513,39 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         pickedSkillMap[skillKey].count++;
                     }
 
+                    var skillOpenNickname = checkRank(data, petData, guildData, sender);
+                    var skillOpenNotices = buildPetSkillBookNotices(pickedSkills, skillOpenNickname, getNoticeTargetRooms(ctx));
+                    var skillNoticeConfig = GLOBAL_CONFIG.adventureGem;
+                    var skillNoticePath = DATA_ROOT_PATH + skillNoticeConfig.noticeName;
+                    var skillNoticeStore = null;
+                    if (skillOpenNotices.length) {
+                        var activeSkillNoticePath = resolveActiveDataPath(skillNoticePath);
+                        if (new java.io.File(activeSkillNoticePath).exists()) {
+                            skillNoticeStore = requireAdventureGemNotices(loadJsonFile(skillNoticePath));
+                        } else {
+                            if (new java.io.File(activeSkillNoticePath + ".rollback").exists() ||
+                                new java.io.File(getManagedJsonBackupPath(activeSkillNoticePath)).exists() ||
+                                new java.io.File(getManagedJsonSecondaryBackupPath(activeSkillNoticePath)).exists()) throw new Error("보석 알림 원본 누락");
+                            skillNoticeStore = { version: 1, rows: [] };
+                        }
+                        skillNoticeStore.rows = skillNoticeStore.rows.concat(skillOpenNotices);
+                        requireAdventureGemNotices(skillNoticeStore);
+                    }
+                    beginFreeMarketMutation(request, data, petData, petSkillData, replier, [skillNoticePath]);
+                    for (var pickedIndex = 0; pickedIndex < pickedSkills.length; pickedIndex++) {
+                        if (addPetSkillToBag(petSkillData, sender, pickedSkills[pickedIndex].name, 1) !== 1) throw new Error("펫스킬북 획득 저장 공간 오류");
+                    }
                     removeItem(data, sender, GLOBAL_CONFIG.petSkill.bookItemName, skillOpenCount);
                     recordAdventureQuestAction(data, sender, 8, "skillBookOpened", 0);
                     saveJsonFile(data, filePath);
                     saveJsonFile(petSkillData, petSkillDataPath);
+                    if (skillNoticeStore) saveJsonFile(skillNoticeStore, skillNoticePath);
+                    try {
+                        finishFreeMarketMutation(request);
+                        request.petSkillBookOpenComplete = true;
+                    } finally {
+                        if (skillNoticeStore) scheduleAdventureGemNotices(ctx, skillNoticeConfig.noticeDelayMs);
+                    }
 
                     var skillResultKeys = Object.keys(pickedSkillMap).sort(function (a, b) {
                         var ga = pickedSkillMap[a].grade;
@@ -11523,7 +11554,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         if (gradeOrder[ga] !== gradeOrder[gb]) return gradeOrder[ga] - gradeOrder[gb];
                         return pickedSkillMap[a].name.localeCompare(pickedSkillMap[b].name, "ko");
                     });
-                    var skillOpenMsg = "📙 펫스킬북 " + numberWithCommas(skillOpenCount) + "개 오픈!\n[" + checkRank(data, petData, guildData, sender) + "] 님 획득 결과\n\n";
+                    var skillOpenMsg = "📙 펫스킬북 " + numberWithCommas(skillOpenCount) + "개 오픈!\n[" + skillOpenNickname + "] 님 획득 결과\n\n";
                     for (var sr = 0; sr < skillResultKeys.length; sr++) {
                         if (sr === 10) skillOpenMsg += allsee;
                         var row = pickedSkillMap[skillResultKeys[sr]];
@@ -82081,6 +82112,23 @@ function buildAdventureGemNotices(result, nickname, rooms) {
     return rows;
 }
 
+// 실제로 획득한 S 이상 펫스킬마다 동일한 전체알림 발송 대기 항목을 만드는 함수
+function buildPetSkillBookNotices(pickedSkills, nickname, rooms) {
+    var rows = [], cards = GLOBAL_CONFIG.rareNoticeCards.petSkillBook;
+    var uniqueRooms = rooms.filter(function (room, index) { return rooms.indexOf(room) === index; });
+    if (!uniqueRooms.length) return rows;
+    for (var i = 0; i < pickedSkills.length; i++) {
+        var skill = pickedSkills[i];
+        if (skill.openable === false || !Object.prototype.hasOwnProperty.call(cards, skill.grade)) continue;
+        rows.push({
+            id: String(java.util.UUID.randomUUID()), kind: "petSkillBook", nickname: nickname,
+            skillName: skill.name, grade: skill.grade, rate: getPetSkillActualRate(skill),
+            deliveries: uniqueRooms.map(function (room) { return { room: room, status: "pending" }; })
+        });
+    }
+    return rows;
+}
+
 // 미전송 알림 원문과 방별 상태를 검증하는 함수
 function requireAdventureGemNotices(store) {
     if (!store || store.version !== 1 || !Array.isArray(store.rows)) throw new Error("보석 알림 형식 오류");
@@ -82089,7 +82137,11 @@ function requireAdventureGemNotices(store) {
         var row = store.rows[i];
         if (!row || typeof row.id !== "string" || !row.id || ids[row.id] || typeof row.nickname !== "string" || !row.nickname || !Array.isArray(row.deliveries)) throw new Error("보석 알림 항목 오류");
         ids[row.id] = true;
-        if (row.kind === "christmasLetter") {
+        if (row.kind === "petSkillBook") {
+            if (typeof row.skillName !== "string" || !row.skillName ||
+                !Object.prototype.hasOwnProperty.call(GLOBAL_CONFIG.rareNoticeCards.petSkillBook, row.grade) ||
+                typeof row.rate !== "number" || !isFinite(row.rate) || row.rate <= 0 || row.rate > 100) throw new Error("펫스킬북 알림 항목 오류");
+        } else if (row.kind === "christmasLetter") {
             if (!isPointShopSafeCount(row.count) || row.count < 1 || row.count > GLOBAL_CONFIG.christmasLetter.maxOpen) throw new Error("크리스마스 편지 알림 항목 오류");
         } else {
             if ((row.kind !== "draw" && row.kind !== "combine") || typeof row.guaranteed !== "boolean" || !isFinite(row.rate) || row.rate < 0 || row.rate > 100) throw new Error("보석 알림 항목 오류");
@@ -82107,6 +82159,10 @@ function requireAdventureGemNotices(store) {
 
 // 저장된 개체와 실제 확률을 기획서 전체알림 문구로만 만드는 함수
 function formatAdventureGemNotice(row) {
+    if (row.kind === "petSkillBook") {
+        var card = GLOBAL_CONFIG.rareNoticeCards.petSkillBook[row.grade];
+        return appendPublicNoticeCard("📕[전체알림]🎉\n\n[" + row.nickname + "]님이 " + formatPetSkillName(row.skillName) + "[" + row.grade + "]를 뽑았습니다!\n(스킬별 확률: " + formatPetSkillRate(row.rate) + "%)", card);
+    }
     if (row.kind === "christmasLetter") return buildChristmasLetterSantaNotice(row.count, row.nickname);
     var header = "🪽[전체알림]🎉\n\n";
     if (row.kind === "combine") {
@@ -84290,7 +84346,7 @@ function replyMonsterSlotSafely(replier, message, label) {
 
 // 기존 답장 끝에 검증된 공개 카드 주소를 한 번만 붙이는 함수
 function appendPublicNoticeCard(text, url) {
-    if (typeof url !== "string" || !/^https:\/\/ibb\.co\/[A-Za-z0-9]+(?:\?v=[1-9][0-9]*)?$/.test(url)) return text;
+    if (typeof url !== "string" || !/^https:\/\/(?:ibb\.co\/[A-Za-z0-9]+(?:\?v=[1-9][0-9]*)?|hoi-world\.netlify\.app\/album\/[a-z0-9-]+\/)$/.test(url)) return text;
     var lines = text.replace(/[\r\n]+$/, "");
     if (/https?:\/\//i.test(lines)) return text;
     return lines + "\n" + url;
