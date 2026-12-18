@@ -4776,6 +4776,14 @@ Status: VERIFIED
 
 ---
 
+# /펫스킬가이드 [번호]
+
+Status: VERIFIED
+
+`main.js`에서 기본 사용법 10번 아래에서 접고, 펼치면 바로가기 네 줄과 콘텐츠 11~20번을 표시한다. 번호 조회는 해당 챕터를 바로 연다.
+
+---
+
 # /펫스킬오픈 [개수]
 Status: VERIFIED
 ## Command Anchors
