@@ -4475,6 +4475,16 @@ Status: VERIFIED
 
 - 실행·조회·저장과 내부 개인거래 처리는 제거했다. 옛 슬래시 입력은 MQ 전 무응답 차단하며 데이터 정리 기준은 아래 2026-11-16 종료 항목을 따른다.
 
+# /광고 [내용] · 대전 점수와 횟수 변경
+
+Status: VERIFIED
+
+- 마스터의 광고 등록은 명령어와 실제 내용이 있는 입력을 사용한다. 인자 없는 /광고는 기존 광고를 해제한다.
+- /캐슬스코어, /캐슬대전횟수리셋, /미니펫대전횟수는 계정명 뒤의 정수로 대전 값을 바꾼다. 횟수는 음수를 허용하지 않는다.
+- 기존 운영 권한을 적용하고 변경 파일의 저장을 확정한 뒤 완료를 응답한다.
+
+---
+
 # /편지 [내용]
 Status: VERIFIED
 ## Command Anchors
@@ -4489,7 +4499,8 @@ Status: VERIFIED
 - `board.memo`
 - sender bag stamp item state
 ## Save Flow
-- Mutates board entries and sender bag state; saves board and member data in branch
+- 내용이 있는 편지만 처리한다. 우표 1개를 소모하고 최신 게시물 10개를 남긴다. 관종은 같은 편지를 다섯 번 표시한다.
+- 게시판과 회원 가방을 같은 저장 처리에서 확정한 뒤 결과를 응답한다.
 ## Related Commands
 - `/편지삭제`
 
@@ -4636,7 +4647,7 @@ Status: VERIFIED
 - `petSkillData[sender].bag`
 - `data.member[sender].point`
 ## Save Flow
-- Removes selected skill count, adds points, saves member data and `petSkillData`
+- 번호와 선택 개수는 숫자로만 받는다. 지정 수량을 차감하고 포인트를 더한 뒤 회원 데이터와 `petSkillData`를 저장한다.
 ## Related Commands
 - `/펫스킬전체판매`
 
@@ -4996,7 +5007,8 @@ Status: VERIFIED
 - `petData[sender].miniPet`
 - `userState[sender].miniPet`
 ## Save Flow
-- Starts confirmation flow; final persistence happens on confirmation branch
+- 미니펫 장착과 보조 장착은 미리 보기에서 보여준 가방 대상과 기존 장착 대상을 확인할 때 다시 검사한다. 같은 방·데이터 환경에서 두 대상이 일치할 때만 교체한다.
+- 입양 결과는 펫 파일 저장이 확정된 뒤 응답한다.
 ## Related Commands
 - `/귀속해제`
 - `/미니펫가방`
@@ -5025,6 +5037,7 @@ Status: VERIFIED
 - `/미니펫가방`
 ## AI Notes
 - `/미니펫조합 [번호] [번호]` auto-detects same-grade materials and supports `초월+ 2개 -> 태초`, `태초 2개 -> 태초+`, `태초+ 2개 -> 창세`, and `창세 2개 -> 창조`
+- 등급 지정형은 정확한 명령어와 숫자 두 개를 받으며, `/미니펫조합창조`는 번호 없이도 사용할 수 있다. 성공 보상을 만들 수 있는지 확인한 뒤 재료를 차감한다.
 - `태초` rewards are selected from `miniPetData.miniPet` because `MINI_PET_COMBINATION_REWARDS` has no dedicated `태초` table
 
 ---
@@ -7548,6 +7561,16 @@ Status: VERIFIED
 
 ---
 
+# /전체오픈 · /특식오픈 · /전체판매
+
+Status: VERIFIED
+
+- 펫먹이특식은 전체오픈과 개별 오픈에서 같은 확률표를 쓰고 보상을 항목마다 한 번 지급한다.
+- 개별 특식 오픈은 회원 파일 저장 확정 뒤 응답한다.
+- 전체판매와 정리는 각 요청에서 판매 금지 품목을 한 번 읽고, 이미 읽은 길드 데이터로 닉네임을 표시한다.
+
+---
+
 # /돌멩이상자오픈 [1만|10만] [수량]
 
 Status: VERIFIED
@@ -8345,14 +8368,14 @@ Status: VERIFIED
 ## Save Flow
 
 - 펜던트 장착/관리/강화/거래는 `petData`를 저장한다.
-- 장착 펜던트가 이미 있는 `/펜던트장착 [번호]`는 `userState[user].pendantEquip`에 확인 대기를 저장하고, `장착할래` 확정 시 기존 장착 펜던트를 소멸시키고 선택한 가방 펜던트를 장착한 뒤 `petData`를 저장한다.
+- 기존 펜던트가 있으면 확인한 가방 대상과 기존 장착 대상이 같은 방·데이터 환경에서 모두 일치할 때만 교체한다. 장착·교체 결과는 펫 파일 저장이 확정된 뒤 응답한다.
 - 펜던트 오픈, 해제, 복원, 판매, 당근거래, 자유시장 등록/구매/취소는 필요 시 `data`와 `petData`를 함께 저장한다.
 - `/펜던트승급`은 기존 펜던트 ID를 먼저 보완 저장하고, 30초 확인 후 회원 포인트·펜던트 강화석과 펫 데이터를 함께 변경한다. 두 파일 중 하나라도 저장에 실패하면 사용자 단위 스냅샷으로 양쪽을 복원하며 전체알림은 두 저장 성공 후에만 보낸다.
 - 안전 정수 상한을 넘은 기존 포인트 잔액도 승급 비용이 정확히 차감되는 경우에는 허용하고, 실제 차감액이 비용과 달라지는 정밀도 구간은 변경 전에 차단한다.
 - 자유시장 펜던트 등록/취소/구매는 `freeMarketData`도 저장한다.
 - `/펜던트전체정리`는 `petData[user].pendantBag`에서 51개 이상인 가방의 초과분을 삭제한 뒤 `member_pet.json`을 저장한다.
 - `/펜던트조합창세`는 선택한 초월 펜던트 6개를 모두 검증한 뒤 가방에서 제거하고 기본 창세 펜던트 1개를 추가해 `member_pet.json`을 저장한다.
-- `/펜던트조합창조`는 선택한 창세 펜던트 3개를 모두 검증한 뒤 박힌 에메랄드와 함께 제거하고, 기본 창조 펜던트 1개를 추가해 `member_pet.json`을 저장한다. 두 조합 모두 저장 성공 뒤에만 완료 응답을 보내며 동일 요청의 즉시 중복 처리를 막는다.
+- `/펜던트조합창조`는 선택한 창세 펜던트 3개를 모두 검증한 뒤 박힌 에메랄드와 함께 제거하고, 기본 창조 펜던트 1개를 추가해 `member_pet.json`을 저장한다. 두 조합 모두 저장 확정 뒤에 완료 응답을 보내며 같은 데이터 환경에서 재료 번호의 순서나 공백만 다른 연속 요청을 막는다.
 
 ## AI Notes
 

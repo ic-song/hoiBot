@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "3.042"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "3.043"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -5959,6 +5959,7 @@ blockedNicknameTerms: [
     pendant: { // 펜던트 시스템 설정
         upgrade: {"maxLevel": 40, "confirmMs": 30000, "pendingName": "pendantUpgradePending.json", "snapshotSuffix": ".pendant-upgrade", "guideIntro": "💎 펜던트 가이드 안내\n━━━━━━━━━━━━━\n📚 사용법·강화 수치·확률·비용 전체보기", "guideBeforeTable": "💎 펜던트란?\n━━━━━━━━━━━━━\n장착하면 종합매력과 펫탐험 성공확률이 올라갑니다.\n종합매력은 캐슬⚔️ 50% + 레이드👾 50%로 반영됩니다.\n등급은 총 13개이며, 강화는 최대 +40강입니다.\n\n📌 처음 사용하는 분\n/펜던트오픈 [수량] → 펜던트 획득\n/펜던트가방 → 보유 펜던트 확인\n/펜던트정보 [번호] → 상세 능력치 확인\n/펜던트장착 [번호] → 펜던트 장착\n\n※ 번호는 펜던트가방의 번호입니다.\n※ 정보·강화·복원·승급은 장착 펜던트에 0을 입력합니다.\n\n🔨 펜던트 강화\n━━━━━━━━━━━━━\n/펜던트강화 [펜던트가방번호] [횟수]\n\n예) /펜던트강화 1 → 가방 1번을 1회 시도\n예) /펜던트강화 1 10 → 가방 1번을 최대 10회 시도\n예) /펜던트강화 0 10 → 장착 펜던트를 최대 10회 시도\n\n횟수는 성공 횟수가 아닌 시도 횟수입니다.\n먼저 비용 안내를 확인한 뒤 선택합니다.\n[진행시켜] → 강화 시작\n[쫄았음] → 취소\n\n✅ 성공: 강화 +1 · 다음 단계로 계속 진행\n❌ 실패: 내구도 -1\n⚒️ 내구도 0: 강화 중단 · 펜던트는 파괴되지 않음\n\n포인트와 강화석은 실제 시도한 횟수만큼 소모됩니다.\n성공하면 다음 시도부터 다음 단계의 비용과 확률을 적용합니다.\n요청 횟수 완료·내구도 0·포인트/강화석 부족·+40 도달 시 종료합니다.\n복원석은 자동으로 사용하지 않습니다.\n\n📊 강화 확률·비용\n━━━━━━━━━━━━━\n+1~+6: 100% · 10억\n+7~+10: 33% · 30억\n+11~+14: 10% · 100억\n+15~+20: 5% · 150억\n+21~+23: 3% · 200억\n+24~+40: 2% · 300억\n\n※ 목표 강화 단계 기준이며, 비용은 1회 시도 기준입니다.\n※ 강화석은 목표 단계만큼 필요합니다.\n예) +25 → +26 시도: 300억 + 강화석 26개\n\n📈 1~40강 상세 수치\n━━━━━━━━━━━━━\n표시: 목표 단계 | 성공확률 | 1회 포인트 | 강화석\n매력은 성공 시 추가되는 수치이며, 누적은 강화로 얻는 총합입니다.\n기본 매력과 승급 매력은 아래 누적 수치에 포함하지 않습니다.\n탐험은 강화로 추가되는 누적 성공확률이며 %p 단위입니다.\n\n", "guideAfterTable": "🔷 내구도 복원\n━━━━━━━━━━━━━\n/펜던트복원 [펜던트가방번호]\n장착 펜던트는 0을 입력합니다.\n\n펜던트 복원석🔷으로 내구도를 최대치까지 회복합니다.\n현재 내구도가 남아 있어도 복원할 수 있습니다.\n내구도 0에서도 복원 후 다시 강화할 수 있습니다.\n복원 후 강화 명령을 다시 입력하고 진행 여부를 선택합니다.\n\n예) 고요의 펜던트🌙[최하급][⚒️1/5](+1)\n→ 복원 시 [⚒️5/5](+1)\n※ 강화수치는 그대로 유지됩니다.\n\n⭐ 창조의 펜던트 승급\n━━━━━━━━━━━━━\n/펜던트승급 [펜던트가방번호]\n장착 펜던트는 0을 입력합니다.\n\n창조 → ★1 → ★2 → ★3 → 계속 승급 가능\n승급 성공률: 100%\n승급 1단계마다 종합매력 +500만\n\n★1: 강화석 10개 + 100억\n★2: 강화석 20개 + 200억\n★3: 강화석 30개 + 300억\n이후 단계마다 강화석 10개와 포인트 100억씩 증가합니다.\n\n※ 창조의 펜던트 승급에 적용됩니다.\n※ 강화와 승급은 별도입니다. +40은 강화 상한입니다.\n\n🧩 펜던트 조합\n━━━━━━━━━━━━━\n초월 6개 → 창세 1개\n/펜던트조합창세 [번호] [번호] [번호] [번호] [번호] [번호]\n\n창세 3개 → 창조 1개\n/펜던트조합창조 [번호] [번호] [번호]\n\n성공률 100% · 포인트 소모 없음\n장착 중이거나 강화된 펜던트도 조합 재료로 사용할 수 있습니다.\n\n🎒 장착 해제·판매·정리\n━━━━━━━━━━━━━\n/펜던트해제\n→ 펜던트 귀속해제💎를 사용해 장착 펜던트를 가방으로 이동\n\n/펜던트판매 [번호]\n→ 가방의 펜던트 1개 판매 · 판매 금액 1억\n※ 장착 중인 펜던트는 판매할 수 없습니다.\n\n/펜던트가방정리 [번호~번호]\n→ 입력한 범위의 펜던트를 일괄 판매\n예) /펜던트가방정리 1~10\n\n🎁 관련 아이템\n━━━━━━━━━━━━━\n📿 펜던트 강화석\n→ 강화 시 사용\n→ 미궁 벨카르수호자 탐험·길드영지전에서 획득\n\n🔷 펜던트 복원석\n→ 내구도를 최대치까지 회복\n→ 미궁 벨카르 탐험에서 1% 확률로 획득\n\n💎 펜던트 귀속해제\n→ 장착 펜던트를 해제할 때 사용\n→ 다이아상점에서 획득\n\n💎 펜던트뽑기\n→ /펜던트오픈 [수량]으로 사용\n→ 총 13개 등급의 펜던트 획득\n\n📌 기존 강화 보유자 안내\n━━━━━━━━━━━━━\n이미 강화한 펜던트도 현재 강화 단계에 맞춰 상향 수치가 자동 반영됩니다.\n가방 보관·장착 여부와 관계없이 적용됩니다.\n다시 강화하거나 재장착하지 않아도 됩니다.\n강화수치·내구도·승급 단계는 그대로 유지됩니다."},
         equipConfirmStaleMs: 30000, // 펜던트 교체 확인 대기 만료 시간
+        equipExpiredMessage: "펜던트 장착 확인 시간이 만료되었습니다.\n다시 /펜던트장착 [펜던트가방번호] 를 입력해주세요.",
         promotionConfirmStaleMs: 30000, // 창조 펜던트 승급 확인 대기 만료 시간
         creationCombinationDuplicateMs: 2000, // 동일 펜던트 조합 요청 중복 처리 방지 시간
         promotionCharmPerLevel: 5000000,
@@ -11310,14 +11311,13 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     return;
                 }
 
-                if (msg.startsWith("/펫스킬판매")) {
-                    var parts = msg.split(" ");
-
-                    if (parts.length < 2) {
+                if (msg === "/펫스킬판매" || /^\/펫스킬판매\s/.test(msg)) {
+                    if (!/^\/펫스킬판매\s+\d+(?:\s+\d+)?$/.test(msg)) {
                         replier.reply("사용법: /펫스킬판매 [펫스킬가방번호] [갯수]\n예: /펫스킬판매 1 3");
                         return;
                     }
 
+                    var parts = msg.trim().split(/\s+/);
                     var skillIndex = parseInt(parts[1], 10);
                     var sellCount = 1;
 
@@ -13333,13 +13333,14 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     }
                     return;
                 }
-                if (msg.startsWith("/광고") && isMaster(sender)) {
-                    var adCommand = msg.split(" ");
-                    if (adCommand.length >= 2) {
-                        var adContent = msg.substring(4);
-                    }
-                    data.adv = adContent;
+                var adRequest = /^\/광고[ \t]([\s\S]*\S[\s\S]*)$/.exec(msg);
+                if ((msg === "/광고" || adRequest) && isMaster(sender)) {
+                    if (adRequest) data.adv = adRequest[1];
+                    else delete data.adv;
+                    saveJsonFile(data, filePath);
+                    endDataSaveTransaction(); beginDataSaveTransaction();
                     replier.reply("광고가 등록되었습니다.");
+                    return;
                 }
                 if (msg === "/편지삭제" && isMaster(sender)) {
                     var board = loadJsonFile(boardPath);
@@ -13440,8 +13441,12 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     schedulePetExploreDeparture(request, departureRuntime, manualExplore, getExploreTotalCount(data, explorerStore, guildData));
                     return;
                 }
-                if (msg.startsWith("/럭키오픈")) {
-                    let args = msg.split(" ");
+                if (msg === "/럭키오픈" || /^\/럭키오픈\s/.test(msg)) {
+                    if (msg !== "/럭키오픈" && !/^\/럭키오픈\s+\d+$/.test(msg)) {
+                        replier.reply("❌ 열 개수를 정확히 입력해주세요.");
+                        return;
+                    }
+                    let args = msg.trim().split(/\s+/);
                     let openCount = 1;
                     if (args.length >= 2) {
                         openCount = parseInt(args[1], 10);
@@ -13558,46 +13563,50 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         };
                         delete data.member[memberName].battle.lastBattleDateTime; //공격날자 초기화 + 상팔 241023
                     });
-                } else if (msg.startsWith("/캐슬스코어 ") && (sender == "호이 남" || isOrderLogRoomBot(sender))) {
-                    let msgParts = msg.split(" ");
-                    if (msgParts.length >= 3) {
-                        let targetName = msgParts.slice(1, -1).join(" "); // 이름
-                        let score = parseInt(msgParts[msgParts.length - 1]); // 점수
-                        if (!isNaN(score)) {
-                            if (data.member[targetName]) {
-                                var castleBattleData = loadJsonFile(castleBattlePath);
-                                data.member[targetName].battle.score = score;
-                                let tierSet = setCastleBattleTier(score, score, castleBattleData);
-                                data.member[targetName].battle.tierPoint = tierSet[0];
-                                data.member[targetName].battle.lastBattleDateTime = new Date();
-                                replier.reply(targetName + "의 CP를 " + score + "로 변경 완료!");
-                            } else {
-                                replier.reply("존재하지 않는 사용자입니다.");
-                            }
-                        } else {
-                            replier.reply("점수는 숫자로 입력해야 합니다.");
-                        }
-                    } else {
+                } else if (/^\/캐슬스코어[ \t]+/.test(msg) && (sender == "호이 남" || isOrderLogRoomBot(sender))) {
+                    var castleScoreEdit = parseBattleAdjustment(msg, true);
+                    if (!castleScoreEdit) {
                         replier.reply("잘못된 형식입니다. /캐슬스코어 아이디 점수 형식으로 입력해주세요.");
+                        return;
                     }
-                } else if (msg.startsWith("/캐슬대전횟수리셋 ") && (sender == "호이 남" || isOrderLogRoomBot(sender))) {
-                    let msgParts = msg.split(" ");
-                    if (msgParts.length >= 3) {
-                        let targetName = msgParts.slice(1, -1).join(" "); // 이름
-                        let score = parseInt(msgParts[msgParts.length - 1]); // 점수
-                        if (!isNaN(score)) {
-                            if (data.member[targetName]) {
-                                data.member[targetName].battle.count = score;
-                                replier.reply(targetName + "의 공격횟수를 " + score + "로 변경 완료!");
-                            } else {
-                                replier.reply("존재하지 않는 사용자입니다.");
-                            }
-                        } else {
-                            replier.reply("횟수는 숫자로 입력해야 합니다.");
-                        }
-                    } else {
+                    if (isNaN(castleScoreEdit.value)) {
+                        replier.reply("점수는 숫자로 입력해야 합니다.");
+                        return;
+                    }
+                    if (!data.member[castleScoreEdit.user]) {
+                        replier.reply("존재하지 않는 사용자입니다.");
+                        return;
+                    }
+                    var castleBattleData = loadJsonFile(castleBattlePath);
+                    var newTierPoints = setCastleBattleTier(castleScoreEdit.value, castleScoreEdit.value, castleBattleData)[0];
+                    var castleScoreRecord = ensureCastleBattleRecord(data, castleScoreEdit.user);
+                    castleScoreRecord.score = castleScoreEdit.value;
+                    castleScoreRecord.tierPoint = newTierPoints;
+                    castleScoreRecord.lastBattleDateTime = new Date();
+                    saveJsonFile(data, filePath);
+                    endDataSaveTransaction(); beginDataSaveTransaction();
+                    replier.reply(castleScoreEdit.user + "의 CP를 " + castleScoreEdit.value + "로 변경 완료!");
+                    return;
+                } else if (/^\/캐슬대전횟수리셋[ \t]+/.test(msg) && (sender == "호이 남" || isOrderLogRoomBot(sender))) {
+                    var castleCountEdit = parseBattleAdjustment(msg, false);
+                    if (!castleCountEdit) {
                         replier.reply("잘못된 형식입니다. /캐슬대전횟수리셋 아이디 변경할횟수 형식으로 입력해주세요.");
+                        return;
                     }
+                    if (isNaN(castleCountEdit.value)) {
+                        replier.reply("횟수는 숫자로 입력해야 합니다.");
+                        return;
+                    }
+                    var castleCountRecord = ensureCastleBattleRecord(data, castleCountEdit.user);
+                    if (!castleCountRecord) {
+                        replier.reply("존재하지 않는 사용자입니다.");
+                        return;
+                    }
+                    castleCountRecord.count = castleCountEdit.value;
+                    saveJsonFile(data, filePath);
+                    endDataSaveTransaction(); beginDataSaveTransaction();
+                    replier.reply(castleCountEdit.user + "의 공격횟수를 " + castleCountEdit.value + "로 변경 완료!");
+                    return;
                 }
                 if (msg == "/영주수익순위초기화" && isMaster(sender)) {
                     Object.keys(data.member).forEach((member) => {
@@ -17063,12 +17072,12 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         }
                     }
                 }
-                if (msg.startsWith("/복주머니")) {
-                    var args = msg.split(" ");
-                    // 몇 개 사용할지 결정 (기본은 1개, 최대는 10개)
-                    var count = 1;
-                    if (args.length > 1) {
-                        count = Math.min(parseInt(args[1]), 10000); // 최대 100개까지
+                if (msg === "/복주머니" || /^\/복주머니\s+\d+$/.test(msg)) {
+                    var args = msg.trim().split(/\s+/);
+                    var count = args.length === 1 ? 1 : Math.min(parseInt(args[1], 10), 10000); // 기존 한도까지 개봉
+                    if (count < 1) {
+                        replier.reply("❌ 1개 이상 입력해주세요.");
+                        return;
                     }
                     if (data.member[sender].bag["복주머니🧧"] && data.member[sender].bag["복주머니🧧"] >= count) {
                         let itemCounts = {}; // 각 아이템의 개수를 저장할 객체
@@ -20516,7 +20525,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
 
                 if (msg === "/캐슬대전조합" || /^\/캐슬대전조합\s+\d+$/.test(msg)) {
                     if (!castleSiegeFlag) {
-                        let args = msg.split(" ");
+                        let args = msg.trim().split(/\s+/);
                         let chickenCombineCount = 1; // 기본값 1
                         if (args.length > 1 && !isNaN(args[1])) {
                             chickenCombineCount = parseInt(args[1]);
@@ -20558,7 +20567,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                 }
                 if (msg === "/펫먹이조합" || /^\/펫먹이조합\s+\d+$/.test(msg)) {
                     if (!castleSiegeFlag) {
-                        var cArgs = msg.split(" ");
+                        var cArgs = msg.trim().split(/\s+/);
                         var numToCraft = 1; // 몇 개 조합할지 (기본 1개)
                         if (cArgs.length > 1) {
                             numToCraft = Math.max(1, parseInt(cArgs[1])); // 최소 1개 이상
@@ -20592,7 +20601,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
 
                 if (msg === "/랜덤조합" || /^\/랜덤조합\s+\d+$/.test(msg)) {
                     if (!castleSiegeFlag) {
-                        let args = msg.split(" ");
+                        let args = msg.trim().split(/\s+/);
                         let heartCombineCount = 1; // 기본값 1
                         if (args.length > 1 && !isNaN(args[1])) {
                             heartCombineCount = parseInt(args[1]);
@@ -20625,7 +20634,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         return;
                     }
 
-                    let args = msg.split(" ");
+                    let args = msg.trim().split(/\s+/);
                     let boutiqueCombineCount = 1; // 기본값 1개 조합
 
                     if (args.length > 1 && !isNaN(args[1])) {
@@ -21140,7 +21149,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         } else if (msg === "/전체판매") {
                             if (!castleSiegeFlag) {
                                 if (data.member && data.member[sender]) {
-                                    let resultMsg = runSellAll(sender, data, petData);
+                                    let resultMsg = runSellAll(sender, data, petData, guildData);
                                     replier.reply(resultMsg);
                                 }
                             }
@@ -21839,7 +21848,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
 
                 if (msg === "/카드오픈" || /^\/카드오픈\s+\d+$/.test(msg)) {
                     if (!castleSiegeFlag) {
-                        let args = msg.trim().split(" ");
+                        let args = msg.trim().split(/\s+/);
                         let openCount = 1;
                         if (args.length >= 2) {
                             openCount = parseInt(args[1]);
@@ -21917,7 +21926,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
 
                 if (msg === "/캐슬오픈" || /^\/캐슬오픈\s+\d+$/.test(msg)) {
                     if (castleSiegeFlag) return;
-                    var args = msg.trim().split(" ");
+                    var args = msg.trim().split(/\s+/);
                     var count = 1;
                     if (args.length > 1) {
                         count = parseInt(args[1], 10);
@@ -21995,7 +22004,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                 }
                 if (msg === "/잡템오픈" || /^\/잡템오픈\s+\d+$/.test(msg)) {
                     if (!castleSiegeFlag) {
-                        let args = msg.split(" ");
+                        let args = msg.trim().split(/\s+/);
                         let openCount = 1; // 기본값 1
                         if (args.length > 1 && !isNaN(args[1])) {
                             openCount = Math.min(parseInt(args[1]), data.member[sender].bag["잡템상자☠"]); // 입력한 숫자만큼 오픈, 최대 소지한 개수만큼
@@ -22029,7 +22038,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                 }
                 if (msg === "/선물오픈" || /^\/선물오픈\s+\d+$/.test(msg)) {
                     if (!castleSiegeFlag) {
-                        let args = msg.split(" ");
+                        let args = msg.trim().split(/\s+/);
                         let giftOpenCount = 1; // 기본 1개
                         if (args.length >= 1 && !isNaN(args[1])) {
                             giftOpenCount = Math.min(parseInt(args[1]), data.member[sender].bag["선물상자🎁"]); // 숫자 제한 (현재 가진 개수만큼만 가능)
@@ -22061,7 +22070,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                 }
                 if (msg === "/정령오픈" || /^\/정령오픈\s+\d+$/.test(msg)) {
                     if (!castleSiegeFlag) {
-                        let args = msg.split(" ");
+                        let args = msg.trim().split(/\s+/);
                         let openCount = 1; // 기본값 1
                         if (args.length > 1 && !isNaN(args[1])) {
                             openCount = Math.min(parseInt(args[1]), data.member[sender].bag["정령상자🥀"]); // 입력한 숫자만큼 오픈, 최대 소지한 개수만큼
@@ -22095,7 +22104,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                 }
                 if (msg === "/치킨오픈" || /^\/치킨오픈\s+\d+$/.test(msg)) {
                     if (!castleSiegeFlag) {
-                        let args = msg.split(" ");
+                        let args = msg.trim().split(/\s+/);
                         let openCount = 1; // 기본값 1
                         if (args.length > 1 && !isNaN(args[1])) {
                             openCount = Math.min(parseInt(args[1]), data.member[sender].bag["치킨상자🐔"]); // 입력한 숫자만큼 오픈, 최대 소지한 개수만큼
@@ -22129,7 +22138,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                 }
                 if (msg === "/랜덤오픈" || /^\/랜덤오픈\s+\d+$/.test(msg)) {
                     if (!castleSiegeFlag) {
-                        let args = msg.split(" ");
+                        let args = msg.trim().split(/\s+/);
                         let openCount = 1; // 기본값은 1개
                         if (args.length > 1 && !isNaN(args[1])) {
                             openCount = Math.min(parseInt(args[1]), data.member[sender].bag["랜덤박스💝"]); // 숫자 제한 (현재 가진 랜덤박스 개수만큼만 가능)
@@ -22170,7 +22179,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                 }
                 if (msg === "/극락오픈" || /^\/극락오픈\s+\d+$/.test(msg)) {
                     if (!castleSiegeFlag) {
-                        let args = msg.split(" ");
+                        let args = msg.trim().split(/\s+/);
                         let gift2OpenCount = 1; // 기본 1개
                         if (args.length >= 1 && !isNaN(args[1])) {
                             gift2OpenCount = Math.min(parseInt(args[1]), data.member[sender].bag["극락상자👹"]); // 숫자 제한 (현재 가진 개수만큼만 가능)
@@ -22211,7 +22220,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                 }
                 if (msg === "/나락오픈" || /^\/나락오픈\s+\d+$/.test(msg)) {
                     if (!castleSiegeFlag) {
-                        let args = msg.split(" ");
+                        let args = msg.trim().split(/\s+/);
                         let gift3OpenCount = 1; // 기본 1개
                         if (args.length >= 1 && !isNaN(args[1])) {
                             gift3OpenCount = Math.min(parseInt(args[1]), data.member[sender].bag["나락상자👹"]); // 숫자 제한 (현재 가진 개수만큼만 가능)
@@ -24061,51 +24070,36 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     return;
                 }
 
-                if (msg.startsWith("/편지")) {
-                    var board = loadJsonFile(boardPath);
-                    var memoCommand = msg.split(" ");
-                    if (memoCommand.length >= 2) {
-                        if (!hasLetterInBag(data, sender)) {
-                            replier.reply("우표💌가 없습니다\n상점에서 구매해주세요!");
-                            return;
-                        }
-                        var memoContent = msg.substring(4); // 메시지 추출
-                        var currentDate = new Date();
-                        var month = ("0" + (currentDate.getMonth() + 1)).slice(-2);
-                        var day = ("0" + currentDate.getDate()).slice(-2);
-                        var hour = ("0" + currentDate.getHours()).slice(-2);
-                        var minute = ("0" + currentDate.getMinutes()).slice(-2);
-                        var formattedDate = month + "/" + day + " " + hour + ":" + minute;
-                        if (hasPetSkill(petSkillData, sender, "관종")) {
-                            for (var i = 0; i < 5; i++) {
-                                board.memo.unshift({
-                                    user: sender,
-                                    content: memoContent,
-                                    date: formattedDate
-                                });
-                            }
-                        } else {
-                            board.memo.unshift({
-                                user: sender,
-                                content: memoContent,
-                                date: formattedDate
-                            });
-                        }
-                        if (board.memo.length > 10) {
-                            // 메모가 갯수를 초과하면 가장 오래된 메모 삭제
-                            board.memo.pop();
-                        }
-                        if (useLetterInBag(data, sender)) {
-                            if (hasPetSkill(petSkillData, sender, "관종")) {
-                                replier.reply("관종✨\n나늉,,멋지다늉!");
-                            } else {
-                                replier.reply("편지💌가 전달되었습니다.");
-                            }
-                        } else {
-                            replier.reply("우표💌사용에 문제가 발생했습니다. 다시 시도해주세요.");
-                        }
-                        saveJsonFile(board, boardPath);
+                var boardLetter = /^\/편지[ \t]([\s\S]*\S[\s\S]*)$/.exec(msg);
+                if (boardLetter) {
+                    if (!hasLetterInBag(data, sender)) {
+                        replier.reply("우표💌가 없습니다\n상점에서 구매해주세요!");
+                        return;
                     }
+
+                    var board = loadJsonFile(boardPath);
+                    var memoContent = boardLetter[1];
+                    var currentDate = new Date();
+                    var month = ("0" + (currentDate.getMonth() + 1)).slice(-2);
+                    var day = ("0" + currentDate.getDate()).slice(-2);
+                    var hour = ("0" + currentDate.getHours()).slice(-2);
+                    var minute = ("0" + currentDate.getMinutes()).slice(-2);
+                    var formattedDate = month + "/" + day + " " + hour + ":" + minute;
+                    var repeatMemo = hasPetSkill(petSkillData, sender, "관종") ? 5 : 1; // 스킬이 있으면 같은 편지를 다섯 번 표시
+                    if (!useLetterInBag(data, sender)) {
+                        replier.reply("우표💌사용에 문제가 발생했습니다. 다시 시도해주세요.");
+                        return;
+                    }
+                    for (var i = 0; i < repeatMemo; i++) {
+                        board.memo.unshift({ user: sender, content: memoContent, date: formattedDate });
+                    }
+                    if (board.memo.length > 10) board.memo.length = 10;
+
+                    saveJsonFile(board, boardPath);
+                    saveJsonFile(data, filePath);
+                    endDataSaveTransaction(); beginDataSaveTransaction(); // 편지와 우표 차감 확정 후 결과 응답
+                    replier.reply(repeatMemo > 1 ? "관종✨\n나늉,,멋지다늉!" : "편지💌가 전달되었습니다.");
+                    return;
                 }
 
                 if (msg === "/게시판") {
@@ -24167,9 +24161,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         // replier.reply('❌ 권한이 없습니다.');
                         return;
                     }
-                    var deleteArgs = msg.split(" ").filter(function (part) {
-                        return part !== "";
-                    });
+                    var deleteArgs = msg.trim().split(/\s+/);
                     if (deleteArgs.length !== 2 || !/^[0-9]+$/.test(deleteArgs[1])) {
                         replier.reply("사용법: /기록삭제 [번호]\n예: /기록삭제 1");
                         return;
@@ -24194,9 +24186,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         // replier.reply('❌ 권한이 없습니다.');
                         return;
                     }
-                    var importantArgs = msg.split(" ").filter(function (part) {
-                        return part !== "";
-                    });
+                    var importantArgs = msg.trim().split(/\s+/);
                     if (importantArgs.length !== 2 || !/^[0-9]+$/.test(importantArgs[1])) {
                         replier.reply("사용법: /빌런 [번호]\n예: /빌런 1");
                         return;
@@ -24741,18 +24731,18 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     return;
                 }
 
-                if (msg.startsWith("/미니펫대전횟수 ") && (sender == "호이 남" || isOrderLogRoomBot(sender))) {
-                    let args = msg.split(" ");
-                    if (args.length < 3) {
+                if (/^\/미니펫대전횟수[ \t]+/.test(msg) && (sender == "호이 남" || isOrderLogRoomBot(sender))) {
+                    var miniBattleCountEdit = parseBattleAdjustment(msg, false);
+                    if (!miniBattleCountEdit) {
                         replier.reply("❌ 사용법: /미니펫대전횟수 아이디 [숫자]");
                         return;
                     }
-                    let count = parseInt(args[args.length - 1]);
-                    if (isNaN(count) || count < 0) {
+                    var count = miniBattleCountEdit.value;
+                    if (isNaN(count)) {
                         replier.reply("❌ 올바른 숫자를 입력해주세요.");
                         return;
                     }
-                    let targetName = args.slice(1, -1).join(" ");
+                    var targetName = miniBattleCountEdit.user;
                     let targetRank = "[" + checkRank(data, petData, guildData, targetName) + "]";
                     if (!petData[targetName]) {
                         replier.reply("❌ [" + targetName + "]님은 존재하지 않는 사용자입니다.");
@@ -24767,6 +24757,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     }
                     petData[targetName].miniPetBattle.count = count;
                     saveJsonFile(petData, memberPetPath);
+                    endDataSaveTransaction(); beginDataSaveTransaction();
                     replier.reply("✅ " + targetRank + "님의 미니펫대전 횟수를 " + count + "회로 초기화했습니다.");
                     return;
                 }
@@ -24979,7 +24970,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     runPendantUpgradeBatchEntry(sender, data, petData, guildData, petSkillData, replier, request);
                     return;
                 }
-                if (msg === "생각해볼게" && userState[sender] && userState[sender].pendantEquip) {
+                if (msg === "생각해볼게" && getPendantEquipState(sender)) {
                     clearPendantEquipState(sender);
                     replier.reply("[" + checkRank(data, petData, guildData, sender) + "] 님이\n펜던트 장착을 취소하였습니다.");
                     return;
@@ -24987,13 +24978,16 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                 if (msg === "장착할래" && userState[sender] && userState[sender].pendantEquip) {
                     var pendantEquipState = getPendantEquipState(sender);
                     if (!pendantEquipState) {
-                        replier.reply("펜던트 장착 확인 시간이 만료되었습니다.\n다시 /펜던트장착 [펜던트가방번호] 를 입력해주세요.");
+                        replier.reply(GLOBAL_CONFIG.pendant.equipExpiredMessage);
                         return;
                     }
-                    var pendantEquipConfirmResult = equipPendantFromBag(data, petData, guildData, sender, pendantEquipState.index, true);
+                    var pendantEquipConfirmResult = equipPendantFromBag(data, petData, guildData, sender, pendantEquipState.index, pendantEquipState);
+                    if (pendantEquipConfirmResult.ok) {
+                        saveJsonFile(petData, memberPetPath);
+                        endDataSaveTransaction(); beginDataSaveTransaction(); // 저장 확정 후 결과 응답
+                    }
                     clearPendantEquipState(sender);
                     replier.reply(pendantEquipConfirmResult.message);
-                    if (pendantEquipConfirmResult.ok) saveJsonFile(petData, memberPetPath);
                     return;
                 }
                 if (msg === "/펜던트확률") {
@@ -25018,7 +25012,8 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         replier.reply("❌ 가방 번호는 서로 다른 양의 정수 6개를 입력해주세요.\n예시: /펜던트조합창세 1 2 3 4 5 6\n재료는 소모되지 않았습니다.");
                         return;
                     }
-                    if (isDuplicatePendantCombination(sender, msg)) {
+                    var pendantGenesisKey = getPendantCombinationKey(msg);
+                    if (isDuplicatePendantCombination(sender, pendantGenesisKey)) {
                         replier.reply("❌ 이미 처리된 펜던트 창세조합 요청입니다.\n펜던트가방을 확인해주세요.\n재료는 추가로 소모되지 않았습니다.");
                         return;
                     }
@@ -25029,7 +25024,8 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         return;
                     }
                     saveJsonFile(petData, memberPetPath);
-                    markPendantCombination(sender, msg);
+                    endDataSaveTransaction(); beginDataSaveTransaction(); // 저장 확정 후 결과 응답
+                    markPendantCombination(sender, pendantGenesisKey);
                     replier.reply(pendantGenesisResult.message);
                     return;
                 }
@@ -25042,7 +25038,8 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         replier.reply("❌ 가방 번호는 서로 다른 양의 정수 3개를 입력해주세요.\n예시: /펜던트조합창조 3 7 9\n재료는 소모되지 않았습니다.");
                         return;
                     }
-                    if (isDuplicatePendantCombination(sender, msg)) {
+                    var pendantCreationKey = getPendantCombinationKey(msg);
+                    if (isDuplicatePendantCombination(sender, pendantCreationKey)) {
                         replier.reply("❌ 이미 처리된 펜던트 창조조합 요청입니다.\n펜던트가방을 확인해주세요.\n재료는 추가로 소모되지 않았습니다.");
                         return;
                     }
@@ -25054,7 +25051,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     }
                     saveJsonFile(petData, memberPetPath);
                     endDataSaveTransaction(); beginDataSaveTransaction(); // 응답 전송 실패로 확정된 조합을 되돌리지 않음
-                    markPendantCombination(sender, msg);
+                    markPendantCombination(sender, pendantCreationKey);
                     replier.reply(pendantCreationResult.message);
                     return;
                 }
@@ -25104,15 +25101,20 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         return;
                     }
                     var hadPendingPendantEquip = !!getPendantEquipState(sender);
-                    var pendantEquipResult = equipPendantFromBag(data, petData, guildData, sender, parseInt(msg.split(/\s+/)[1], 10), false);
+                    var pendantEquipIndex = parseInt(msg.split(/\s+/)[1], 10);
+                    var pendantEquipResult = equipPendantFromBag(data, petData, guildData, sender, pendantEquipIndex, null);
                     if (pendantEquipResult.pending) {
-                        setPendantEquipState(sender, parseInt(msg.split(/\s+/)[1], 10));
+                        setPendantEquipState(sender, pendantEquipIndex, pendantEquipResult.selected, pendantEquipResult.equipped);
                         if (hadPendingPendantEquip) {
                             pendantEquipResult.message = "기존 펜던트 장착 대기를 취소하고\n새로운 펜던트 장착 확인을 진행합니다.\n\n" + pendantEquipResult.message;
                         }
                     }
+                    if (pendantEquipResult.ok) {
+                        saveJsonFile(petData, memberPetPath);
+                        endDataSaveTransaction(); beginDataSaveTransaction(); // 저장 확정 후 결과 응답
+                        clearPendantEquipState(sender);
+                    }
                     replier.reply(pendantEquipResult.message);
-                    if (pendantEquipResult.ok) saveJsonFile(petData, memberPetPath);
                     return;
                 }
                 if (msg === "/펜던트해제") {
@@ -25982,7 +25984,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                 }
                 if (msg === "/미니펫오픈" || /^\/미니펫오픈\s+\d+$/.test(msg)) {
                     if (castleSiegeFlag) return;
-                    let args = msg.split(" ");
+                    let args = msg.trim().split(/\s+/);
                     let count = 1;
                     if (args.length > 1) {
                         count = parseInt(args[1], 10);
@@ -26062,7 +26064,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     }
                 }
                 if (/^\/미니펫장착\s+\d+$/.test(msg)) {
-                    var index = parseInt(msg.split(" ")[1], 10); // sortIndex
+                    var index = parseInt(msg.trim().split(/\s+/)[1], 10); // sortIndex
                     refreshMiniPetSortIndex(petData, sender, miniPetData.gradeTable); // 장착 전 정렬
                     let bag = petData[sender].miniPetBag || [];
                     let target = bag.find((p) => p.sortIndex === index);
@@ -26096,7 +26098,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                             "*미니펫을 가방으로 이동시키려면\n미니펫귀속해제권🐰(/귀속해제) 가 필요합니다."
                         );
                     }
-                    setMiniPetEquipState(sender, index); // sortIndex 기준
+                    setMiniPetEquipState(sender, index, "primary", target, equipped);
                     return;
                 }
                 if (/^\/미니펫보조장착\s+\d+$/.test(msg)) {
@@ -26111,26 +26113,24 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     var previousSupport = petData[sender].miniPetSupport;
                     var supportWarning = previousSupport ? "기존 [" + formatPetInfo(previousSupport) + "] 보조 미니펫은 파양(소멸)됩니다.\n파양을 방지하려면 /보조귀속해제를 먼저 사용해주세요.\n\n" : "미니펫은 한 번 장착하면 귀속됩니다.\n귀속해제권을 사용해야 가방으로 되돌릴 수 있습니다.\n\n";
                     replier.reply("[" + formatPetInfo(selectedSupport) + "] 보조 미니펫을 장착하시겠습니까?\n" + supportWarning + "👉 [입양할래] / [생각해볼게]");
-                    setMiniPetEquipState(sender, supportIndex, "support");
+                    setMiniPetEquipState(sender, supportIndex, "support", selectedSupport, previousSupport);
                     return;
                 }
                 if (msg === "입양할래") {
-                    if (!userState[sender] || !userState[sender].miniPet) return;
-                    if (userState[sender].miniPet.step !== "confirmEquip") return;
-                    let index = userState[sender].miniPet.index; // sortIndex
-                    let equipRole = userState[sender].miniPet.role || "primary"; // 대표·보조 슬롯 구분
+                    var miniEquipState = getMiniPetState(sender);
+                    if (!miniEquipState || miniEquipState.step !== "confirmEquip") return;
+                    let equipRole = miniEquipState.role; // 대표·보조 슬롯 구분
                     refreshMiniPetSortIndex(petData, sender, miniPetData.gradeTable); // 장착 전 정렬
                     let bag = petData[sender].miniPetBag || [];
-                    let selectedPet = bag.find((p) => p.sortIndex === index);
-                    if (!selectedPet) {
-                        replier.reply("❌ 미니펫 가방에서 해당 펫을 찾을 수 없습니다.");
+                    let selectedPet = getMiniPetBySortIndex(bag, miniEquipState.index);
+                    let prevEquipped = equipRole === "support" ? petData[sender].miniPetSupport : petData[sender].miniPet;
+                    if (!isEquipConfirmationSelectionCurrent(miniEquipState, selectedPet, prevEquipped)) {
                         resetMiniPetState(sender);
+                        replier.reply("❌ 미니펫 가방에서 해당 펫을 찾을 수 없습니다.");
                         return;
                     }
-                    let prevEquipped = equipRole === "support" ? petData[sender].miniPetSupport : petData[sender].miniPet;
                     if (equipRole === "support") petData[sender].miniPetSupport = selectedPet;
                     else petData[sender].miniPet = selectedPet;
-                    invalidateMiniPetEditTarget(data, sender, equipRole === "support" ? "miniPetSupport" : "miniPet");
                     // 가방에서 제거
                     let removeIndex = bag.indexOf(selectedPet);
                     if (removeIndex !== -1) bag.splice(removeIndex, 1);
@@ -26142,9 +26142,12 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     if ((selectedPet.grade || "") === "창조" && hasPetSkill(petSkillData, sender, "창조림")) {
                         message += "\n" + buildPetSkillMsg(data, petData, guildData, sender, "창조림");
                     }
+                    saveJsonFile(petData, memberPetPath);
+                    endDataSaveTransaction(); beginDataSaveTransaction(); // 저장 확정 후 결과 응답
+                    invalidateMiniPetEditTarget(data, sender, equipRole === "support" ? "miniPetSupport" : "miniPet");
                     resetMiniPetState(sender);
                     replier.reply(message);
-                    saveJsonFile(petData, memberPetPath);
+                    return;
                 }
                 if (msg === "생각해볼게") {
                     if (getMiniPetState(sender)) {
@@ -26194,10 +26197,11 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     }
                     return;
                 }
-                if (msg.startsWith("/미니펫조합태초+") || msg.startsWith("/미니펫조합창세") || msg.startsWith("/미니펫조합창조")) {
+                var specificMiniPetCombination = /^\/미니펫조합(태초\+|창세|창조)(?=\s|$)/.exec(msg);
+                if (specificMiniPetCombination) {
                     var combinationArgs = msg.trim().split(/\s+/);
                     // 조합 종류 판별
-                    var combinationType = msg.startsWith("/미니펫조합태초+") ? "태초+" : msg.startsWith("/미니펫조합창세") ? "창세" : "창조";
+                    var combinationType = specificMiniPetCombination[1];
                     var config = getMiniPetCombinationConfig(combinationType);
                     var nickName = checkRank(data, petData, guildData, sender);
 
@@ -26245,13 +26249,12 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                             return;
                         }
 
-                        firstIndex = parseInt(combinationArgs[1], 10);
-                        secondIndex = parseInt(combinationArgs[2], 10);
-
-                        if (isNaN(firstIndex) || isNaN(secondIndex)) {
+                        if (!/^\d+$/.test(combinationArgs[1]) || !/^\d+$/.test(combinationArgs[2])) {
                             replier.reply("❌ 미니펫가방 번호는 숫자로 입력해주세요.");
                             return;
                         }
+                        firstIndex = parseInt(combinationArgs[1], 10);
+                        secondIndex = parseInt(combinationArgs[2], 10);
 
                         if (firstIndex === secondIndex) {
                             replier.reply("❌ 동일한 번호의 미니펫은 조합할 수 없습니다.");
@@ -26277,8 +26280,6 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     attemptMessage += "재료: " + config.inputGrade + " 2마리\n";
                     attemptMessage += "성공 확률: " + Math.round(config.successRate * 100) + "%";
 
-                    removeMiniPetsFromBag(bag, [firstIndex, secondIndex]);
-
                     // 조합 성공 여부 결정
                     var isSuccess = config.successRate >= 1 ? true : Math.random() < config.successRate;
                     var rewardPet = null;
@@ -26289,11 +26290,13 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                             replier.reply("❌ 조합 보상 데이터를 불러오지 못했습니다.");
                             return;
                         }
-                        bag.push(rewardPet);
                     }
+                    removeMiniPetsFromBag(bag, [firstIndex, secondIndex]);
+                    if (rewardPet) bag.push(rewardPet);
 
                     refreshMiniPetSortIndex(petData, sender, miniPetData.gradeTable);
                     saveJsonFile(petData, memberPetPath);
+                    endDataSaveTransaction(); beginDataSaveTransaction(); // 저장 확정 후 결과 응답
 
                     var resultMessage = attemptMessage + "\n━━━━━━━━━━━━━━━\n";
                     if (isSuccess) {
@@ -26535,7 +26538,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                 }
 
                 if (/^\/미니펫판매\s+\d+$/.test(msg)) {
-                    let petIndex = parseInt(msg.split(" ")[1], 10); // sortIndex
+                    let petIndex = parseInt(msg.trim().split(/\s+/)[1], 10); // sortIndex
                     if (!petData[sender]) petData[sender] = {};
                     if (!petData[sender].miniPetBag) petData[sender].miniPetBag = [];
                     let bag = petData[sender].miniPetBag;
@@ -29492,7 +29495,6 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
 
                     // 결과 누적
                     var summary = {};
-                    var totalFood = 0;
 
                     for (var i = 0; i < openCount; i++) {
                         var result = rollPetFoodSpecialRandom();
@@ -29505,7 +29507,6 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                             if (!summary[it]) summary[it] = 0;
                             summary[it] += cnt;
 
-                            if (it === "펫먹이🍼") totalFood += cnt;
                         }
                     }
 
@@ -29523,10 +29524,10 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     if (summary["잡템상자☠"]) out += "잡템상자☠ x " + summary["잡템상자☠"] + "\n";
                     if (summary["펫먹이상자📦(/상자오픈)"]) out += "펫먹이상자📦 x " + summary["펫먹이상자📦(/상자오픈)"] + "\n";
                     if (summary["펫먹이🍼"]) out += "펫먹이🍼 x " + summary["펫먹이🍼"] + "\n";
-                    if (summary["펫먹이🍼"]) out += "펫먹이🍼 +" + summary["펫먹이🍼"] + "개\n";
 
-                    replier.reply(out.trim());
                     saveJsonFile(data, filePath);
+                    endDataSaveTransaction(); beginDataSaveTransaction(); // 저장 확정 후 결과 응답
+                    replier.reply(out.trim());
                     return;
                 }
 
@@ -30744,8 +30745,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         return;
                     }
 
-                    var parts = msg.split(" ");
-                    if (parts.length < 2) {
+                    if (msg === "/길드해지") {
                         replier.reply("사용법: /길드해지 길드명");
                         return;
                     }
@@ -32355,7 +32355,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     replier.reply(out);
                 }
                 if (msg === "/길드창고패키지오픈" || /^\/길드창고패키지오픈\s+\d+$/.test(msg)) {
-                    var parts = msg.split(" ");
+                    var parts = msg.trim().split(/\s+/);
                     var count = 1;
 
                     if (parts.length >= 2) {
@@ -44387,6 +44387,15 @@ function findCastleBattleCandidates(members, petData, sender, myTier, roll) {
     return { users: lower, bonus: 1 };
 }
 
+// 운영자가 지정한 계정명과 마지막 정수 인자를 분리한다.
+function parseBattleAdjustment(msg, allowNegative) {
+    var match = /^\/\S+[ \t]+(\S(?:[^\r\n]*?\S)?)[ \t]+(\S+)[ \t]*$/.exec(msg);
+    if (!match) return null;
+    var value = /^-?\d+$/.test(match[2]) ? Number(match[2]) : NaN;
+    if (Math.abs(value) > 9007199254740991 || !allowNegative && value < 0) value = NaN;
+    return { user: match[1], value: value };
+}
+
 // 캐슬대전 전적 필드를 숫자 기본값으로 보정하는 함수
 function ensureCastleBattleRecord(data, userName) {
     if (!data || !data.member || !data.member[userName]) return null;
@@ -46946,7 +46955,7 @@ function openBox(data, memberName, boxType) {
 }
 // 가방에 편지가 있는지 확인하는 함수 추가
 function hasLetterInBag(data, memberName) {
-    return data.member[memberName] && data.member[memberName].bag && data.member[memberName].bag["우표💌"];
+    return hasItem(data, memberName, "우표💌", 1);
 }
 // 우표를 사용하고 가방에서 하나 줄이거나 삭제하는 함수 추가
 function useLetterInBag(data, memberName) {
@@ -55689,33 +55698,18 @@ function runOpenAll(sender, data, petData, replier, guildData) {
         delete bag[specialName];
 
         // 결과 집계
-        let sum = {
-            "잡템상자☠": 0,
-            "펫먹이상자📦(/상자오픈)": 0,
-            "펫먹이🍼": 0,
-            "펫먹이🍼": 0
-        };
-
-        for (let i = 0; i < count; i++) {
-            let r = Math.random() * 100;
-
-            // 특식 확률(100% 맞춤: 잡템상자 68.60%)
-            if (r < 68.6) sum["잡템상자☠"] += 1;
-            else if (r < 83.6) sum["펫먹이상자📦(/상자오픈)"] += 1;
-            else if (r < 88.6) sum["펫먹이🍼"] += 3;
-            else if (r < 95.6) sum["펫먹이🍼"] += 100;
-            else if (r < 98.6) sum["펫먹이🍼"] += 150;
-            else if (r < 99.6) sum["펫먹이🍼"] += 200;
-            else if (r < 99.9) sum["펫먹이🍼"] += 250;
-            else if (r < 99.97) sum["펫먹이🍼"] += 500;
-            else sum["펫먹이🍼"] += 700;
+        var sum = {};
+        for (var i = 0; i < count; i++) {
+            var gains = rollPetFoodSpecialRandom().gainItems;
+            for (var itemName in gains) {
+                if (Object.prototype.hasOwnProperty.call(gains, itemName)) sum[itemName] = (sum[itemName] || 0) + gains[itemName];
+            }
         }
 
-        // 인벤토리 반영
-        if (sum["잡템상자☠"] > 0) bag["잡템상자☠"] = (bag["잡템상자☠"] || 0) + sum["잡템상자☠"];
-        if (sum["펫먹이상자📦(/상자오픈)"] > 0) bag["펫먹이상자📦(/상자오픈)"] = (bag["펫먹이상자📦(/상자오픈)"] || 0) + sum["펫먹이상자📦(/상자오픈)"];
-        if (sum["펫먹이🍼"] > 0) bag["펫먹이🍼"] = (bag["펫먹이🍼"] || 0) + sum["펫먹이🍼"];
-        if (sum["펫먹이🍼"] > 0) bag["펫먹이🍼"] = (bag["펫먹이🍼"] || 0) + sum["펫먹이🍼"];
+        // 결과별 실제 지급은 한 번만 한다.
+        for (var rewardName in sum) {
+            if (Object.prototype.hasOwnProperty.call(sum, rewardName)) bag[rewardName] = (bag[rewardName] || 0) + sum[rewardName];
+        }
 
         totalResults1.push("펫먹이특식🥡 " + count + "개 오픈");
 
@@ -55723,7 +55717,6 @@ function runOpenAll(sender, data, petData, replier, guildData) {
         if (sum["잡템상자☠"] > 0) msg += "잡템상자☠ x " + sum["잡템상자☠"] + "\n";
         if (sum["펫먹이상자📦(/상자오픈)"] > 0) msg += "펫먹이상자📦 x " + sum["펫먹이상자📦(/상자오픈)"] + "\n";
         if (sum["펫먹이🍼"] > 0) msg += "펫먹이🍼 x " + sum["펫먹이🍼"] + "\n";
-        if (sum["펫먹이🍼"] > 0) msg += "펫먹이🍼 +" + sum["펫먹이🍼"] + "개\n";
 
         totalResults2.push(msg.trim() + "\n");
     };
@@ -55912,7 +55905,6 @@ function runSellAll(sender, data, petData, guildData) {
     let totalItemCount = 0;
     let totalItemsMsg = ""; // 판매금지
 
-    var itemListData = loadJsonFile(itemListPath);
     for (let item in bagItems) {
         if (isNeverSellItemWithList(itemListData, item)) {
             continue;
@@ -59386,7 +59378,8 @@ function resetMiniPetState(sender) {
 }
 // 현재 상태 확인 함수
 function getMiniPetState(sender) {
-    return userState[sender] && userState[sender].miniPet ? userState[sender].miniPet : null;
+    var state = userState[sender] && userState[sender].miniPet;
+    return state && state.scope === getEquipConfirmationScope() ? state : null;
 }
 // 운영 MASTER가 정확히 지정한 한 길드의 서버만 변경하는 함수
 function prepareGuildServerMove(data, guildData, sender, message) {
@@ -59531,13 +59524,28 @@ function advanceMiniPetEdit(data, petData, sender, room, isGroupChat, message, n
     return { message: buildMiniPetEditMessage(state, member) };
 }
 
-// 미니펫 장착 확인에 선택 번호와 역할을 보관하는 함수
-function setMiniPetEquipState(sender, index, role) {
+// 같은 대화방과 데이터 환경에서만 장착 확인을 받는 범위를 반환한다.
+function getEquipConfirmationScope() {
+    var ctx = getCurrentContext();
+    return JSON.stringify([ctx.rootPath, ctx.permissionRoom]);
+}
+
+// 가방에서 선택한 대상과 교체로 사라질 기존 장착 대상이 확인 당시와 같은지 검사한다.
+function isEquipConfirmationSelectionCurrent(state, selected, equipped) {
+    return !!selected && state.selectedText === JSON.stringify(selected) &&
+        state.equippedText === JSON.stringify(equipped || null);
+}
+
+// 미니펫 장착 확인에 선택 대상과 교체 대상을 보관하는 함수
+function setMiniPetEquipState(sender, index, role, selected, equipped) {
     if (!userState[sender]) userState[sender] = {};
     userState[sender].miniPet = {
         step: "confirmEquip",
         index: index,
-        role: role || "primary"
+        role: role,
+        scope: getEquipConfirmationScope(),
+        selectedText: JSON.stringify(selected),
+        equippedText: JSON.stringify(equipped || null)
     };
 }
 // 미니펫 가방 정렬 함수
@@ -69180,13 +69188,14 @@ function setPendantPromotionState(sender, state) {
     if (!userState[sender]) userState[sender] = {};
     state.createdAt = new Date().getTime();
     state.processing = false;
+    state.scope = getEquipConfirmationScope();
     userState[sender].pendantPromotion = state;
 }
 
 // 만료되지 않은 창조 펜던트 승급 확인 상태를 반환하는 함수
 function getPendantPromotionState(sender) {
     var state = userState[sender] && userState[sender].pendantPromotion ? userState[sender].pendantPromotion : null;
-    if (!state) return null;
+    if (!state || state.scope !== getEquipConfirmationScope()) return null;
     if (!state.createdAt || new Date().getTime() - state.createdAt > GLOBAL_CONFIG.pendant.promotionConfirmStaleMs) {
         clearPendantPromotionState(sender);
         return null;
@@ -69562,16 +69571,29 @@ function buildPendantCreationCombinationGuide() {
         "※ 창조 조합에 쓰는 재료 펜던트에 박힌 에메랄드도 함께 소멸합니다.";
 }
 
-// 최근 성공한 동일 펜던트 조합 요청인지 확인하는 함수
-function isDuplicatePendantCombination(sender, msg) {
-    var state = userState[sender] && userState[sender].pendantCombination;
-    return !!(state && state.command === msg && Date.now() - state.completedAt < GLOBAL_CONFIG.pendant.creationCombinationDuplicateMs);
+// 재료 집합이 같은 조합을 같은 인벤토리 환경에서 식별한다.
+function getPendantCombinationKey(msg) {
+    var tokens = msg.trim().split(/\s+/);
+    var indexes = tokens.slice(1).map(function (numberText) { return numberText.replace(/^0+(?=\d)/, ""); });
+    return getCurrentContext().key() + ":" + tokens[0] + ":" + indexes.sort().join(",");
 }
 
-// 성공한 펜던트 조합 요청을 잠시 기록하는 함수
-function markPendantCombination(sender, msg) {
+// 최근 성공한 동일 펜던트 조합 요청인지 확인하는 함수
+function isDuplicatePendantCombination(sender, key) {
+    var recent = userState[sender] && userState[sender].pendantCombination;
+    return !!(recent && Date.now() - recent[key] < GLOBAL_CONFIG.pendant.creationCombinationDuplicateMs);
+}
+
+// 성공한 요청만 잠시 기록하고 만료된 기록은 제거한다.
+function markPendantCombination(sender, key) {
     if (!userState[sender]) userState[sender] = {};
-    userState[sender].pendantCombination = { command: msg, completedAt: Date.now() };
+    var recent = userState[sender].pendantCombination || {};
+    var now = Date.now();
+    Object.keys(recent).forEach(function (completedKey) {
+        if (now - recent[completedKey] >= GLOBAL_CONFIG.pendant.creationCombinationDuplicateMs) delete recent[completedKey];
+    });
+    recent[key] = now;
+    userState[sender].pendantCombination = recent;
 }
 
 // 선택한 초월 펜던트 6개를 창세 펜던트 1개로 조합하는 함수
@@ -69899,15 +69921,22 @@ function runPendantOpen(sender, data, petData, guildData, msg) {
 }
 
 // 펜던트 장착 확인 상태 저장
-function setPendantEquipState(sender, index) {
+function setPendantEquipState(sender, index, selected, equipped) {
     if (!userState[sender]) userState[sender] = {};
-    userState[sender].pendantEquip = { index: index, createdAt: new Date().getTime() };
+    userState[sender].pendantEquip = {
+        index: index,
+        createdAt: Date.now(),
+        scope: getEquipConfirmationScope(),
+        selectedText: JSON.stringify(selected),
+        equippedText: JSON.stringify(equipped || null)
+    };
 }
 
 // 펜던트 장착 확인 상태 반환
 function getPendantEquipState(sender) {
     if (!userState[sender] || !userState[sender].pendantEquip) return null;
     var state = userState[sender].pendantEquip;
+    if (state.scope !== getEquipConfirmationScope()) return null;
     var staleMs = GLOBAL_CONFIG.pendant.equipConfirmStaleMs;
     if (new Date().getTime() - state.createdAt > staleMs) {
         delete userState[sender].pendantEquip;
@@ -69934,20 +69963,26 @@ function buildPendantEquipConfirmMessage(data, petData, guildData, sender, penda
 }
 
 // 펜던트 장착 처리
-function equipPendantFromBag(data, petData, guildData, sender, index, forceReplace) {
+function equipPendantFromBag(data, petData, guildData, sender, index, confirmation) {
     var pet = ensurePendantUser(petData, sender);
     var bag = getPendantBag(petData, sender);
     sortPendantBagByGrade(bag);
+    var selectedPendant = index >= 1 && index <= bag.length ? bag[index - 1] : null;
+    if (confirmation && !isEquipConfirmationSelectionCurrent(confirmation, selectedPendant, pet.pendant)) {
+        return { ok: false, message: GLOBAL_CONFIG.pendant.equipExpiredMessage };
+    }
     if (index < 1 || index > bag.length) return { ok: false, message: "해당 번호의 펜던트가 존재하지 않습니다." };
-    var selectedPendant = bag[index - 1];
     if (!selectedPendant || !selectedPendant.name || !selectedPendant.grade) return { ok: false, message: "해당 아이템은 펜던트가 아닙니다." };
     if (getPendantEmeralds(pet.pendant).length) return { ok: false, message: pendantGemProtectionMessage() };
-    if (pet.pendant && !forceReplace) return { ok: false, pending: true, message: buildPendantEquipConfirmMessage(data, petData, guildData, sender, selectedPendant) };
+    if (pet.pendant && !confirmation) {
+        return { ok: false, pending: true, selected: selectedPendant, equipped: pet.pendant,
+            message: buildPendantEquipConfirmMessage(data, petData, guildData, sender, selectedPendant) };
+    }
     var pendant = bag.splice(index - 1, 1)[0];
     pendant.bound = true;
     pet.pendant = pendant;
+    if (confirmation) return { ok: true, message: "[" + checkRank(data, petData, guildData, sender) + "]님이\n" + formatPendantDisplay(pendant) + "\n펜던트를 새롭게 장착하였습니다." };
     var stats = calculatePendantStats(pendant);
-    if (forceReplace) return { ok: true, message: "[" + checkRank(data, petData, guildData, sender) + "]님이\n" + formatPendantDisplay(pendant) + "\n펜던트를 새롭게 장착하였습니다." };
     return { ok: true, message: "[" + checkRank(data, petData, guildData, sender) + "] 님\n펜던트를 장착 하였습니다.\n━━━━━━━━━━━━━\n" + formatPendantDisplay(pendant) + "\n\n종합매력👑: " + numberWithCommas(stats.charm) + "💞\n펫탐험성공확률⛰️ +" + formatPendantPercent(stats.explore) + "%\n남은 내구도⚒️: " + pendant.durability + "회" };
 }
 
@@ -72626,7 +72661,7 @@ function rollPetFoodSpecialRandom() {
     // 확률(총합 100%):
     // 잡템상자 68.60%
     // 펫먹이상자 15.00%
-    // 캐슬공격권 5.00%
+    // 펫먹이 5개 5.00%
     // 펫먹이 100개 7.00%
     // 펫먹이 150개 3.00%
     // 펫먹이 200개 1.00%
