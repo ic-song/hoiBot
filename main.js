@@ -25053,6 +25053,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         return;
                     }
                     saveJsonFile(petData, memberPetPath);
+                    endDataSaveTransaction(); beginDataSaveTransaction(); // 응답 전송 실패로 확정된 조합을 되돌리지 않음
                     markPendantCombination(sender, msg);
                     replier.reply(pendantCreationResult.message);
                     return;
@@ -69330,7 +69331,7 @@ function buildPendantGemResultBlocks(state, nickname, completed) {
         "\n└ ⚔️ " + formatAdventureGemCharm(before.castle) + " → " + formatAdventureGemCharm(after.castle) +
         "\n└ 👾 " + formatAdventureGemCharm(before.raid) + " → " + formatAdventureGemCharm(after.raid);
     return [text + "\n\n각 매력은 보석에 표시된 수치대로 적용돼요.\n" +
-        (replace ? "기존 에메랄드는 가방으로 돌아오지 않아요." : "펜던트에 박힌 보석은 교체하지 않는 한 소멸하지 않아요.") + "\n📖 슬롯·장착 안내: /펜던트가이드 10"];
+        (replace ? "기존 에메랄드는 가방으로 돌아오지 않아요." : "펜던트에 박힌 보석은 교체하거나 창조 조합의 재료로 쓰면 소멸해요.") + "\n📖 슬롯·장착 안내: /펜던트가이드 10"];
 }
 
 // 확인에 사용한 보석 ID, 슬롯, 펜던트 원문을 거래·장착 변경 후 다시 검증한다.
@@ -69356,7 +69357,7 @@ function applyPendantGemEquip(petData, user, store, pending) {
 
 // 보석이 달린 펜던트를 소모하는 대신 기존 조회·이동 명령으로 안내한다.
 function pendantGemProtectionMessage() {
-    return "펜던트에 박힌 보석은 교체하지 않는 한 소멸하지 않아요.\n펜던트·슬롯: /펜던트정보 [번호]\n📖 슬롯·장착 안내: /펜던트가이드 10";
+    return "보석이 박힌 펜던트는 이 작업에 사용할 수 없어요.\n펜던트·슬롯: /펜던트정보 [번호]\n📖 슬롯·장착 안내: /펜던트가이드 10";
 }
 
 // 펜던트 표시 문자열 생성
@@ -69410,19 +69411,27 @@ function getPendantGradeSortRank(grade) {
 function sortPendantBagByGrade(bag) {
     if (!Array.isArray(bag)) return bag;
     var decorated = [];
-    for (var i = 0; i < bag.length; i++) {
-        decorated.push({ item: bag[i], index: i });
-    }
-    decorated.sort(function(a, b) {
-        var ar = getPendantGradeSortRank(a.item ? a.item.grade : "");
-        var br = getPendantGradeSortRank(b.item ? b.item.grade : "");
-        if (ar !== br) return ar - br;
-        var an = a.item && a.item.name ? String(a.item.name) : "";
-        var bn = b.item && b.item.name ? String(b.item.name) : "";
-        if (an < bn) return -1;
-        if (an > bn) return 1;
+    var alreadySorted = true;
+    // 같은 등급과 이름이면 기존 가방 번호 순서를 유지한다.
+    function compareEntries(a, b) {
+        if (a.rank !== b.rank) return a.rank - b.rank;
+        if (a.name < b.name) return -1;
+        if (a.name > b.name) return 1;
         return a.index - b.index;
-    });
+    }
+    for (var i = 0; i < bag.length; i++) {
+        var item = bag[i];
+        var entry = {
+            item: item,
+            index: i,
+            rank: getPendantGradeSortRank(item ? item.grade : ""),
+            name: item && item.name ? String(item.name) : ""
+        };
+        if (alreadySorted && i > 0 && compareEntries(decorated[i - 1], entry) > 0) alreadySorted = false;
+        decorated.push(entry);
+    }
+    if (alreadySorted) return bag;
+    decorated.sort(compareEntries);
     for (var j = 0; j < decorated.length; j++) {
         bag[j] = decorated[j].item;
     }
@@ -69497,8 +69506,8 @@ function getPendantExploreBonusPercent(petData, user) {
 }
 
 // 종합매력 계산용 펜던트 능력치 반환
-function calculatePendantItemInfo(pendant) {
-    var stats = calculatePendantStats(pendant);
+function calculatePendantItemInfo(pendant, stats) {
+    stats = stats || calculatePendantStats(pendant);
     var half = Math.floor((stats.charm - stats.gemCharm) / 2);
     return {
         battleExp: 0,
@@ -69549,7 +69558,8 @@ function buildPendantCreationCombinationGuide() {
         "예시: /펜던트조합창조 3 7 9\n\n" +
         "※ 서로 다른 가방 번호 3개를 입력해주세요.\n" +
         "※ 강화된 창세 펜던트도 재료로 사용할 수 있습니다.\n" +
-        "※ 조합 시 선택한 창세의 펜던트 3개가 소모됩니다.";
+        "※ 조합 시 선택한 창세의 펜던트 3개가 소모됩니다.\n" +
+        "※ 창조 조합에 쓰는 재료 펜던트에 박힌 에메랄드도 함께 소멸합니다.";
 }
 
 // 최근 성공한 동일 펜던트 조합 요청인지 확인하는 함수
@@ -69645,30 +69655,26 @@ function combineCreationPendant(data, petData, guildData, sender, indexTexts) {
 
     var bag = getPendantBag(petData, sender);
     sortPendantBagByGrade(bag);
-    var selected = [];
     for (var j = 0; j < indexes.length; j++) {
         if (indexes[j] > bag.length) return { ok: false, message: "❌ 가방 " + indexes[j] + "번 펜던트가 존재하지 않습니다.\n펜던트가방에서 번호를 확인해주세요.\n재료는 소모되지 않았습니다." };
-        var pendant = bag[indexes[j] - 1];
-        if (!pendant || pendant.grade !== "창세") {
+        if (!isPendantCombinationMaterial(bag[indexes[j] - 1], "창세")) {
             return { ok: false, message: "❌ 가방 " + indexes[j] + "번은 창세의 펜던트🌠[창세]가 아닙니다.\n재료는 소모되지 않았습니다." };
         }
-        if (getPendantEmeralds(pendant).length) return { ok: false, message: pendantGemProtectionMessage() };
-        selected.push({ arrayIndex: indexes[j] - 1, pendant: pendant });
     }
 
-    selected.sort(function(a, b) { return b.arrayIndex - a.arrayIndex; });
-    for (var k = 0; k < selected.length; k++) bag.splice(selected[k].arrayIndex, 1);
+    indexes.sort(function(a, b) { return a - b; });
+    // 검증을 통과한 재료와 재료에 박힌 에메랄드를 함께 소모한다.
+    for (var k = indexes.length - 1; k >= 0; k--) bag.splice(indexes[k] - 1, 1);
     var creationInfo = getPendantGradeInfo("창조");
     bag.push(createPendantByGradeInfo(creationInfo));
     sortPendantBagByGrade(bag);
 
-    var displayIndexes = indexes.slice(0).sort(function(a, b) { return a - b; });
     return {
         ok: true,
-        message: "📿 펜던트 창조조합 완료!\n[" + checkRank(data, petData, guildData, sender) + "]\n" +
+        message: "📿 펜던트 창조조합 완료!\n[" + checkRank(data, petData, guildData, sender, true) + "]\n" +
             "━━━━━━━━━━━━━━━\n" +
             "소모한 재료\n" +
-            "가방 " + displayIndexes.join("번 · ") + "번\n" +
+            "가방 " + indexes.join("번 · ") + "번\n" +
             "창세의 펜던트🌠[창세] ×3\n\n" +
             "🎉 획득 아이템\n" +
             "창조의 펜던트🪬[창조] ×1\n" +
@@ -69814,7 +69820,7 @@ function buildPendantInfoDetailMessage(title, pendant, emptyCount) {
     out += "승급 종합매력⭐️: +" + numberWithCommas(stats.promotionCharm) + "💞\n";
     out += "보석 종합매력💚: +" + numberWithCommas(stats.gemCharm) + "💞\n\n";
     out += "📋 펜던트 상세정보" + allsee + "\n━━━━━━━━━━━━\n";
-    var applied = calculatePendantItemInfo(pendant);
+    var applied = calculatePendantItemInfo(pendant, stats);
     out += "총 종합매력👑: " + numberWithCommas(stats.charm) + "💞\n";
     out += "└ 캐슬 적용⚔️: " + numberWithCommas(applied.castleExp) + "💞\n└ 레이드 적용👾: " + numberWithCommas(applied.raidExp) + "💞\n\n";
     out += "기본 펫탐험성공확률⛰️: +" + formatPendantPercent(stats.baseExplore) + "%\n";
@@ -69843,7 +69849,7 @@ function buildPendantInfoDetailMessage(title, pendant, emptyCount) {
     }
     out += "\n━━━━━━━━━━━━\n" + buildPendantGemSlotDetail(pendant, "💚 에메랄드 슬롯", true, emptyCount);
     out += "\n\n보석 캐슬매력⚔️: +" + numberWithCommas(stats.gemCastle) + "💞\n보석 레이드매력👾: +" + numberWithCommas(stats.gemRaid) + "💞";
-    out += "\n※ 보석 종합매력은 위 두 수치의 합계예요.\n각 매력은 보석에 표시된 수치대로 적용돼요.\n펜던트에 박힌 보석은 교체하지 않는 한 소멸하지 않아요.";
+    out += "\n※ 보석 종합매력은 위 두 수치의 합계예요.\n각 매력은 보석에 표시된 수치대로 적용돼요.\n펜던트에 박힌 보석은 교체하거나 창조 조합의 재료로 쓰면 소멸해요.";
     if (emptyCount === undefined) out += "\n\n장착: /펜던트보석장착 [펜던트번호] [슬롯번호] [보석가방번호]\n※ 현재 장착 펜던트는 0번입니다.\n📖 슬롯·장착 안내: /펜던트가이드 10";
     return out;
 }
@@ -70038,10 +70044,10 @@ function buildEquipmentGuideMessage(msg) {
         null,
         "🔷 내구도·복원\n━━━━━━━━━━━━━\n/펜던트복원 [번호]\n0: 장착 펜던트 / 나머지: 가방번호\n\n펜던트 복원석🔷으로 내구도를 최대치까지 회복해요.\n내구도가 남아 있어도 복원할 수 있습니다.\n내구도 0이어도 펜던트가 파괴되는 것은 아니에요.\n\n예: [⚒️1/5](+2) → [⚒️5/5](+2)\n복원해도 강화 단계는 유지됩니다.\n복원 후 강화 명령을 다시 입력해주세요.\n━━━━━━━━━━━━━\n※ 목차: /펜던트가이드",
         "⭐ 창조 펜던트 승급\n━━━━━━━━━━━━━\n/펜던트승급 [번호]\n0: 장착 펜던트 / 나머지: 가방번호\n\n창조 → ★1 → ★2 → ★3 → 계속 승급 가능\n성공률 100% · 승급당 종합매력 +500만\n\n★1: 강화석 10개 + 100억\n★2: 강화석 20개 + 200억\n★3: 강화석 30개 + 300억\n이후 단계마다 강화석 10개와 포인트 100억씩 증가해요.\n\n창조 펜던트 승급에 적용되는 규칙입니다.\n강화 +40 상한과 승급 ★단계는 별개예요.\n실제 대상·재료·비용을 확인한 뒤 진행해주세요.\n━━━━━━━━━━━━━\n※ 목차: /펜던트가이드",
-        "🧩 펜던트 조합\n━━━━━━━━━━━━━\n초월 6개 → 창세 1개\n/펜던트조합창세 [번호1] [번호2] [번호3] [번호4] [번호5] [번호6]\n\n창세 3개 → 창조 1개\n/펜던트조합창조 [번호1] [번호2] [번호3]\n\n성공률 100% · 포인트 소모 없음\n재료 펜던트는 조합 시 소모됩니다.\n장착·강화된 펜던트도 기존 조합 규칙에 따라 사용할 수 있어요.\n진행 전 선택한 실제 펜던트를 꼭 확인해주세요.\n━━━━━━━━━━━━━\n※ 목차: /펜던트가이드",
+        "🧩 펜던트 조합\n━━━━━━━━━━━━━\n초월 6개 → 창세 1개\n/펜던트조합창세 [번호1] [번호2] [번호3] [번호4] [번호5] [번호6]\n\n창세 3개 → 창조 1개\n/펜던트조합창조 [번호1] [번호2] [번호3]\n\n성공률 100% · 포인트 소모 없음\n재료 펜던트는 조합 시 소모됩니다.\n강화된 펜던트도 기존 조합 규칙에 따라 사용할 수 있어요.\n창조 조합에 쓰는 재료 펜던트에 박힌 에메랄드도 함께 소멸합니다.\n진행 전 선택한 실제 펜던트를 꼭 확인해주세요.\n━━━━━━━━━━━━━\n※ 목차: /펜던트가이드",
         "🏪 판매·가방정리·자유시장\n━━━━━━━━━━━━━\n개별 판매: /펜던트판매 [가방번호]\n구간 판매: /펜던트가방정리 [시작번호]~[끝번호]\n예: /펜던트가방정리 1~10\n\n장착 중인 펜던트는 판매할 수 없어요.\n판매할 실제 대상과 반환 금액을 확인해주세요.\n\n자유시장 등록:\n/펜던트거래등록 [펜던트가방번호] [판매금액]\n펜던트 등록에는 수량을 넣지 않습니다.\n\n거래 상세: /펜던트거래정보 [자유시장번호]\n시장 이용 안내: /자유시장판매가이드\n가방번호와 자유시장번호는 서로 다릅니다.\n━━━━━━━━━━━━━\n※ 목차: /펜던트가이드",
         "🎁 관련 아이템·획득\n━━━━━━━━━━━━━\n펜던트뽑기💎\n└ /펜던트오픈 [수량]으로 사용\n\n펜던트 강화석📿\n└ 강화·승급에 사용\n\n펜던트 복원석🔷\n└ 내구도를 최대치까지 회복\n\n펜던트 귀속해제💎\n└ /펜던트해제로 장착 펜던트를 가방으로 회수\n\n강화·복원·귀속해제는 서로 다른 기능입니다.\n현재 보유 아이템과 실제 필요 수량을 확인해주세요.\n━━━━━━━━━━━━━\n※ 목차: /펜던트가이드",
-        "💚 에메랄드 슬롯·장착\n━━━━━━━━━━━━\n펜던트에는 에메랄드만 장착할 수 있어요.\n에메랄드는 모험가 슬롯에도 장착할 수 있어요.\n펜던트에 박힌 보석은 해당 펜던트를 장착 중일 때 효과가 적용돼요.\n\n/펜던트보석장착 [펜던트번호] [슬롯번호] [보석가방번호]\n예: /펜던트보석장착 0 2 3\n→ 현재 펜던트 2번 칸에 보석가방 3번 장착\n\n전체보기" + allsee + "\n━━━━━━━━━━━━\n⌨️ 장착·교체 방법\n펜던트번호 0: 현재 장착 펜던트\n펜던트번호 1 이상: 펜던트가방 번호\n\n빈 슬롯: 보석 장착\n보석이 있는 슬롯: 교체 확인 후 기존 보석 소멸 → 새 보석 장착\n펜던트에 박힌 보석은 교체하지 않는 한 소멸하지 않아요.\n보석 교체: 선택한 슬롯의 기존 보석 소멸 → 새 보석 장착\n\n💞 보석 매력 적용\n기본·강화·승급 매력은 캐슬·레이드에 절반씩 반영돼요.\n보석 종합매력💚은 보석의 캐슬·레이드 수치를 합한 표시예요.\n실제 적용은 보석에 표시된 각 수치를 그대로 더해요.\n예: 캐슬 800만 + 레이드 900만 → 보석 종합매력 1,700만\n\n🔎 확인\n펜던트·슬롯: /펜던트정보 [번호]\n보유 보석: /보석가방\n📖 에메랄드 조합·비용: /보석가이드 4\n\n🧭 모험가 레벨로 열리는 보석 슬롯도 별도로 있어요.\n레벨·보석 요약: /레벨\n모험가 장착 보석·빈 슬롯: /보석정보\n모험가 장착 방법: /보석가이드 3\n━━━━━━━━━━━━\n🔓 에메랄드 슬롯 개방\n5강마다 슬롯 1칸 자동 개방\n+0~+4: 잠김\n+5: 1칸 · +10: 2칸\n+15: 3칸 · +20: 4칸\n+25: 5칸 · +30: 6칸\n+35: 7칸 · +40: 8칸\n\n강화 수치 (+숫자)를 기준으로 하며, ★승급과는 별개예요.\n별도 슬롯 확장권은 필요하지 않아요.\n\n📋 이름 옆 표시\n테스트🪬[창조★2][⚒️5/5][💚1/2](+10)\n[💚1/2] = 에메랄드 1개 장착 / 열린 슬롯 2칸\n[💚0/0] = 아직 열린 슬롯 없음\n━━━━━━━━━━━━\n※ 목차: /펜던트가이드"
+        "💚 에메랄드 슬롯·장착\n━━━━━━━━━━━━\n펜던트에는 에메랄드만 장착할 수 있어요.\n에메랄드는 모험가 슬롯에도 장착할 수 있어요.\n펜던트에 박힌 보석은 해당 펜던트를 장착 중일 때 효과가 적용돼요.\n\n/펜던트보석장착 [펜던트번호] [슬롯번호] [보석가방번호]\n예: /펜던트보석장착 0 2 3\n→ 현재 펜던트 2번 칸에 보석가방 3번 장착\n\n전체보기" + allsee + "\n━━━━━━━━━━━━\n⌨️ 장착·교체 방법\n펜던트번호 0: 현재 장착 펜던트\n펜던트번호 1 이상: 펜던트가방 번호\n\n빈 슬롯: 보석 장착\n보석이 있는 슬롯: 교체 확인 후 기존 보석 소멸 → 새 보석 장착\n펜던트에 박힌 보석은 교체하거나 창조 조합의 재료로 쓰면 소멸해요.\n보석 교체: 선택한 슬롯의 기존 보석 소멸 → 새 보석 장착\n\n💞 보석 매력 적용\n기본·강화·승급 매력은 캐슬·레이드에 절반씩 반영돼요.\n보석 종합매력💚은 보석의 캐슬·레이드 수치를 합한 표시예요.\n실제 적용은 보석에 표시된 각 수치를 그대로 더해요.\n예: 캐슬 800만 + 레이드 900만 → 보석 종합매력 1,700만\n\n🔎 확인\n펜던트·슬롯: /펜던트정보 [번호]\n보유 보석: /보석가방\n📖 에메랄드 조합·비용: /보석가이드 4\n\n🧭 모험가 레벨로 열리는 보석 슬롯도 별도로 있어요.\n레벨·보석 요약: /레벨\n모험가 장착 보석·빈 슬롯: /보석정보\n모험가 장착 방법: /보석가이드 3\n━━━━━━━━━━━━\n🔓 에메랄드 슬롯 개방\n5강마다 슬롯 1칸 자동 개방\n+0~+4: 잠김\n+5: 1칸 · +10: 2칸\n+15: 3칸 · +20: 4칸\n+25: 5칸 · +30: 6칸\n+35: 7칸 · +40: 8칸\n\n강화 수치 (+숫자)를 기준으로 하며, ★승급과는 별개예요.\n별도 슬롯 확장권은 필요하지 않아요.\n\n📋 이름 옆 표시\n테스트🪬[창조★2][⚒️5/5][💚1/2](+10)\n[💚1/2] = 에메랄드 1개 장착 / 열린 슬롯 2칸\n[💚0/0] = 아직 열린 슬롯 없음\n━━━━━━━━━━━━\n※ 목차: /펜던트가이드"
     ] : [
         null,
         "🏠 가구와 매력\n━━━━━━━━━━━━━\n가구는 장착하면 캐슬·레이드 매력을 올려줘요.\n현재 적용 매력과 가구스킬은 /가구정보에서 확인하세요.\n\n가구에 표시된 +10만💞 기준\n캐슬 +10만 / 레이드 +10만 / 두 매력 합계 +20만\n\n개별 가구 매력과 종합매력 합계는 다른 표시입니다.\n장착 가구·가구스킬·빌리지·평수 보너스는\n각자의 적용 기준으로 계산됩니다.\n━━━━━━━━━━━━━\n※ 목차: /가구가이드",
@@ -71315,17 +71321,18 @@ function buildItemCombinationDiamondPreview(member, rank, count, pricing, hasQua
     return lines.join("\n");
 }
 
-// 장착 중이거나 에메랄드가 든 펜던트를 빼고 실제 펜던트가방 번호를 표시하는 함수
+// 조합에 쓸 수 있는 가방 펜던트를 실제 가방 번호로 표시하는 함수
 function buildItemCombinationPendantPreview(owner, genesis, rank) {
     var output = genesis ? "창세" : "창조", grade = genesis ? "초월" : "창세", needed = genesis ? 6 : 3;
     var bag = owner && Array.isArray(owner.pendantBag) ? sortPendantBagByGrade(owner.pendantBag.slice()) : [];
     var rows = [];
     for (var i = 0; i < bag.length; i++) {
-        if (isItemCombinationPendantMaterial(bag[i], grade)) rows.push("[" + (i + 1) + "] " + formatPendantDisplay(bag[i]));
+        if (isPendantCombinationMaterial(bag[i], grade)) rows.push("[" + (i + 1) + "] " + formatPendantDisplay(bag[i]));
     }
     var lines = ["📿 [" + rank + "] 님 · " + output + " 펜던트", grade + " 펜던트 " + needed + "개 · 100%", "━━━━━━━━━━━━"];
     if (rows.length < needed) lines.push(grade + " 펜던트 " + (needed - rows.length) + "개 부족");
     if (rows.length) lines.push("🎒 펜던트가방 번호", rows.slice(0, 5).join("\n"));
+    if (!genesis) lines.push("창조 조합에 쓰는 재료 펜던트에 박힌 에메랄드도 함께 소멸합니다.");
     lines.push("👉 /펜던트조합" + output, "📖 /펜던트가이드", "↩️ 목록 /아이템조합");
     return lines.join("\n") + (rows.length > 5 ? allsee + "\n" + rows.slice(5).join("\n") : "");
 }
@@ -71393,9 +71400,9 @@ function getItemCombinationCatalog() {
     ];
 }
 
-// 직접 조합과 같은 등급·장착 보석 조건의 펜던트만 사용하는 함수
-function isItemCombinationPendantMaterial(pendant, grade) {
-    return !!pendant && pendant.grade === grade && !getPendantEmeralds(pendant).length;
+// 조합 재료인지 확인하고 창조 조합에만 에메랄드가 박힌 펜던트를 허용한다.
+function isPendantCombinationMaterial(pendant, grade) {
+    return !!pendant && pendant.grade === grade && (grade === "창세" || !getPendantEmeralds(pendant).length);
 }
 
 // 직접 선택형 조합의 실제 가방 재료와 포인트 보유량을 확인하는 함수
@@ -71419,7 +71426,7 @@ function getItemCombinationSelectionQuote(number, member, owner) {
         var genesis = number === 17, grade = genesis ? "초월" : "창세";
         var pendants = owner && Array.isArray(owner.pendantBag) ? owner.pendantBag : [];
         needed = genesis ? 6 : 3;
-        count = pendants.filter(function (row) { return isItemCombinationPendantMaterial(row, grade); }).length;
+        count = pendants.filter(function (row) { return isPendantCombinationMaterial(row, grade); }).length;
     } else return null;
     var pointsHeld = Math.max(0, Number(member.point) || 0);
     var pointRatio = point ? pointsHeld / point : 1;
@@ -81037,9 +81044,9 @@ function buildAdventureGemGuideBlocks(store, nickname, page) {
             "\n━━━━━━━━━━━━━\n루비❤️ ↔ 사파이어🩵 \n\n보석 종류만 변경하며,\n등급·품질·매력 수치는 유지돼요.\n\n미장착·시장 미등록 보석만 변환할 수 있어요.\n에메랄드💚는 변환할 수 없어요.\n━━━━━━━━━━━━━\n💰 등급별 변환 비용 · 보석 1개 기준\n\n" +
             costs.join("\n") + "\n━━━━━━━━━━━━━\n⌨️ 변환 방법\n\n① /보석변환\n→ 변환 가능한 보석과 가방번호 확인\n\n② /보석변환 [보석가방번호]\n→ 선택한 보석의 변환 결과와 비용 확인\n\n③ /보석변환확인\n→ 포인트 차감 후 변환 완료\n\n❎ 취소: /보석취소\n확정 전에는 보석과 포인트가 변경되지 않아요.\n━━━━━━━━━━━━━\n🎒 보석 확인: /보석가방\n※ 목차: /보석가이드"];
     }
-    if (page === 1) return ["🪽 보석 종류·등급·품질\n━━━━━━━━━━━━\n루비❤️ → 캐슬매력 · 모험가 슬롯\n사파이어🩵 → 레이드매력 · 모험가 슬롯\n에메랄드💚 → 캐슬·레이드매력 · 모험가·펜던트 슬롯\n\n🧭 모험가 보석: /레벨 · /보석정보\n💚 장착 펜던트 보석: /펜던트정보 0\n\n전체보기" + allsee + "\n━━━━━━━━━━━━\n🧭 모험가 보석\n루비·사파이어·에메랄드를 모두 장착할 수 있어요.\n/레벨에서 레벨과 보석 장착 요약을 확인해요.\n/보석정보에서 장착한 보석·빈 슬롯·매력을 확인해요.\n모험가 레벨 10마다 1칸씩 열리며, 슬롯추가 아이템으로 더 늘릴 수 있어요.\n\n💚 에메랄드 조합\n같은 등급의 루비 1개 + 사파이어 1개로 에메랄드를 조합해요.\n📖 조합 방법·비용: /보석가이드 4\n📖 변환 방법·비용: /보석가이드 6\n\n💚 펜던트 보석\n펜던트 강화 5단계마다 에메랄드 슬롯이 1칸씩 열려요.\n해당 펜던트를 장착 중일 때 보석 효과가 적용돼요.\n펜던트에 박힌 보석은 교체하지 않는 한 소멸하지 않아요.\n📖 펜던트 슬롯·장착: /펜던트가이드 10\n\n두 장착 공간은 별도이며, 각각 열린 슬롯 안에서 같은 종류를 여러 개 장착할 수 있어요.\n같은 에메랄드 1개를 양쪽에 동시에 장착할 수는 없어요.\n서로 다른 에메랄드는 모험가와 펜던트에 각각 장착할 수 있어요.\n━━━━━━━━━━━━\n📋 보석 표기 읽는 법\n등급: 하급 → 중급 → 상급 → 최상급 → 초월 → 창세 → 🌌창조\n\n루비❤️(+850만💕)[창세·A]\n→ 창세 등급 · 품질 A · 캐슬매력 +850만\n\n품질 C/B/A/S는 같은 등급 안의 매력 수준을 나타내요.\n품질 때문에 매력이 한 번 더 추가되는 것은 아니에요.\n\n에메랄드💚[창세]\n└ ⚔️ +850만 · 👾 +920만\n→ 캐슬 +850만, 레이드 +920만을 각각 적용해요.\n에메랄드는 두 수치를 표시하며 단일 품질 표시는 없어요.\n펜던트의 보석 종합매력💚에는 두 수치의 합계가 표시돼요.\n캐슬·레이드에는 각각 보석에 표시된 수치만큼 추가돼요.\n━━━━━━━━━━━━\n📖 모험가 슬롯·장착·교체: /보석가이드 3\n※ 목차: /보석가이드"];
+    if (page === 1) return ["🪽 보석 종류·등급·품질\n━━━━━━━━━━━━\n루비❤️ → 캐슬매력 · 모험가 슬롯\n사파이어🩵 → 레이드매력 · 모험가 슬롯\n에메랄드💚 → 캐슬·레이드매력 · 모험가·펜던트 슬롯\n\n🧭 모험가 보석: /레벨 · /보석정보\n💚 장착 펜던트 보석: /펜던트정보 0\n\n전체보기" + allsee + "\n━━━━━━━━━━━━\n🧭 모험가 보석\n루비·사파이어·에메랄드를 모두 장착할 수 있어요.\n/레벨에서 레벨과 보석 장착 요약을 확인해요.\n/보석정보에서 장착한 보석·빈 슬롯·매력을 확인해요.\n모험가 레벨 10마다 1칸씩 열리며, 슬롯추가 아이템으로 더 늘릴 수 있어요.\n\n💚 에메랄드 조합\n같은 등급의 루비 1개 + 사파이어 1개로 에메랄드를 조합해요.\n📖 조합 방법·비용: /보석가이드 4\n📖 변환 방법·비용: /보석가이드 6\n\n💚 펜던트 보석\n펜던트 강화 5단계마다 에메랄드 슬롯이 1칸씩 열려요.\n해당 펜던트를 장착 중일 때 보석 효과가 적용돼요.\n펜던트에 박힌 보석은 교체하거나 창조 조합의 재료로 쓰면 소멸해요.\n📖 펜던트 슬롯·장착: /펜던트가이드 10\n\n두 장착 공간은 별도이며, 각각 열린 슬롯 안에서 같은 종류를 여러 개 장착할 수 있어요.\n같은 에메랄드 1개를 양쪽에 동시에 장착할 수는 없어요.\n서로 다른 에메랄드는 모험가와 펜던트에 각각 장착할 수 있어요.\n━━━━━━━━━━━━\n📋 보석 표기 읽는 법\n등급: 하급 → 중급 → 상급 → 최상급 → 초월 → 창세 → 🌌창조\n\n루비❤️(+850만💕)[창세·A]\n→ 창세 등급 · 품질 A · 캐슬매력 +850만\n\n품질 C/B/A/S는 같은 등급 안의 매력 수준을 나타내요.\n품질 때문에 매력이 한 번 더 추가되는 것은 아니에요.\n\n에메랄드💚[창세]\n└ ⚔️ +850만 · 👾 +920만\n→ 캐슬 +850만, 레이드 +920만을 각각 적용해요.\n에메랄드는 두 수치를 표시하며 단일 품질 표시는 없어요.\n펜던트의 보석 종합매력💚에는 두 수치의 합계가 표시돼요.\n캐슬·레이드에는 각각 보석에 표시된 수치만큼 추가돼요.\n━━━━━━━━━━━━\n📖 모험가 슬롯·장착·교체: /보석가이드 3\n※ 목차: /보석가이드"];
     if (page === 2) return ["🪎 보석뽑기·확률·100회 보장\n━━━━━━━━━━━━\n🛒 구매: /다이아상점\n🪎 탐험: /탐 5 · 태초의 보석 미궁\n└ 성공 시 태초의 보석박스함🪎 1개\n📦 /모험박스오픈 · 1개 열기\n└ /정리 또는 ㅇㅇㅇ 로 모두 열기\n🧩 박스 1개당 보석뽑기 조각 3~5개\n└ 별도 1.5% 확률로 모험가 보석뽑기🪎 1개 추가\n🧩 조각 100개 → 모험가 보석뽑기🪎 1개\n👉 /보석뽑기조합 1\n📖 상세 확률 · /펫탐험가이드 10\n\n모험가 보석뽑기🪎(/보석오픈 숫자)\n→ 1개 사용 시 보석 1개 획득\n\n모험가 보석슬롯추가🔓(/보석슬롯오픈 숫자)\n→ 1개 사용 시 모험가 보석 슬롯 영구 +1칸\n\n※ 숫자는 사용할 아이템 개수예요.\n📊 확률 확인: /보석확률\n\n전체보기" + allsee + "\n━━━━━━━━━━━━\n🪎 보석뽑기\n뽑기권을 사용하면 루비 또는 사파이어를 획득해요.\n7등급 확률과 매력 범위는 /보석확률에서 확인해요.\n에메랄드는 일반 보석뽑기에서 나오지 않아요.\n📖 에메랄드 조합·비용: /보석가이드 4\n━━━━━━━━━━━━\n🎯 100회 보장\n창세·창조를 99회 연속 얻지 못하면 다음 1회는 창세 이상을 보장해요.\n보장 회차: 창세 99.8% · 🌌창조 0.2%\n일반 뽑기와 보장 회차 모두 창세·창조를 얻으면 누적이 0으로 초기화돼요.\n여러 개를 열 때도 한 개씩 순서대로 누적·초기화를 반영해요.\n조합이나 자유시장 구매로 얻은 보석은 뽑기 누적에 영향을 주지 않아요.\n━━━━━━━━━━━━\n🎒 가방 정원\n시작할 때 보석가방이 정원 이상이면 뽑을 수 없어요.\n정원 미만에서 시작한 일괄 뽑기는 도중 정원을 넘겨도 끝까지 지급해요.\n보석 확인: /보석가방\n\n슬롯추가 아이템은 모험가 보석 슬롯에 사용해요.\n펜던트 슬롯은 강화 5단계마다 자동으로 열려요.\n📖 슬롯·장착·교체: /보석가이드 3\n※ 목차: /보석가이드"];
-    if (page === 3) return ["🔓 보석 슬롯·장착·교체\n━━━━━━━━━━━━\n🧭 모험가 보석 · 루비·사파이어·에메랄드\n확인: /레벨 → /보석정보\n장착: /보석장착 [슬롯번호] [보석가방번호]\n\n💚 펜던트 보석 · 에메랄드\n확인: /펜던트정보 0\n장착: /펜던트보석장착 [펜던트번호] [슬롯번호] [보석가방번호]\n\n※ 에메랄드는 두 공간 중 장착할 곳을 선택할 수 있어요.\n\n전체보기" + allsee + "\n━━━━━━━━━━━━\n🧭 모험가 슬롯 개방·확인\n모험가 레벨 10마다 1칸씩 열려요.\n모험가 보석슬롯추가🔓(/보석슬롯오픈 숫자) 1개당 영구 슬롯이 1칸 늘어나요.\n🛒 구매: /다이아상점\n📖 뽑기권·슬롯추가 안내: /보석가이드 2\n\n/레벨 → 모험가 레벨과 보석 장착 요약 확인\n/보석정보 → 장착 보석·고정 슬롯번호·빈 슬롯·매력 확인\n모험가 슬롯에는 루비·사파이어·에메랄드를 모두 장착할 수 있어요.\n조회만으로 보석이 장착되지는 않아요.\n\n예: /보석장착 2 5\n→ 모험가 2번 슬롯에 보석가방 5번 장착\n/보석장착 [보석가방번호]만 입력하면 보석 선택 후 슬롯을 안내해요.\n\n장착·교체 전 확인 화면을 먼저 보여줘요.\n장착한 보석을 별도로 회수하는 기능은 없어요.\n장착 중인 보석은 변환할 수 없어요.\n교체 시 기존 보석은 소멸해요.\n가방이 가득 차 있어도 장착·교체할 수 있어요.\n※ 화면에 표시된 슬롯번호와 가방번호를 확인해주세요.\n━━━━━━━━━━━━\n💚 펜던트 슬롯 개방·확인\n펜던트 강화 5단계마다 1칸씩 열려요.\n+5는 1칸, +10은 2칸, +40은 8칸이에요.\n현재 최대 8칸은 펜던트 보석 슬롯 기준이에요.\n같은 에메랄드 1개를 모험가와 펜던트에 동시에 장착할 수는 없어요.\n모험가 슬롯추가 아이템으로 펜던트 슬롯이 늘어나지는 않아요.\n펜던트에 박힌 보석은 교체하지 않는 한 소멸하지 않아요.\n보석 교체: 선택한 슬롯의 기존 보석 소멸 → 새 보석 장착\n\n예: /펜던트보석장착 0 2 3\n→ 현재 펜던트 2번 칸에 보석가방 3번 장착\n\n확인: /펜던트정보 [번호]\n0은 현재 장착 펜던트, 1 이상은 펜던트가방 번호예요.\n가방번호 확인: /펜던트가방\n📖 펜던트 슬롯·장착: /펜던트가이드 10\n📖 에메랄드 조합·비용: /보석가이드 4\n━━━━━━━━━━━━\n※ 목차: /보석가이드"];
+    if (page === 3) return ["🔓 보석 슬롯·장착·교체\n━━━━━━━━━━━━\n🧭 모험가 보석 · 루비·사파이어·에메랄드\n확인: /레벨 → /보석정보\n장착: /보석장착 [슬롯번호] [보석가방번호]\n\n💚 펜던트 보석 · 에메랄드\n확인: /펜던트정보 0\n장착: /펜던트보석장착 [펜던트번호] [슬롯번호] [보석가방번호]\n\n※ 에메랄드는 두 공간 중 장착할 곳을 선택할 수 있어요.\n\n전체보기" + allsee + "\n━━━━━━━━━━━━\n🧭 모험가 슬롯 개방·확인\n모험가 레벨 10마다 1칸씩 열려요.\n모험가 보석슬롯추가🔓(/보석슬롯오픈 숫자) 1개당 영구 슬롯이 1칸 늘어나요.\n🛒 구매: /다이아상점\n📖 뽑기권·슬롯추가 안내: /보석가이드 2\n\n/레벨 → 모험가 레벨과 보석 장착 요약 확인\n/보석정보 → 장착 보석·고정 슬롯번호·빈 슬롯·매력 확인\n모험가 슬롯에는 루비·사파이어·에메랄드를 모두 장착할 수 있어요.\n조회만으로 보석이 장착되지는 않아요.\n\n예: /보석장착 2 5\n→ 모험가 2번 슬롯에 보석가방 5번 장착\n/보석장착 [보석가방번호]만 입력하면 보석 선택 후 슬롯을 안내해요.\n\n장착·교체 전 확인 화면을 먼저 보여줘요.\n장착한 보석을 별도로 회수하는 기능은 없어요.\n장착 중인 보석은 변환할 수 없어요.\n교체 시 기존 보석은 소멸해요.\n가방이 가득 차 있어도 장착·교체할 수 있어요.\n※ 화면에 표시된 슬롯번호와 가방번호를 확인해주세요.\n━━━━━━━━━━━━\n💚 펜던트 슬롯 개방·확인\n펜던트 강화 5단계마다 1칸씩 열려요.\n+5는 1칸, +10은 2칸, +40은 8칸이에요.\n현재 최대 8칸은 펜던트 보석 슬롯 기준이에요.\n같은 에메랄드 1개를 모험가와 펜던트에 동시에 장착할 수는 없어요.\n모험가 슬롯추가 아이템으로 펜던트 슬롯이 늘어나지는 않아요.\n펜던트에 박힌 보석은 교체하거나 창조 조합의 재료로 쓰면 소멸해요.\n보석 교체: 선택한 슬롯의 기존 보석 소멸 → 새 보석 장착\n\n예: /펜던트보석장착 0 2 3\n→ 현재 펜던트 2번 칸에 보석가방 3번 장착\n\n확인: /펜던트정보 [번호]\n0은 현재 장착 펜던트, 1 이상은 펜던트가방 번호예요.\n가방번호 확인: /펜던트가방\n📖 펜던트 슬롯·장착: /펜던트가이드 10\n📖 에메랄드 조합·비용: /보석가이드 4\n━━━━━━━━━━━━\n※ 목차: /보석가이드"];
     if (page === 4) return ["💚 에메랄드 조합과 비용\n━━━━━━━━━━━━\n같은 등급의 루비 1개 + 사파이어 1개\n→ 같은 등급의 에메랄드 1개\n\n/보석조합 [보석가방번호] [보석가방번호]\n성공률 100% · 재료 입력 순서 무관\n완성한 에메랄드는 모험가·펜던트 모두 장착할 수 있어요.\n\n전체보기" + allsee + "\n━━━━━━━━━━━━\n루비의 캐슬매력과 사파이어의 레이드매력을 그대로 계승해요.\n두 재료의 매력 수치는 달라도 돼요.\n미장착·시장 미등록 보석만 재료로 사용할 수 있어요.\n확정하면 재료 2개와 조합비가 소모돼요.\n가방이 가득 차거나 정원을 넘겨도 조합할 수 있어요.\n━━━━━━━━━━━━\n💰 등급별 조합비\n하급: 🅟1억\n중급: 🅟5억\n상급: 🅟10억\n최상급: 🅟50억\n초월: 🅟200억\n창세: 🅟500억\n🌌창조: 🅟1,000억\n━━━━━━━━━━━━\n완성된 에메랄드는 보석가방에 들어가요.\n모험가 또는 펜던트의 열린 보석 슬롯에 장착할 수 있어요.\n미장착 에메랄드는 자유시장에서 거래할 수 있어요.\n\n📖 모험가 슬롯·장착·교체: /보석가이드 3\n📖 펜던트 슬롯·장착: /펜던트가이드 10\n📖 판매·자유시장: /보석가이드 5\n📖 보석변환·비용: /보석가이드 6\n※ 목차: /보석가이드"];
     var text = "[" + nickname + "] 님\n📚 보석 가이드\n━━━━━━━━━━━━━\n🏪 판매·가방정리·자유시장\n━━━━━━━━━━━━━\n";
     if (page === 5) text += "※ 보석 판매: /보석판매 [가방번호]\n※ 보석 정리: /보석가방정리 [번호~번호]\n\n숫자는 보석가방 목록의 번호다. 장착 슬롯번호나 판매할 개수가 아니다.\n/보석가방정리 1~10은 현재 가방 1번부터 10번까지 총 10개 판매\n\n시스템 판매가\n루비❤️ · 사파이어🩵 · 에메랄드💚\n🅟" + numberWithCommas(config.salePoint) + "\n\n🪽 보석 등록\n/보석거래등록 [보석가방번호] [판매금액]\n/자유시장판매가이드\n\n장착하면 거래·조합 불가 · 교체 시 기존 보석 소멸";
