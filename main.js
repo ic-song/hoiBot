@@ -3766,6 +3766,11 @@ const GLOBAL_CONFIG = {
     },
     guildCombatItems: {
         maxSafe: 9007199254740991,
+        receiptCompression: {
+            migrationKey: "guildCombatDonationReceiptCompressionV1",
+            prefix: "gzip1:",
+            readBufferBytes: 4096
+        },
         items: [
             {"name":"기습공격권🔥(10%)","legacy":"영지기습공격권🔥(10%)","reward":5000000,"rewardLabel":"500만"},
             {"name":"기습공격권🔥(40%)","legacy":"영지기습공격권🔥(40%)","reward":10000000,"rewardLabel":"1,000만"},
@@ -37614,8 +37619,11 @@ function saveJsonFile(data, path, skipManagedBackup, rollbackSnapshotText, skipU
             autoDailyBatch.dirtyPaths[path] = true;
             return;
         }
-        var splitPlan = path === resolveActiveDataPath(filePath) && typeof MEMBER_STORAGE_SPLIT_CONFIG !== "undefined" ? buildMemberSplitSavePlan(data) : null;
+        var memberSave = path === resolveActiveDataPath(filePath);
+        var splitPlan = memberSave && typeof MEMBER_STORAGE_SPLIT_CONFIG !== "undefined" ? buildMemberSplitSavePlan(data) : null;
         var jsonText = splitPlan ? splitPlan.member : data;
+        var donationReceiptCompaction = memberSave ? planGuildCombatDonationReceiptCompaction(jsonText) : null;
+        if (donationReceiptCompaction) jsonText = donationReceiptCompaction.fileData;
         if (!jsonText || typeof jsonText !== "object") {
             throw new Error("JSON stringify failed: " + path);
         }
@@ -37785,6 +37793,13 @@ function saveJsonFile(data, path, skipManagedBackup, rollbackSnapshotText, skipU
                 }
             } else {
                 writeJsonFileDirect(path, jsonText);
+            }
+            if (donationReceiptCompaction) {
+                Object.keys(donationReceiptCompaction.packed).forEach(function (user) {
+                    data.member[user].guildCombatDonationReceipts = donationReceiptCompaction.packed[user];
+                });
+                if (data.migrations === undefined) data.migrations = {};
+                data.migrations[GLOBAL_CONFIG.guildCombatItems.receiptCompression.migrationKey] = true;
             }
         } catch (e) {
             try { debuggerLog("[ERROR : saveJsonFile] " + path + " " + e.toString()); } catch (saveLogError) {}
@@ -41639,13 +41654,77 @@ function buildGuildCombatWarehouse(guildData, gid) {
     for (var i = 0; i < items.length; i++) text += "\n" + (i + 1) + ". " + items[i].name + " ×" + numberWithCommas(getGuildCombatItemCount(guildData, gid, items[i].name)) + " ·🅟" + items[i].rewardLabel;
     return text + "\n\n※ 기부 보상은 아이템 1개당 지급됩니다.\n※ 1~4번 기습·방어권은 길드전쟁·길드영지전에서 자동 사용하며, 효과 발동 시에만 소모됩니다.\n※ 5번 공격권은 기부 즉시 우리 길드의 /길드전쟁 ‘추가’ 횟수에 반영됩니다.\n※ 펫무쌍은 개인 가방의 아이템을 사용합니다.\n\n🎁 기부: /길드기부 번호 수량";
 }
+// 보관된 기부 영수증의 UTF-8 원문과 GZIP 무결성을 확인하며 읽는 함수
+function decodeGuildCombatDonationReceiptText(value) {
+    var config = GLOBAL_CONFIG.guildCombatItems.receiptCompression;
+    var bytes = android.util.Base64.decode(value.slice(config.prefix.length), android.util.Base64.NO_WRAP);
+    var input = new java.util.zip.GZIPInputStream(new java.io.ByteArrayInputStream(bytes));
+    var output = new java.io.ByteArrayOutputStream();
+    try {
+        var buffer = java.lang.reflect.Array.newInstance(java.lang.Byte.TYPE, config.readBufferBytes);
+        var readCount;
+        while ((readCount = input.read(buffer, 0, buffer.length)) !== -1) output.write(buffer, 0, readCount);
+        return String(new java.lang.String(output.toByteArray(), "UTF-8"));
+    } finally {
+        input.close();
+    }
+}
+
+// 길드기부 요청에서만 이전 객체 또는 압축된 계정별 영수증을 여는 함수
+function readGuildCombatDonationReceipts(raw) {
+    var prefix = GLOBAL_CONFIG.guildCombatItems.receiptCompression.prefix;
+    var receipts = typeof raw === "string" && raw.indexOf(prefix) === 0 ? JSON.parse(decodeGuildCombatDonationReceiptText(raw)) : raw;
+    if (receipts !== undefined && (!receipts || typeof receipts !== "object" || Array.isArray(receipts))) throw new Error("길드기부 영수증 형식 오류");
+    return receipts;
+}
+
+// 영수증을 원문 복원 가능한 더 작은 표현으로만 교체하는 함수
+function packGuildCombatDonationReceipts(receipts) {
+    var config = GLOBAL_CONFIG.guildCombatItems.receiptCompression;
+    var text = JSON.stringify(receipts);
+    try {
+        var output = new java.io.ByteArrayOutputStream();
+        var zip = new java.util.zip.GZIPOutputStream(output);
+        try {
+            zip.write(new java.lang.String(text).getBytes("UTF-8"));
+        } finally {
+            zip.close();
+        }
+        var packed = config.prefix + String(android.util.Base64.encodeToString(output.toByteArray(), android.util.Base64.NO_WRAP));
+        if (packed.length + 2 < text.length && decodeGuildCombatDonationReceiptText(packed) === text) return packed;
+    } catch (packingError) {
+        // 새 압축본을 확인할 수 없으면 기부 원문으로 저장한다. 기존 압축본의 읽기 오류는 계속 처리 실패로 남긴다.
+    }
+    return receipts;
+}
+
+// 기존 기부 영수증을 첫 회원 저장의 출력 사본에서만 무손실 압축하는 함수
+function planGuildCombatDonationReceiptCompaction(data) {
+    if (!data || !data.member || typeof data.member !== "object" || Array.isArray(data.member)) return null;
+    var key = GLOBAL_CONFIG.guildCombatItems.receiptCompression.migrationKey, migrations = data.migrations;
+    if (migrations !== undefined && (!migrations || typeof migrations !== "object" || Array.isArray(migrations) || migrations[key] === true)) return null;
+    var fileData = copyJsonObjectShallow(data), packed = Object.create(null);
+    fileData.member = copyJsonObjectShallow(data.member);
+    fileData.migrations = copyJsonObjectShallow(migrations || {});
+    Object.keys(data.member).forEach(function (user) {
+        var member = data.member[user], receipts = member && member.guildCombatDonationReceipts;
+        if (!receipts || typeof receipts !== "object" || Array.isArray(receipts)) return;
+        var result = packGuildCombatDonationReceipts(receipts);
+        if (result === receipts) return;
+        packed[user] = result;
+        fileData.member[user] = copyJsonObjectShallow(member);
+        fileData.member[user].guildCombatDonationReceipts = result;
+    });
+    fileData.migrations[key] = true;
+    return { fileData: fileData, packed: packed };
+}
+
 // 기부 한 건의 차감·적립·보상을 사전 검증하고 같은 접수의 재처리는 보존하는 함수
 function applyGuildCombatDonation(data, guildData, sender, number, count, requestId, nickname) {
     var member = data.member[sender], gid = getMyGuildId(data, sender), guild = getGuildByIdSafe(guildData, gid);
     if (!member || !guild || !guild.members || !guild.members[sender]) throw guildWarInputError("먼저 길드에 가입해주세요.");
     if (typeof requestId !== "string" || !requestId) throw new Error("기부 접수 식별자 확인 필요");
-    var receipts = member.guildCombatDonationReceipts;
-    if (receipts !== undefined && (!receipts || typeof receipts !== "object" || Array.isArray(receipts))) throw new Error("길드기부 영수증 형식 오류");
+    var receipts = readGuildCombatDonationReceipts(member.guildCombatDonationReceipts);
     if (receipts && Object.prototype.hasOwnProperty.call(receipts, "$" + requestId)) {
         var receipt = receipts["$" + requestId];
         if (!receipt || receipt.accountId !== getGuildWarAccountId(data, sender) || receipt.number !== number || receipt.count !== count || typeof receipt.reply !== "string") throw new Error("길드기부 접수 내용 불일치");
@@ -41664,12 +41743,15 @@ function applyGuildCombatDonation(data, guildData, sender, number, count, reques
     var point = requireGuildCombatCount(member.point), pointAfter = requireGuildCombatCount(point + reward);
     var text = "[" + nickname + "] 님\n🎁 길드창고 기부 완료!\n━━━━━━━━━━━━\n" + item.name + " ×" + numberWithCommas(count) + "\n\n🎒 내 보유: " + numberWithCommas(held) + " → " + numberWithCommas(held - count) + "개\n🧳 길드 보유: " + numberWithCommas(stored) + " → " + numberWithCommas(after) + "개\n\n💰 기부 보상: 🅟" + numberWithCommas(reward) + "\n\n※ 기부한 아이템은 길드에 귀속됩니다.";
     var accountId = ensureGuildWarAccountId(data, sender).id; // 표시용 이름과 분리된 실제 기부 계정
+    receipts = receipts ? copyJsonObjectShallow(receipts) : {};
+    receipts["$" + requestId] = { accountId: accountId, number: number, count: count, guildId: gid, reply: text };
+    var storedReceipts = packGuildCombatDonationReceipts(receipts);
+
     bag[item.name] = held - count; if (!bag[item.name]) delete bag[item.name];
     if (item.attackTicket) inventory.extraTickets = after;
     else inventory[item.name] = after;
     member.point = pointAfter;
-    if (!receipts) member.guildCombatDonationReceipts = receipts = {};
-    receipts["$" + requestId] = { accountId: accountId, number: number, count: count, guildId: gid, reply: text };
+    member.guildCombatDonationReceipts = storedReceipts;
     return { changed: true, text: text };
 }
 // 기존 명령 잠금 안에서 창고 조회 또는 기부를 게시한 뒤에만 성공을 안내하는 함수
