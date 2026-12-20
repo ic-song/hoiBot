@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "3.047"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "3.048"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -64382,7 +64382,8 @@ function resolveHowolGiftRecipient(data, input) {
 
 // 유효한 수신 계정과 남은 자리의 상태를 매번 확인하는 함수
 function getHowolGiftTargetError(data, sender, target, rank) {
-    if (!target || isDormantAccount(data, target) || isAccountSuspended(data, target)) return "받는 유저를 찾을 수 없습니다.";
+    if (!target || isAccountSuspended(data, target)) return "받는 유저를 찾을 수 없습니다.";
+    if (isDormantAccount(data, target)) return "휴면 보호 상태라 선물을 보낼 수 없습니다.";
     if (sender === target) return "자기 자신에게는 보낼 수 없습니다.";
     if (!isMemberTierKing(data, sender) || !isMemberTierKing(data, target)) return "보내는 사람과 받는 사람 모두 티어 👑킹 이상이어야 합니다.";
     if (getHowolGiftList(data.member[target], "howolGiftInbox").length >= GLOBAL_CONFIG.howolGift.inboxLimit) return buildHowolGiftFull(rank);
