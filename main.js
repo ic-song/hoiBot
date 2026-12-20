@@ -22989,28 +22989,12 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                             let bagOutput = bagInfo.bagOutput;
                             let sortedItemList = bagInfo.sortedItemList;
                             if (premiumBagActive) {
-                                var premiumBagExploreData = initPetExploreData(loadJsonFile(petExplorePath));
-                                var premiumBagReply = replier.reply(buildHoiPassPremiumBagMessage(data, petData, guildData, premiumBagExploreData, sender, bagInfo));
+                                var premiumBagReply = replier.reply(buildHoiPassPremiumBagMessage(data, petData, guildData, sender, bagInfo));
                                 if (msg === "/가방" && premiumBagReply !== false && recordAdventureQuestActivity(data, sender, 23, "bagViewed")) saveJsonFile(data, filePath);
                                 return;
                             }
-                            var giftBagNotice = getHowolGiftBagNotice(memberInfo);
-                            if (bagOutput || giftBagNotice) {
-                                var giftAuthority = getAuthorityTitleBadge(data, sender) === GLOBAL_CONFIG.authorityBadge.master ? GLOBAL_CONFIG.authorityBadge.master + " " : "";
-                                let responseMessage = giftAuthority + "[" + checkRank(data, petData, guildData, sender) + "]의 가방🧳\n" + giftBagNotice;
-                                if (sortedItemList.length > 10) {
-                                    /*responseMessage += '🎮후원디스코드 안내🎮\n/후원 을 입력하세요💝';*/
-
-                                    responseMessage += "(알림)" + data.adv + "\n" + allsee;
-                                }
-                                var bagHeadingEnd = responseMessage.indexOf("\n") + 1 + giftBagNotice.length;
-                                responseMessage = responseMessage.slice(0, bagHeadingEnd) + getHalloweenCandyLine(ctx, false) + responseMessage.slice(bagHeadingEnd);
-                                if (sortedItemList.length <= 10) responseMessage += allsee;
-                                responseMessage += (bagOutput || "가방이 비어 있습니다.") + "\n🎁 선물 메뉴 · /선물";
-                                var bagReply = replier.reply(responseMessage);
-                            } else {
-                                bagReply = replier.reply(getHalloweenCandyLine(ctx, false) + "가방이 비어 있습니다.");
-                            }
+                            var giftAuthority = getAuthorityTitleBadge(data, sender) === GLOBAL_CONFIG.authorityBadge.master ? GLOBAL_CONFIG.authorityBadge.master + " " : "";
+                            var bagReply = replier.reply(buildHowolGiftOrdinaryBagMessage(giftAuthority, checkRank(data, petData, guildData, sender), memberInfo, bagOutput, sortedItemList.length, data.adv, getHalloweenCandyLine(ctx, false)));
                             if (msg === "/가방" && bagReply !== false && recordAdventureQuestActivity(data, sender, 23, "bagViewed")) saveJsonFile(data, filePath);
                         }
                     }
@@ -49029,7 +49013,7 @@ function formatHowolGiftPremiumExpiry(member) {
 }
 
 // 호이패스 프리미엄 이용자의 전용 가방 요약과 전체 아이템 목록을 만드는 함수
-function buildHoiPassPremiumBagMessage(data, petData, guildData, petExploreData, user, bagInfo) {
+function buildHoiPassPremiumBagMessage(data, petData, guildData, user, bagInfo) {
     var member = data.member[user];
     var bagItems = member.bag || {};
     var sortedItemList = bagInfo && bagInfo.sortedItemList ? bagInfo.sortedItemList : [];
@@ -49057,8 +49041,8 @@ function buildHoiPassPremiumBagMessage(data, petData, guildData, petExploreData,
     var pointDisplay = pointHidden ? "쉿 비밀🤫" : numberWithCommas(member.point || 0); // 잠금 상태를 반영한 포인트 표시값
     var pointLockGuide = pointHidden ? "🔓 포인트 공개: /포인트잠금\n" : "🔐 포인트 숨기기: /포인트잠금\n";
     var gm = getAuthorityTitleBadge(data, user) === GLOBAL_CONFIG.authorityBadge.master ? GLOBAL_CONFIG.authorityBadge.master + " " : "";
-    return gm + "[👑호이패스 프리미엄👑]\n" +
-        "[" + checkRank(data, petData, guildData, user) + "]의 호패프 전용가방🧳\n" + getHowolGiftBagNotice(member) +
+    return gm + "[👑호패 프리미엄👑]\n" +
+        "[" + checkRank(data, petData, guildData, user) + "]의 전용가방🧳\n" + getHowolGiftBagNotice(member) +
         "━━━━━━━━━━━━\n" +
         getHalloweenCandyLine(getCurrentContext(), false) +
         "🪙 " + pointDisplay + "\n" +
@@ -63985,6 +63969,14 @@ function getHowolGiftBagNotice(member) {
     return count ? "🎁 받을 선물 " + count + "건 · /선물함\n" : "";
 }
 
+// 일반 가방에서 보관함 입구와 미수령 안내를 전체보기 앞에 표시하는 함수
+function buildHowolGiftOrdinaryBagMessage(authority, rank, member, bagOutput, itemCount, notice, candyLine) {
+    var heading = authority + "[" + rank + "]의 가방🧳\n";
+    var giftLine = getHowolGiftBagNotice(member) || "📥 선물 보관함 · /선물함\n";
+    var bagNotice = itemCount > 10 ? "(알림)" + notice + "\n" : "";
+    return heading + giftLine + candyLine + bagNotice + allsee + (bagOutput || "가방이 비어 있습니다.") + "\n🎁 선물 메뉴 · /선물";
+}
+
 // 저장된 고유 계정으로 현재 닉네임을 찾아 같은 이름의 새 계정을 제외하는 함수
 function resolveHowolGiftAccount(data, identity) {
     if (!identity) return "";
@@ -64082,6 +64074,14 @@ function getHowolGiftFingerprint(row) {
     var value = row.object && cloneFreeMarketObject(row.object);
     if (value) delete value.sortIndex;
     return JSON.stringify([row.key, row.name, row.count, value, row.definition]);
+}
+
+// 화면에 보인 가방번호와 검증용 원문만 대기 상태에 남기는 함수
+function snapshotHowolGiftRows(rows) {
+    return rows.map(function (row) {
+        return { number: row.number, key: row.key, name: row.name, count: row.count,
+            individual: !!row.object, snapshot: getHowolGiftFingerprint(row) };
+    });
 }
 
 // 보낼 상품과 포장비의 합을 안전한 정수로 계산하는 함수
@@ -64245,7 +64245,7 @@ function buildHowolGiftProductList(rank, state, member, rows) {
     if (sample > 1) lines.push("예) " + row.number + " " + sample + " → " + row.number + "번 상품 " + sample + type[2]);
     lines.push("예) " + row.number + " → 번호만 입력하면 1" + type[2], "0. 돌아가기", "━━━━━━━━━━━━", "📋 가방번호·상품 목록 " + allsee);
     return lines.concat(rows.map(function (entry) {
-        return "[" + entry.number + "] " + entry.name + (entry.object ? "" : " ×" + numberWithCommas(entry.count));
+        return "[" + entry.number + "] " + entry.name + (entry.individual || entry.object ? "" : " ×" + numberWithCommas(entry.count));
     })).join("\n");
 }
 
@@ -64287,7 +64287,7 @@ function buildHowolGiftInbox(rank, inbox) {
 
 // 발송 목록과 미수령 보관함의 보존 범위를 분리해 표시하는 함수
 function buildHowolGiftHistory(rows) {
-    var lines = ["📜 보낸 선물 내역 · 최근 " + GLOBAL_CONFIG.howolGift.historyLimit + "건", "━━━━━━━━━━━━"];
+    var lines = ["📜 보낸 선물 내역 · 최근 " + GLOBAL_CONFIG.howolGift.historyLimit + "건", "━━━━━━━━━━━━" + (rows.length ? allsee : "")];
     rows.forEach(function (gift, index) {
         if (index) lines.push("");
         var status = gift.status === "received" ? "✅ 수령 완료" : gift.status === "deleted" ? "수령 불가 · 계정 삭제" : "📩 미수령";
@@ -64475,28 +64475,36 @@ function replyHowolGiftCompleted(replier, gift, rank, count) {
 
 // 현재 번호의 상품과 비용을 새로 계산하고 선택 당시의 보유 상태와 비교하는 함수
 function inspectHowolGiftSelection(data, pets, skills, user, state, replier, targetRank) {
-    var member = data.member[user], cfg = GLOBAL_CONFIG.howolGift;
+    var member = data.member[user];
     var assets = loadHowolGiftCommandAssets(data, user, state.type, true);
     var rows = state.type === 8 ? [] : getHowolGiftRows(data, pets, skills, user, state.type, assets);
     var row = state.type === 8 ? { key: "diamond", name: "다이아💎", count: getHowolGiftDiamondCount(member) } :
         rows.filter(function (item) { return item.number === state.number; })[0];
     if (!row || getHowolGiftFingerprint(row) !== state.snapshot) {
         state.stage = "product";
-        state.rows = rows.map(cloneFreeMarketObject);
+        state.rows = snapshotHowolGiftRows(rows);
         replier.reply("가방이 바뀌었어요. 상품을 다시 골라 주세요.\n" + buildHowolGiftProductList(targetRank, state, member, rows));
         return null;
     }
-    var cost = getHowolGiftCost(state.type, row, state.gift.count);
-    if (!cost || (state.type === 8 && cost.debit > row.count)) {
+    var cost = checkHowolGiftFunds(member, state.type, row, state.gift.count, replier);
+    return cost ? { row: row, cost: cost, assets: assets } : null;
+}
+
+// 현재 보유량으로 예상 포장 비용을 감당할 수 있는지 확인하는 함수
+function checkHowolGiftFunds(member, type, row, count, replier) {
+    var cost = getHowolGiftCost(type, row, count);
+    if (!cost || type === 8 && cost.debit > row.count) {
         replier.reply("❌ 보유 수량이 부족합니다.");
         return null;
     }
-    var ribbon = getHowolGiftCount(member.bag, cfg.ribbon);
-    if (state.type !== 8 && ribbon < cost.debit) {
-        replier.reply("리본🎀 " + numberWithCommas(cost.debit - ribbon) + "개가 더 필요해요.\n🏪 /자유시장검색 리본\n📖 획득 방법 · /선물가이드");
-        return null;
+    if (type !== 8) {
+        var ribbon = getHowolGiftCount(member.bag, GLOBAL_CONFIG.howolGift.ribbon);
+        if (ribbon < cost.debit) {
+            replier.reply("리본🎀 " + numberWithCommas(cost.debit - ribbon) + "개가 더 필요해요.\n🏪 /자유시장검색 리본\n📖 획득 방법 · /선물가이드");
+            return null;
+        }
     }
-    return { row: row, cost: cost, assets: assets };
+    return cost;
 }
 
 // 선물 메뉴·입력·수령을 기존 응답의 환경 잠금 안에서 한 번만 처리하는 함수
@@ -64583,11 +64591,11 @@ function runHowolGiftEntry(data, pets, skills, guilds, user, room, message, requ
     if (state.stage === "type" && cfg.types[choice]) {
         state.stage = "product"; state.type = choice;
         var listAssets = loadHowolGiftCommandAssets(data, user, choice, true);
-        state.rows = choice === 8 ? [] : getHowolGiftRows(data, pets, skills, user, choice, listAssets).map(cloneFreeMarketObject);
+        state.rows = choice === 8 ? [] : snapshotHowolGiftRows(getHowolGiftRows(data, pets, skills, user, choice, listAssets));
         replier.reply(buildHowolGiftProductList(targetRank, state, member, state.rows)); return true;
     }
     if (state.stage === "product") {
-        if (choice === 0) { state.stage = "type"; replier.reply(buildHowolGiftStep(state, rank, targetRank, member)); return true; }
+        if (choice === 0) { delete state.rows; state.stage = "type"; replier.reply(buildHowolGiftStep(state, rank, targetRank, member)); return true; }
         if (!numeric || state.type === 8 && choice < 1) return true;
         var args = input.split(/[ \t]+/), number = Number(args[0]);
         var count = state.type === 8 ? number : args.length === 1 ? 1 : Number(args[1]);
@@ -64595,9 +64603,10 @@ function runHowolGiftEntry(data, pets, skills, guilds, user, room, message, requ
             state.rows.filter(function (entry) { return entry.number === number; })[0];
         if (!row || !getHowolGiftCost(state.type, row, count)) { replier.reply(buildHowolGiftProductList(targetRank, state, member, state.rows)); return true; }
         state.gift = { type: state.type, key: row.key, name: row.name, count: count };
-        state.number = number; state.snapshot = getHowolGiftFingerprint(row);
+        state.number = number; state.snapshot = row.snapshot || getHowolGiftFingerprint(row);
         var selection = inspectHowolGiftSelection(data, pets, skills, user, state, replier, targetRank);
         if (!selection) return true;
+        delete state.rows;
         if (state.letter && state.card) {
             state.stage = "confirm";
             showHowolGiftConfirmation(replier, targetRank, member, state, selection.cost);
@@ -64635,10 +64644,11 @@ function runHowolGiftEntry(data, pets, skills, guilds, user, room, message, requ
         state.letter = message; showConfirmation = true;
     }
     if (showConfirmation) {
-        var preview = inspectHowolGiftSelection(data, pets, skills, user, state, replier, targetRank);
-        if (!preview) return true;
+        var quote = { key: state.gift.key, count: state.type === 8 ? getHowolGiftDiamondCount(member) : state.gift.count };
+        var previewCost = checkHowolGiftFunds(member, state.type, quote, state.gift.count, replier);
+        if (!previewCost) return true;
         state.stage = "confirm";
-        showHowolGiftConfirmation(replier, targetRank, member, state, preview.cost);
+        showHowolGiftConfirmation(replier, targetRank, member, state, previewCost);
         return true;
     }
     if (state.stage === "confirm") {
