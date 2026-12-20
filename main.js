@@ -996,14 +996,15 @@ const MONSTER_SLOT_TICKET = "몬스터슬롯대전권🎰(/슬롯)";
 const MEDIUM_DIAMOND_BOX_ITEM = "다이아상자💎(중)";
 const MONSTER_SLOT_SKILLS = { step: "한 걸음 더", one: "한 판만 더", two: "아 두 판만 더" };
 const HOI_GUIDE_COPY = {
-    petChallengeInvalid: "{rank} 님\n알 수 없는 명령어예요.\n👉 /펫도전\n👉 /펫도전순위\n👉 /펫도전도움말",
-    petChallengeFirst: "{rank} 님, 펫 챌린지는 처음이죠?\n🏰 길드원만 하루 2회 · 👾 레이드매력으로 펫과 협공!\n⏱️ 문제는 15초 · 성공하면 포인트 보상!\n🏆 최고 기록으로 등수를 정해 00:01에 다이아상자를 드려요.\n👉 /펫도전으로 시작",
-    petChallengeGuildRequired: "{rank} 님\n🏰 길드 가입 필요 · /펫챌린지가이드 6\n도전 횟수는 차감되지 않았어요.",
-    petChallengeLimit: "{rank} 님\n🎟️ 오늘 도전 2회를 모두 사용했어요.\n다음 도전은 00:01부터 가능해요.",
-    petChallengeClosing: "{rank} 님\n🕛 곧 오늘의 도전이 마감돼요.\n00:01부터 새 도전에 참여해주세요.\n도전 횟수는 차감되지 않았어요.",
-    petChallengeDifferentRoom: "{rank} 님\n다른 대화방에서 진행 중인 도전이 있어요.\n도전을 시작한 대화방에서 답을 보내주세요.",
-    petChallengeHelp: "{rank} 님, 펫 챌린지 이용 안내예요.\n👾 펫 챌린지\n━━━━━━━━━━━━━━\n🏰 길드원만 참여 · 하루 2회\n👾 레이드매력으로 유저와 펫이 협공해요.\n🏆 하루 최고 공격 기록으로 등수를 정해요.\n\n⏱️ 월~토: 15초 기믹 성공마다 기본 🅟 3억\n👑 일요일: 룬 암호 → 궁극기 피하기, 각 15초\n🎁 일요일은 두 단계 모두 성공하면 기본 🅟 6억\n기믹에 실패해도 공격 기록은 남아요.\n\n🕛 매일 00:01 마감 · 공동 1등 전원 우승\n🎁 공격 기록이 있으면 다이아상자 1~10개 자동 지급\n📖 순위별 보상 /펫챌린지가이드 5\n👉 /펫도전\n👉 /펫도전순위\n📖 자세한 방법: /펫챌린지가이드",
-    petChallengeHelpDetails: "📖 규칙 상세\n보스의 비상금📙[한정판] 장착 시 기믹 포인트 +20%\n└ 월~토 3억 6천만 · 일요일 7억 2천만\n일일 순위 보상은 그대로예요. /펫챌린지가이드 4\n기믹 성공 여부는 공격 기록에 영향을 주지 않아요.\n실패하거나 시간이 지나면 기믹 포인트는 0이에요.\n일요일은 두 단계 모두 성공해야 한 번 받아요.\n호월이는 한 단계라도 실패하면 기믹 보상 없이 협공해요.\n공동 등수는 1등·1등·3등으로 표시해요.\n마감 후 해당 요일의 기록과 도전 횟수는 초기화돼요.\n누적 우승 이력은 유지돼요. 마감 기준은 한국 시간이에요.\n첫 안내는 최초 이용 때만 나와요.",
+    petChallengeInvalid: "{rank} 님\n알 수 없는 명령어예요.\n\n👾 도전 · /펫도전\n🏆 순위 · /펫도전순위\n📖 도움말 · /펫도전도움말",
+    petChallengeFirst: "{rank} 님, 펫 챌린지는 처음이죠?\n━━━━━━━━━━━━\n🏰 길드원은 하루 2회 도전해요.\n👾 레이드매력으로 펫과 협공해요.\n\n⏱️ 한 문제당 15초\n🎁 성공하면 포인트를 받아요.\n\n🏆 오늘 최고 공격으로 순위를 정해요.\n🕛 00:01에 다이아상자를 드려요.\n━━━━━━━━━━━━\n👉 도전 시작 · /펫도전",
+    petChallengeGuildRequired: "{rank} 님\n🏰 길드에 가입하면 도전할 수 있어요.\n도전 횟수는 그대로예요.\n\n📖 가입 방법 · /펫챌린지가이드 6",
+    petChallengeLimit: "{rank} 님\n🎟️ 오늘 도전 2회를 모두 사용했어요.\n\n🕛 다음 도전은 00:01부터 가능해요.",
+    petChallengeClosing: "{rank} 님\n🕛 곧 오늘의 도전이 마감돼요.\n도전 횟수는 그대로예요.\n\n👉 00:01부터 다시 도전해 주세요.",
+    petChallengeDifferentRoom: "{rank} 님\n⏳ 다른 방에서 도전 중이에요.\n\n👉 시작한 방에 답을 보내 주세요.",
+    petChallengeDeliveryCancelled: "{rank} 님\n⚠️ 문제를 보내지 못했어요.\n도전 횟수는 그대로예요.\n\n👉 다시 도전 · /펫도전",
+    petChallengeHelp: "{rank} 님\n👾 펫 챌린지 이용 안내\n━━━━━━━━━━━━\n🏰 길드원 하루 2회 · 펫과 협공\n👾 레이드매력으로 공격해요.\n\n⏱️ 한 문제당 15초\n월~토 · 성공하면 🅟 3억\n일 · 두 단계 모두 성공하면 🅟 6억\n\n🏆 오늘 최고 공격으로 순위를 정해요.\n실패해도 공격 기록은 남아요.\n━━━━━━━━━━━━\n👉 /펫도전 · /펫도전순위\n📖 자세히 · /펫챌린지가이드",
+    petChallengeHelpDetails: "📖 규칙 상세\n일요일은 룬 암호 → 궁극기 피하기\n각 단계 15초, 두 단계 성공 시 한 번 지급\n\n📙 보스의 비상금 장착 시 +20%\n월~토 3억 6천만 · 일 7억 2천만\n오답·시간 초과 시 기믹 포인트는 없어요.\n공격 기록과 순위 보상은 그대로예요.\n📖 /펫챌린지가이드 4\n\n🏆 매일 00:01 마감 · 한국 시간\n동점은 공동 순위예요. 예) 1등·1등·3등\n공동 1등은 모두 우승해요.\n공격 기록이 있으면 다이아상자 1~10개를 받아요.\n📖 /펫챌린지가이드 5\n\n기록과 횟수는 매일 초기화돼요.\n누적 우승 이력은 유지돼요.\n첫 안내는 처음 한 번만 나와요.",
     petChallengeGuide: [
         "👾 펫 챌린지 가이드\n━━━━━━━━━━━━\n1. 🎮 참여·기본 규칙\n2. 🗓️ 월~토 보스·기믹\n3. 👑 호월이 2단계\n4. 🎁 기믹 성공 포인트\n5. 🏆 등수·우승·일일 보상\n6. 🏰 길드 가입\n━━━━━━━━━━━━\n📖 /펫챌린지가이드 번호\n예: /펫챌린지가이드 1\n📚 전체 가이드: /가이드",
         "👾 펫 챌린지 가이드 · 1/6\n【 🎮 참여·기본 규칙 】\n[ALLSEE]\n━━━━━━━━━━━━\n🏰 길드에 가입했다면 하루 2회 도전!\n👾 레이드매력으로 나와 펫이 함께 공격해요.\n👉 시작: /펫도전\n처음 이용할 때만 짧은 안내가 나와요.\n그다음 /펫도전부터 바로 도전해요.\n⏱️ 문제마다 15초 안에 같은 방에 답을 보내세요.\n다른 사람의 답은 내 도전에 적용되지 않아요.\n협공 결과와 오늘 최고 기록을 확인해요.\n기믹에 실패해도 공격 기록은 남아요.\n🎁 기록이 있으면 일일 순위 보상을 받아요.\n📖 포인트 /펫챌린지가이드 4\n🏆 순위 보상 /펫챌린지가이드 5\n기믹 성공 여부는 공격력에 영향을 주지 않아요.\n가이드 조회는 도전 횟수를 사용하지 않아요.\n정상·잘못된 /명령 모두 기믹 답으로 처리하지 않아요.\n진행 중 읽어도 제한 시간은 계속 흘러요.\n🕛 매일 한국 시간 00:00~00:00:59에는 새 도전을 시작할 수 없어요.\n횟수 차감 없이 00:01 리셋이 끝나면 다시 도전해요.\n이미 시작한 도전은 원래 제한 시간대로 진행돼요.\n전송 오류는 기믹 오답과 구분해 처리해요.\n━━━━━━━━━━━━\n📚 목차: /펫챌린지가이드 · 전체: /가이드",
@@ -64033,23 +64034,44 @@ function renderPetChallengeCopy(copy, rank) {
     return copy.replace("{rank}", function () { return "[" + rank + "]"; });
 }
 
-// 현재 문제와 시작 시각을 기준으로 지정된 단계의 화면을 출력하는 함수
+// 문제은행의 제시어와 보기를 가져와 유형별 안내와 배치만 바꾸는 함수
+function buildPetChallengeQuestionBody(question) {
+    var prompt = question.prompt.split(/\r?\n/); // 문제은행 원문에서 실제 제시어와 보기 줄을 가져온다.
+    switch (question.bank) {
+        case "mon-spacing":
+            return ["초성을 그대로 따라 쓰세요.", "", prompt[1], "", "👉 _ 자리는 한 칸씩 띄어 쓰세요."];
+        case "tue-reverse":
+            return [prompt[0].replace("…단,", "...단,"), "", '"' + prompt[1] + '"', "", "👉 맨 뒤 글자부터 붙여 쓰세요."];
+        case "wed-snack":
+            return ["먹을 수 있는 간식 2개를 골라요.", ""].concat(prompt.slice(1), ["", "👉 작은 번호부터 입력하세요.", "└ 번호 사이는 띄어 써도 돼요."]);
+        case "thu-position":
+            var directionQuestion = prompt[7].replace(/^(.+)의 (왼쪽|오른쪽) 한 칸에 있는 동물 이름은\?$/, "$1 바로 $2에 누가 있나요?");
+            return [directionQuestion, "", prompt[1], "", prompt[4], prompt[5], "", "👉 동물 이름만 입력하세요."];
+        case "fri-count":
+            return ["아래 그림에서 💤만 세어 보세요.", "", prompt[2], "", "👉 숫자만 입력하세요."];
+        case "sat-truth":
+            return ["너굴의 말이 맞을까요?", "", prompt[0], "", "👉 맞으면 O, 틀리면 X", "└ 영문 대소문자 모두 가능해요."];
+        case "sun-cipher":
+            return ["룬을 숫자로 바꿔 보세요.", "", prompt[1], prompt[2].replace(/^암호: /, "암호 · "), "", "👉 숫자 4자리를 붙여 쓰세요."];
+        case "sun-dodge":
+            return ["🟥 공격  ·  ⬜ 안전", ""].concat(prompt.slice(5), ["", "👉 흰 칸의 번호 하나만 입력하세요."]);
+    }
+}
+
+// 새 문제와 재조회에서 같은 문제 본문과 실제 제한 시간을 표시하는 함수
 function buildPetChallengeQuestion(active, question, now, replay) {
     var calendar = getPetChallengeCalendar(active.day), config = GLOBAL_CONFIG.petChallenge;
-    var title = "[" + active.rank + "] 님의 " + active.attempt + "번째 도전";
-    if (calendar.weekday === 0) title += " · " + active.stage + "/2단계";
-    var lines = [title, calendar.boss, "━━━━━━━━━━━━"];
-    if (active.stage === 2) lines.push("✅ 룬 암호 해독! 이어서 궁극기를 피하세요.");
-    var prompt = question.prompt; // 채점에는 쓰지 않는 화면용 제시어
-    if (active.bank === "tue-reverse") {
-        prompt = prompt.replace("…단,", "...단,").replace(/\r?\n([^\r\n]+)$/, '\n\n"$1"\n');
-    }
-    lines.push("🧩 " + question.label, prompt);
-    if (question.hint) lines.push(question.hint);
-    var reward = calendar.weekday === 0 ? "2단계 모두 성공하면" : "성공하면";
-    var amount = getPetChallengeGimmickReward(calendar.weekday === 0, active.rewardBoosted);
-    lines.push("━━━━━━━━━━━━", replay ? "⏱️ 남은 시간 " + Math.max(0, Math.ceil((active.deadline - now) / 1000)) + "초 · 현재 문제에 답을 보내세요." :
-        "⏱️ 이번 단계 제한 시간 · " + (config.stageMs / 1000) + "초", "🎁 " + reward + " 🅟 " + numberWithCommas(amount));
+    var sunday = calendar.weekday === 0;
+    var boss = calendar.boss + (sunday ? " · " + active.stage + "/2단계" : "");
+    var lines = ["[" + active.rank + "] 님의 " + active.attempt + "번째 도전", boss, "━━━━━━━━━━━━"];
+    if (active.stage === 2) lines.push("✅ 1단계 룬 암호 해독!");
+    lines.push("🧩 " + question.label);
+    lines = lines.concat(buildPetChallengeQuestionBody(question));
+    var seconds = replay ? Math.max(0, Math.ceil((active.deadline - now) / 1000)) : config.stageMs / 1000; // 재조회는 원래 마감 시각까지의 남은 초
+    var timeLabel = replay ? "남은 시간 " : sunday ? "이번 단계 " : "제한 시간 ";
+    var reward = sunday ? "두 단계 성공 시" : "성공하면";
+    var amount = getPetChallengeGimmickReward(sunday, active.rewardBoosted);
+    lines.push("━━━━━━━━━━━━", "⏱️ " + timeLabel + seconds + "초", "🎁 " + reward + " 🅟 " + numberWithCommas(amount));
     if (active.rewardBoosted) lines.push("└ 보스의 비상금📙 적용");
     return lines.join("\n");
 }
@@ -64131,18 +64153,20 @@ function buildPetChallengeResult(result) {
     var calendar = getPetChallengeCalendar(active.day), config = GLOBAL_CONFIG.petChallenge;
     var sunday = calendar.weekday === 0;
     var place = (best.tied ? "공동 " : "") + best.rank + "등";
-    var actors = "[" + active.rank + "]" + (hasPetChallengeNameFinalConsonant(active.userName || active.rank) ? "과 " : "와 ") + active.pet;
-    var lines = [actors + "의 도전 결과", calendar.boss + " 협공!", "━━━━━━━━━━━━━━"];
+    var petParticle = hasPetChallengeNameFinalConsonant(active.petName || active.pet) ? "과" : "와";
+    var lines = ["[" + active.rank + "] 님의 도전 결과", calendar.boss + " · " + active.pet + petParticle + " 협공", "━━━━━━━━━━━━"];
+    if (result.reward) {
+        lines.push("✅ 기믹 성공" + (sunday ? " · 2/2단계" : ""), "🅟 +" + numberWithCommas(result.reward) + " 지급");
+        if (active.rewardBoosted) lines.push("└ 보스의 비상금📙 적용");
+    } else {
+        lines.push((result.status === "timeout" ? "⌛ 제한 시간 종료" : "💨 기믹 실패") + (sunday ? " · " + active.stage + "/2단계" : ""), "기믹 보상 없음");
+    }
+    lines.push("");
     if (sunday && active.stage === 2) {
         lines.push(result.status === "success" ? "💨 궁극기를 피해 반격!" : "💥 궁극기에 맞았지만 다시 일어나 반격!");
     }
-    lines.push("🧭 " + actors + (hasPetChallengeNameFinalConsonant(active.petName || active.pet) ? "이 " : "가 ") + config.jointAttacks[calendar.weekday],
-        active.critical ? "💥 치명타! 두 공격이 동시에 적중!" : "💥 두 공격이 동시에 적중!", "👾 이번 공격 " + numberWithCommas(active.attack), "━━━━━━━━━━━━━━");
-    if (result.reward) {
-        lines.push("✅ 기믹 성공" + (sunday ? " · 2/2단계" : ""), "🅟 +" + numberWithCommas(result.reward) + " 지급");
-        if (result.active.rewardBoosted) lines.push("└ 보스의 비상금📙 적용");
-    }
-    else lines.push((result.status === "timeout" ? "⌛ 제한 시간 종료" : "💨 기믹 실패") + (sunday ? " · " + active.stage + "/2단계" : ""), "기믹 보상 없음");
+    lines.push("🧭 " + config.jointAttacks[calendar.weekday],
+        active.critical ? "💥 치명타! 두 공격이 동시에 적중!" : "💥 두 공격이 동시에 적중!", "👾 이번 공격 " + numberWithCommas(active.attack), "━━━━━━━━━━━━");
     lines.push("🏆 오늘 최고 " + numberWithCommas(best.record.attack));
     if (!before) lines.push("🏁 첫 기록 등록 · " + place + " 진입");
     else if (result.record.surpassed.length) {
@@ -64153,41 +64177,41 @@ function buildPetChallengeResult(result) {
     return lines.join("\n");
 }
 
-// 상위 3등 전원과 그 이후를 서로 다른 접기 위치에서 출력하는 함수
-function buildPetChallengeRanking(game, rank, day) {
-    var rows = rankPetChallengeRecords(game.records);
-    var lines = ["[" + rank + "] 님, 오늘의 등수예요.", "👾 " + getPetChallengeCalendar(day).name + " 펫 챌린지", "━━━━━━━━━━━━"];
-    var rest = [], medals = ["🏆 ", "🥈 ", "🥉 "];
-    if (!rows.length) lines.push("아직 등록된 공격 기록이 없어요.");
+// 경쟁 순위 3등까지는 빈 줄로 구분하고 그 아래는 전체보기용으로 모으는 함수
+function formatPetChallengeRankingRows(rows, showPrizes) {
+    var top = [], rest = [], medals = ["🏆 ", "🥈 ", "🥉 "];
     for (var i = 0; i < rows.length; i++) {
-        var row = rows[i], target = row.rank <= 3 ? lines : rest;
-        target.push((medals[row.rank - 1] || "") + (row.tied ? "공동 " : "") + row.rank + "등 " + formatPetChallengeRankMember(row.record),
-            "└ 👾 " + numberWithCommas(row.record.attack));
+        var row = rows[i], target = row.rank <= 3 ? top : rest;
+        target.push((medals[row.rank - 1] || "") + (row.tied ? "공동 " : "") + row.rank + "등 " + formatPetChallengeRankMember(row.record) +
+            "\n└ 👾 " + numberWithCommas(row.record.attack) + (showPrizes && row.prize ? " · 💎 " + row.prize + "개" : ""));
     }
-    lines.push("━━━━━━━━━━━━", "🕛 00:01에 최종 결과가 확정돼요.");
-    return lines.join("\n") + (rest.length ? "\n📖 나머지 등수" + allsee + "\n" + rest.join("\n") : "");
+    return { top: top.join("\n\n"), rest: rest.join("\n") };
 }
 
-// 확정 결과의 우승자 호명과 등수를 기본 전체알림 문구로 만드는 함수
+// 오늘의 펫 챌린지 순위와 전체보기 위치를 출력하는 함수
+function buildPetChallengeRanking(game, rank, day) {
+    var ranking = formatPetChallengeRankingRows(rankPetChallengeRecords(game.records), false);
+    var lines = ["[" + rank + "] 님, 오늘의 등수예요.", "👾 " + getPetChallengeCalendar(day).name + " 펫 챌린지", "━━━━━━━━━━━━",
+        ranking.top || "아직 등록된 공격 기록이 없어요.", "━━━━━━━━━━━━", "🕛 00:01에 최종 결과가 확정돼요."];
+    return lines.join("\n") + (ranking.rest ? "\n📖 나머지 등수" + allsee + "\n" + ranking.rest : "");
+}
+
+// 확정 결과의 우승자와 순위별 보상 상태를 공지 문구로 만드는 함수
 function buildPetChallengeFinalNotice(final) {
     var closed = getPetChallengeCalendar(final.day), next = getPetChallengeCalendar(final.nextDay || final.day + 1);
     if (!final.rows.length) return ["🏆 펫 챌린지 결과 안내", closed.name + " 기록", "🕛 " + next.name + " 00:01 마감", "━━━━━━━━━━━━",
-        "참여 기록이 없어 오늘의 우승자가 없어요.", "🔄 " + next.name + " 도전이 열렸어요."].join("\n");
+        "참여 기록이 없어 오늘의 우승자가 없어요.", "", "🔄 " + next.name + " 도전이 열렸어요."].join("\n");
     var winners = final.rows.filter(function (row) { return row.rank === 1; });
     var names = winners.map(function (row) { return "[" + row.record.rankName + "] 님"; });
-    var lines = ["🏆 " + names.join(" · ") + (winners.length > 1 ? ", 공동 우승!" : ", 우승!"),
-        "펫 챌린지 우승자 발표", closed.boss + " · " + closed.name + " 기록", "🕛 " + next.name + " 00:01 마감", "━━━━━━━━━━━━"];
-    var rest = [], medals = ["🏆 ", "🥈 ", "🥉 "];
+    var lines = winners.length > 1 ? ["🏆 펫 챌린지 · 공동 우승!", names.join(" · "), ""] :
+        ["🏆 " + names.join(" · ") + ", 우승!", "펫 챌린지 우승자 발표"];
+    var ranking = formatPetChallengeRankingRows(final.rows, true);
     var rewardStatus = final.rankRewardsPending;
-    for (var i = 0; i < final.rows.length; i++) {
-        var row = final.rows[i], target = row.rank <= 3 ? lines : rest;
-        target.push((medals[row.rank - 1] || "") + (row.tied ? "공동 " : "") + row.rank + "등 " + formatPetChallengeRankMember(row.record),
-            "└ 👾 " + numberWithCommas(row.record.attack) + (row.prize ? " · 💎 " + row.prize + "개" : ""));
-    }
     var summary = rewardStatus === true ? "🎁 순위별 다이아상자 지급 중" :
         rewardStatus === false ? "🎁 순위별 다이아상자 지급 완료!" : "🎉 공동 1등을 포함한 모든 1등이 우승!";
-    lines.push("━━━━━━━━━━━━", summary, "🔄 " + next.name + " 도전이 열렸어요.", "이전 요일의 기록과 도전 횟수는 초기화됐어요.");
-    return lines.join("\n") + (rest.length ? (rewardStatus === undefined ? "\n📖 나머지 등수" : "\n📖 나머지 등수와 보상") + allsee + "\n" + rest.join("\n") : "");
+    lines.push(closed.boss + " · " + closed.name + " 기록", "🕛 " + next.name + " 00:01 마감", "━━━━━━━━━━━━", ranking.top,
+        "━━━━━━━━━━━━", summary, "🔄 " + next.name + " 도전이 열렸어요.", "이전 요일의 기록과 도전 횟수는 초기화됐어요.");
+    return lines.join("\n") + (ranking.rest ? (rewardStatus === undefined ? "\n📖 나머지 등수" : "\n📖 나머지 등수와 보상") + allsee + "\n" + ranking.rest : "");
 }
 
 // 경쟁 순위에 해당하는 구간의 다이아상자 한 종류만 반환하는 함수
@@ -64373,7 +64397,7 @@ function canSendPetChallengeQuestion(day, now) {
 
 // 전송 실패가 확정된 도전의 취소 화면을 표시하는 함수
 function buildPetChallengeDeliveryCancelled(rank) {
-    return "[" + rank + "] 님\n⚠️ 문제 전송 오류로 도전이 취소됐어요.\n도전 횟수는 사용되지 않았어요.\n👉 /펫도전";
+    return renderPetChallengeCopy(HOI_GUIDE_COPY.petChallengeDeliveryCancelled, rank);
 }
 
 // 전송이 확인된 시점에만 안내·사용 횟수·기믹 제한 시간을 확정하는 함수
@@ -64735,7 +64759,7 @@ function isPetChallengeGuideRequest(msg) {
 
 // 요청 시에만 도전 안내와 접힌 상세 규칙을 함께 출력하는 함수
 function buildPetChallengeHelpMessage(rank) {
-    return HOI_GUIDE_COPY.petChallengeHelp.replace("{rank}", function () { return "[" + rank + "]"; }) +
+    return renderPetChallengeCopy(HOI_GUIDE_COPY.petChallengeHelp, rank) +
         allsee + "\n" + HOI_GUIDE_COPY.petChallengeHelpDetails;
 }
 
