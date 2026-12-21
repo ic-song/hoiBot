@@ -22998,7 +22998,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                                 if (msg === "/가방" && premiumBagReply !== false && recordAdventureQuestActivity(data, sender, 23, "bagViewed")) saveJsonFile(data, filePath);
                                 return;
                             }
-                            var giftAuthority = getAuthorityTitleBadge(data, sender) === GLOBAL_CONFIG.authorityBadge.master ? GLOBAL_CONFIG.authorityBadge.master + " " : "";
+                            var giftAuthority = getAuthorityTitleBadge(data, sender) === GLOBAL_CONFIG.authorityBadge.master ? GLOBAL_CONFIG.authorityBadge.master + "\n" : "";
                             var bagReply = replier.reply(buildHowolGiftOrdinaryBagMessage(giftAuthority, checkRank(data, petData, guildData, sender), memberInfo, bagOutput, sortedItemList.length, data.adv, getHalloweenCandyLine(ctx, false)));
                             if (msg === "/가방" && bagReply !== false && recordAdventureQuestActivity(data, sender, 23, "bagViewed")) saveJsonFile(data, filePath);
                         }
@@ -49080,7 +49080,7 @@ function buildHoiPassPremiumBagMessage(data, petData, guildData, user, bagInfo) 
     var pointLockGuide = pointHidden ? "🔓 포인트 공개: /포인트잠금\n" : "🔐 포인트 숨기기: /포인트잠금\n";
     var gm = getAuthorityTitleBadge(data, user) === GLOBAL_CONFIG.authorityBadge.master ? GLOBAL_CONFIG.authorityBadge.master + " " : "";
     return gm + "[👑호패 프리미엄👑]\n" +
-        "[" + checkRank(data, petData, guildData, user) + "]의 전용가방🧳\n" + getHowolGiftBagNotice(member) +
+        "[" + checkRank(data, petData, guildData, user) + "]의 호패프 가방🧳\n" + getHowolGiftBagNotice(member) +
         "━━━━━━━━━━━━\n" +
         getHalloweenCandyLine(getCurrentContext(), false) +
         "🪙 " + pointDisplay + "\n" +
@@ -64004,13 +64004,13 @@ function getHowolGiftCount(bag, name) {
 // 일반·전용 가방에 표시할 미수령 안내를 만드는 함수
 function getHowolGiftBagNotice(member) {
     var count = getHowolGiftList(member, "howolGiftInbox").length;
-    return count ? "🎁 받을 선물 " + count + "건 · /선물함\n" : "";
+    return count ? "🎁 받은 선물 " + count + "건 · /선물함\n" : "";
 }
 
-// 일반 가방에서 보관함 입구와 미수령 안내를 전체보기 앞에 표시하는 함수
+// 일반 가방 제목 아래에 미수령 선물이 있을 때만 안내를 표시하는 함수
 function buildHowolGiftOrdinaryBagMessage(authority, rank, member, bagOutput, itemCount, notice, candyLine) {
-    var heading = authority + "[" + rank + "]의 가방🧳\n";
-    var giftLine = getHowolGiftBagNotice(member) || "📥 선물 보관함 · /선물함\n";
+    var heading = authority + "[" + rank + "]의 일반 가방🧳\n";
+    var giftLine = getHowolGiftBagNotice(member);
     var bagNotice = itemCount > 10 ? "(알림)" + notice + "\n" : "";
     return heading + giftLine + candyLine + bagNotice + allsee + (bagOutput || "가방이 비어 있습니다.") + "\n🎁 선물 메뉴 · /선물";
 }
