@@ -8133,7 +8133,8 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
         var initialMemberLoadStartMs = Date.now();
         updateResponseQueueStage(request, "회원 자료 로드");
         var plainChatMemberMode = isGroupChat === true && isPlainChatInput(msg) && !getAutoDailyBatchContext();
-        var data = loadJsonFile(filePath, memberStorageCleanupAllowed ? "migration" : isServerRaidCommand(msg) ? "raid" : plainChatMemberMode ? "chat" : undefined);
+        var dollOriginals = msg === "/인형뽑기" ? {} : null; // 뽑기 복구에 쓰는 같은 요청의 검증 원문
+        var data = loadJsonFile(filePath, memberStorageCleanupAllowed ? "migration" : isServerRaidCommand(msg) ? "raid" : plainChatMemberMode ? "chat" : undefined, dollOriginals);
         if (plainChatMemberMode && !canUsePlainChatMemberFastPath(data, sender, room, msg, ctx)) {
             var plainChatInitialMarker = getMemberSplitMarker(data);
             if (plainChatInitialMarker && plainChatInitialMarker.phase === "COMPLETE") data = attachMemberSplitStores(data, plainChatInitialMarker, readPublishedMemberSplitStore(plainChatInitialMarker, "logs"), null);
@@ -9581,7 +9582,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
         }
         commonStepStart = Date.now();
         updateResponseQueueStage(request, "펫 자료 로드");
-        var petData = loadJsonFile(memberPetPath);
+        var petData = loadJsonFile(memberPetPath, undefined, dollOriginals);
         addResponseTiming("member_pet.json 로드", commonStepStart);
         var dollManualRequest = getDollManualRequest(msg);
         if (dollManualRequest) {
@@ -10043,14 +10044,14 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
             var dollStepStartedAt = Date.now();
             var dollTimingRows = [{ label: "진입·대기·공통 처리", ms: dollStepStartedAt - miniGameRequestAt }];
             if (dollCatalogCache === null) dollCatalogCache = validateDollCatalog(loadJsonFile(DATA_ROOT_PATH + "dollCatalog.json"));
-            var dollIndex = requireDollStore(loadJsonFile(DATA_ROOT_PATH + "dollIndex.json"));
+            var dollIndex = requireDollStore(loadJsonFile(DATA_ROOT_PATH + "dollIndex.json", undefined, dollOriginals));
             dollStepStartedAt = recordDollTiming(dollTimingRows, "목록·순위 읽기", dollStepStartedAt);
             if (dollRequest.kind === "rank") {
                 replier.reply(buildDollRankingMessage(data, petData, guildData, dollCatalogCache, dollIndex, sender));
                 return;
             }
             var dollShardName = "dollRecords_" + getDollShard(sender) + ".json";
-            var dollStore = requireDollStore(loadJsonFile(DATA_ROOT_PATH + dollShardName));
+            var dollStore = requireDollStore(loadJsonFile(DATA_ROOT_PATH + dollShardName, undefined, dollOriginals));
             dollStepStartedAt = recordDollTiming(dollTimingRows, "개인 인형 기록 읽기", dollStepStartedAt);
             if (dollRequest.kind === "collection") {
                 var dollUserRecord = Object.prototype.hasOwnProperty.call(dollStore.users, sender) ? dollStore.users[sender] : undefined;
@@ -10089,10 +10090,14 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
             var dollPetChanged = dollRequest.kind === "box" || dollResult.success; // 성공 시 매력이 바뀌며, 실패 시 공통 처리의 펫 변경도 확인
             for (var dollSnapshotIndex = 0; dollSnapshotIndex < dollSnapshotNames.length; dollSnapshotIndex++) {
                 var dollSnapshotName = dollSnapshotNames[dollSnapshotIndex];
-                var dollSnapshotText = FileStream.read(resolveActiveDataPath(DATA_ROOT_PATH + dollSnapshotName), "utf-8");
-                var dollSnapshotData = parseJsonContent(dollSnapshotText, dollSnapshotName);
-                if (dollSnapshotName === "member_pet.json" && !dollPetChanged) dollPetChanged = !isDollPetDataUnchanged(dollSnapshotData, petData);
-                dollSnapshotData = null; // 검증한 대용량 원본 객체는 다음 파일을 읽기 전에 해제
+                var dollSnapshotPath = resolveActiveDataPath(DATA_ROOT_PATH + dollSnapshotName);
+                var dollSnapshotText = getLockedJsonReadText(dollOriginals, dollSnapshotPath);
+                var compareDollPet = dollSnapshotName === "member_pet.json" && !dollPetChanged;
+                if (dollSnapshotText === null) {
+                    dollSnapshotText = FileStream.read(dollSnapshotPath, "utf-8");
+                    if (!compareDollPet) parseJsonContent(dollSnapshotText, dollSnapshotName);
+                }
+                if (compareDollPet) dollPetChanged = !isDollPetDataUnchanged(parseJsonContent(dollSnapshotText, dollSnapshotName), petData);
                 if (dollSnapshotName === "member_pet.json" && !dollPetChanged) continue; // 공통 보정까지 없는 펫은 저장·복구 대상에서 제외
                 dollSnapshots.push({ name: dollSnapshotName, text: dollSnapshotText }); // 검증한 원문을 재사용해 직렬화 중 파일 재읽기를 피한다
                 dollSnapshotTexts[dollSnapshotName] = dollSnapshotText;
@@ -24806,21 +24811,31 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                             isFreeMarketPointBalance(robberySenderBalance) && isFreeMarketPointBalance(robberySenderBalance + robberyAmount);
                     }
                     var robberyHistoryData = awardRobbery && separatedRobbery ? requireMiniPetRobberyStore(loadJsonFile(DATA_ROOT_PATH + GLOBAL_CONFIG.miniPet.robberyHistory.fileName)) : null;
+                    var mergeMiniLevelSave = miniTierExpResult.levelUps.length > 0 && !awardRobbery; // 약탈 성공 시 기존 복구 사본 시점 유지
+                    var miniBattleReplies = mergeMiniLevelSave ? [] : null; // 레벨업 저장을 합친 판의 기존 응답 순서
+                    // 저장을 합치는 경우 확정 뒤 대전 결과와 성장·스킬 안내를 기존 순서로 전송한다.
+                    var deliverMiniBattleReply = function (message) {
+                        if (miniBattleReplies) miniBattleReplies.push(message);
+                        else if (typeof message === "function") message();
+                        else replier.reply(message);
+                    };
                     var miniLevelUpMessage = "";
                     if (miniTierExpResult.levelUps.length > 0) {
-                        saveJsonFile(data, filePath);
+                        if (!mergeMiniLevelSave) saveJsonFile(data, filePath);
                         miniLevelUpMessage = buildAdventureLevelUpMessage(data, petData, guildData, sender, miniTierExpResult.levelUps);
                     }
-                    replier.reply(resultMsg);
-                    if (miniBoosterDepletionMessage && autoDailyQuestInternalDepth <= 0) replier.reply(miniBoosterDepletionMessage);
+                    deliverMiniBattleReply(resultMsg);
+                    if (miniBoosterDepletionMessage && autoDailyQuestInternalDepth <= 0) deliverMiniBattleReply(miniBoosterDepletionMessage);
                     if (miniLevelUpMessage && autoDailyQuestInternalDepth <= 0) {
-                        replyAdventureLevelResult(data, petData, guildData, sender, miniTierExpResult.levelUps, room, replier, miniLevelUpMessage);
+                        deliverMiniBattleReply(function () {
+                            replyAdventureLevelResult(data, petData, guildData, sender, miniTierExpResult.levelUps, room, replier, miniLevelUpMessage);
+                        });
                     }
 
                     if (hunterReward) {
                         let itemName = "미니펫뽑기🐹(/미니펫오픈)";
                         addItem(data, sender, itemName, 1);
-                        replier.reply(hunterSkill + "📙\n" + userRank + "님이 사냥에 성공합니다!\n" + itemName + " 1개 획득!");
+                        deliverMiniBattleReply(hunterSkill + "📙\n" + userRank + "님이 사냥에 성공합니다!\n" + itemName + " 1개 획득!");
                     }
                     if (awardRobbery) {
                         if (robberyHistoryData) {
@@ -24844,14 +24859,20 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         replier.reply("약탈자📙\n" + userRank + "님의 약탈 본능 발동!\n상대 [" + checkRank(data, petData, guildData, targetName) + "]에게서 🅟" + numberWithCommas(GLOBAL_CONFIG.petSkill.effects.robberStealPoint) + " 포인트를 약탈합니다.");
                     }
                     if (hasPetSkill(petSkillData, sender, "정신승리")) {
-                        if (!isWin) replier.reply("[" + checkRank(data, petData, guildData, sender) + "] : 지는 게 이기는 거야..");
+                        if (!isWin) deliverMiniBattleReply("[" + checkRank(data, petData, guildData, sender) + "] : 지는 게 이기는 거야..");
                     }
                     recordAdventureQuestAction(data, sender, 3, "miniBattle", 1);
+                    if (mergeMiniLevelSave) saveJsonFile(data, filePath); // 레벨업 경로에서 회원을 펫보다 먼저 게시하는 기존 순서 유지
                     saveJsonFile(petData, memberPetPath, false, robberyHistorySnapshots ? robberyHistorySnapshots[1].text : undefined);
-                    saveJsonFile(data, filePath);
+                    if (!mergeMiniLevelSave) saveJsonFile(data, filePath);
                     if (robberyHistorySnapshots) {
                         writeMemberSplitSlot(resolveActiveDataPath(DATA_ROOT_PATH + GLOBAL_CONFIG.miniPet.robberyHistory.fileName), robberyHistoryData);
                         if (!getAutoDailyBatchContext()) writeMemberSplitSlot(resolveActiveDataPath(DATA_ROOT_PATH + GLOBAL_CONFIG.miniPet.robberyHistory.pendingName), { pending: null });
+                    }
+                    if (miniBattleReplies) {
+                        var confirmedMiniBattleReplies = miniBattleReplies;
+                        miniBattleReplies = null;
+                        confirmedMiniBattleReplies.forEach(deliverMiniBattleReply);
                     }
                     return;
                 }
@@ -36827,8 +36848,17 @@ function completeMemberSplitMigration(data, stores, completedAt) {
     return member;
 }
 
+// 같은 잠금·트랜잭션에서 읽고 게시 이력이 없는 파일의 검증 원문을 반환하는 함수
+function getLockedJsonReadText(originals, path) {
+    var original = originals && originals[path];
+    if (!original || original.transaction !== getDataSaveTransaction() || original.transaction.entries[path] ||
+        original.transaction.failed || original.transaction.rollingBack || !dataTransactionLock.isHeldByCurrentThread()) return null;
+    var file = new java.io.File(path);
+    return file.exists() && file.length() === original.length && file.lastModified() === original.modified ? original.text : null;
+}
+
 // 회원 분리 참조와 기존 DEV/PROD 경로를 확인해 JSON을 로드하는 함수
-function loadJsonFile(path, memberStoreMode) {
+function loadJsonFile(path, memberStoreMode, lockedOriginals) {
     assertMonsterSlotStorageReady();
     assertAdventurePublicationReady(path);
     if (resolveActiveDataPath(path) === resolveActiveDataPath(filePath)) assertHowolDramaNoPending();
@@ -36836,6 +36866,7 @@ function loadJsonFile(path, memberStoreMode) {
     var transactionLockAcquired = false;
     try {
         path = resolveActiveDataPath(path);
+        if (lockedOriginals) delete lockedOriginals[path];
         var memberPathRead = path === resolveActiveDataPath(filePath);
         var memberReadContext = memberPathRead ? getCurrentContext() : null;
         if (memberReadContext) memberReadContext.plainChatMemberRead = null;
@@ -36852,6 +36883,9 @@ function loadJsonFile(path, memberStoreMode) {
         }
         let file = new java.io.File(path);
         if (file.exists()) {
+            var originalTransaction = lockedOriginals && transactionLockAcquired &&
+                dataTransactionLock.getHoldCount() > 1 ? getDataSaveTransaction() : null;
+            var original = originalTransaction ? { transaction: originalTransaction, length: file.length(), modified: file.lastModified() } : null;
             var chatReadTransaction = memberStoreMode === "chat" && memberReadContext && transactionLockAcquired &&
                 dataTransactionLock.getHoldCount() > 1 ? getDataSaveTransaction() : null; // 로드 반환 후에도 호출자가 잠금을 보유하는 채팅만 대상
             var chatReadLength = chatReadTransaction ? file.length() : null;
@@ -36894,6 +36928,10 @@ function loadJsonFile(path, memberStoreMode) {
             }
             if (path === resolveActiveDataPath(filePath)) serverRaidAdmissionStates.put(String(path), buildServerRaidAdmissionState(loadedData));
             if (autoDailyBatch && autoDailyBatch.managedPaths[path]) autoDailyBatch.files[path] = loadedData;
+            if (original) {
+                original.text = String(fileContent);
+                lockedOriginals[path] = original;
+            }
             return loadedData;
         }
         if (autoDailyBatch && autoDailyBatch.managedPaths[path]) autoDailyBatch.files[path] = null;
