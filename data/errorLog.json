@@ -1,1 +1,1 @@
-{"system":"main","error":"Error: 몬스터 슬롯 도감 버전 확인 필요","version":"ver_3.033","msg":"/펫탐험자동정산","room":"호이월드 GM 관리자방","sender":"오픈채팅봇"}
+{"system":"main","error":"TypeError: Cannot read property \"title\" from undefined","version":"ver_3.049","msg":"/펫타이틀판매 1","room":"달빛 남","sender":"달빛 남"}
