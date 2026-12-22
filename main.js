@@ -72064,8 +72064,26 @@ function runSealedVaultOpen(sender, data, petData, guildData, msg, randomFn, can
     var lines = [];
     lines.push("🔒 [" + checkRank(data, petData, guildData, sender) + "] 님의");
     lines.push("봉인금고🔒 " + openCount + "회 개봉 결과");
-    lines.push("확인: /봉인금고");
-    lines.push("※ 부스터 진행도·플래티넘 확정 진행도 확인 가능");
+    lines.push("━━━━━━━━━━━━━━━");
+    lines.push("🔥 2배 부스터까지 " + boosterRemaining + "회 남음");
+    lines.push(buildSealedVaultProgressBar(state.boosterCount, config.boosterCycle));
+    lines.push("");
+    lines.push("💎 플래티넘 금고 확정까지 " + platinumRemaining + "회 남음");
+    lines.push(buildSealedVaultProgressBar(state.platinumMissCount, config.platinumPityCount));
+    lines.push("━━━━━━━━━━━━━━━");
+    lines.push("🔥 2배 부스터 발동: " + boosterTriggerCount + "회");
+    lines.push("💎 플래티넘 금고: " + (platinumCount > 0 ? "당첨 " + platinumCount + "회" : "미당첨"));
+    lines.push("👑 초대형 보상: " + (jackpotCount > 0 ? "당첨 " + jackpotCount + "회" : "미당첨"));
+    lines.push("━━━━━━━━━━━━━━━");
+    lines.push("🗝️ 사용한 열쇠: " + openCount + "개");
+    if (refunded) lines.push("📙 열쇠 복사의 달인 발동!", "└ 열쇠 " + numberWithCommas(refunded) + "개 반환");
+    lines.push("");
+    lines.push("🗝️ 남은 해방의 열쇠: " + numberWithCommas(normalizeSealedVaultCount(bag[config.keyItemName])) + "개");
+    lines.push("🔐 남은 호봉금고: " + numberWithCommas(normalizeSealedVaultCount(bag[config.vaultItemName])) + "개");
+    lines.push("━━━━━━━━━━━━━━━");
+    lines.push("📊 진행도 확인: /봉인금고");
+    lines.push("");
+    lines.push("🎁 획득한 보상 내역" + allsee);
     lines.push("━━━━━━━━━━━━━━━");
     for (var outputIndex = 0; outputIndex < gainOrder.length; outputIndex++) {
         var outputItemName = gainOrder[outputIndex];
@@ -72081,21 +72099,7 @@ function runSealedVaultOpen(sender, data, petData, guildData, msg, randomFn, can
             lines.push("└ 플래티넘 금고💎 당첨");
         }
     }
-    lines.push("");
-    lines.push("🔥 2배 부스터 발동: " + boosterTriggerCount + "회");
-    lines.push("💎 플래티넘 금고: " + (platinumCount > 0 ? "당첨 " + platinumCount + "회" : "미당첨"));
-    lines.push("👑 초대형 보상: " + (jackpotCount > 0 ? "당첨 " + jackpotCount + "회" : "미당첨"));
     lines.push("━━━━━━━━━━━━━━━");
-    lines.push("사용한 열쇠: " + openCount + "개");
-    if (refunded) lines.push("열쇠 복사의 달인📙 발동!", "└ 열쇠 " + numberWithCommas(refunded) + "개 반환");
-    lines.push("남은 해방의 열쇠🗝️: " + numberWithCommas(normalizeSealedVaultCount(bag[config.keyItemName])) + "개");
-    lines.push("남은 호봉금고🔐: " + numberWithCommas(normalizeSealedVaultCount(bag[config.vaultItemName])) + "개");
-    lines.push("");
-    lines.push("🔥 현재 2배 부스터까지: " + boosterRemaining + "회 남음");
-    lines.push(buildSealedVaultProgressBar(state.boosterCount, config.boosterCycle));
-    lines.push("");
-    lines.push("💎 플래티넘 금고 확정까지: " + platinumRemaining + "회 남음");
-    lines.push(buildSealedVaultProgressBar(state.platinumMissCount, config.platinumPityCount));
 
     var noticeMessages = [];
     for (var noticeIndex = 0; noticeIndex < rareEvents.length; noticeIndex++) {
