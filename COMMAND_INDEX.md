@@ -8816,6 +8816,7 @@ Status: VERIFIED
 ## Data / Save Flow
 
 - dollCatalog.json: 기존 D0001–D1344 보존, D1345–D1876 추가. 10등급 1,876종이며 스페셜 100종을 포함한다. 0.1cm 정수 크기를 사용하고 첫 이용 때 검증·캐시하며 DEV도 공통 목록을 읽는다.
+- `/인형뽑기` 실패 시 펫 직렬화 결과가 원문과 같으면 파싱·재귀 비교를 생략한다. 다르면 기존 비교를 유지한다. `getLockedJsonReadText`로 같은 잠금과 트랜잭션에서 읽은 회원 원문·분리 표식을 재사용하며 파일 변경, 분리 쓰기, 퀘스트 기록 변경 시 일반 검증으로 돌아간다.
 - ver_2.867: 인형 뽑기·상자의 복구 목록은 회원과 변경된 개인 기록·대표 순위·펫 파일만 포함한다. 실패 추첨도 개인 기록의 중복 방지 표식을 저장하며, 펫은 공통 보정까지 비교하여 변경이 없을 때만 복구·저장을 생략한다. 기존 가변 길이 `dollPending.json` 형식을 유지하므로 이전 4파일·수동 추가·전체 초기화 복구 기록도 같은 경로로 복구한다. 진단은 큐 대기·큐 실행에서 잠금 진입까지·명령 흐름 잠금·데이터 잠금 대기를 나눠 기록한다. 시작 시 기존 JSON 정리나 자동 마이그레이션은 하지 않는다.
 - ver_2.699: `getDollGradeRows`는 활성 `dollCatalogCache`와 동일한 검증 목록만 등급별 원래 순서로 재사용한다. 반환 배열은 매번 복사하여 도감 정렬이 다음 추첨에 영향을 주지 않는다. 다른 목록 객체·비숫자 등급은 기존 엄격 비교 필터로 처리하고, 카탈로그 객체 교체 시 캐시를 다시 만든다. 사용자 기록·확률·난수 호출 순서·소모·보상·저장 경로는 변경하지 않는다.
 - dollRecords_0.json–dollRecords_15.json: 이름 해시로 분리한 도감·최초일·횟수·최대 크기. dollIndex.json: 순위 대표 기록. 회원 파일에 도감 원본을 넣지 않는다.
@@ -9506,6 +9507,8 @@ Status: VERIFIED
 
 ## Related Helpers
 
+- runHistorySplitEntry, archiveGuildWarRecords, readArchivedGuildWar, getGuildWarRecords
+- getChallengeAccountFile, readChallengeAccount, requireChallengeAccount, checkChallengeAccounts, publishPetChallengeQuestionHistory
 - getMonsterSlotSplitAction, isMonsterSlotStorageSplit, getMonsterSlotStorageKey
 - migrateMonsterSlotStorage, requireMonsterSlotStorage, requireMonsterSlotStoragePending
 - runMonsterSlotStoragePublishEntry, recoverMonsterSlotStoragePublication, restoreMonsterSlotStorageFile, assertMonsterSlotStorageReady
@@ -9514,7 +9517,10 @@ Status: VERIFIED
 ## Data Usage / Save Flow
 
 - 기존 운영 정리 방의 Admin/Master만 실행. 미리보기·취소·확인 만료는 파일을 생성하지 않는다. 같은 환경·사용자·방·그룹 여부의 60초 확인 세션만 `/분리`를 실행한다.
-- 확인 시점 최신 회원을 다시 읽고 모든 슬롯 상태·계정 ID 중복을 검증한다. `monsterSlot.json`을 생성하고 회원의 슬롯 필드를 제거하며 완료 표식을 저장한다. 재실행은 재이관하지 않는다.
+- 슬롯 이관 완료 환경에서는 기존 슬롯을 변경하지 않는다. 기존 출제 이력 이관(version 1)이 끝난 경우에만 추가 분리 확인을 받는다. 확인 시 최신 길드·회원·출제 이력을 다시 검증한다.
+- 길드전쟁 완료 기록은 내용 지문을 이름으로 한 `guildWarArchive_<digest>.json`에 먼저 저장·대조한다. `war24.recordStore`에는 번호와 참조를 두고 기록 조회 시 원문 지문을 검증한다. 미지급 보상이 남은 기록은 본문에 유지한다. 이후 `publishGuildWar`는 완료 기록 16건 이상을 묶어 분리한다. 과거 백업이 가리킬 수 있는 원문은 삭제하지 않는다.
+- `petChallengeAccount_<digest>.json`에 계정별 출제 순서를 보존하고 기존 통합 원문은 남겨 둔다. 계정 파일 → 길드 → 회원(version 2) 순으로 `publishOperationalRows`와 `recoverAdventurePublication`을 통해 게시한다. 재실행은 검증만 한다. 분리 후 출제 시 해당 계정과 회원을 함께 게시한다. 기록이 있는 계정의 누락·소유자 불일치는 오류로 처리한다.
+- 슬롯 이관 전에는 확인 시점 최신 회원을 다시 읽고 모든 슬롯 상태·계정 ID 중복을 검증한다. `monsterSlot.json`을 생성하고 회원의 슬롯 필드를 제거하며 완료 표식을 저장한다. 재실행은 재이관하지 않는다.
 - 슬롯 명령은 조회 시 전체 슬롯 원문을 검증한다. 같은 요청의 보상 게시에서는 바뀐 계정만 다시 검사하고 검증한 이전 원문을 저널에 쓴다. 이관과 디스크에서 읽은 저널의 복구는 전체 검증을 수행한다.
 - `monsterSlotPending.json`은 이관·이후 슬롯 보상 게시의 이전 회원/슬롯 원문을 보관한다. 검증 저장과 기존 명령 트랜잭션을 사용하고 두 파일 성공 뒤 비운다. 중단·실패 시 두 원문을 복원한다. 기존 회원 분리 상세나 퀘스트 기록까지 함께 바뀐 요청은 게시 전에 거부한다.
 - 파일 경로는 기존 `resolveActiveDataPath`를 사용한다. DEV/운영의 이관 여부와 확인 대기는 독립이다. 최초 이관 전에는 기존 회원 내 슬롯 처리 경로를 유지한다.

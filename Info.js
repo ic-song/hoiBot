@@ -2308,7 +2308,7 @@ function getMissingDevDataFiles() {
 		var fileName = String(sourceFile.getName());
 		if (COMMON_DATA_FILE_MAP[fileName] || /\.tmp$/.test(fileName)) continue;
 		if (/^monsterSlot(?:Pending)?\.json(?:\.rollback)?$/.test(fileName)) continue; // DEV의 슬롯 분리 여부는 Main에서 독립 검증
-		if (/^petChallengeQuestionHistory(?:_back2?)?\.json(?:\.rollback)?$/.test(fileName)) continue;
+		if (/^(?:petChallengeQuestionHistory|(?:petChallengeAccount|guildWarArchive)_[a-f0-9]{64})(?:_back2?)?\.json(?:\.rollback)?$/.test(fileName)) continue;
         var devFile = new java.io.File(DEV_DATA_ROOT_PATH + fileName);
 		if (!devFile.exists()) missing.push(fileName);
 	}
