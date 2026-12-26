@@ -1350,6 +1350,7 @@ var responseQueueLastCompletedState = new java.util.concurrent.atomic.AtomicRefe
 var mainDiagnosticNoticeSending = new java.util.concurrent.atomic.AtomicBoolean(false);
 var mainDiagnosticNotices = {}; // 반복 알림만 제한하며 오류·지연 원문은 별도 로그에 보존
 var responseQueueLastStartError = "";
+var operatorDrawLock = getLegacySharedLock("operator-draw", true).writeLock(); // 연속 직접 뽑기는 한 건만 공통 잠금 앞에 대기
 var responseQueueDirectOperators = new java.util.concurrent.atomic.AtomicInteger(); // MQ를 우회한 운영자 요청의 실행 중 건수
 var responseQueueThread = new java.lang.ThreadLocal(); // 내부 명령은 현재 작업에서 바로 실행
 var serverRaidAdmissionStates = new java.util.concurrent.ConcurrentHashMap(); // 공개된 회원의 레이드 상태만 MQ 진입 전에 확인
@@ -7359,7 +7360,11 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
         // 임시 안내 중지: notifyResponseQueue(request, "⚠️ 요청이 몰려 접수하지 못했어요. 잠시 후 다시 입력해 주세요.");
     } else if (directRequest) {
         if (directOperator) responseQueueDirectOperators.incrementAndGet();
-        try { responseQueueThread.set(true); executeResponseRequest(request); }
+        try {
+            responseQueueThread.set(true);
+            if (directOperator && getServerRaidAdmissionCommand(msg) === "/인형뽑기") executeDirectDollRequest(request);
+            else executeResponseRequest(request);
+        }
         catch (directError) {
             try { debuggerLog(privateCoupon ? "[후원 할인쿠폰 1:1톡 직접 실행 오류]" : "[운영자 직접 실행 오류] " + directError); } catch (logError) {}
             // 임시 안내 중지: if (!request.operatorReadDiagnostic || !request.operatorReadDiagnostic.notified) notifyResponseQueue(request, "⚠️ 처리 중 오류가 발생했어요. 결과를 확인한 후 다시 이용해 주세요.");
@@ -7369,6 +7374,16 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
             responseQueueThread.remove();
         }
     }
+}
+
+// 직접 뽑기만 접수 잠금 밖에서 순서대로 실행해 일반 MQ가 공통 잠금을 얻을 기회를 보장하는 함수
+function executeDirectDollRequest(request) {
+    var startedAt = Date.now();
+    operatorDrawLock.lock();
+    try {
+        request.operatorDrawWaitMs = Math.max(0, Date.now() - startedAt);
+        executeResponseRequest(request);
+    } finally { operatorDrawLock.unlock(); }
 }
 
 // 기존 요청 감지 알림을 실행 대기 없이 운영자에게 전달하는 함수
@@ -8142,7 +8157,10 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
         updateResponseQueueStage(request, "회원 자료 로드");
         var plainChatMemberMode = isGroupChat === true && isPlainChatInput(msg) && !getAutoDailyBatchContext();
         var dollOriginals = msg === "/인형뽑기" ? {} : null; // 뽑기 복구에 쓰는 같은 요청의 검증 원문
-        var data = loadJsonFile(filePath, memberStorageCleanupAllowed ? "migration" : isServerRaidCommand(msg) ? "raid" : plainChatMemberMode ? "chat" : undefined, dollOriginals);
+        var memberMode = memberStorageCleanupAllowed ? "migration" : isServerRaidCommand(msg) ? "raid" : plainChatMemberMode ? "chat" : undefined;
+        var memberOriginals = dollOriginals || (!memberMode && !getAutoDailyBatchContext() ? {} : null);
+        var data = loadJsonFile(filePath, memberMode, memberOriginals);
+        if (memberOriginals && !dollOriginals) ctx.commandMemberRead = memberOriginals;
         if (plainChatMemberMode && !canUsePlainChatMemberFastPath(data, sender, room, msg, ctx)) {
             var plainChatInitialMarker = getMemberSplitMarker(data);
             if (plainChatInitialMarker && plainChatInitialMarker.phase === "COMPLETE") data = attachMemberSplitStores(data, plainChatInitialMarker, readPublishedMemberSplitStore(plainChatInitialMarker, "logs"), null);
@@ -36885,7 +36903,10 @@ function loadJsonFile(path, memberStoreMode, lockedOriginals) {
         if (lockedOriginals) delete lockedOriginals[path];
         var memberPathRead = path === resolveActiveDataPath(filePath);
         var memberReadContext = memberPathRead ? getCurrentContext() : null;
-        if (memberReadContext) memberReadContext.plainChatMemberRead = null;
+        if (memberReadContext) {
+            memberReadContext.plainChatMemberRead = null;
+            memberReadContext.commandMemberRead = null;
+        }
         var autoDailyBatch = getAutoDailyBatchContext();
         if (autoDailyBatch && autoDailyBatch.managedPaths[path] && Object.prototype.hasOwnProperty.call(autoDailyBatch.files, path)) {
             if (path === resolveActiveDataPath(filePath)) getCurrentContext().diamondLiveMemberText = null; // 미게시 배치의 최신 회원 객체는 원문 캐시를 재사용하지 않음
@@ -37471,13 +37492,13 @@ function finishMainDiagnostic(request, ctx, flowStartedAt) {
         writePetHomePerformanceDiagnostic(request, ctx);
         var now = Date.now(), config = GLOBAL_CONFIG.diagnostics;
         var queueMs = request.queueStartedAt ? Math.max(0, request.queueStartedAt - request.receivedAt) : 0;
-        var workMs = Math.max(0, now - (request.queueStartedAt || flowStartedAt)); // 실제 실행·잠금 대기를 포함하고 MQ 대기는 제외
+        var workMs = Math.max(0, now - (request.queueStartedAt || flowStartedAt)) + (request.operatorDrawWaitMs || 0); // 실제 실행·잠금 대기를 포함하고 MQ 대기는 제외
         var kind = request.diagnosticError || request.diagnosticWarning ? "ERROR" : request.diagnosticWrites ? "STORAGE" : request.diagnosticNotices ? "RECOVERY" :
             queueMs >= config.slowQueueMs || workMs >= config.slowWorkMs ? "SLOW" : null;
         if (!kind) return;
         var command = getServerRaidAdmissionCommand(request.msg);
         emitMainDiagnostic(ctx, { kind: kind, id: request.diagnosticId, command: command.charAt(0) === "/" ? command.split(/[\s,]/)[0].substring(0, GLOBAL_CONFIG.commandQueue.statusCommandChars) : isPlainChatInput(command) ? "일반 채팅" : "단축 명령",
-            elapsedMs: now - request.receivedAt, queueMs: queueMs, workMs: workMs, stage: request.queueStage,
+            elapsedMs: now - request.receivedAt, queueMs: queueMs, workMs: workMs, operatorDrawWaitMs: request.operatorDrawWaitMs, stage: request.queueStage,
             flowLockHeldMs: request.flowLockHeldMs, dataLockHeldMs: request.dataLockHeldMs,
             verifiedWriteMs: request.verifiedWriteMs, replyMs: request.replyMs, noticeMs: request.noticeMs,
             error: request.diagnosticError ? String(request.diagnosticError).substring(0, config.maxErrorChars) : null, stack: request.diagnosticStack || null,
@@ -37567,6 +37588,17 @@ function getProtectedJsonSaveLock(path) {
     return protectedJsonSaveLocks[path];
 }
 
+// 검증된 회원 원문 또는 동일 세대의 직렬화 결과를 임시 파일 전체와 UTF-8로 대조하는 함수
+function verifyMemberTempText(file, expected, byteLength) {
+    if (file.length() !== byteLength) throw new Error("회원 임시 파일 크기 불일치");
+    var input = new java.io.DataInputStream(new java.io.FileInputStream(file));
+    try {
+        var bytes = java.lang.reflect.Array.newInstance(java.lang.Byte.TYPE, byteLength);
+        input.readFully(bytes);
+        if (input.read() !== -1 || String(new java.lang.String(bytes, "UTF-8")) !== expected) throw new Error("회원 임시 파일 원문 불일치");
+    } finally { input.close(); }
+}
+
 // JSON을 임시 파일에서 검증한 뒤 기존 파일과 교체하는 함수
 function writeVerifiedJsonFile(path, jsonText, skipManagedBackup, verifiedMemberBackup, verifiedMemberCopy) {
     assertMonsterSlotStorageReady();
@@ -37574,6 +37606,7 @@ function writeVerifiedJsonFile(path, jsonText, skipManagedBackup, verifiedMember
         diamondLiveOwnedCache = {};
         var memberWriteContext = getCurrentContext();
         memberWriteContext.diamondLiveMemberText = null;
+        memberWriteContext.commandMemberRead = null;
         memberWriteContext.plainChatMemberRead = null; // 실패·복구를 포함한 쓰기 이후에는 이전 원문을 재사용하지 않음
     }
     assertAdventurePublicationReady(path);
@@ -37620,24 +37653,34 @@ function writeVerifiedJsonFile(path, jsonText, skipManagedBackup, verifiedMember
         }
 
         writeStage = "write-temp";
+        var isMemberTarget = path === resolveActiveDataPath(filePath);
+        var verifyMemberText = isMemberTarget && verifiedMemberBackup && verifiedMemberBackup.verifyChatText;
+        var verifyMemberCopy = verifiedMemberCopy != null && skipManagedBackup === true && path === getManagedJsonBackupPath(resolveActiveDataPath(filePath));
         outputStream = new java.io.FileOutputStream(tempFile, false);
-        writer = new java.io.OutputStreamWriter(outputStream, "UTF-8");
-        writer.write(jsonText);
-        writer.flush();
+        if (verifyMemberText || verifyMemberCopy) {
+            var memberBytes = new java.lang.String(jsonText).getBytes("UTF-8");
+            var memberByteLength = memberBytes.length;
+            outputStream.write(memberBytes);
+            memberBytes = null;
+        } else {
+            writer = new java.io.OutputStreamWriter(outputStream, "UTF-8");
+            writer.write(jsonText);
+            writer.flush();
+        }
         outputStream.getFD().sync();
-        writer.close();
+        if (writer) writer.close();
+        else outputStream.close();
         writer = null;
         outputStream = null;
 
         writeStage = "validate-temp";
         var raidAdmissionState = null; // 기존 임시 파일 검증 결과에서 작은 접수 상태만 보관
-        if (path === resolveActiveDataPath(filePath)) {
+        if (verifyMemberText || verifyMemberCopy) {
+            verifyMemberTempText(tempFile, verifyMemberCopy ? verifiedMemberCopy : jsonText, memberByteLength);
+            if (isMemberTarget) raidAdmissionState = "null";
+        } else if (isMemberTarget) {
             var savedMemberText = FileStream.read(tempFile.getPath(), "utf-8");
-            if (verifiedMemberBackup && verifiedMemberBackup.verifyChatText && String(savedMemberText) === jsonText) raidAdmissionState = "null";
-            else raidAdmissionState = buildServerRaidAdmissionState(parseManagedJsonContent(savedMemberText, path));
-        }
-        else if (verifiedMemberCopy != null && skipManagedBackup === true && path === getManagedJsonBackupPath(resolveActiveDataPath(filePath))) {
-            if (String(FileStream.read(tempFile.getPath(), "utf-8")) !== verifiedMemberCopy) throw new Error("Verified member backup content mismatch: " + path);
+            raidAdmissionState = buildServerRaidAdmissionState(parseManagedJsonContent(savedMemberText, path));
         } else parseManagedJsonContent(FileStream.read(tempFile.getPath(), "utf-8"), path);
 
         writeStage = "backup";
@@ -37895,18 +37938,20 @@ function saveJsonFile(data, path, skipManagedBackup, rollbackSnapshotText, skipU
                     if (!getDataSaveTransaction()) { beginDataSaveTransaction(); splitOwnTransaction = true; }
                     var canReuseChatRead = !data.__adventureRecordContext && !splitPlan.context && splitPlan.writes.length === 0;
                     var currentMemberSplitText = comparedFileText;
-                    // 같은 인형뽑기에서 잠금·세대·대상·파일 상태가 유지된 경우만 최초 검증한 원문과 표식을 재사용한다.
-                    var dollSource = dollRead && dollRead[path];
-                    if (dollSource && dollSource.member === data && dollSource.source && !data.__adventureRecordContext &&
-                        splitPlan.writes.length === 0 && currentMemberSplitText === null && dataTransactionLock.getHoldCount() > 1) {
-                        currentMemberSplitText = getLockedJsonReadText(dollRead, path);
-                    } else dollSource = null;
-                    if (currentMemberSplitText === null) dollSource = null;
+                    // 같은 명령의 최초 회원 원문만 재사용한다. 배치·분리 변경·외부 복구 사본은 일반 검증을 거친다.
+                    var commandRead = dollRead || pendantSaveContext.commandMemberRead;
+                    var commandSource = commandRead && commandRead[path];
+                    if (commandSource && commandSource.member === data && commandSource.source && !data.__adventureRecordContext &&
+                        !autoDailyBatch && rollbackSnapshotText == null && splitPlan.writes.length === 0 &&
+                        currentMemberSplitText === null && dataTransactionLock.getHoldCount() > 1) {
+                        currentMemberSplitText = getLockedJsonReadText(commandRead, path);
+                    } else commandSource = null;
+                    if (currentMemberSplitText === null) commandSource = null;
                     if (currentMemberSplitText === null && canReuseChatRead) {
                         currentMemberSplitText = getLockedPlainChatMemberText(path, data, plainChatMemberRead);
                     }
                     if (currentMemberSplitText === null) currentMemberSplitText = FileStream.read(path, "utf-8");
-                    var currentMemberSplitData = dollSource ? dollSource.source : getMemberSplitSaveSource(path, currentMemberSplitText, canReuseChatRead ? plainChatMemberRead : null);
+                    var currentMemberSplitData = commandSource ? commandSource.source : getMemberSplitSaveSource(path, currentMemberSplitText, canReuseChatRead ? plainChatMemberRead : null);
                     var currentMemberSplitMarker = getMemberSplitMarker(currentMemberSplitData);
                     var inputMemberSplitMarker = getMemberSplitMarker(data);
                     if (!currentMemberSplitMarker || currentMemberSplitMarker.id !== inputMemberSplitMarker.id ||
@@ -37963,8 +38008,8 @@ function saveJsonFile(data, path, skipManagedBackup, rollbackSnapshotText, skipU
                     writeMemberSplitSlot(resolveActiveDataPath(DATA_ROOT_PATH + GLOBAL_CONFIG.adventureQuest.history.fileName), adventureRecordContext.store);
                 }
                 if (splitPlan) for (var splitIndex = 0; splitIndex < splitPlan.writes.length; splitIndex++) writeMemberSplitSlot(splitPlan.writes[splitIndex].path, splitPlan.writes[splitIndex].text);
-                var verifyChatText = splitPlan && (dollSource || plainChatMemberRead && currentMemberSplitData === plainChatMemberRead.source) &&
-                    !isServerRaidLocked(jsonText); // 검증된 채팅·인형 원본과 동일한 세대의 직렬화 결과에만 적용
+                var verifyChatText = splitPlan && (commandSource || plainChatMemberRead && currentMemberSplitData === plainChatMemberRead.source) &&
+                    !isServerRaidLocked(jsonText); // 검증된 채팅·명령 원본과 동일한 세대의 직렬화 결과에만 적용
                 writeVerifiedJsonFile(path, jsonText, transactionEntryResult.skipManagedBackup, splitPlan ? {
                     path: path, text: currentMemberSplitText, data: currentMemberSplitData,
                     backupNow: adventureRecordChanged ? adventureRecoveryNow : undefined, verifyChatText: verifyChatText
