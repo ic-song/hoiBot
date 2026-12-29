@@ -117,7 +117,7 @@ const GLOBAL_CONFIG = {
         "/펫주인", "/포인트확인", "/캐슬전적", "/캐슬대전순위"
     ],
     manualReset: { commands: ["/댓글초기화","/피드초기화","/펫홈방문초기화","/좋아홈초기화","/인형전체초기화","/서버대전전체초기화","/펫무쌍전체초기화","/캐슬대전초기화","/캐슬대전횟수리셋","/캐슬초기화","/영주수익순위초기화","/펀치순위초기화","/펫탐험전체전적초기화","/시련의탑시즌초기화","/길드전체초기화","/길드영지초기화","/길드게시판초기화","/공헌구매초기화","/다이아전체초기화","/레벨초기화","/좋아리셋","/주간횟수초기화","/미니펫컬렉션초기화","/펜던트장착초기화","/미가입출첵서버초기화","/관리자순위초기화","/인증초기화","/마스터초기화@@@","/피드전체삭제","/글자수전체정리","/필터데이터정리","/데이터정리","/경매초기화","/계삭진행","/계정잠수삭제"] }, // 초기화·운영 정리는 Main에서만 처리
-    petHomeVillage: { materialsPerLevel: 10, areaPerLevel: 10, grandPercent: 10, royalPercent: 20, arcanaPercent: 30, maxRegister: 10, confirmationTimeoutMs: 60000, dreamSkillName: "느그 집 마련의 꿈", dreamPercent: 10, royalSkillPerMode: 150000, arcanaSkillPerMode: 500000 }, // 별채 성장·확인 설정
+    petHomeVillage: { materialsPerLevel: 10, areaPerLevel: 10, grandPercent: 10, royalPercent: 20, arcanaPercent: 30, astraPercent: 50, maxRegister: 10, confirmationTimeoutMs: 60000, dreamSkillName: "느그 집 마련의 꿈", dreamPercent: 10, royalSkillPerMode: 150000, arcanaSkillPerMode: 500000 }, // 별채 성장·확인 설정
     messageFilter: { sharedPrefix: "hoibot.messageFilter." }, // Main과 같은 환경별 필터 메모리 공유 키
     doll: { paths: { catalog: "dollCatalog.json", index: "dollIndex.json", shardPrefix: "dollRecords_" }, shardCount: 16, specialMultiplier: 2,
         legacyCatalog: { prefixHashes: { 1000: "e7420001cce268958d0e3838079d4889cbfdfb19946f9adc1fb163fa9fe5a0b1", 1344: "7155ce4c68f77127e49d195b0c7a4c58a359c6a168a51da4b10ed96473abbf1f" }, extensionStart: 1000,
@@ -238,8 +238,8 @@ const GLOBAL_CONFIG = {
 		questTargets: { tower: 5, castle: 5, mini: 5 }, // 콘텐츠 횟수와 별도인 일반 일퀘 목표
 		dailyQuestDollTicketReward: 1, // 일반 일퀘 인형 이용권 보상
 		dailyQuestDungeonTicketReward: 1, // 일반 일퀘 펫던전 입장권 보상
-		dailyQuestExperienceReward: 100, // 일반 일일퀘스트 경험치 보상
-		weeklyQuestExperienceReward: 500 // 주간퀘스트 경험치 보상
+		dailyQuestExperienceReward: 200, // 일반 일일퀘스트 경험치 보상
+		weeklyQuestExperienceReward: 1000 // 주간퀘스트 경험치 보상
 	},
 	command: { // 명령어 입력/실행 설정
 		batchUseMax: 10 // 티켓/횟수형 명령어 1회 최대 사용 횟수
@@ -257,7 +257,7 @@ const GLOBAL_CONFIG = {
 	},
 	pendant: { // 펜던트 시스템 설정
 		maxUpgrade: 40,
-		promotionCharmPerLevel: 5000000 // 승급 1단계당 종합매력
+		promotionCharmPerLevel: 10000000 // 승급 1단계당 종합매력
 	},
 	happyFoundation: { // 호이행복재단 설정
 		transferFeeMax: 16 // 이체 수수료 최대 설정값
@@ -365,11 +365,11 @@ const guildPath = "/sdcard/호이랜드/guildData.json"; // 길드 데이터
 var allsee = "​".repeat(500);
 var PET_INFO_GUIDE_COPY = [
     "🐶 펫정보 가이드\n━━━━━━━━━━━━\n1. 🐾 기본정보·친밀도·순위\n2. 👑 종합매력·캐슬·레이드\n3. ⭐ 펫강화·펫스킬\n4. 💎 펜던트·미니펫·펫홈\n5. 📋 일일·주간 퀘스트\n6. 🎰 몬스터슬롯·피버\n━━━━━━━━━━━━\n📖 조회: /펫정보가이드 [번호]\n예: /펫정보가이드 4\n🐶 내 펫 확인: /펫정보\n📚 전체 가이드: /가이드",
-    "🐶 펫정보 가이드 · 1/6\n【 🐾 기본정보·친밀도·순위 】[ALLSEE]\n━━━━━━━━━━━━\n/펫정보는 내 펫의 상태·스탯·장비와\n오늘의 퀘스트·슬롯 횟수를 확인하는 화면이에요.\n\n📝 이름과 외형\n이름 옆 이모지는 현재 펫의 외형이에요.\n\n♻️ 속성\n펫에 부여된 땅·하늘 속성을 표시해요.\n\n😶 성격\n현재 펫에 설정된 성격을 표시해요.\n\n🐾 친밀도: Lv.1892\n펫 친밀도가 1,892레벨이라는 뜻이에요.\n모험가 레벨과는 별도의 성장 정보예요.\n\n👑 종합 순위와 🍼 친밀도 순위가 한 줄에 나와요.\n바로 아래는 오늘의 펫 챌린지 등수예요.\n\n기록이 없다면\n👾 금요일 펫 챌린지 · 미참여(/펫도전)\n기록을 남겼다면\n👾 금요일 펫 챌린지 · 현재 3등\n공동 순위라면\n👾 금요일 펫 챌린지 · 현재 공동 1등\n\n첫 안내만 보면 미참여로 남아요.\n오늘의 순위는 /펫도전순위에서,\n누적 우승은 /내정보의 동행펫 아래에서 확인해요.\n━━━━━━━━━━━━\n친밀도 100레벨마다 기본 펫스킬 칸이 1칸 늘어요.\n친밀도 3,000에서 기본 칸은 최대 30칸이에요.\n확장권·스킬·프리미엄으로 더해지는 칸은\n별도로 합산하며, 현재 한도는 /펫스킬에서 확인해요.\n\n상단에는 핵심 정보가 먼저 보이고,\n전체보기를 펼치면 장비·퀘스트·슬롯 상세가 나와요.\n━━━━━━━━━━━━\n🐶 내 펫: /펫정보\n📙 장착 상태: /펫스킬\n📖 친밀도와 슬롯: /펫스킬가이드 4\n📚 목차: /펫정보가이드 · 전체: /가이드",
+    "🐶 펫정보 가이드 · 1/6\n【 🐾 기본정보·친밀도·순위 】[ALLSEE]\n━━━━━━━━━━━━\n/펫정보는 내 펫의 상태·스탯·장비와\n오늘의 퀘스트·슬롯 횟수를 확인하는 화면이에요.\n\n📝 이름과 외형\n이름 옆 이모지는 현재 펫의 외형이에요.\n\n♻️ 속성\n펫에 부여된 땅·하늘 속성을 표시해요.\n\n😶 성격\n현재 펫에 설정된 성격을 표시해요.\n\n🐾 친밀도: Lv.1892\n펫 친밀도가 1,892레벨이라는 뜻이에요.\n모험가 레벨과는 별도의 성장 정보예요.\n\n👑 종합 순위와 🍼 친밀도 순위가 한 줄에 나와요.\n바로 아래는 오늘의 펫 챌린지 등수예요.\n\n기록이 없다면\n👾 금요일 펫 챌린지 · 미참여(/펫도전)\n기록을 남겼다면\n👾 금요일 펫 챌린지 · 현재 3등\n공동 순위라면\n👾 금요일 펫 챌린지 · 현재 공동 1등\n\n첫 안내만 보면 미참여로 남아요.\n오늘 첫 공격을 기록하면 펫도전 일퀘가 1/1이 돼요.\n틀리거나 시간이 지나도 공격을 기록하면 인정돼요.\n📊 정답 속도별 기본 100~1,000 EXP · 하루 2회\n└ 기본 + 티어 합계에 가호 적용 · 최대 3배\n등수는 추가 피해를 포함한 오늘의 최고 공격으로 정해요.\n⚡ 초별 계산 /펫챌린지가이드 4\n오늘의 순위는 /펫도전순위에서,\n누적 우승은 /내정보의 동행펫 아래에서 확인해요.\n━━━━━━━━━━━━\n친밀도 100레벨마다 기본 펫스킬 칸이 1칸 늘어요.\n친밀도 3,000에서 기본 칸은 최대 30칸이에요.\n확장권·스킬·프리미엄으로 더해지는 칸은\n별도로 합산하며, 현재 한도는 /펫스킬에서 확인해요.\n\n상단에는 핵심 정보가 먼저 보이고,\n전체보기를 펼치면 장비·퀘스트·슬롯 상세가 나와요.\n━━━━━━━━━━━━\n🐶 내 펫: /펫정보\n📙 장착 상태: /펫스킬\n📖 친밀도와 슬롯: /펫스킬가이드 4\n📚 목차: /펫정보가이드 · 전체: /가이드",
     "🐶 펫정보 가이드 · 2/6\n【 👑 종합매력·캐슬·레이드 】[ALLSEE]\n━━━━━━━━━━━━\n👑 종합매력\n전체 성장 상태와 종합순위를 확인하는 수치예요.\n\n종합매력 계산\n캐슬매력 + 레이드매력 + 펫강화 단계 × 1,000\n\n예: 펫강화 222강의 기여분은 222,000이에요.\n캐슬·레이드에 이미 반영된 장비·보너스를\n종합매력에 한 번 더 더하지 않아요.\n━━━━━━━━━━━━\n⚔️ 캐슬매력\n캐슬대전 등 캐슬매력을 사용하는 콘텐츠의\n기준이 되는 수치예요.\n\n👾 레이드매력\n레이드 공격의 기준이 되는 수치예요.\n몬스터슬롯 사냥터 입장 조건도 레이드매력으로 확인해요.\n\n치명타가 발동한 공격 데미지는\n기본 레이드매력과 다르게 표시될 수 있어요.\n━━━━━━━━━━━━\n💡 표시 숫자를 더했는데 조금 달라요!\n‘1.3억’처럼 줄여 표시한 값과 실제 계산값은\n차이가 날 수 있어요.\n또한 종합매력에는 펫강화 기여분도 포함돼요.\n\n장비마다 표시 매력의 적용 방식도 달라요.\n미니펫·펜던트·가구의 개별 표시값을\n모두 같은 방식으로 합산하지 말아주세요.\n━━━━━━━━━━━━\n👑 순위 확인: /종합순위\n💎 장착 펜던트: /펜던트정보 0\n🐹 대표·보조 미니펫: /미니펫정보\n🏡 가구·평수 적용 매력: /가구정보\n📚 목차: /펫정보가이드 · 전체: /가이드",
     "🐶 펫정보 가이드 · 3/6\n【 ⭐ 펫강화·펫스킬 】[ALLSEE]\n━━━━━━━━━━━━\n⭐ 펫강화: 222강 · 💥82.20% · 1.7배\n\n222강: 현재 실제 펫강화 단계\n💥82.20%: 표시된 치명타 발동 확률\n1.7배: 표시된 치명타 데미지 배율\n\n💥 수치는 펫강화 성공확률이 아니에요.\n현재 강화와 전투 계산 기준에 따라 표시되는 값이며,\n모든 유저에게 82.20%·1.7배가 고정되는 것은 아니에요.\n\n펫강화 확인·진행: /펫강화\n모험가 스탯트리의 교감을 완성하면\n실제 펫강화 수치가 증가할 수 있어요.\n이미 반영된 교감 보너스를 다시 더하지 않아요.\n━━━━━━━━━━━━\n📙 펫스킬: 25/45 장착\n\n25: 현재 장착한 스킬 수\n45: 현재 장착 가능한 최대 칸\n가방에 보유한 스킬 수나 가방 용량과는 달라요.\n\n보유한 스킬: /펫스킬가방\n장착한 스킬·현재 칸: /펫스킬\n━━━━━━━━━━━━\n🧩 장착 칸이 늘어나는 방법\n친밀도 100레벨마다 기본 +1칸 · 최대 30칸\n펫스킬 학개론 장착: +3칸\n호이패스 프리미엄 이용 중: +7칸\n펫스킬 슬롯 확장권: 사용한 1개당 영구 +1칸\n모두 합친 장착 한도는 최대 100칸이에요.\n\n프리미엄 종료나 학개론 제거로 한도가 줄어도\n기존 장착 스킬과 확장권 누적분은 보존돼요.\n초과 장착 상태에서는 추가 장착이 제한돼요.\n━━━━━━━━━━━━\n🔎 효과·조건: /펫스킬정보 [스킬이름]\n📖 전체 펫스킬 목록: /펫스킬목록\n※ /펫스킬확률도 같은 화면이에요.\n📙 자세한 설명: /펫스킬가이드\n📚 목차: /펫정보가이드 · 전체: /가이드",
-    "🐶 펫정보 가이드 · 4/6\n【 💎 펜던트·미니펫·펫홈 】[ALLSEE]\n━━━━━━━━━━━━\n💎 펜던트\n테스트🪬[창조★2][⚒️4/5][💚1/1](+6)\n\n창조: 펜던트 등급\n★2: 창조 펜던트 승급 단계\n⚒️4/5: 현재 내구도 4 / 최대 내구도 5\n💚1/1: 장착 보석 1개 / 열린 보석 슬롯 1칸\n(+6): 강화 단계\n\n승급·내구도·보석칸·강화는 각각 다른 정보예요.\n보석칸은 강화 5단계마다 1칸씩 열려요.\n펜던트에는 에메랄드를 장착할 수 있어요.\n\n기본·강화·승급의 종합매력은\n캐슬과 레이드에 각각 50%씩 반영돼요.\n에메랄드는 자체 캐슬·레이드 수치를 각각 더해요.\n\n내 장착 펜던트: /펜던트정보 0\n보유 목록: /펜던트가방\n자세한 설명: /펜던트가이드\n━━━━━━━━━━━━\n🐹 미니펫\n이름 · 표시 매력 · 등급 · 강화 단계를 확인해요.\n[엘리트]는 등급, (+84💫)는 강화 단계예요.\n\n대표 1마리와 보조 1마리를 장착할 수 있어요.\n대표는 원본 매력의 100%, 보조는 50%가\n캐슬·레이드에 각각 반영돼요.\n가방에 보유만 한 미니펫의 매력은 적용되지 않아요.\n\n/미니펫정보의 보조 표시 매력은\n이미 50%가 적용된 값이므로 다시 절반으로 줄이지 않아요.\n\n대표·보조 상세: /미니펫정보\n자세한 설명: /미니펫가이드\n━━━━━━━━━━━━\n🏡 펫홈\n집 이름 · 표시 매력 · 현재 평수를 확인해요.\n[+41평]은 집의 평수이며 가구 장착 수와는 달라요.\n\n집 1평당 캐슬 +110,000 / 레이드 +110,000이 더해져요.\n장착 가구·가구스킬·빌리지·평수 보너스는\n각자의 기준으로 적용돼요.\n펫홈 한 줄만으로 모든 보너스를 다시 계산하지 말고\n/가구정보에서 상세 적용 매력을 확인해주세요.\n\n내 집: /펫홈\n장착·가구스킬·평수·별채: /가구정보\n자세한 설명: /가구가이드\n━━━━━━━━━━━━\n📚 목차: /펫정보가이드 · 전체: /가이드",
-    "🐶 펫정보 가이드 · 5/6\n【 📋 일일·주간 퀘스트 】[ALLSEE]\n━━━━━━━━━━━━\n[😈❌][🏆❌][🐹❌][⛰️❌]\n오늘의 일반 일일퀘스트 진행 상태예요.\n각 조건을 달성하면 해당 표시가 ✅로 바뀌어요.\n\n😈 시련탑: 5회\n🏆 캐슬대전: 5회\n🐹 미니펫대전: 5회\n⛰️ 펫탐험: 10회\n\n[1/5]는 오늘의 일퀘 진행 1회 / 목표 5회예요.\n일퀘 목표와 콘텐츠의 하루 이용 한도는 다를 수 있어요.\n\n오른쪽의 층수·pt·누적 승수·승률·순위는\n콘텐츠 기록이며, 오늘의 일퀘 횟수와 구분해서 봐요.\n━━━━━━━━━━━━\n👑 호이패스 전용 일퀘\n💗 마음 주기 1회: /마음 닉네임\n🧸 인형뽑기 1회: /인형뽑기\n🔔 홈알림 열기 1회: /홈알림\n\n인형뽑기는 성공·실패나 중복 여부와 관계없이\n정상적으로 1회 진행하면 인정돼요.\n실행 오류·이용 제한·재료 부족 등으로\n실제로 진행되지 않은 명령은 인정되지 않아요.\n\n전용 일퀘는 호이패스 이용 대상에게 적용돼요.\n미이용자는 회원전용으로 표시돼요.\n━━━━━━━━━━━━\n📋 일퀘 보상: 미지급\n오늘 일퀘 보상이 아직 지급되지 않았다는 뜻이에요.\n각 조건의 달성과 실제 보상 지급은 구분해서 확인해요.\n\n전체 조건·보상 확인: /퀘스트 또는 /ㅋ\n조건을 충족했다면: /일퀘완료\n\n일반 일퀘 4종을 마치면 리본🎀 5개\n👑 호이패스 프리미엄 전용 일퀘\n└ 마음 주기·인형뽑기·홈알림 각 1회\n└ 전용 보상으로 1개를 따로 받아요.\n일반·전용은 각각 하루 한 번 받아요.\n조회만으로는 지급되지 않아요.\n━━━━━━━━━━━━\n🦋 주간: 2/7 · 보상까지 일퀘 5회\n일반 일퀘를 2회 완료한 상태예요.\n5회 더 마치면 주간 보상을 받아요.\n└ 일반 일퀘 누적 7회마다 리본🎀 15개 추가\n전용 일퀘는 주간 횟수에 포함되지 않아요.\n📋 진행 확인 · /퀘스트\n🎁 리본 사용법 · /선물가이드\n━━━━━━━━━━━━\n🎰 몬스터슬롯은 별도 콘텐츠예요.\n슬롯 이용 횟수와 피버는\n일일퀘스트 완료 조건에 포함되지 않아요.\n━━━━━━━━━━━━\n📚 목차: /펫정보가이드 · 전체: /가이드",
+    "🐶 펫정보 가이드 · 4/6\n【 💎 펜던트·미니펫·펫홈 】[ALLSEE]\n━━━━━━━━━━━━\n💎 펜던트\n테스트🪬[창조★2][⚒️4/5][💚1/1](+6)\n\n창조: 펜던트 등급\n★2 · 창조 펜던트 승급 2단계\n└ 2 × 1,000만 = 종합매력 +2,000만\n캐슬 +1,000만 · 레이드 +1,000만\n⚒️4/5: 현재 내구도 4 / 최대 내구도 5\n💚1/1: 장착 보석 1개 / 열린 보석 슬롯 1칸\n(+6): 강화 단계\n\n승급·내구도·보석칸·강화는 각각 다른 정보예요.\n보석칸은 강화 5단계마다 1칸씩 열려요.\n펜던트에는 에메랄드를 장착할 수 있어요.\n\n기본·강화·승급의 종합매력은\n캐슬과 레이드에 각각 50%씩 반영돼요.\n에메랄드는 자체 캐슬·레이드 수치를 각각 더해요.\n\n내 장착 펜던트: /펜던트정보 0\n보유 목록: /펜던트가방\n자세한 설명: /펜던트가이드\n━━━━━━━━━━━━\n🐹 미니펫\n이름 · 표시 매력 · 등급 · 강화 단계를 확인해요.\n[엘리트]는 등급, (+84💫)는 강화 단계예요.\n\n대표 1마리와 보조 1마리를 장착할 수 있어요.\n대표는 원본 매력의 100%, 보조는 50%가\n캐슬·레이드에 각각 반영돼요.\n가방에 보유만 한 미니펫의 매력은 적용되지 않아요.\n\n/미니펫정보의 보조 표시 매력은\n이미 50%가 적용된 값이므로 다시 절반으로 줄이지 않아요.\n\n대표·보조 상세: /미니펫정보\n자세한 설명: /미니펫가이드\n━━━━━━━━━━━━\n🏡 펫홈\n집 이름과 매력, 현재 평수를 확인해요.\n[+41평]은 집의 넓이를 뜻해요.\n가구 장착 칸과는 달라요.\n\n🏠 집이 1평 넓어질 때마다\n⚔️ 캐슬 매력 +110,000\n👾 레이드 매력 +110,000\n\n🪑 별채 보너스는 가구 매력에 적용돼요.\n평수로 얻은 매력에는 적용되지 않아요.\n\n내 집 보기 · /펫홈\n가구스킬과 적용 매력 · /가구정보\n가구와 별채 안내 · /가구가이드\n━━━━━━━━━━━━\n📚 목차: /펫정보가이드 · 전체: /가이드",
+    "🐶 펫정보 가이드 · 5/6\n【 📋 일일·주간 퀘스트 】[ALLSEE]\n━━━━━━━━━━━━\n[😈❌][🏆❌][🐹❌][⛰️❌][👾❌]\n오늘의 일반 일일퀘스트 진행 상태예요.\n각 조건을 달성하면 해당 표시가 ✅로 바뀌어요.\n\n😈 시련탑: 5회\n🏆 캐슬대전: 5회\n🐹 미니펫대전: 5회\n⛰️ 펫탐험 10회\n👾 펫도전 1회 · 길드 가입 후 /펫도전\n└ 공격이 기록되면 오답·시간 초과도 인정해요.\n└ 속도별 기본 100~1,000 EXP · 하루 2회\n└ 티어를 더한 뒤 가호로 최대 3배\n└ 안내만 읽거나 도전을 취소하면 횟수에 들어가지 않아요.\n└ 시간별 추가 피해 · /펫챌린지가이드 4\n\n[1/5]는 오늘의 일퀘 진행 1회 / 목표 5회예요.\n일퀘 목표와 콘텐츠의 하루 이용 한도는 다를 수 있어요.\n\n오른쪽의 층수·pt·누적 승수·승률·순위는\n콘텐츠 기록이며, 오늘의 일퀘 횟수와 구분해서 봐요.\n━━━━━━━━━━━━\n👑 호이패스 전용 일퀘\n💗 마음 주기 1회: /마음 닉네임\n🧸 인형뽑기 1회: /인형뽑기\n🔔 홈알림 열기 1회: /홈알림\n\n인형뽑기는 성공·실패나 중복 여부와 관계없이\n정상적으로 1회 진행하면 인정돼요.\n실행 오류·이용 제한·재료 부족 등으로\n실제로 진행되지 않은 명령은 인정되지 않아요.\n\n전용 일퀘는 호이패스 이용 대상에게 적용돼요.\n미이용자는 회원전용으로 표시돼요.\n━━━━━━━━━━━━\n📋 일퀘 보상: 미지급\n오늘 일퀘 보상이 아직 지급되지 않았다는 뜻이에요.\n각 조건의 달성과 실제 보상 지급은 구분해서 확인해요.\n\n전체 조건·보상 확인: /퀘스트 또는 /ㅋ\n조건을 충족했다면: /일퀘완료\n\n일반 일퀘 5종 완료 · 기본 200 EXP · 리본🎀 5개\n👑 호이패스 프리미엄 전용 일퀘\n└ 마음 주기·인형뽑기·홈알림 각 1회\n└ 전용 보상으로 1개를 따로 받아요.\n일반·전용은 각각 하루 한 번 받아요.\n조회만으로는 지급되지 않아요.\n━━━━━━━━━━━━\n🦋 주간: 2/7 · 보상까지 일퀘 5회\n일반 일퀘를 2회 완료한 상태예요.\n5회 더 마치면 주간 보상을 받아요.\n└ 누적 7회마다 기본 1,000 EXP · 리본🎀 15개 추가\n전용 일퀘는 주간 횟수에 포함되지 않아요.\n📋 진행 확인 · /퀘스트\n🎁 리본 사용법 · /선물가이드\n━━━━━━━━━━━━\n🎰 몬스터슬롯은 별도 콘텐츠예요.\n슬롯 이용 횟수와 피버는\n일일퀘스트 완료 조건에 포함되지 않아요.\n━━━━━━━━━━━━\n📚 목차: /펫정보가이드 · 전체: /가이드",
     "{nickname}\n🐶 펫정보 가이드 · 6/6\n【 🎰 몬스터슬롯·피버 】[ALLSEE]\n━━━━━━━━━━━━\n몬스터슬롯은 일일퀘스트와 별개의 사냥 콘텐츠예요.\n사냥은 /슬롯으로 진행해요.\n\n일반: 하루 기본 5판\n호이패스 프리미엄: 하루 기본 6판\n\n📙 슬롯 추가판 스킬\n한 판만 더📙[A]: 장착 중 하루 기본 +1판\n아 두 판만 더📙[SS]: 장착 중 하루 기본 +2판\n※ 동일 스킬 및 두 스킬 서로 중복 장착 불가\n장착을 바꿔도 오늘 사용한 기본판은 초기화되지 않아요.\n늘어난 기본판도 피버 확률은 1판당 2%예요.\n기본판은 대전권 없이 이용해요.\n가방의 몬스터슬롯대전권🎰 1개로\n추가 사냥 1판을 진행할 수 있어요.\n━━━━━━━━━━━━\n🎰 슬롯: 기본 5판 남음 · 대전권 3개\n지금 기본판 5판과 가방 대전권 3개가 남았어요.\n\n🎰 기본 [2/7] 사용 · 대전권 3개\n프리미엄 6판에 한 판만 더 1판을 더한\n하루 기본 7판 중 2판을 사용한 예시예요.\n장착한 추가판 스킬에 맞는 한도로 표시돼요.\n피버판·대전권판은 기본판 사용 수에 더하지 않아요.\n\n🔥피버 3판 남음\n기본판과 별도로 받은 추가판이 3판 남았어요.\n피버가 없을 때는 피버 표시를 숨겨요.\n━━━━━━━━━━━━\n🔥 피버가 뜨는 조건\n실제로 실행한 기본판·대전권판마다 독립적으로 2%!\n당첨되면 피버 5판을 받아요.\n\n꽝·일반 성공·보스·잭팟 결과와 별도로 추첨해요.\n마지막 기본판과 마지막 대전권판도 동일하게 발동할 수 있어요.\n매력·사냥터·치명타로 발동률이 높아지지 않으며,\n실패가 누적돼도 확률이 오르거나 확정되지 않아요.\n\n피버판의 재발동 확률은 0%예요.\n피버판의 마지막 판에서도 재발동하지 않아요.\n━━━━━━━━━━━━\n사용 순서: 피버 → 기본 → 대전권\n피버판에서는 기본판과 대전권이 줄지 않아요.\n기본판에서는 대전권이 줄지 않아요.\n기본판이 0판이어도 남은 피버로 계속 사냥할 수 있어요.\n\n기본 0판 + 피버 5판 → 5판 더 사냥 가능!\n기본 0판 + 피버 0판 + 대전권 있음 → 대전권으로 사냥\n기본 0판 + 피버 0판 + 대전권 0개 → 오늘 횟수 소진\n\n사냥터를 옮겨도 남은 피버는 유지돼요.\n미사용 피버는 다음 일일 초기화 때 사라져요.\n가방의 미사용 대전권은 다음 날에도 남아요.\n조회·이동·가이드에서는 판수·대전권을 쓰거나 피버를 추첨하지 않아요.\n━━━━━━━━━━━━\n🧪 지정된 테스트 계정은 기본판 무제한으로 표시돼요.\n일반·프리미엄의 하루 횟수와 구분해서 봐주세요.\n━━━━━━━━━━━━\n🎰 사냥: /슬롯\n🗺️ 사냥터: /슬롯사냥터\n📖 전체 규칙: /몬스터슬롯가이드\n🔥 피버 확률 상세: /몬스터슬롯가이드 9\n📚 목차: /펫정보가이드 · 전체: /가이드"
 ];
 var petInfoReplyLock = new java.util.concurrent.locks.ReentrantLock(); // 외형과 본문의 연속 응답 순서 유지
@@ -1672,7 +1672,8 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
 			} else resultMsg += "\n\n";
 			resultMsg += "━━━ ✦ 종합 스탯 ✦ ━━━\n👑 종합매력: " + formatKoreanShort(totalExpNum) + "💞\n└ ⚔️캐슬 " + castleShort + " · 👾레이드 " + raidShort + "\n";
 			resultMsg += "⭐ 펫강화: " + effectivePetUpgrade + "강 · 💥" + Number(critChance).toFixed(2) + "% · " + critMul + "배\n📙 펫스킬: " + skillStore.equipped.length + "/" + skillSlot + " 장착\n\n";
-			resultMsg += "━━━ ✦ 일일·주간 현황 ✦ ━━━\n[😈" + getC(towerUsed >= towerMax) + "][🏆" + getC(castleUsed >= castleMax) + "][🐹" + getC(miniUsed >= miniMax) + "][⛰️" + getC(exploreCount >= GLOBAL_CONFIG.daily.petExploreMax) + "]\n" + passDailyIconMsg;
+			var challengeProgress = getQuestChallengeProgress(data, guildData, sender);
+			resultMsg += "━━━ ✦ 일일·주간 현황 ✦ ━━━\n[😈" + getC(towerUsed >= towerMax) + "][🏆" + getC(castleUsed >= castleMax) + "][🐹" + getC(miniUsed >= miniMax) + "][⛰️" + getC(exploreCount >= GLOBAL_CONFIG.daily.petExploreMax) + "][👾" + getC(challengeProgress.done) + "]\n" + passDailyIconMsg;
 			if (slot.summary) resultMsg += slot.summary + "\n";
 			resultMsg += "📋 일퀘 보상: " + (dailyQuestRewardDone ? "지급 완료" : "미지급") + "\n🦋 주간: " + weeklyQuestCnt + "/" + weeklyQuestMax + " · " + (weeklyQuestRemain ? "보상까지 일퀘 " + weeklyQuestRemain + "회" : getWeeklyQuestRemainText(weeklyQuestCnt, weeklyQuestMax));
 			resultMsg += "\n📖 장비·활동 상세보기" + allsee + "\n\n━━━ ✦ 장비 정보 ✦ ━━━\n💎 펜던트: " + (petInfo.pendant ? formatPendantDisplayForInfo(petInfo.pendant) : "현재 펜던트가 없습니다.") + "\n";
@@ -1684,6 +1685,7 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
 			resultMsg += "\n🏆 캐대전 [" + Math.min(castleUsed, castleMax) + "/" + castleMax + "] · " + numberWithCommas(castleScore) + "pt(" + castleRankName + ")";
 			resultMsg += "\n🐹 미대전 [" + Math.min(miniUsed, miniMax) + "/" + miniMax + "] · " + numberWithCommas(miniWin) + "승(" + miniRate + "%)";
 			resultMsg += "\n⛰️ 펫탐험 [" + Math.min(exploreCount || 0, GLOBAL_CONFIG.daily.petExploreMax) + "/" + GLOBAL_CONFIG.daily.petExploreMax + "] · " + numberWithCommas(win) + "승(" + (rankInfo ? rankInfo.rank + "등" : "순위없음") + ")";
+			resultMsg += "\n" + challengeProgress.line;
 			resultMsg += "\n\n━━━ ✦ 호이패스 전용 일퀘 ✦ ━━━\n";
 			resultMsg += "💗 마음 주기 " + (hasPassDailyQuest ? getC(passHeartGiveUsed >= GLOBAL_CONFIG.daily.passHeartGiveMax) + " · /마음 닉네임" : "[호이패스 회원전용]") + "\n";
 			resultMsg += "🧸 인형뽑기 " + (hasPassDailyQuest ? getC(passDollDrawUsed >= GLOBAL_CONFIG.daily.passDollDrawMax) + " · /인형뽑기" : "[호이패스 회원전용]") + "\n";
@@ -3608,6 +3610,8 @@ function buildDailyQuestInfoMessage(data, petData, guildData, sender) {
 	lines.push("📜 일일 · 주간 · 🐶호이패스 ");
 	lines.push("퀘스트 보상 안내 🦋 ");
 	lines.push("━━━━━━━━━━━━");
+	lines.push("📝 자동일퀘권이 있다면 /자동일퀘\n시탑·캐대전·미대전 각 5판 추가 보상\n펫탐험과 /펫도전은 따로 진행해요.");
+	lines.push("━━━━━━━━━━━━━━━━");
 	lines.push("【 🐶호이패스 전용 일퀘 조건 】");
 	if (status.hasPassDailyQuest) {
 		lines.push("━━━━━━━━━━━━━━━━");
@@ -3635,11 +3639,12 @@ function buildDailyQuestInfoMessage(data, petData, guildData, sender) {
 		lines.push("홈알림 열기🔔(/홈알림)[호이패스 회원전용]");
 	}
 	lines.push("━━━━━━━━━━━━");
-	lines.push("📜일일 퀘스트 조건📜");
+	lines.push("【📜일일 퀘스트 조건 】");
 	lines.push("시련탑😈[" + status.towerUsed + "/" + status.towerGoal + "][" + getC(status.towerUsed >= status.towerGoal) + "]");
 	lines.push("캐대전🏆[" + status.castleUsed + "/" + status.castleGoal + "][" + getC(status.castleUsed >= status.castleGoal) + "]");
 	lines.push("미대전🐹[" + status.miniUsed + "/" + status.miniGoal + "][" + getC(status.miniUsed >= status.miniGoal) + "]");
 	lines.push("펫탐험⛰️[" + status.exploreUsed + "/" + status.exploreMax + "][" + getC(status.exploreUsed >= status.exploreMax) + "]");
+	lines.push(status.challenge.line);
 	lines.push("");
 	lines.push("《🎁 일일 퀘스트 보상》");
 	lines.push("📊 경험치: +" + GLOBAL_CONFIG.daily.dailyQuestExperienceReward + "exp");
@@ -3650,28 +3655,47 @@ function buildDailyQuestInfoMessage(data, petData, guildData, sender) {
 	lines.push("인형뽑기이용권🧸(/인형뽑기) " + GLOBAL_CONFIG.daily.dailyQuestDollTicketReward + "개");
 	lines.push("펫던전 입장권🌋 " + GLOBAL_CONFIG.daily.dailyQuestDungeonTicketReward + "개");
 	lines.push(GLOBAL_CONFIG.howolGift.ribbon + " " + GLOBAL_CONFIG.howolGift.dailyRibbon + "개");
-	lines.push("━━━━━━━━━━━━");
-	lines.push("🦋주간 퀘스트 조건🦋");
+	lines.push("━━━━━━━━━━━━━━━━");
+	lines.push("【🦋주간 퀘스트 조건 】");
 	lines.push("일일 퀘스트 7번 완료📜(" + status.weeklyUsed + "/" + status.weeklyMax + ")");
 	lines.push("");
 	lines.push("《🎁 주간 퀘스트 보상》");
-	lines.push("📊 경험치: +" + GLOBAL_CONFIG.daily.weeklyQuestExperienceReward + "exp");
+	lines.push("📊 경험치: +" + numberWithCommas(GLOBAL_CONFIG.daily.weeklyQuestExperienceReward) + "exp");
 	lines.push("펫스킬북📙(/펫스킬오픈) 1개");
 	lines.push("다이아상자💎(/다이아상자오픈) 2개");
-	lines.push("미니펫뽑기🐹(/미니펫오픈) 100개");
 	lines.push("땅문서📜 1개");
+	lines.push("미니펫뽑기🐹(/미니펫오픈) 100개");
 	lines.push("펫스윗홈인테리어샵🖼️(/샵오픈) 100개");
 	lines.push(GLOBAL_CONFIG.howolGift.ribbon + " " + GLOBAL_CONFIG.howolGift.weeklyRibbon + "개");
 	lines.push("");
 	lines.push("📜일일,주간퀘스트 보상 명령어 안내📜" + allsee);
 	lines.push("");
-	lines.push('※ 모든 체크가[✅]면 "/일퀘완료" 또는 "/ㅇ" 를 적어주세요');
-	lines.push("※ 정리 or ㅇㅇㅇ 만 해도 보상지급이 됩니다.");
+	lines.push("일반 5종과 패스 전용 3종은 각각 채운 뒤 /일퀘완료로 받아요.\n/정리 또는 ㅇㅇㅇ로도 완료한 보상을 받아요.");
 	return lines.join("\n");
 }
 
+// /리셋 회차의 계정별 최종 공격 기록만 일퀘에 반영한다.
+function getQuestChallengeProgress(data, guildData, sender) {
+	var game = data.petChallenge, member = data.member[sender];
+	var id = member && member.serverRaidAccount && member.serverRaidAccount.id;
+	var guildId = getMyGuildId(data, sender);
+	var guild = guildId && guildData && guildData.guilds && guildData.guilds[guildId];
+	var reset = data.rewardPayoutReset; // /리셋이 확정한 회차를 그대로 사용
+	var day = reset && reset.at > 0 ? Math.floor((reset.at + 32400000 - GLOBAL_CONFIG.petChallenge.closeOffsetMs) / 86400000) : game && game.day;
+	var done = !!(game && game.day === day && id && game.records && game.records["$" + id]);
+	if (game && game.day > day && id && game.lastFinal && game.lastFinal.day === day) {
+		// 순위가 먼저 마감돼도 /리셋 전까지 직전 회차의 일퀘를 유지한다.
+		done = game.lastFinal.rows.some(function (row) { return row.id === "$" + id; });
+	}
+	var joined = !!(guild && guild.members && guild.members[sender]);
+	return { done: done, line: done ? "펫도전👾[1/1][✅]" : joined ? "펫도전👾[0/1][❌] · /펫도전" :
+		"펫도전👾[0/1][❌]\n└ 길드 가입 후 /펫도전 · /펫챌린지가이드 6" };
+}
+
+// 일반 5종과 패스 전용 3종의 진행 상태를 구분한다.
 function getDailyQuestStatus(data, petData, guildData, sender) {
 	var member = data.member[sender]; // 일퀘 상태를 확인할 회원 데이터
+	var challenge = getQuestChallengeProgress(data, guildData, sender);
 	var towerUsed = data.member[sender] && data.member[sender].towerCnt ? data.member[sender].towerCnt : 0;
 	var towerMax = GLOBAL_CONFIG.daily.trialTowerMax;
 
@@ -3744,7 +3768,8 @@ function getDailyQuestStatus(data, petData, guildData, sender) {
 		passDailyRewardDone: passDailyRewardDone,
 		premiumDailyComplete: premiumDailyComplete,
 		premiumDailyRewardDone: premiumDailyRewardDone,
-		isComplete: towerUsed >= GLOBAL_CONFIG.daily.questTargets.tower && castleUsed >= GLOBAL_CONFIG.daily.questTargets.castle && miniUsed >= GLOBAL_CONFIG.daily.questTargets.mini && exploreUsed >= exploreMax
+		challenge: challenge,
+		isComplete: towerUsed >= GLOBAL_CONFIG.daily.questTargets.tower && castleUsed >= GLOBAL_CONFIG.daily.questTargets.castle && miniUsed >= GLOBAL_CONFIG.daily.questTargets.mini && exploreUsed >= exploreMax && challenge.done
 	};
 }
 
@@ -4773,12 +4798,12 @@ function getFurnitureExp(userData) {
 // 기존 유저는 0부터 시작하고 저장된 별채 성장 값의 형식을 검증하는 함수
 function getPetHomeVillageState(userHome) {
     var stored = userHome && userHome.lumiereVillage;
-    if (stored === undefined) return { grand: { level: 0, progress: 0 }, royal: { level: 0, progress: 0 }, arcana: { level: 0, progress: 0 } };
+    if (stored === undefined) return { grand: { level: 0, progress: 0 }, royal: { level: 0, progress: 0 }, arcana: { level: 0, progress: 0 }, astra: { level: 0, progress: 0 } };
     if (!stored || typeof stored !== "object" || Array.isArray(stored)) throw new Error("별채 데이터 형식 오류");
     var result = {};
-    var keys = ["grand", "royal", "arcana"];
+    var keys = ["grand", "royal", "arcana", "astra"];
     for (var i = 0; i < keys.length; i++) {
-        var value = keys[i] === "grand" && stored.grand === undefined ? { level: 0, progress: 0 } : stored[keys[i]];
+        var value = (keys[i] === "grand" || keys[i] === "astra") && stored[keys[i]] === undefined ? { level: 0, progress: 0 } : stored[keys[i]];
         if (!value || typeof value.level !== "number" || typeof value.progress !== "number" ||
             !isFinite(value.level) || value.level < 0 || Math.floor(value.level) !== value.level || value.level > 9007199254740991 ||
             !isFinite(value.progress) || value.progress < 0 || Math.floor(value.progress) !== value.progress || value.progress >= GLOBAL_CONFIG.petHomeVillage.materialsPerLevel) throw new Error("별채 성장 값 오류");
@@ -4810,7 +4835,7 @@ function getPetHomeFurnitureCharm(homeData, petSkillData, user, equippedSkillNam
     var arcana = equipped.indexOf("아르카나 하우스") !== -1 && getOwnedFurnitureCountByGrade(homeData, user, "아르카나 루미에르") >= 5 ? GLOBAL_CONFIG.petHomeVillage.arcanaSkillPerMode : 0;
     var floorCharm = getPetHomeFloorCharm(home); // 기존 집·가구 효과 뒤에 더하는 평수 기본 추가분
     var base = furniture + royal + arcana; // 별채 버프 대상인 한 모드의 기본 합계
-    var percent = state.grand.level * GLOBAL_CONFIG.petHomeVillage.grandPercent + state.royal.level * GLOBAL_CONFIG.petHomeVillage.royalPercent + state.arcana.level * GLOBAL_CONFIG.petHomeVillage.arcanaPercent;
+    var percent = state.grand.level * GLOBAL_CONFIG.petHomeVillage.grandPercent + state.royal.level * GLOBAL_CONFIG.petHomeVillage.royalPercent + state.arcana.level * GLOBAL_CONFIG.petHomeVillage.arcanaPercent + state.astra.level * GLOBAL_CONFIG.petHomeVillage.astraPercent;
     if (equipped.indexOf(GLOBAL_CONFIG.petHomeVillage.dreamSkillName) !== -1) percent += GLOBAL_CONFIG.petHomeVillage.dreamPercent; // 스킬 10%p를 레벨 버프에 합산
     var bonus = Math.floor(base * percent / 100); // 캐슬·레이드에 각각 한 번 적용할 추가 매력
     var oldHome = Number(home.exp || 0) + furniture;
