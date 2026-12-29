@@ -12165,7 +12165,8 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         endDataSaveTransaction(); beginDataSaveTransaction();
                     }
                     var marketItemList = loadJsonFile(itemListPath), marketPackages = requirePackageInfoData(loadJsonFile(packageInfoPath));
-                    if (recallFreeMarketBlockedItems(data, marketV2, marketPackages, marketItemList)) {
+                    var marketPolicyScope = {}; // 이번 요청의 회수·등록·구매 검사에서만 재사용
+                    if (recallFreeMarketBlockedItems(data, marketV2, marketPackages, marketItemList, marketPolicyScope)) {
                         var marketRecallReplier = replier;
                         replier = beginFreeMarketMutation(request, data, petData, petSkillData, replier);
                         saveJsonFile(data, filePath); saveJsonFile(marketV2, freeMarketPath);
@@ -12342,14 +12343,14 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         replier.reply("❌ 자유시장 등록 가능 건수를 초과했습니다.\n현재: " + bagMarketActiveCount + "/" + bagMarketLimit + "건\n요청: +1건");
                         return;
                     }
-                    var bagMarketInfo = generateBagOutput(data.member[sender].bag);
+                    var bagMarketInfo = generateBagOutput(data.member[sender].bag, false, true);
                     var bagMarketList = bagMarketInfo.sortedItemList;
                     if (!bagMarketList || bagMarketIndex < 1 || bagMarketIndex > bagMarketList.length) {
                         replier.reply("❌ 유효하지 않은 가방 번호입니다.");
                         return;
                     }
                     var bagMarketItemName = bagMarketList[bagMarketIndex - 1];
-                    if (!isFreeMarketTradableItem(bagMarketItemName, marketPackages, marketItemList)) {
+                    if (!isFreeMarketTradableItem(bagMarketItemName, marketPackages, marketItemList, marketPolicyScope)) {
                         replier.reply("❌ [" + bagMarketItemName + "] 아이템은 자유시장 거래가 불가능합니다.");
                         return;
                     }
@@ -12620,7 +12621,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         replier.reply("❌ 존재하지 않는 자유시장 번호입니다.");
                         return;
                     }
-                    if (buyListing.type === "bag" && !isFreeMarketTradableItem(buyListing.itemName, marketPackages, marketItemList)) {
+                    if (buyListing.type === "bag" && !isFreeMarketTradableItem(buyListing.itemName, marketPackages, marketItemList, marketPolicyScope)) {
                         replier.reply("❌ [" + buyListing.itemName + "] 아이템은 자유시장 거래가 불가능합니다.");
                         return;
                     }
@@ -14302,7 +14303,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         if (data.member[targetUser1]) {
                             var targetMember1 = data.member[targetUser1];
                             let bagItems = targetMember1.bag;
-                            let itemList = generateBagOutput(bagItems).sortedItemList;
+                            let itemList = generateBagOutput(bagItems, false, true).sortedItemList;
                             if (itemNumber1 > 0 && itemNumber1 <= itemList.length) {
                                 let targetItem = itemList[itemNumber1 - 1];
                                 if (itemCount <= 0) {
@@ -23082,7 +23083,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
 
                     let bagItems = memberInfo.bag || {};
                     var itemListData = loadJsonFile(itemListPath);
-                    let itemList = generateBagOutput(bagItems).sortedItemList;
+                    let itemList = generateBagOutput(bagItems, false, true).sortedItemList;
 
                     if (itemIndex < 0 || itemIndex >= itemList.length) {
                         replier.reply("유효한 아이템 번호를 입력해주세요.\n판매 가능한 번호 범위는 1 부터 " + itemList.length + " 까지입니다.");
@@ -24272,7 +24273,10 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         prepareRecordRoomArchive(recordRecoveryBoard); // 기존 원문을 검증한 뒤 파일 이름만 복구
                         if (!recordRollbackFile.renameTo(recordCurrentFile)) throw new Error("기록실 교체 복구 실패");
                     }
-                    recordCommandBoard = loadJsonFile(boardPath);
+                    var recordOriginals = {}, recordTransaction = getDataSaveTransaction();
+                    recordCommandBoard = loadJsonFile(boardPath, undefined, recordOriginals);
+                    var recordSource = recordOriginals[resolveActiveDataPath(boardPath)];
+                    if (recordTransaction && recordSource && recordSource.transaction === recordTransaction) recordTransaction.recordOriginalText = recordSource.text;
                     if (prepareRecordRoomArchive(recordCommandBoard)) saveJsonFile(recordCommandBoard, boardPath);
                 }
 
@@ -24292,15 +24296,24 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         replier.reply("📌 등록된 기록이 없습니다.");
                         return;
                     }
-                    var recordList = "📜 기록실\n\n";
+                    var recordChampion = data.petMusou && data.petMusou.currentChampion;
+                    var recordList = ["📜 기록실\n\n"], recordRanks = Object.create(null); // 같은 응답에서 작성자별 표시명만 재사용
                     for (var i = 0; i < board.record.length; i++) {
                         var entry = board.record[i];
                         var isImportant = entry.content.startsWith("凸");
                         var displayContent = isImportant ? entry.content.substring(1) : entry.content;
                         var prefix = isImportant ? "凸" : "";
-                        recordList += prefix + (i + 1) + ". [" + checkRank(data, petData, guildData, entry.user) + "] : " + displayContent + " (" + entry.date + ")\n";
+                        var author = entry.user;
+                        // 무쌍 만료 시각이 조회 도중 지날 수 있는 작성자는 매번 확인한다.
+                        var cacheAuthor = typeof author === "string" && !(recordChampion && recordChampion.user === author);
+                        var authorRank = cacheAuthor ? recordRanks[author] : undefined;
+                        if (authorRank === undefined) {
+                            authorRank = checkRank(data, petData, guildData, author);
+                            if (cacheAuthor) recordRanks[author] = authorRank;
+                        }
+                        recordList.push(prefix + (i + 1) + ". [" + authorRank + "] : " + displayContent + " (" + entry.date + ")\n");
                     }
-                    replier.reply(recordList);
+                    replier.reply(recordList.join(""));
                     return;
                 }
 
@@ -37577,7 +37590,7 @@ function getProtectedJsonSaveLock(path) {
     return protectedJsonSaveLocks[path];
 }
 
-// 검증된 회원 원문 또는 동일 세대의 직렬화 결과를 임시 파일 전체와 UTF-8로 대조하는 함수
+// 검증된 백업 원문 또는 동일 세대의 회원 직렬화 결과를 임시 파일 전체와 UTF-8로 대조하는 함수
 function verifyMemberTempText(file, expected, byteLength) {
     if (file.length() !== byteLength) throw new Error("회원 임시 파일 크기 불일치");
     var input = new java.io.DataInputStream(new java.io.FileInputStream(file));
@@ -37589,7 +37602,7 @@ function verifyMemberTempText(file, expected, byteLength) {
 }
 
 // JSON을 임시 파일에서 검증한 뒤 기존 파일과 교체하는 함수
-function writeVerifiedJsonFile(path, jsonText, skipManagedBackup, verifiedMemberBackup, verifiedMemberCopy) {
+function writeVerifiedJsonFile(path, jsonText, skipManagedBackup, verifiedMemberBackup, verifiedCopyText) {
     assertMonsterSlotStorageReady();
     if (path === resolveActiveDataPath(filePath)) {
         diamondLiveOwnedCache = {};
@@ -37644,9 +37657,11 @@ function writeVerifiedJsonFile(path, jsonText, skipManagedBackup, verifiedMember
         writeStage = "write-temp";
         var isMemberTarget = path === resolveActiveDataPath(filePath);
         var verifyMemberText = isMemberTarget && verifiedMemberBackup && verifiedMemberBackup.verifyChatText;
-        var verifyMemberCopy = verifiedMemberCopy != null && skipManagedBackup === true && path === getManagedJsonBackupPath(resolveActiveDataPath(filePath));
+        // 같은 잠금에서 검증한 원문을 그대로 복사할 때만 임시 파일 전체 대조로 재파싱을 대신한다.
+        var verifyBackupCopy = skipManagedBackup === true && typeof verifiedCopyText === "string" &&
+            /^(?:member|member_pet|guildData|board|petSkillData)_back2?\.json$/.test(String(targetFile.getName()));
         outputStream = new java.io.FileOutputStream(tempFile, false);
-        if (verifyMemberText || verifyMemberCopy) {
+        if (verifyMemberText || verifyBackupCopy) {
             var memberBytes = new java.lang.String(jsonText).getBytes("UTF-8");
             var memberByteLength = memberBytes.length;
             outputStream.write(memberBytes);
@@ -37664,8 +37679,8 @@ function writeVerifiedJsonFile(path, jsonText, skipManagedBackup, verifiedMember
 
         writeStage = "validate-temp";
         var raidAdmissionState = null; // 기존 임시 파일 검증 결과에서 작은 접수 상태만 보관
-        if (verifyMemberText || verifyMemberCopy) {
-            verifyMemberTempText(tempFile, verifyMemberCopy ? verifiedMemberCopy : jsonText, memberByteLength);
+        if (verifyMemberText || verifyBackupCopy) {
+            verifyMemberTempText(tempFile, verifyBackupCopy ? verifiedCopyText : jsonText, memberByteLength);
             if (isMemberTarget) raidAdmissionState = "null";
         } else if (isMemberTarget) {
             var savedMemberText = FileStream.read(tempFile.getPath(), "utf-8");
@@ -37680,7 +37695,11 @@ function writeVerifiedJsonFile(path, jsonText, skipManagedBackup, verifiedMember
             if (targetFile.exists()) {
                 var reuseMemberBackup = verifiedMemberBackup && verifiedMemberBackup.path === path && path === resolveActiveDataPath(filePath); // 같은 저장 잠금에서 방금 읽고 검증한 회원 원문만 재사용
                 var currentJsonText = reuseMemberBackup ? verifiedMemberBackup.text : FileStream.read(path, "utf-8");
-                if (!reuseMemberBackup) parseManagedJsonContent(currentJsonText, path);
+                // 기록 명령에서 이미 검증한 원문과 현재 파일 전체가 일치할 때만 중복 파싱을 생략한다.
+                var recordOriginal = repeatedSaveTransaction && repeatedSaveTransaction.recordOriginalText;
+                if (!reuseMemberBackup && !(recordOriginal &&
+                    !repeatedSaveTransaction.failed && !repeatedSaveTransaction.rollingBack && path === resolveActiveDataPath(boardPath) &&
+                    recordOriginal === String(currentJsonText))) parseManagedJsonContent(currentJsonText, path);
                 var currentPrimaryBackupFile = new java.io.File(managedBackupPath);
                 if (secondaryManagedBackupPath) {
                     var secondaryManagedBackupFile = new java.io.File(secondaryManagedBackupPath);
@@ -37690,10 +37709,10 @@ function writeVerifiedJsonFile(path, jsonText, skipManagedBackup, verifiedMember
                         if (shouldRotateSecondary) {
                             try {
                                 var currentPrimaryBackupText = FileStream.read(managedBackupPath, "utf-8");
-                                parseManagedJsonContent(currentPrimaryBackupText, managedBackupPath);
-                                if (path === resolveActiveDataPath(filePath) && typeof MEMBER_STORAGE_SPLIT_CONFIG !== "undefined") preserveMemberSplitBackupStores(currentPrimaryBackupText, 2, 1);
-                                if (path === resolveActiveDataPath(filePath)) writeMemberSplitSlot(secondaryManagedBackupPath, currentPrimaryBackupText);
-                                else writeVerifiedJsonFile(secondaryManagedBackupPath, currentPrimaryBackupText, true);
+                                var primaryBackupData = parseManagedJsonContent(currentPrimaryBackupText, managedBackupPath);
+                                if (path === resolveActiveDataPath(filePath) && typeof MEMBER_STORAGE_SPLIT_CONFIG !== "undefined") preserveMemberSplitBackupStores(currentPrimaryBackupText, 2, 1, false, primaryBackupData);
+                                if (path === resolveActiveDataPath(filePath)) writeMemberSplitSlot(secondaryManagedBackupPath, currentPrimaryBackupText, String(currentPrimaryBackupText));
+                                else writeVerifiedJsonFile(secondaryManagedBackupPath, currentPrimaryBackupText, true, null, String(currentPrimaryBackupText));
                             } catch (backupRotationError) {
                                 if (path === resolveActiveDataPath(filePath) && typeof MEMBER_STORAGE_SPLIT_CONFIG !== "undefined" && getMemberSplitMarker(parseJsonContent(currentJsonText, path))) throw backupRotationError;
                                 debuggerLog("[WARN : managed backup rotation] " + managedBackupPath + " " + backupRotationError.toString());
@@ -37701,14 +37720,14 @@ function writeVerifiedJsonFile(path, jsonText, skipManagedBackup, verifiedMember
                         }
                     } else if (!secondaryManagedBackupFile.exists()) {
                         if (path === resolveActiveDataPath(filePath) && typeof MEMBER_STORAGE_SPLIT_CONFIG !== "undefined") preserveMemberSplitBackupStores(currentJsonText, 2, 0, false, reuseMemberBackup ? verifiedMemberBackup.data : null);
-                        if (path === resolveActiveDataPath(filePath)) writeMemberSplitSlot(secondaryManagedBackupPath, currentJsonText);
-                        else writeVerifiedJsonFile(secondaryManagedBackupPath, currentJsonText, true);
+                        if (path === resolveActiveDataPath(filePath)) writeMemberSplitSlot(secondaryManagedBackupPath, currentJsonText, String(currentJsonText));
+                        else writeVerifiedJsonFile(secondaryManagedBackupPath, currentJsonText, true, null, String(currentJsonText));
                     }
                 }
                 if (path === resolveActiveDataPath(filePath) && typeof MEMBER_STORAGE_SPLIT_CONFIG !== "undefined") preserveMemberSplitBackupStores(currentJsonText, 1, 0, false, reuseMemberBackup ? verifiedMemberBackup.data : null);
                 // 회원 백업도 분리 백업과 같은 트랜잭션에 등록해 실패 시 함께 되돌린다.
                 if (path === resolveActiveDataPath(filePath)) writeMemberSplitSlot(managedBackupPath, currentJsonText, reuseMemberBackup ? String(currentJsonText) : null);
-                else writeVerifiedJsonFile(managedBackupPath, currentJsonText, true);
+                else writeVerifiedJsonFile(managedBackupPath, currentJsonText, true, null, String(currentJsonText));
             } else {
                 seedManagedBackup = true;
             }
@@ -55010,7 +55029,7 @@ function checkRank(data, petData, guildData, user, readOnlyGuild) {
 
 // 전제: normalizeItemName(itemName) 함수가 이미 존재해야 함.
 //  - 펫 친밀도🐾(숫자/1000)+숫자💕  => "펫 친밀도🐾" 로 정규화
-function generateBagOutput(bagItems, includeDonationNotice) {
+function generateBagOutput(bagItems, includeDonationNotice, listOnly) {
     var bagOutput = "";
     var sortedItemList = [];
 
@@ -55281,6 +55300,9 @@ function generateBagOutput(bagItems, includeDonationNotice) {
 
         koreanItems.sort();
         englishItems.sort();
+
+        // 번호만 쓰는 경우 친밀도·특수·한글·영문 순서를 유지하고 출력 문자열 생성을 생략한다.
+        if (listOnly === true) return { bagOutput: "", sortedItemList: sortedItemList.concat(specialItemsSorted, koreanItems, englishItems) };
 
         //  출력: 특수 → 한글 → 영어
         for (var a = 0; a < specialItemsSorted.length; a++) {
@@ -57718,20 +57740,35 @@ function getFreeMarketItemPolicyName(name) {
     if (/^펫친밀도🐾\[Lv\.\d+\]\(\d+\/1000\)\+\d+💕$/.test(value)) return "펫친밀도🐾";
     return value;
 }
-// 확정된 금지 품목과 재화 전용 묶음만 시장 거래에서 제외하는 함수
-function isFreeMarketTradableItem(name, packages, items) {
-    if (isFreeMarketBlockedCurrency(name)) return false;
-    if (getFreeMarketItemPolicyName(name) === getFreeMarketItemPolicyName(GLOBAL_CONFIG.supportCoupon.itemName) ||
-        getFreeMarketItemPolicyName(name) === getFreeMarketItemPolicyName(GLOBAL_CONFIG.santaGift.itemName)) return false;
+// 한 목록 안에서만 거래 제한 이름과 동명 패키지 후보를 재사용하는 함수
+function buildFreeMarketPolicyIndex(packages) {
+    var config = GLOBAL_CONFIG.freeMarket, blocked = Object.create(null), byName = Object.create(null);
+    var names = config.blockedItems.concat(config.blockedCurrencies, [GLOBAL_CONFIG.supportCoupon.itemName,
+        GLOBAL_CONFIG.santaGift.itemName, GLOBAL_CONFIG.passDuration.legacyPremiumItem]);
     var tickets = GLOBAL_CONFIG.passDuration.tickets;
-    for (var t = 0; t < tickets.length; t++) if (getFreeMarketItemPolicyName(name) === getFreeMarketItemPolicyName(tickets[t].itemName)) return false;
-    if (getFreeMarketItemPolicyName(name) === getFreeMarketItemPolicyName(GLOBAL_CONFIG.passDuration.legacyPremiumItem)) return false;
-    var policyName = getFreeMarketItemPolicyName(name), config = GLOBAL_CONFIG.freeMarket;
-    var blocked = config.blockedItems.concat(config.blockedCurrencies);
-    for (var b = 0; b < blocked.length; b++) if (policyName === getFreeMarketItemPolicyName(blocked[b])) return false;
+    for (var t = 0; t < tickets.length; t++) names.push(tickets[t].itemName);
+    for (var n = 0; n < names.length; n++) blocked[getFreeMarketItemPolicyName(names[n])] = true;
     for (var i = 0; i < packages.length; i++) {
-        if (getFreeMarketItemPolicyName(getPackageBagItemName(packages[i])) !== policyName) continue;
-        var rewards = packages[i].rewards || [];
+        var key = getFreeMarketItemPolicyName(getPackageBagItemName(packages[i]));
+        if (!byName[key]) byName[key] = [];
+        byName[key].push(packages[i]); // 같은 이름으로 정규화되는 패키지를 원래 순서대로 모두 검사
+    }
+    return { blocked: blocked, byName: byName };
+}
+
+// 확정된 금지 품목과 재화 전용 묶음만 시장 거래에서 제외하는 함수
+function isFreeMarketTradableItem(name, packages, items, scope) {
+    if (isFreeMarketBlockedCurrency(name)) return false;
+    var policyName = getFreeMarketItemPolicyName(name);
+    var index = scope && scope.marketPolicyIndex;
+    if (!index) {
+        index = buildFreeMarketPolicyIndex(packages);
+        if (scope) scope.marketPolicyIndex = index;
+    }
+    if (index.blocked[policyName]) return false;
+    var candidates = index.byName[policyName] || [];
+    for (var i = 0; i < candidates.length; i++) {
+        var rewards = candidates[i].rewards || [];
         if (rewards.length && rewards.every(function (reward) {
             if (reward.type === "point" || reward.type === "diamond") return true;
             if (reward.type !== "item") return false;
@@ -57742,8 +57779,9 @@ function isFreeMarketTradableItem(name, packages, items) {
     return true;
 }
 // 금지된 기존 가방 매물을 전부 검증한 뒤 판매자의 원래 가방에 한 번 반환하는 함수
-function recallFreeMarketBlockedItems(data, market, packages, items) {
-    var rows = getFreeMarketActiveListings(market).filter(function (row) { return row.type === "bag" && !isFreeMarketTradableItem(row.itemName, packages, items); });
+function recallFreeMarketBlockedItems(data, market, packages, items, scope) {
+    scope = scope || {};
+    var rows = getFreeMarketActiveListings(market).filter(function (row) { return row.type === "bag" && !isFreeMarketTradableItem(row.itemName, packages, items, scope); });
     if (!rows.length) return false;
     var copies = { member: Object.create(null) }; // 전 매물의 반환 검증이 끝나기 전에는 실제 가방을 변경하지 않음
     for (var i = 0; i < rows.length; i++) {
@@ -64345,7 +64383,7 @@ function removeHowolGiftsForDeletedAccount(data, user) {
 
 // 자유시장과 선물의 고정 제한은 관리 목록과 독립적으로 유지한다.
 function isHowolGiftFixedBlock(name, assets) {
-    if (!name || !isFreeMarketTradableItem(name, assets.packages, assets.items)) return true;
+    if (!name || !isFreeMarketTradableItem(name, assets.packages, assets.items, assets)) return true;
     var policy = getFreeMarketItemPolicyName(name);
     return /^펫친밀도|^(?:다이아상자|(?:\d+억)?포인트상자|럭키박스)|(?:자동권|회원권|패스권|패스영구권)/.test(policy);
 }
@@ -64445,9 +64483,11 @@ function getHowolGiftRows(data, pets, skills, user, type, assets) {
     if (type === 1 || type === 7) {
         var packageRows = getUserPackageBagList(data, user, assets.packages);
         if (type === 1) {
-            names = generateBagOutput(bag, false).sortedItemList;
+            var heldPackages = Object.create(null); // 보유 패키지를 일반 아이템 목록에서 제외
+            packageRows.forEach(function (row) { heldPackages[getPackageBagItemName(row.packageInfo)] = true; });
+            names = generateBagOutput(bag, false, true).sortedItemList;
             names.forEach(function (name, index) {
-                if (!packageRows.some(function (row) { return getPackageBagItemName(row.packageInfo) === name; }) && isHowolGiftTradable(name, assets)) {
+                if (!heldPackages[name] && isHowolGiftTradable(name, assets)) {
                     rows.push({ number: index + 1, name: formatGuildShopItemName(name), key: name, count: getHowolGiftCount(bag, name) });
                 }
             });
@@ -68941,9 +68981,10 @@ function collectPendingUserIdMatches(baseName, data, attendanceLightData) {
     var memberData = data && data.member ? data.member : {};
     var lightUsers = attendanceLightData && attendanceLightData.users ? attendanceLightData.users : {};
 
+    // 이름 일부가 포함된 후보만 공백·성별을 정규화하고 최종 일치 여부는 그대로 검사한다.
     for (var memberName in memberData) {
         if (!memberData.hasOwnProperty(memberName)) continue;
-        if (normalizePendingUserIdBaseName(memberName) !== cleanBaseName) continue;
+        if (memberName.indexOf(cleanBaseName) === -1 || normalizePendingUserIdBaseName(memberName) !== cleanBaseName) continue;
         seen[memberName] = true;
         matches.push({ name: memberName, memberInfo: memberData[memberName], lightInfo: lightUsers[memberName] || null });
     }
@@ -68951,7 +68992,7 @@ function collectPendingUserIdMatches(baseName, data, attendanceLightData) {
     for (var lightName in lightUsers) {
         if (!lightUsers.hasOwnProperty(lightName)) continue;
         if (seen[lightName]) continue;
-        if (normalizePendingUserIdBaseName(lightName) !== cleanBaseName) continue;
+        if (lightName.indexOf(cleanBaseName) === -1 || normalizePendingUserIdBaseName(lightName) !== cleanBaseName) continue;
         seen[lightName] = true;
         matches.push({ name: lightName, memberInfo: memberData[lightName] || null, lightInfo: lightUsers[lightName] });
     }

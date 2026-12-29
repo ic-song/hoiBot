@@ -1028,6 +1028,7 @@ Status: VERIFIED
 - A response-scoped save transaction preserves the first pre-command backup when the same managed file is saved repeatedly and automatically rolls back already-saved managed files in reverse order when command processing fails.
 - 일반 회원·펫 저장은 기존 내장 JSON 직렬화와 UTF-8 임시 파일 기록·재파싱 검증 경로를 사용한다. 2.773의 기본 펫 저장 선택 인수/전체 파일 해시 비교는 제거했으며, 변경 데이터·기존 백업/복원은 그대로 처리한다.
 - Main 응답 종료는 컨텍스트·트랜잭션 정리 예외에도 데이터/응답 흐름 잠금을 중첩 finally에서 해제한다. 기존 예외·저장 처리는 유지하며, 일반 명령도 잠금을 기다린 뒤 처리한다.
+- `writeVerifiedJsonFile`은 회원·펫·펫스킬·길드·게시판의 검증된 원문을 백업으로 복사할 때 임시 파일 전체를 UTF-8로 대조한다. 기록 명령은 같은 트랜잭션에서 검증한 게시판 원문과 현재 원문이 같을 때만 원본 재파싱을 생략한다. 본문 검증·동기화·교체·롤백 순서는 유지한다.
 - `writeVerifiedJsonFile(...)` reuses an already verified write only inside the same healthy response transaction, with backup rotation already skipped and identical serialized text rechecked against the current target under its path lock. The first save, changed/missing/different target, explicit backup rotation, and rollback still write normally. Reuse state ends with the transaction; member files, split stores, and recovery journals are excluded. `tools/test_command_save_reuse*.js` covers parity, failures, restart, DEV/PROD, Java threads, and actual-file timing.
 - `loadJsonFile(...)` strictly validates managed JSON and restores only the damaged original from the newest valid first- or second-generation backup; recovery success or failure is reported to the GM admin room, and if both backups are invalid the existing error flow remains visible.
 - `/데이터상태` reads the original and both backup generations for all four managed JSON files without modifying them; `/데이터복구 [파일] [1|2]` restores only the selected file from the explicitly selected validated backup generation.
@@ -1175,6 +1176,7 @@ Status: VERIFIED
 
 # /선물 · /선물함 · /선물기록 · /선물가이드
 
+- `buildFreeMarketPolicyIndex`는 요청별로 거래 제한 이름과 정규화한 동명 패키지를 묶는다. 선물 상품 표시·선택·발송 확정은 각 입력마다 정책과 가방을 다시 읽고, 자유시장은 한 요청의 금지 매물 회수·등록·구매에만 같은 색인을 사용한다. `generateBagOutput`의 세 번째 인자가 true이면 가방 번호 순서만 반환한다.
 - main.js에서 `runHowolGiftEntry`가 환경·계정·방별 입력을 처리한다. `/선물 닉네임`은 상품 종류 선택으로 바로 이동하고 `/선물함`의 화면에 표시한 번호로 미수령 한 건을 직접 받는다.
 - `getHowolGiftRows`는 일반·전용 가방과 동일한 번호를 유지한다. `inspectHowolGiftSelection`이 최초 선택의 상품·속성·보유량을 재확인한다.
 - 받는 계정이 휴면 보호 중이면 전용 안내를 표시한다.
@@ -8768,6 +8770,7 @@ Status: VERIFIED
 - `/미정 [이름]`과 `/정보 [유저명]`은 기존 Admin/Master 권한을 유지하며 모든 방에서 사용할 수 있다. 길드영지전 진행 중에는 역할과 무관하게 공통 진입부에서 차단한다.
 - `/정보`는 권한이 확인된 경우 1:1톡 패스·이벤트 제한을 통과하며, 일반 사용자의 기존 제한은 유지한다.
 - `/기록 [내용]`과 `/기록실`은 기존 Admin/Master 권한을 유지하며 모든 방과 이벤트 진행 중에 사용할 수 있다. 길드영지전 진행 중에는 공통 허용 목록이 우선한다.
+- `/기록실`은 한 응답 안에서 작성자별 표시명을 재사용한다. 무쌍 챔피언은 만료 시각을 매번 검사한다. `/미정`은 이름이 포함된 후보만 공백·성별 정규화 후 일치 여부를 확인한다.
 - `/기록` 등록은 정확한 명령 형식만 허용해 `/기록삭제` 등 다른 기록 관리 명령과 충돌하지 않는다.
 - 2026-10-20 기록실 이관: 부팅 시 기존 `board.record` 전체를 같은 JSON의 `recordArchive1.records`에 깊은 복사하고 현재 기록을 비운다. `prepareRecordRoomArchive`는 순수 변경·검증 함수이며 기존 보관소가 있으면 새 기록을 다시 초기화하지 않는다. `board.json`·`board_back.json`·`board_back2.json`은 기존 검증 저장·백업·명령 롤백 대상이다. 파일 교체 사이 중단으로 원본이 없고 `.rollback`이 있을 때만 부팅/첫 DEV 기록 요청에서 원문 검증 후 이름을 복구한다. 누락·손상 원본을 빈 데이터로 바꾸지 않는다.
 - `/기록보관소1 [페이지]`는 Admin/Master 신원 권한으로 모든 방에서 기존 기록실과 같은 이벤트 예외로 조회한다. 생략은1, 페이지당20건이며 원래 순번·내용·날짜·중요 표시를 보존한다. `/기록실`·`/기록`·`/기록삭제 [번호]`·`/빌런 [번호]`은 현재 기록만 조회/변경한다. 숫자 뒤 설명 문구는 실행하지 않는다. 일반 계산 헬퍼에는 파일 IO가 없으며 명령 진입에서 한 번 로드한다.
