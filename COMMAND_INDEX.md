@@ -2,6 +2,16 @@
 
 Status: PARTIAL
 
+## 대량 뽑기와 가방 번호 조회
+
+Status: VERIFIED
+
+- main.js와 Info.js의 `getBagSpecialOrder`는 고정된 특수 아이템과 구형 상자 이름의 순서만 재사용한다. 회원 보유량은 매번 읽는다. main.js의 `generateBagOutput(bag, false, true)`는 친밀도까지 포함한 번호만 구성한다.
+- /미니펫오픈은 `getMiniPetDrawGradeRates`를 한 번 호출하고 다건이면 `buildMiniPetDrawPools`로 등급별 후보 순서를 유지한다. 성공한 수량만 차감하고 펫 → 회원 저장과 트랜잭션 확정 → 응답·전체 알림 후 반환한다.
+- /샵오픈은 등급 가중치 합계를 추첨에도 전달한다. /펜던트오픈은 이번에 뽑은 초기 펜던트의 등급별 표시 문구만 재사용한다. /보석오픈은 `countAdventureGemBag`으로 미장착 개수만 세고 번호가 필요한 선택에서 정렬한다.
+- /인형뽑기는 `buildDollRepresentative`에서 스페셜 수집 수도 집계한다. /슬롯과 /몬스터슬롯도감순위의 `getMonsterSlotRankLookup`은 설정의 조각 키와 단계만 보관하며 참여자별 수량은 매번 검증한다.
+- `payOverallRankingReward`는 지급마다 회원별 캐슬·레이드 공통 입력을 공유하고 종합 매력을 정렬 전에 계산한다. `resolvePackageRewardInput`과 `getPackageOptionDraft`는 입력 이름을 후보별로 다시 정규화하지 않는다.
+
 ## 펫도전·성장·길드전쟁 및 안내 통합
 
 Status: PARTIAL

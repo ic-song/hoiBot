@@ -26181,15 +26181,18 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     if (!petData[sender].miniPetBag) petData[sender].miniPetBag = [];
                     let bag = petData[sender].miniPetBag;
                     // 오픈 시작 전에 가방 꽉 찼는지 체크
-                    if (isMiniPetBagFull(data, petData, sender)) {
-                        replier.reply("[" + nickName + "] 님의\n미니펫 가방이 가득 찼습니다.\n오픈을 시작할 수 없습니다.\n[최대 " + getMiniPetBagLimit(data, sender) + "개 소지가능]");
+                    let bagMax = getMiniPetBagLimit(data, sender);
+                    if (bag.length >= bagMax) {
+                        replier.reply("[" + nickName + "] 님의\n미니펫 가방이 가득 찼습니다.\n오픈을 시작할 수 없습니다.\n[최대 " + bagMax + "개 소지가능]");
                         return;
                     }
                     let openedPets = [];
+                    var miniDrawRates = getMiniPetDrawGradeRates(miniPetData.gradeTable);
+                    var miniDrawPools = count > 1 ? buildMiniPetDrawPools(miniPetData.miniPet) : null; // 이번 명령의 등급별 원본 후보
                     let alerts = [];
                     for (let i = 0; i < count; i++) {
-                        let grade = getRandomGrade(miniPetData.gradeTable);
-                        let pet = getRandomPetByGrade(miniPetData.miniPet, grade);
+                        let grade = getRandomGrade(miniPetData.gradeTable, miniDrawRates);
+                        let pet = getRandomPetByGrade(miniPetData.miniPet, grade, miniDrawPools);
                         if (!pet) {
                             replier.reply("[" + nickName + "] 님, [" + grade + "] 등급의 펫이 없습니다.");
                             continue;
@@ -26209,7 +26212,6 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
 
                     let remainTicket = data.member[sender].bag[itemTicket] || 0; //	남은 뽑기권
                     let bagCount = petData[sender].miniPetBag.length; // 현재 가방 수
-                    let bagMax = getMiniPetBagLimit(data, sender); // 프리미엄 적용 최대 가방 수
 
                     refreshMiniPetSortIndex(petData, sender, miniPetData.gradeTable);
                     openedPets = sortMiniPetBag(openedPets, miniPetData.gradeTable);
@@ -26223,13 +26225,14 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         "🐹 남은 미뽑기권: " + numberWithCommas(remainTicket) + "개\n" +
                         "🎒 미니펫 가방: " + bagCount + "/" + bagMax + "\n" +
                         "━━━━━━━━━━━━━━━\n";
+                    var miniDrawLines = [message];
                     for (let i = 0; i < openedPets.length; i++) {
                         if (i === 5 && typeof allsee !== "undefined") {
-                            message += allsee;
+                            miniDrawLines.push(allsee);
                         }
-                        message += formatPetInfo(openedPets[i]) + "\n";
+                        miniDrawLines.push(formatPetInfo(openedPets[i]), "\n");
                     }
-                    message += "\n응애 응애 이곳이 호이월드 입니까?";
+                    message = miniDrawLines.join("") + "\n응애 응애 이곳이 호이월드 입니까?";
                     saveJsonFile(petData, memberPetPath);
                     saveJsonFile(data, filePath);
                     endDataSaveTransaction(); beginDataSaveTransaction();
@@ -26239,6 +26242,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         var miniPetCard = p.grade === "창조" && p.name !== "컬렉션창조 미니펫" ? GLOBAL_CONFIG.rareNoticeCards.miniPetCreation : null;
                         noticeMsg(appendPublicNoticeCard("🐹[전체알림]🎉\n\n[" + nickName + "] 님이 " + p.grade + " 등급 미니펫 [" + p.name + p.emoji + "] 을(를) 뽑았습니다!\n(매력도: " + (p.battleExp || 0) + "💕)", miniPetCard));
                     }
+                    return; // 회원·펫 저장을 확정했으므로 공통 저장에서 다시 직렬화하지 않는다.
                 }
                 if (/^\/미니펫장착\s+\d+$/.test(msg)) {
                     var index = parseInt(msg.trim().split(/\s+/)[1], 10); // sortIndex
@@ -28750,7 +28754,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     let noticeGrade = ["로열 루미에르", "아르카나 루미에르", GLOBAL_CONFIG.furniture.astraGrade], furnitureNotices = [];
                     for (let i = 0; i < count; i++) {
                         // 2단계 추첨: 등급 → 가구
-                        let item = getRandomFurnitureByGrade(furnitureInfo, gradeRates, gradePools); // {name, exp, rate, grade, display}
+                        let item = getRandomFurnitureByGrade(furnitureInfo, gradeRates, gradePools, gradeRateTotal); // {name, exp, rate, grade, display}
                         let newItem = {
                             id: createCuId(),
                             name: item.name,
@@ -49781,20 +49785,18 @@ function payMiniPetRankingReward(data, petData, guildData) {
 function payOverallRankingReward(data, petData, guildData, homeData, petSkillData) {
     // 종합순위보상
     let members = data.member;
-    let sortedUsrs = Object.keys(members)
-        .filter((key) => petData[key])
-        .sort((a, b) => {
-            let A =
-                (calculateCastleExp(a, data, petData, homeData, petSkillData, false, guildData) || 0) +
-                (calculateRaidExp(a, data, petData, homeData, petSkillData, false, guildData) || 0) +
-                calculatePetUpgradeCharm(a, data, petData);
-            let B =
-                (calculateCastleExp(b, data, petData, homeData, petSkillData, false, guildData) || 0) +
-                (calculateRaidExp(b, data, petData, homeData, petSkillData, false, guildData) || 0) +
-                calculatePetUpgradeCharm(b, data, petData);
-            return B - A;
-        });
-    // 보상 구간 설정
+    var sortedUsrs = Object.keys(members).filter(function (key) { return petData[key]; });
+    var scores = Object.create(null); // 이번 지급의 정렬 동안만 회원별 종합 매력을 보관
+    if (sortedUsrs.length > 1) {
+        for (var scoreIndex = 0; scoreIndex < sortedUsrs.length; scoreIndex++) {
+            var scoreUser = sortedUsrs[scoreIndex], common = {}; // 같은 회원의 캐슬·레이드 공통 입력
+            scores[scoreUser] =
+                (calculateCastleExp(scoreUser, data, petData, homeData, petSkillData, false, guildData, common) || 0) +
+                (calculateRaidExp(scoreUser, data, petData, homeData, petSkillData, false, guildData, common) || 0) +
+                calculatePetUpgradeCharm(scoreUser, data, petData);
+        }
+        sortedUsrs.sort(function (a, b) { return scores[b] - scores[a]; });
+    }
     // 보상 구간 설정
     let rewardsTarget = {
         top1: [],
@@ -55029,14 +55031,10 @@ function checkRank(data, petData, guildData, user, readOnlyGuild) {
 
 // 전제: normalizeItemName(itemName) 함수가 이미 존재해야 함.
 //  - 펫 친밀도🐾(숫자/1000)+숫자💕  => "펫 친밀도🐾" 로 정규화
-function generateBagOutput(bagItems, includeDonationNotice, listOnly) {
-    var bagOutput = "";
-    var sortedItemList = [];
-
-    if (bagItems && Object.keys(bagItems).length > 0) {
-        if (includeDonationNotice !== false) bagOutput = "(알림📢)후원은 봇 개발에 많은 도움이됩니다.\n";
-
-        var specialItems = [
+// 설정에 있는 특수 아이템과 구형 인형상자 이름의 표시 순서만 스크립트별로 한 번 구성한다.
+function getBagSpecialOrder() {
+    if (getBagSpecialOrder.cached) return getBagSpecialOrder.cached;
+    var specialItems = [
             GLOBAL_CONFIG.sealedVault.vaultItemName,
             GLOBAL_CONFIG.sealedVault.keyItemName,
             "자동탐험권🌄",
@@ -55244,60 +55242,58 @@ function generateBagOutput(bagItems, includeDonationNotice, listOnly) {
             "길드이름변경권🪧(/길드이름변경 이름)",
             "길드마크변경권🔖(/길드마크변경 이모지)"
 ];
-
-        //  0) 펫 친밀도(가변 이름) 키 찾기 → 항상 맨 위로
-        var intimacyItemKey = null;
-        for (var k in bagItems) {
-            if (!bagItems.hasOwnProperty(k)) continue;
-            if (normalizeItemName(k) === "펫 친밀도🐾") {
-                intimacyItemKey = k;
-                break;
-            }
-        }
-
-        var index = 0;
-
-        if (intimacyItemKey) {
-            bagOutput += "   " + ++index + ". " + intimacyItemKey + " x " + bagItems[intimacyItemKey] + "\n";
-            sortedItemList.push(intimacyItemKey);
-        }
-
-        //  1) 특수 아이템만 필터링 (친밀도는 중복 방지로 제외)
-        var specialItemsSorted = [];
-        for (var i = 0; i < specialItems.length; i++) {
-            var sItem = specialItems[i];
-            if (sItem === intimacyItemKey) continue;
-            if (!isRetiredCarrotValue(sItem) && bagItems[sItem]) specialItemsSorted.push(sItem);
+    var ordered = [], reserved = Object.create(null); // 수량이 0인 정식 이름도 일반 목록에서는 제외
+    for (var i = 0; i < specialItems.length; i++) {
+        var sItem = specialItems[i];
+        reserved[sItem] = true;
+        if (!isRetiredCarrotValue(sItem)) ordered.push(sItem);
+        if (sItem.indexOf("/인형상자오픈") !== -1) {
             var legacyDollBoxItem = sItem.replace(/(\/인형상자오픈)(일반|고급|희귀|영웅|전설|신화|초월|창세|창조|엘리트)(?= 숫자\))/, "$1 $2");
-            if (legacyDollBoxItem !== sItem && bagItems[legacyDollBoxItem]) specialItemsSorted.push(legacyDollBoxItem);
-            if (sItem.indexOf("엘리트인형상자✡️") === 0) {
-                var oldEliteBox = sItem.replace("✡️", "💠"), oldEliteSpacedBox = oldEliteBox.replace("/인형상자오픈", "/인형상자오픈 ");
-                if (bagItems[oldEliteBox]) specialItemsSorted.push(oldEliteBox);
-                if (oldEliteSpacedBox !== oldEliteBox && bagItems[oldEliteSpacedBox]) specialItemsSorted.push(oldEliteSpacedBox);
-            }
+            if (legacyDollBoxItem !== sItem) ordered.push(legacyDollBoxItem);
         }
+        if (sItem.indexOf("엘리트인형상자✡️") === 0) {
+            var oldEliteBox = sItem.replace("✡️", "💠"), oldEliteSpacedBox = oldEliteBox.replace("/인형상자오픈", "/인형상자오픈 ");
+            ordered.push(oldEliteBox);
+            if (oldEliteSpacedBox !== oldEliteBox) ordered.push(oldEliteSpacedBox);
+        }
+    }
+    var order = { ordered: ordered, reserved: reserved };
+    getBagSpecialOrder.cached = order;
+    return order;
+}
 
-        //  2) 나머지 아이템(특수 제외 + 친밀도 제외)
-        var otherItems = [];
-        var bagKeys = Object.keys(bagItems);
+// 친밀도·특수·한글·영문 순서로 가방 번호와 표시 내용을 만든다.
+function generateBagOutput(bagItems, includeDonationNotice, listOnly) {
+    var bagOutput = "";
+    var sortedItemList = [];
+
+    var bagKeys = bagItems ? Object.keys(bagItems) : [];
+    if (bagKeys.length > 0) {
+        if (listOnly !== true && includeDonationNotice !== false) bagOutput = "(알림📢)후원은 봇 개발에 많은 도움이됩니다.\n";
+
+        var order = getBagSpecialOrder(), specialItemsSorted = [], aliases = Object.create(null);
+        var koreanItems = [], englishItems = [], koreanRegex = /[ㄱ-ㅎ|ㅏ-ㅣ|가-힣]/;
+        var intimacyItemKey = null, index = 0;
+        for (var i = 0; i < order.ordered.length; i++) {
+            var sItem = order.ordered[i];
+            if (!bagItems[sItem]) continue;
+            specialItemsSorted.push(sItem);
+            if (!order.reserved[sItem]) aliases[sItem] = true;
+        }
         for (var j = 0; j < bagKeys.length; j++) {
             var key = bagKeys[j];
-            if (key === intimacyItemKey || isRetiredCarrotValue(key)) continue;
-            if (specialItems.indexOf(key) !== -1 || specialItemsSorted.indexOf(key) !== -1) continue;
-            otherItems.push(key);
+            if (intimacyItemKey === null && normalizeItemName(key) === "펫 친밀도🐾") {
+                intimacyItemKey = key;
+                continue;
+            }
+            if (order.reserved[key] || aliases[key] || isRetiredCarrotValue(key)) continue;
+            if (koreanRegex.test(key)) koreanItems.push(key);
+            else englishItems.push(key);
         }
-
-        //  3) 한글/영문 분리 정렬
-        var koreanRegex = /[ㄱ-ㅎ|ㅏ-ㅣ|가-힣]/;
-
-        var koreanItems = [];
-        var englishItems = [];
-
-        for (var t = 0; t < otherItems.length; t++) {
-            if (koreanRegex.test(otherItems[t])) koreanItems.push(otherItems[t]);
-            else englishItems.push(otherItems[t]);
+        if (intimacyItemKey) {
+            if (listOnly !== true) bagOutput += "   " + ++index + ". " + intimacyItemKey + " x " + bagItems[intimacyItemKey] + "\n";
+            sortedItemList.push(intimacyItemKey);
         }
-
         koreanItems.sort();
         englishItems.sort();
 
@@ -59909,8 +59905,8 @@ function getMiniPetDrawGradeRates(gradeTable) {
 
 // 등급별 미니펫 중 랜덤 선택
 // 등급 추첨
-function getRandomGrade(gradeTable) {
-    var rates = getMiniPetDrawGradeRates(gradeTable);
+function getRandomGrade(gradeTable, preparedRates) {
+    var rates = preparedRates || getMiniPetDrawGradeRates(gradeTable);
     if (!rates.length) return null;
     var roll = Math.random(), sum = 0;
     for (var i = 0; i < rates.length; i++) {
@@ -59920,10 +59916,22 @@ function getRandomGrade(gradeTable) {
     return rates[rates.length - 1].grade;
 }
 // 미니펫 뽑기 함수
-function getRandomPetByGrade(miniPetList, grade) {
-    let filtered = miniPetList.filter((pet) => pet.grade === grade);
+function getRandomPetByGrade(miniPetList, grade, pools) {
+    var filtered = pools && typeof grade === "string" ? pools[grade] || [] : miniPetList.filter(function (pet) { return pet.grade === grade; });
     if (filtered.length === 0) return null;
     return filtered[Math.floor(Math.random() * filtered.length)];
+}
+
+// 대량 뽑기에서 등급별 원본 순서와 같은 확률을 유지하도록 후보를 한 번만 분류한다.
+function buildMiniPetDrawPools(list) {
+    var pools = Object.create(null);
+    for (var i = 0; i < list.length; i++) {
+        var pet = list[i];
+        if (typeof pet.grade !== "string") continue;
+        if (!pools[pet.grade]) pools[pet.grade] = [];
+        pools[pet.grade].push(pet);
+    }
+    return pools;
 }
 // 출력 포맷
 function formatPetInfo(pet) {
@@ -60129,6 +60137,7 @@ function sortMiniPetBag(bag, gradeTable) {
         let gradeA = gradePriority[a.grade] !== undefined ? gradePriority[a.grade] : -1;
         let gradeB = gradePriority[b.grade] !== undefined ? gradePriority[b.grade] : -1;
         if (gradeB !== gradeA) return gradeB - gradeA;
+        if (a.name === b.name) return 0;
         return (a.name || "").localeCompare(b.name || "", "ko");
     });
     return bag;
@@ -63577,10 +63586,10 @@ function getAstraFurnitureCatalog() {
 }
 
 // 등급 하나 뽑기
-function pickGrade(gradeRates) {
-    var total = 0;
-    for (var i = 0; i < gradeRates.length; i++) {
-        total += Number(gradeRates[i].rate);
+function pickGrade(gradeRates, total) {
+    if (total === undefined) {
+        total = 0;
+        for (var i = 0; i < gradeRates.length; i++) total += Number(gradeRates[i].rate);
     }
     var r = Math.random() * total;
     var acc = 0;
@@ -63615,8 +63624,8 @@ function buildFurnitureGradePools(furnitureList, gradeRates) {
     return pools;
 }
 // 등급 먼저 뽑고, 미리 구성한 해당 등급의 가구 중 하나 선택
-function getRandomFurnitureByGrade(furnitureList, gradeRates, gradePools) {
-    var targetGrade = pickGrade(gradeRates);
+function getRandomFurnitureByGrade(furnitureList, gradeRates, gradePools, total) {
+    var targetGrade = pickGrade(gradeRates, total);
     var candidates = null;
     for (var i = 0; i < gradeRates.length; i++) {
         if (gradeRates[i].grade === targetGrade) {
@@ -70902,7 +70911,7 @@ function applyPendantGemEquip(petData, user, store, pending) {
     pendant.emeralds = getPendantEmeralds(pendant).filter(function (row) { return row.slot !== pending.slot; });
     pendant.emeralds.push(embedded);
     if (!pendant.pendantId) pendant.pendantId = createPendantId();
-    var beforeBag = getAdventureGemBag(store).length;
+    var beforeBag = countAdventureGemBag(store);
     store.gems = store.gems.filter(function (row) { return row.id !== gem.id; });
     return { changed: true, kind: "pendantGem", slot: pending.slot, pendantIndex: pending.pendantIndex, beforeBag: beforeBag, afterBag: beforeBag - 1,
         pendant: cloneFreeMarketObject(pendant), gem: embedded, old: old || null, before: before, after: summarizePendantEmeralds(pendant) };
@@ -71446,8 +71455,8 @@ function runPendantOpen(sender, data, petData, guildData, msg) {
         var pendant = pickRandomPendant();
         bag.push(pendant);
         openedPendants.push(pendant);
-        if (getPendantGradeInfo(pendant.grade).notice) {
-            var pendantNoticeGradeInfo = getPendantGradeInfo(pendant.grade);
+        var pendantNoticeGradeInfo = getPendantGradeInfo(pendant.grade);
+        if (pendantNoticeGradeInfo.notice) {
             var pendantCard = pendant.grade === "창조" ? GLOBAL_CONFIG.rareNoticeCards.pendantCreation : null;
             noticeLines.push(appendPublicNoticeCard("[전체알림💎]\n[" + checkRank(data, petData, guildData, sender) + "] 님이 펜던트💎\n" + pendant.name + pendant.icon + "[" + pendant.grade + "](확률 " + formatPendantPercent(pendantNoticeGradeInfo.rate) + "%)을(를) 획득했습니다!", pendantCard));
         }
@@ -71456,11 +71465,14 @@ function runPendantOpen(sender, data, petData, guildData, msg) {
     out += "🎒 펜던트 가방: " + bag.length + "/" + getPendantBagLimit() + "\n";
     out += "━━━━━━━━━━━━━━━\n";
     sortPendantBagByGrade(openedPendants);
+    var displayByGrade = Object.create(null), lines = [out]; // 새 펜던트는 등급별 이름·초기 내구도·확률이 동일
     for (var j = 0; j < openedPendants.length; j++) {
-        if (j === 4) out += allsee;
-        out += (j + 1) + ". " + formatPendantOpenResultDisplay(openedPendants[j]) + "\n";
+        if (j === 4) lines.push(allsee);
+        var grade = openedPendants[j].grade;
+        if (!displayByGrade[grade]) displayByGrade[grade] = formatPendantOpenResultDisplay(openedPendants[j]);
+        lines.push((j + 1) + ". " + displayByGrade[grade] + "\n");
     }
-    out = out.replace(/\n$/, "");
+    out = lines.join("").replace(/\n$/, "");
     return { ok: true, message: out, noticeMessages: noticeLines, noticeMessage: "" };
 }
 
@@ -76364,16 +76376,18 @@ function getDollRecordCharm(doll, record) {
     return total;
 }
 // 인형 순위용 대표 기록을 높은 등급·크기·횟수 순으로 선택하는 함수
-function buildDollRepresentative(catalog, userRecord, user) {
-    var best = null;
+function buildDollRepresentative(catalog, userRecord, user, acquisition) {
+    var best = null, specialCount = 0;
     for (var id in userRecord.catches) {
         if (!Object.prototype.hasOwnProperty.call(userRecord.catches,id)) continue;
         var d = catalog.dolls[Number(id.substring(1))-1], r = userRecord.catches[id];
         if (!d || d.id !== id || !isSearchAuthenticationCount(r.max) || r.max < d.minTenths || r.max > d.maxTenths) throw new Error("인형 크기 기록 오류");
         getDollRecordCharm(d,r);
+        if (d.special === true) specialCount++;
         var row = { id: userRecord.id, name: user, dollId: id, grade: d.grade, max: r.max, count: r.count };
         if (!best || compareDollRows(row,best) < 0 || (row.grade === best.grade && row.max === best.max && row.count === best.count && row.dollId < best.dollId)) best = row;
     }
+    if (acquisition) acquisition.specialCount = specialCount; // 대표 선정과 같은 순회에서 수집 수를 집계
     return best;
 }
 // 인형 유저 순위를 등급·크기·횟수·고정 계정 ID 순으로 비교하는 함수
@@ -76412,8 +76426,9 @@ function applyDollAcquisition(data,petData,catalog,store,index,user,record,doll,
     if(!isSearchAuthenticationCount(member.point)) throw new Error("인형 레벨업 포인트 범위 초과");
     pet.dollCharm=accumulated;
     Object.defineProperty(store.users,user,{value:record,writable:true,enumerable:true,configurable:true});
-    Object.defineProperty(index.users,user,{value:buildDollRepresentative(catalog,record,user),writable:true,enumerable:true,configurable:true});
-    return { success:true, doll:doll, length:length, size:size, fresh:count===0, charm:charm, sale:sale, duplicateBonus:duplicateBonus, sizeSkillApplied:!!sizeWeights, experience:experience, oldMax:old ? old.max : null, record:record, specialCollected:getDollSpecialCount(catalog,record) };
+    var acquisition = {};
+    Object.defineProperty(index.users,user,{value:buildDollRepresentative(catalog,record,user,acquisition),writable:true,enumerable:true,configurable:true});
+    return { success:true, doll:doll, length:length, size:size, fresh:count===0, charm:charm, sale:sale, duplicateBonus:duplicateBonus, sizeSkillApplied:!!sizeWeights, experience:experience, oldMax:old ? old.max : null, record:record, specialCollected:acquisition.specialCount };
 }
 // 실제 획득한 인형 ID의 카드 주소를 반환하고 미지정 인형은 기존 출력을 사용하는 함수
 function getDollNoticeCard(id) {
@@ -76506,7 +76521,8 @@ function applyDollDraw(data,petData,catalog,store,index,user,id,today,randomValu
         success = retryRoll < probability;
     }
     var previous=Object.prototype.hasOwnProperty.call(store.users,user) ? store.users[user] : undefined;
-    var record=previous ? JSON.parse(JSON.stringify(previous)) : {id:id,catches:{}};
+    // 실패 시에는 중복 방지 번호만 바뀌므로 수집 내역은 읽기 전용으로 공유한다.
+    var record = previous ? (success ? JSON.parse(JSON.stringify(previous)) : copyJsonObjectShallow(previous)) : {id:id,catches:{}};
     if (!record.id || !record.catches || typeof record.catches !== "object" || record.catches instanceof Array) throw new Error("인형 계정 기록 오류");
     var usedTicket = retried ? 0 : 1; // 무료 재도전 발동 시 첫 시도까지 소모 없음
     var usedProbabilityUp = upName ? usedTicket : 0;
@@ -76516,7 +76532,7 @@ function applyDollDraw(data,petData,catalog,store,index,user,id,today,randomValu
         var weightTotal=0; for (var w=0;w<config.weights.length;w++) weightTotal+=config.weights[w];
         var roll=Math.floor(random()*weightTotal), grade=0; // 성공 후 등급별 총가중치로 추첨
         while (grade<config.weights.length-1 && roll>=config.weights[grade]) {roll-=config.weights[grade];grade++;}
-        var dolls=getDollGradeRows(catalog,grade);
+        var dolls=getDollGradeRows(catalog,grade,true); // 한 개만 참조하고 후보 배열은 변경하지 않음
         var doll=dolls[Math.floor(random()*dolls.length)];
         var duplicatePercent = skills && hasPetSkill(skills, user, effects.dollDuplicate.name) ? effects.dollDuplicate.bonusPercent : 0;
         var sizeWeights = skills && hasPetSkill(skills, user, effects.dollSize.name) ? effects.dollSize.weights : null;
@@ -76605,7 +76621,7 @@ function dollCommandFooter(includeSpecial, ticketRequired) {
     return "🧸 /인형뽑기\n📖 /인형도감\n" + (includeSpecial === false ? "" : "🌟 /인형도감 스페셜\n") + "🏆 /인형순위\n📘 /인형가이드\n" + (ticketRequired ? "└ 이용권 받는 법 · /인형가이드 1" : "└ 크기·확률·수집효과 안내");
 }
 // 검증한 고정 목록만 등급별로 재사용하고 정렬 가능한 새 배열을 반환하는 함수
-function getDollGradeRows(catalog, grade) {
+function getDollGradeRows(catalog, grade, readOnly) {
     if (typeof dollCatalogCache === "undefined" || catalog !== dollCatalogCache || typeof grade !== "number" || grade < 0 || grade >= GLOBAL_CONFIG.doll.counts.length || Math.floor(grade) !== grade) {
         return catalog.dolls.filter(function (doll) { return doll.grade === grade; });
     }
@@ -76617,7 +76633,7 @@ function getDollGradeRows(catalog, grade) {
         lookup = { catalog: catalog, grades: grades };
         dollCatalogGradeCache = lookup;
     }
-    return lookup.grades[grade].slice();
+    return readOnly === true ? lookup.grades[grade] : lookup.grades[grade].slice();
 }
 
 // 한 등급의 전체 인형을 발견·최대 크기·고정 번호 순으로 정렬하는 함수
@@ -82221,6 +82237,13 @@ function getAdventureGemBag(store) {
     return store.gems.filter(function (gem) { return gem.slot === 0; }).sort(function (a, b) { return b.grade - a.grade || b.castle + b.raid - a.castle - a.raid || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0); });
 }
 
+// 장착하지 않은 보석 개수만 필요할 때 가방 복사와 정렬을 생략한다.
+function countAdventureGemBag(store) {
+    var count = 0;
+    for (var i = 0; i < store.gems.length; i++) if (store.gems[i].slot === 0) count++;
+    return count;
+}
+
 // 캐슬·레이드 보석 매력을 기획서의 만 단위로 표시하는 함수
 function formatAdventureGemCharm(value) {
     return numberWithCommas(value / 10000) + "만";
@@ -82288,12 +82311,12 @@ function getAdventureGemItemCount(data, user, name) {
 
 // 순차 추첨의 100회 보장과 초기화를 적용하고 실제 결과를 한 번만 생성하는 함수
 function applyAdventureGemDraw(data, user, store, count, random) {
-    var config = GLOBAL_CONFIG.adventureGem, bag = getAdventureGemBag(store), held = getAdventureGemItemCount(data, user, config.ticketName);
+    var config = GLOBAL_CONFIG.adventureGem, bagCount = countAdventureGemBag(store), held = getAdventureGemItemCount(data, user, config.ticketName);
     if (!isAdventureGemInteger(count, 1)) return { error: "quantity" };
     if (count > config.maxOpenCount) return { error: "maximum" };
     if (held < count) return { error: "ticket", held: held };
-    if (bag.length >= config.bagLimit) return { error: "full", bagCount: bag.length };
-    var results = [], totalWeight = 0, previous = bag.length; // 시작 시에만 정원을 확인하고 도중 초과는 전부 보관
+    if (bagCount >= config.bagLimit) return { error: "full", bagCount: bagCount };
+    var results = [], totalWeight = 0, previous = bagCount; // 시작 시에만 정원을 확인하고 도중 초과는 전부 보관
     var first = !store.hasAcquired && store.gems.length === 0;
     for (var g = 0; g < config.grades.length; g++) totalWeight += config.grades[g].weight;
     for (var i = 0; i < count; i++) {
@@ -82305,7 +82328,7 @@ function applyAdventureGemDraw(data, user, store, count, random) {
         var gem = createAdventureGem(kind, grade, kind === "ruby" ? charm : 0, kind === "sapphire" ? charm : 0);
         store.gems.push(gem);
         store.pity = grade >= config.grades.length - 2 ? 0 : store.pity + 1;
-        results.push({ gem: JSON.parse(JSON.stringify(gem)), guaranteed: guaranteed, rate: guaranteed ? (grade === config.grades.length - 1 ? config.pityCreationRate : 1 - config.pityCreationRate) * 100 : definition.weight * 100 / totalWeight });
+        results.push({ gem: { id: gem.id, kind: gem.kind, grade: gem.grade, castle: gem.castle, raid: gem.raid, slot: gem.slot }, guaranteed: guaranteed, rate: guaranteed ? (grade === config.grades.length - 1 ? config.pityCreationRate : 1 - config.pityCreationRate) * 100 : definition.weight * 100 / totalWeight });
     }
     removeItem(data, user, config.ticketName, count);
     store.hasAcquired = true;
@@ -82328,7 +82351,7 @@ function applyAdventureGemEquip(data, user, store, confirmation) {
     var gem = findAdventureGem(store, confirmation.gemId), old = null, slots = getAdventureGemSlots(data, user, store);
     for (var i = 0; i < store.gems.length; i++) if (store.gems[i].slot === confirmation.slot) old = store.gems[i];
     if (!gem || gem.slot !== 0 || JSON.stringify(gem) !== confirmation.gemText || !isAdventureGemInteger(confirmation.slot, 1) || confirmation.slot > slots.total || (old ? JSON.stringify(old) : null) !== confirmation.oldText) return { error: "changed" };
-    var before = summarizeAdventureGems(store), beforeBag = getAdventureGemBag(store).length;
+    var before = summarizeAdventureGems(store), beforeBag = countAdventureGemBag(store);
     if (old) store.gems = store.gems.filter(function (row) { return row.id !== old.id; });
     gem.slot = confirmation.slot;
     return { changed: true, kind: old ? "replace" : "equip", gem: JSON.parse(JSON.stringify(gem)), old: old, before: before, after: summarizeAdventureGems(store), beforeBag: beforeBag, afterBag: beforeBag - 1, slots: slots, equipped: store.gems.filter(function (gem) { return gem.slot > 0; }) };
@@ -82345,7 +82368,7 @@ function applyAdventureGemCombine(data, user, store, confirmation) {
     var deduction = calculatePendantPromotionPointDeduction(beforePoint, cost);
     if (!deduction.ok && deduction.reason === "insufficient") return { error: "points", cost: cost, point: beforePoint };
     if (!deduction.ok) throw new Error("보석 조합비 차감 수치 오류");
-    var beforeBag = getAdventureGemBag(store).length, gem = createAdventureGem("emerald", ruby.grade, ruby.castle, sapphire.raid);
+    var beforeBag = countAdventureGemBag(store), gem = createAdventureGem("emerald", ruby.grade, ruby.castle, sapphire.raid);
     store.gems = store.gems.filter(function (row) { return row.id !== ruby.id && row.id !== sapphire.id; });
     store.gems.push(gem); data.member[user].point = deduction.nextPoint;
     return { changed: true, kind: "combine", gem: gem, cost: cost, point: deduction.nextPoint, beforeBag: beforeBag, afterBag: beforeBag - 1 };
@@ -83680,7 +83703,7 @@ function runAdminGemReturn(data, petData, guildData, operator, message, request,
     }
     var gem = store.gems.filter(function (entry) { return entry.slot === slot; })[0];
     if (!gem) { replier.reply(buildAdminGemReturnMessage(nickname, id, slot, null)); return; }
-    var beforeCount = getAdventureGemBag(store).length;
+    var beforeCount = countAdventureGemBag(store);
     gem.slot = 0;
     var bagIndex = getAdventureGemBag(store).indexOf(gem) + 1;
     if (!bagIndex) throw new Error("관리자 반환 보석 가방 확인 실패");
@@ -83801,7 +83824,7 @@ function runAdventureGemEntry(data, petData, guildData, user, action, request, r
         if (receipts.rows[r].command !== command) throw new Error("보석 접수 식별값 충돌");
         replyAdventureGemResult(replier, receipts.rows[r].result, nickname); return;
     }
-    var bag = getAdventureGemBag(store), result = null, isConfirm = /Confirm$/.test(action.kind);
+    var result = null, isConfirm = /Confirm$/.test(action.kind);
     if (isConfirm) {
         if (!pending || request.receivedAt < pending.receivedAt) result = { error: expired ? "expired" : "request" };
         else if (action.kind === "convertConfirm" && pending.kind === "convert") {
@@ -83812,6 +83835,7 @@ function runAdventureGemEntry(data, petData, guildData, user, action, request, r
         else if (action.kind === "equipConfirm" && pending.kind === "equip" || action.kind === "replaceConfirm" && pending.kind === "replace") result = pending.pendant ? applyPendantGemEquip(petData, user, store, pending) : applyAdventureGemEquip(data, user, store, pending);
         else result = { error: "request" };
     } else if (action.kind === "equip" || action.kind === "combine" || action.kind === "pendantEquip") {
+        var bag = getAdventureGemBag(store); // 번호로 선택할 때만 가방을 정렬
         if (pending && !(pending.kind === "select" && action.kind === "equip" && action.slot !== null && action.index === pending.index && bag[action.index - 1] && JSON.stringify(bag[action.index - 1]) === pending.gemText)) {
             replyAdventureGemBlocks(replier, buildAdventureGemPendingBlocks(data, user, store, pending, nickname)); return;
         }
@@ -84266,11 +84290,12 @@ function resolvePackageRewardInput(input, type, definitions, countOverride, cust
     if (!type || type === "mini") {
         var miniMatch = /^(.*?)\(\+([\d,]+)(?:💕|💞)\)\[([^\]]+)\](?:\((?:(?:강화)?\+?(\d+)|MAX)(?:💫)?\))?$/.exec(text);
         var miniName = miniMatch ? miniMatch[1] : text;
+        var miniKey = miniMatch ? normalizePackageLookup(miniName) : key;
         var exactMiniName = definitions.mini.some(function (row) { return (row.name === miniName || row.name + (row.emoji || "") === miniName) && (!miniMatch || row.grade === miniMatch[3]); });
         for (i = 0; i < definitions.mini.length; i++) {
             var mini = definitions.mini[i], full = mini.name + (mini.emoji || "");
             if (exactMiniName && full !== miniName && mini.name !== miniName) continue;
-            if (normalizePackageLookup(full) !== normalizePackageLookup(miniName) && normalizePackageLookup(mini.name) !== normalizePackageLookup(miniName)) continue;
+            if (normalizePackageLookup(full) !== miniKey && normalizePackageLookup(mini.name) !== miniKey) continue;
             if (miniMatch && mini.grade !== miniMatch[3]) continue;
             if (!miniMatch) return { error: "등급·매력을 확인할 수 없어요. 지급할 값을 입력해주세요." };
             var miniExp = parsePackageOptionInteger(miniMatch[2]), upgrade = /\(MAX(?:💫)?\)$/.test(text) ? getMiniPetUpgradeMaxLevel(mini) : Number(miniMatch[4] || 0);
@@ -84282,11 +84307,12 @@ function resolvePackageRewardInput(input, type, definitions, countOverride, cust
     }
     if (!type || type === "furniture") {
         var furnitureMatch = /^(.*?)\(\+([\d,]+)[💕💞]+\)\[([^\]]+)\]$/.exec(text), furnitureName = furnitureMatch ? furnitureMatch[1] : text;
+        var furnitureKey = furnitureMatch ? normalizePackageLookup(furnitureName) : key;
         var exactFurnitureName = definitions.furniture.some(function (row) { return row.name + (row.emoji || "") === furnitureName && (!furnitureMatch || row.grade === furnitureMatch[3]); });
         for (i = 0; i < definitions.furniture.length; i++) {
             var furniture = definitions.furniture[i];
             if (exactFurnitureName && furniture.name + (furniture.emoji || "") !== furnitureName) continue;
-            if (normalizePackageLookup(furniture.name + (furniture.emoji || "")) !== normalizePackageLookup(furnitureName)) continue;
+            if (normalizePackageLookup(furniture.name + (furniture.emoji || "")) !== furnitureKey) continue;
             if (furnitureMatch && furniture.grade !== furnitureMatch[3]) continue;
             if (!furnitureMatch) return { error: "등급·매력을 확인할 수 없어요. 지급할 값을 입력해주세요." };
             var furnitureExp = parsePackageOptionInteger(furnitureMatch[2]);
@@ -84297,9 +84323,10 @@ function resolvePackageRewardInput(input, type, definitions, countOverride, cust
     }
     if (!type || type === "pendant") {
         var pendantMatch = /^(.*?)\[([^\]★]+)(?:★(\d+))?\]\[⚒️?(\d+)\/(\d+)\](?:\[💚0\/\d+\])?\(\+(\d+)\)$/.exec(text);
+        var pendantKey = pendantMatch ? normalizePackageLookup(pendantMatch[1]) : key;
         for (i = 0; i < PENDANT_GRADE_TABLE.length; i++) {
-            var pendant = PENDANT_GRADE_TABLE[i], pendantName = pendantMatch ? pendantMatch[1] : text;
-            if (normalizePackageLookup(pendant.name + pendant.icon) !== normalizePackageLookup(pendantName) && normalizePackageLookup(pendant.name) !== normalizePackageLookup(pendantName)) continue;
+            var pendant = PENDANT_GRADE_TABLE[i];
+            if (normalizePackageLookup(pendant.name + pendant.icon) !== pendantKey && normalizePackageLookup(pendant.name) !== pendantKey) continue;
             if (pendantMatch && pendantMatch[2] !== pendant.grade) continue;
             if (!pendantMatch) return { error: "등급·내구도·강화를 확인할 수 없어요. 지급할 값을 입력해주세요." };
             var durability = Number(pendantMatch[4]), maxDurability = Number(pendantMatch[5]), enhancement = Number(pendantMatch[6]), promotion = Number(pendantMatch[3] || 0);
@@ -84862,6 +84889,7 @@ function buildPackageOptionPrompt(draft, raw) {
 // 확인된 실물의 누락 옵션만 보완하고 완성 표기는 같은 등록 검증기로 연결하는 함수
 function getPackageOptionDraft(text, type, definitions, count) {
     var naked = text.replace(/\([^)]*\)|\[[^\]]*\]/g, "").trim(), rows = [], i;
+    var nakedKey = normalizePackageLookup(naked); // 모든 후보에 같은 입력 이름을 사용
     if ((!type || type === "gem") && /^(?:루비(?:🔴|❤️)|사파이어(?:🔵|🩵)|에메랄드(?:🟢|💚))(?:\[|\(|$)/.test(text)) {
         var kind = text.indexOf("루비") === 0 ? "ruby" : text.indexOf("사파이어") === 0 ? "sapphire" : "emerald", g = /\[([^\]]+)\]/.exec(text), grade = null;
         if (g) for (i = 0; i < GLOBAL_CONFIG.adventureGem.grades.length; i++) if (GLOBAL_CONFIG.adventureGem.grades[i].name.replace("🌌", "") === g[1].replace("🌌", "").replace(/·[CBAS]$/, "")) grade = i;
@@ -84874,19 +84902,19 @@ function getPackageOptionDraft(text, type, definitions, count) {
     }
     if ((!type || type === "mini") && text.indexOf("(+") < 0) for (i = 0; i < definitions.mini.length; i++) {
         var mini = definitions.mini[i];
-        if (normalizePackageLookup(naked) !== normalizePackageLookup(mini.name) && normalizePackageLookup(naked) !== normalizePackageLookup(mini.name + (mini.emoji || ""))) continue;
+        if (nakedKey !== normalizePackageLookup(mini.name) && nakedKey !== normalizePackageLookup(mini.name + (mini.emoji || ""))) continue;
         var miniGrade = /\[([^\]]+)\]/.exec(text); if (miniGrade && miniGrade[1] !== mini.grade) continue;
         rows.push({ type: "mini", name: mini.name, object: { name: mini.name, emoji: mini.emoji || "", grade: mini.grade, price: Number(mini.price) || 0, battleExp: Number(mini.battleExp), castleExp: Number(mini.castleExp === undefined ? mini.battleExp : mini.castleExp), raidExp: Number(mini.raidExp === undefined ? mini.battleExp : mini.raidExp), upgrade: 0 } });
     }
     if ((!type || type === "furniture") && text.indexOf("(+") < 0) for (i = 0; i < definitions.furniture.length; i++) {
         var furniture = definitions.furniture[i];
-        if (normalizePackageLookup(naked) !== normalizePackageLookup(furniture.name + (furniture.emoji || ""))) continue;
+        if (nakedKey !== normalizePackageLookup(furniture.name + (furniture.emoji || ""))) continue;
         var furnitureGrade = /\[([^\]]+)\]/.exec(text); if (furnitureGrade && furnitureGrade[1] !== furniture.grade) continue;
         rows.push({ type: "furniture", name: furniture.name, object: { name: furniture.name, exp: Number(furniture.exp), rate: Number(furniture.rate) || 0, grade: furniture.grade, display: furniture.display || furniture.name + "(+" + numberWithCommas(furniture.exp) + "💕)[" + furniture.grade + "]" } });
     }
     if ((!type || type === "pendant") && !/\[⚒️?\d+\/\d+\]\(\+\d+\)$/.test(text)) for (i = 0; i < PENDANT_GRADE_TABLE.length; i++) {
         var pendant = PENDANT_GRADE_TABLE[i];
-        if (normalizePackageLookup(naked) !== normalizePackageLookup(pendant.name) && normalizePackageLookup(naked) !== normalizePackageLookup(pendant.name + pendant.icon)) continue;
+        if (nakedKey !== normalizePackageLookup(pendant.name) && nakedKey !== normalizePackageLookup(pendant.name + pendant.icon)) continue;
         if (/\[💚[1-9]\d*\/\d+\]/.test(text)) return rows;
         var pendantGrade = /\[([^\]★]+)(?:★(\d+))?\]/.exec(text), dura = /\[⚒️?(\d+)\/(\d+)\]/.exec(text), up = /\(\+(\d+)\)/.exec(text);
         if (pendantGrade && pendantGrade[1] !== pendant.grade) continue;
@@ -86423,20 +86451,37 @@ function compareMonsterSlotCodexRanks(a, b) {
     return b.fragments - a.fragments || b.complete - a.complete || b.stages - a.stages;
 }
 
+// 도감 설정에서 허용 키와 조각 수별 단계를 만든다. 회원별 진행도는 보관하지 않는다.
+function getMonsterSlotRankLookup(areas, ceiling) {
+    var stages = GLOBAL_CONFIG.monsterSlotCodex.stages;
+    var signature = areas + ":" + stages.join(",");
+    var lookup = getMonsterSlotRankLookup.cached;
+    if (lookup && lookup.signature === signature) return lookup;
+    lookup = { signature: signature, keys: Object.create(null), stages: [] };
+    for (var area = 1; area <= areas; area++) {
+        for (var symbol = 1; symbol <= 5; symbol++) lookup.keys[area + ":" + symbol] = true;
+    }
+    for (var count = 0; count <= ceiling; count++) lookup.stages.push(getMonsterSlotCodexStage(count));
+    getMonsterSlotRankLookup.cached = lookup;
+    return lookup;
+}
+
 // 기존 기록과 6단계 기록에서 순위에 필요한 세 값을 계산한다.
-function getMonsterSlotCodexRankRow(member, user, areas, ceiling) {
+function getMonsterSlotCodexRankRow(member, user, areas, ceiling, lookup) {
     if (!member || !member.monsterSlotCodex) return null;
     var fragments = getMonsterSlotViewFragments(member);
     var row = { user: user, fragments: 0, complete: 0, stages: 0 };
-    Object.keys(fragments).forEach(function (key) {
-        var tokens = /^([1-9]\d*):([1-5])$/.exec(key);
-        if (!tokens || Number(tokens[1]) > areas) throw new Error("몬스터 슬롯 도감 조각 원본 확인 필요");
+    if (!lookup) lookup = getMonsterSlotRankLookup(areas, ceiling);
+    var keys = Object.keys(fragments);
+    for (var i = 0; i < keys.length; i++) {
+        var key = keys[i];
+        if (!lookup.keys[key]) throw new Error("몬스터 슬롯 도감 조각 원본 확인 필요");
         var count = requireMonsterSlotInteger(fragments[key]);
         if (count > ceiling) throw new Error("몬스터 슬롯 도감 조각 원본 확인 필요");
         row.fragments += count;
-        row.stages += getMonsterSlotCodexStage(count);
+        row.stages += lookup.stages[count];
         if (count === ceiling) row.complete++;
-    });
+    }
     return row.fragments ? row : null;
 }
 
@@ -86444,8 +86489,9 @@ function getMonsterSlotCodexRankRow(member, user, areas, ceiling) {
 function getMonsterSlotCodexRankRows(members) {
     var cfg = GLOBAL_CONFIG.monsterSlotCodex, rows = [], areas = getMonsterSlotRegionCount();
     var ceiling = cfg.stages[cfg.stages.length - 1];
+    var lookup = getMonsterSlotRankLookup(areas, ceiling);
     Object.keys(members).forEach(function (user) {
-        var row = getMonsterSlotCodexRankRow(members[user], user, areas, ceiling);
+        var row = getMonsterSlotCodexRankRow(members[user], user, areas, ceiling, lookup);
         if (row) rows.push(row);
     });
     rows.sort(function (a, b) { return compareMonsterSlotCodexRanks(a, b) || a.user.localeCompare(b.user, "ko"); });
@@ -86461,12 +86507,13 @@ function getMonsterSlotCodexRankRows(members) {
 function getMonsterSlotResultRank(members, user) {
     var cfg = GLOBAL_CONFIG.monsterSlotCodex, areas = getMonsterSlotRegionCount();
     var ceiling = cfg.stages[cfg.stages.length - 1];
-    var own = getMonsterSlotCodexRankRow(members[user], user, areas, ceiling);
+    var lookup = getMonsterSlotRankLookup(areas, ceiling);
+    var own = getMonsterSlotCodexRankRow(members[user], user, areas, ceiling, lookup);
     if (!own) return "미참여";
     var rank = 1, shared = false;
     for (var name in members) {
         if (name === user || !Object.prototype.hasOwnProperty.call(members, name)) continue;
-        var row = getMonsterSlotCodexRankRow(members[name], name, areas, ceiling);
+        var row = getMonsterSlotCodexRankRow(members[name], name, areas, ceiling, lookup);
         if (!row) continue;
         var order = compareMonsterSlotCodexRanks(row, own);
         if (order < 0) rank++;

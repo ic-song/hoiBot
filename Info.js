@@ -4087,14 +4087,10 @@ function checkRank(data, petData, guildData, user) {
  */
 // 전제: normalizeItemName(itemName) 함수가 이미 존재해야 함.
 //  - 펫 친밀도🐾(숫자/1000)+숫자💕  => "펫 친밀도🐾" 로 정규화
-function generateBagOutput(bagItems) {
-	var bagOutput = "";
-	var sortedItemList = [];
-
-	if (bagItems && Object.keys(bagItems).length > 0) {
-		bagOutput = "(알림📢)후원은 봇 개발에 많은 도움이됩니다.\n";
-
-	       var specialItems = [
+// 설정에 있는 특수 아이템과 구형 인형상자 이름의 표시 순서만 스크립트별로 한 번 구성한다.
+function getBagSpecialOrder() {
+    if (getBagSpecialOrder.cached) return getBagSpecialOrder.cached;
+    var specialItems = [
 	           GLOBAL_CONFIG.sealedVault.vaultItemName,
 	           GLOBAL_CONFIG.sealedVault.keyItemName,
 	           "자동탐험권🌄",
@@ -4302,60 +4298,58 @@ function generateBagOutput(bagItems) {
 	           "길드이름변경권🪧(/길드이름변경 이름)",
 	           "길드마크변경권🔖(/길드마크변경 이모지)"
 ];
+    var ordered = [], reserved = Object.create(null); // 수량이 0인 정식 이름도 일반 목록에서는 제외
+    for (var i = 0; i < specialItems.length; i++) {
+        var sItem = specialItems[i];
+        reserved[sItem] = true;
+        if (!isRetiredCarrotValue(sItem)) ordered.push(sItem);
+        if (sItem.indexOf("/인형상자오픈") !== -1) {
+            var legacyDollBoxItem = sItem.replace(/(\/인형상자오픈)(일반|고급|희귀|영웅|전설|신화|초월|창세|창조|엘리트)(?= 숫자\))/, "$1 $2");
+            if (legacyDollBoxItem !== sItem) ordered.push(legacyDollBoxItem);
+        }
+        if (sItem.indexOf("엘리트인형상자✡️") === 0) {
+            var oldEliteBox = sItem.replace("✡️", "💠"), oldEliteSpacedBox = oldEliteBox.replace("/인형상자오픈", "/인형상자오픈 ");
+            ordered.push(oldEliteBox);
+            if (oldEliteSpacedBox !== oldEliteBox) ordered.push(oldEliteSpacedBox);
+        }
+    }
+    var order = { ordered: ordered, reserved: reserved };
+    getBagSpecialOrder.cached = order;
+    return order;
+}
 
-		//  0) 펫 친밀도(가변 이름) 키 찾기 → 항상 맨 위로
-		var intimacyItemKey = null;
-		for (var k in bagItems) {
-			if (!bagItems.hasOwnProperty(k)) continue;
-			if (normalizeItemName(k) === "펫 친밀도🐾") {
-				intimacyItemKey = k;
-				break;
-			}
+// 친밀도·특수·한글·영문 순서로 가방 번호와 표시 내용을 만든다.
+function generateBagOutput(bagItems) {
+	var bagOutput = "";
+	var sortedItemList = [];
+
+	var bagKeys = bagItems ? Object.keys(bagItems) : [];
+	if (bagKeys.length > 0) {
+		bagOutput = "(알림📢)후원은 봇 개발에 많은 도움이됩니다.\n";
+
+		var order = getBagSpecialOrder(), specialItemsSorted = [], aliases = Object.create(null);
+		var koreanItems = [], englishItems = [], koreanRegex = /[ㄱ-ㅎ|ㅏ-ㅣ|가-힣]/;
+		var intimacyItemKey = null, index = 0;
+		for (var i = 0; i < order.ordered.length; i++) {
+			var sItem = order.ordered[i];
+			if (!bagItems[sItem]) continue;
+			specialItemsSorted.push(sItem);
+			if (!order.reserved[sItem]) aliases[sItem] = true;
 		}
-
-		var index = 0;
-
+		for (var j = 0; j < bagKeys.length; j++) {
+			var key = bagKeys[j];
+			if (intimacyItemKey === null && normalizeItemName(key) === "펫 친밀도🐾") {
+				intimacyItemKey = key;
+				continue;
+			}
+			if (order.reserved[key] || aliases[key] || isRetiredCarrotValue(key)) continue;
+			if (koreanRegex.test(key)) koreanItems.push(key);
+			else englishItems.push(key);
+		}
 		if (intimacyItemKey) {
 			bagOutput += "   " + ++index + ". " + intimacyItemKey + " x " + bagItems[intimacyItemKey] + "\n";
 			sortedItemList.push(intimacyItemKey);
 		}
-
-		//  1) 특수 아이템만 필터링 (친밀도는 중복 방지로 제외)
-		var specialItemsSorted = [];
-		for (var i = 0; i < specialItems.length; i++) {
-			var sItem = specialItems[i];
-			if (sItem === intimacyItemKey) continue;
-            if (!isRetiredCarrotValue(sItem) && bagItems[sItem]) specialItemsSorted.push(sItem);
-			var legacyDollBoxItem = sItem.replace(/(\/인형상자오픈)(일반|고급|희귀|영웅|전설|신화|초월|창세|창조|엘리트)(?= 숫자\))/, "$1 $2");
-			if (legacyDollBoxItem !== sItem && bagItems[legacyDollBoxItem]) specialItemsSorted.push(legacyDollBoxItem);
-            if (sItem.indexOf("엘리트인형상자✡️") === 0) {
-                var oldEliteBox = sItem.replace("✡️", "💠"), oldEliteSpacedBox = oldEliteBox.replace("/인형상자오픈", "/인형상자오픈 ");
-                if (bagItems[oldEliteBox]) specialItemsSorted.push(oldEliteBox);
-                if (oldEliteSpacedBox !== oldEliteBox && bagItems[oldEliteSpacedBox]) specialItemsSorted.push(oldEliteSpacedBox);
-            }
-		}
-
-		//  2) 나머지 아이템(특수 제외 + 친밀도 제외)
-		var otherItems = [];
-		var bagKeys = Object.keys(bagItems);
-		for (var j = 0; j < bagKeys.length; j++) {
-			var key = bagKeys[j];
-			if (key === intimacyItemKey || isRetiredCarrotValue(key)) continue;
-			if (specialItems.indexOf(key) !== -1 || specialItemsSorted.indexOf(key) !== -1) continue;
-			otherItems.push(key);
-		}
-
-		//  3) 한글/영문 분리 정렬
-		var koreanRegex = /[ㄱ-ㅎ|ㅏ-ㅣ|가-힣]/;
-
-		var koreanItems = [];
-		var englishItems = [];
-
-		for (var t = 0; t < otherItems.length; t++) {
-			if (koreanRegex.test(otherItems[t])) koreanItems.push(otherItems[t]);
-			else englishItems.push(otherItems[t]);
-		}
-
 		koreanItems.sort();
 		englishItems.sort();
 
