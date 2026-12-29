@@ -228,7 +228,8 @@ const GLOBAL_CONFIG = {
 		castleBattleFree: 1, // 캐슬대전 무료 횟수
 		miniPetBattleMax: 5, // 미니펫대전 하루 최대 횟수
 		miniPetBattleFree: 1, // 미니펫대전 무료 횟수
-		petExploreMax: 10, // 펫탐험 일퀘 완료 횟수
+		weeklyExploreMax: 100, // 주간 펫탐험 정산 목표
+		weeklyQuestMax: 7, // 주간 일반 일퀘 보상 수령 목표
 		passPetHomeCommentMax: 1, // 패스 전용 펫홈 댓글 일퀘 횟수
 		passFeedPostMax: 1, // 패스 전용 피드 작성 일퀘 횟수
 		passHeartGiveMax: 1, // 패스 전용 마음 주기 일퀘 목표
@@ -369,7 +370,7 @@ var PET_INFO_GUIDE_COPY = [
     "🐶 펫정보 가이드 · 2/6\n【 👑 종합매력·캐슬·레이드 】[ALLSEE]\n━━━━━━━━━━━━\n👑 종합매력\n전체 성장 상태와 종합순위를 확인하는 수치예요.\n\n종합매력 계산\n캐슬매력 + 레이드매력 + 펫강화 단계 × 1,000\n\n예: 펫강화 222강의 기여분은 222,000이에요.\n캐슬·레이드에 이미 반영된 장비·보너스를\n종합매력에 한 번 더 더하지 않아요.\n━━━━━━━━━━━━\n⚔️ 캐슬매력\n캐슬대전 등 캐슬매력을 사용하는 콘텐츠의\n기준이 되는 수치예요.\n\n👾 레이드매력\n레이드 공격의 기준이 되는 수치예요.\n몬스터슬롯 사냥터 입장 조건도 레이드매력으로 확인해요.\n\n치명타가 발동한 공격 데미지는\n기본 레이드매력과 다르게 표시될 수 있어요.\n━━━━━━━━━━━━\n💡 표시 숫자를 더했는데 조금 달라요!\n‘1.3억’처럼 줄여 표시한 값과 실제 계산값은\n차이가 날 수 있어요.\n또한 종합매력에는 펫강화 기여분도 포함돼요.\n\n장비마다 표시 매력의 적용 방식도 달라요.\n미니펫·펜던트·가구의 개별 표시값을\n모두 같은 방식으로 합산하지 말아주세요.\n━━━━━━━━━━━━\n👑 순위 확인: /종합순위\n💎 장착 펜던트: /펜던트정보 0\n🐹 대표·보조 미니펫: /미니펫정보\n🏡 가구·평수 적용 매력: /가구정보\n📚 목차: /펫정보가이드 · 전체: /가이드",
     "🐶 펫정보 가이드 · 3/6\n【 ⭐ 펫강화·펫스킬 】[ALLSEE]\n━━━━━━━━━━━━\n⭐ 펫강화: 222강 · 💥82.20% · 1.7배\n\n222강: 현재 실제 펫강화 단계\n💥82.20%: 표시된 치명타 발동 확률\n1.7배: 표시된 치명타 데미지 배율\n\n💥 수치는 펫강화 성공확률이 아니에요.\n현재 강화와 전투 계산 기준에 따라 표시되는 값이며,\n모든 유저에게 82.20%·1.7배가 고정되는 것은 아니에요.\n\n펫강화 확인·진행: /펫강화\n모험가 스탯트리의 교감을 완성하면\n실제 펫강화 수치가 증가할 수 있어요.\n이미 반영된 교감 보너스를 다시 더하지 않아요.\n━━━━━━━━━━━━\n📙 펫스킬: 25/45 장착\n\n25: 현재 장착한 스킬 수\n45: 현재 장착 가능한 최대 칸\n가방에 보유한 스킬 수나 가방 용량과는 달라요.\n\n보유한 스킬: /펫스킬가방\n장착한 스킬·현재 칸: /펫스킬\n━━━━━━━━━━━━\n🧩 장착 칸이 늘어나는 방법\n친밀도 100레벨마다 기본 +1칸 · 최대 30칸\n펫스킬 학개론 장착: +3칸\n호이패스 프리미엄 이용 중: +7칸\n펫스킬 슬롯 확장권: 사용한 1개당 영구 +1칸\n모두 합친 장착 한도는 최대 100칸이에요.\n\n프리미엄 종료나 학개론 제거로 한도가 줄어도\n기존 장착 스킬과 확장권 누적분은 보존돼요.\n초과 장착 상태에서는 추가 장착이 제한돼요.\n━━━━━━━━━━━━\n🔎 효과·조건: /펫스킬정보 [스킬이름]\n📖 전체 펫스킬 목록: /펫스킬목록\n※ /펫스킬확률도 같은 화면이에요.\n📙 자세한 설명: /펫스킬가이드\n📚 목차: /펫정보가이드 · 전체: /가이드",
     "🐶 펫정보 가이드 · 4/6\n【 💎 펜던트·미니펫·펫홈 】[ALLSEE]\n━━━━━━━━━━━━\n💎 펜던트\n테스트🪬[창조★2][⚒️4/5][💚1/1](+6)\n\n창조: 펜던트 등급\n★2 · 창조 펜던트 승급 2단계\n└ 2 × 1,000만 = 종합매력 +2,000만\n캐슬 +1,000만 · 레이드 +1,000만\n⚒️4/5: 현재 내구도 4 / 최대 내구도 5\n💚1/1: 장착 보석 1개 / 열린 보석 슬롯 1칸\n(+6): 강화 단계\n\n승급·내구도·보석칸·강화는 각각 다른 정보예요.\n보석칸은 강화 5단계마다 1칸씩 열려요.\n펜던트에는 에메랄드를 장착할 수 있어요.\n\n기본·강화·승급의 종합매력은\n캐슬과 레이드에 각각 50%씩 반영돼요.\n에메랄드는 자체 캐슬·레이드 수치를 각각 더해요.\n\n내 장착 펜던트: /펜던트정보 0\n보유 목록: /펜던트가방\n자세한 설명: /펜던트가이드\n━━━━━━━━━━━━\n🐹 미니펫\n이름 · 표시 매력 · 등급 · 강화 단계를 확인해요.\n[엘리트]는 등급, (+84💫)는 강화 단계예요.\n\n대표 1마리와 보조 1마리를 장착할 수 있어요.\n대표는 원본 매력의 100%, 보조는 50%가\n캐슬·레이드에 각각 반영돼요.\n가방에 보유만 한 미니펫의 매력은 적용되지 않아요.\n\n/미니펫정보의 보조 표시 매력은\n이미 50%가 적용된 값이므로 다시 절반으로 줄이지 않아요.\n\n대표·보조 상세: /미니펫정보\n자세한 설명: /미니펫가이드\n━━━━━━━━━━━━\n🏡 펫홈\n집 이름과 매력, 현재 평수를 확인해요.\n[+41평]은 집의 넓이를 뜻해요.\n가구 장착 칸과는 달라요.\n\n🏠 집이 1평 넓어질 때마다\n⚔️ 캐슬 매력 +110,000\n👾 레이드 매력 +110,000\n\n🪑 별채 보너스는 가구 매력에 적용돼요.\n평수로 얻은 매력에는 적용되지 않아요.\n\n내 집 보기 · /펫홈\n가구스킬과 적용 매력 · /가구정보\n가구와 별채 안내 · /가구가이드\n━━━━━━━━━━━━\n📚 목차: /펫정보가이드 · 전체: /가이드",
-    "🐶 펫정보 가이드 · 5/6\n【 📋 일일·주간 퀘스트 】[ALLSEE]\n━━━━━━━━━━━━\n[😈❌][🏆❌][🐹❌][⛰️❌][👾❌]\n오늘의 일반 일일퀘스트 진행 상태예요.\n각 조건을 달성하면 해당 표시가 ✅로 바뀌어요.\n\n😈 시련탑: 5회\n🏆 캐슬대전: 5회\n🐹 미니펫대전: 5회\n⛰️ 펫탐험 10회\n👾 펫도전 1회 · 길드 가입 후 /펫도전\n└ 공격이 기록되면 오답·시간 초과도 인정해요.\n└ 속도별 기본 100~1,000 EXP · 하루 2회\n└ 티어를 더한 뒤 가호로 최대 3배\n└ 안내만 읽거나 도전을 취소하면 횟수에 들어가지 않아요.\n└ 시간별 추가 피해 · /펫챌린지가이드 4\n\n[1/5]는 오늘의 일퀘 진행 1회 / 목표 5회예요.\n일퀘 목표와 콘텐츠의 하루 이용 한도는 다를 수 있어요.\n\n오른쪽의 층수·pt·누적 승수·승률·순위는\n콘텐츠 기록이며, 오늘의 일퀘 횟수와 구분해서 봐요.\n━━━━━━━━━━━━\n👑 호이패스 전용 일퀘\n💗 마음 주기 1회: /마음 닉네임\n🧸 인형뽑기 1회: /인형뽑기\n🔔 홈알림 열기 1회: /홈알림\n\n인형뽑기는 성공·실패나 중복 여부와 관계없이\n정상적으로 1회 진행하면 인정돼요.\n실행 오류·이용 제한·재료 부족 등으로\n실제로 진행되지 않은 명령은 인정되지 않아요.\n\n전용 일퀘는 호이패스 이용 대상에게 적용돼요.\n미이용자는 회원전용으로 표시돼요.\n━━━━━━━━━━━━\n📋 일퀘 보상: 미지급\n오늘 일퀘 보상이 아직 지급되지 않았다는 뜻이에요.\n각 조건의 달성과 실제 보상 지급은 구분해서 확인해요.\n\n전체 조건·보상 확인: /퀘스트 또는 /ㅋ\n조건을 충족했다면: /일퀘완료\n\n일반 일퀘 5종 완료 · 기본 200 EXP · 리본🎀 5개\n👑 호이패스 프리미엄 전용 일퀘\n└ 마음 주기·인형뽑기·홈알림 각 1회\n└ 전용 보상으로 1개를 따로 받아요.\n일반·전용은 각각 하루 한 번 받아요.\n조회만으로는 지급되지 않아요.\n━━━━━━━━━━━━\n🦋 주간: 2/7 · 보상까지 일퀘 5회\n일반 일퀘를 2회 완료한 상태예요.\n5회 더 마치면 주간 보상을 받아요.\n└ 누적 7회마다 기본 1,000 EXP · 리본🎀 15개 추가\n전용 일퀘는 주간 횟수에 포함되지 않아요.\n📋 진행 확인 · /퀘스트\n🎁 리본 사용법 · /선물가이드\n━━━━━━━━━━━━\n🎰 몬스터슬롯은 별도 콘텐츠예요.\n슬롯 이용 횟수와 피버는\n일일퀘스트 완료 조건에 포함되지 않아요.\n━━━━━━━━━━━━\n📚 목차: /펫정보가이드 · 전체: /가이드",
+    "🐶 펫정보 가이드 · 5/6\n【 📋 일일·주간 퀘스트 】[ALLSEE]\n━━━━━━━━━━━━\n[😈❌][🏆❌][🐹❌][👾❌]\n오늘의 일반 일일퀘스트 진행 상태예요.\n각 조건을 달성하면 해당 표시가 ✅로 바뀌어요.\n\n😈 시련탑: 5회\n🏆 캐슬대전: 5회\n🐹 미니펫대전: 5회\n👾 펫도전 1회 · 길드 가입 후 /펫도전\n└ 공격이 기록되면 오답·시간 초과도 인정해요.\n└ 속도별 기본 100~1,000 EXP · 하루 2회\n└ 티어를 더한 뒤 가호로 최대 3배\n└ 안내만 읽거나 도전을 취소하면 횟수에 들어가지 않아요.\n└ 시간별 추가 피해 · /펫챌린지가이드 4\n\n[1/5]는 오늘의 일퀘 진행 1회 / 목표 5회예요.\n일퀘 목표와 콘텐츠의 하루 이용 한도는 다를 수 있어요.\n\n오른쪽의 층수·pt·누적 승수·승률·순위는\n콘텐츠 기록이며, 오늘의 일퀘 횟수와 구분해서 봐요.\n━━━━━━━━━━━━\n👑 호이패스 전용 일퀘\n💗 마음 주기 1회: /마음 닉네임\n🧸 인형뽑기 1회: /인형뽑기\n🔔 홈알림 열기 1회: /홈알림\n\n인형뽑기는 성공·실패나 중복 여부와 관계없이\n정상적으로 1회 진행하면 인정돼요.\n실행 오류·이용 제한·재료 부족 등으로\n실제로 진행되지 않은 명령은 인정되지 않아요.\n\n전용 일퀘는 호이패스 이용 대상에게 적용돼요.\n미이용자는 회원전용으로 표시돼요.\n━━━━━━━━━━━━\n📋 일퀘 보상: 미지급\n오늘 일퀘 보상이 아직 지급되지 않았다는 뜻이에요.\n각 조건의 달성과 실제 보상 지급은 구분해서 확인해요.\n\n🔎 조건·보상 확인 · /ㅋ 또는 /퀘스트\n🎁 보상 받기 · ㅇ 또는 /일퀘완료\n\n일반 일퀘 4종 완료 · 기본 200 EXP · 리본🎀 5개\n👑 호이패스 프리미엄 전용 일퀘\n└ 마음 주기·인형뽑기·홈알림 각 1회\n└ 기본 50 EXP와 리본🎀 1개를 따로 받아요.\n일반·전용은 각각 하루 한 번 받아요.\n조회만으로는 지급되지 않아요.\n━━━━━━━━━━━━\n🦋 주간 퀘스트\n📜 일반 일퀘 보상 2/7 · ⛰️ 펫탐험 0/100\n일반 일퀘 보상을 7번 받고 펫탐험을 100회 정산해요.\n어느 쪽부터 채워도 돼요.\n패스 전용 보상은 7회에 포함되지 않아요.\n하루가 지나도 주간 기록은 유지돼요.\n두 조건을 채우면 ㅇ 또는 /일퀘완료로 받아요.\n🎁 기본 1,000 EXP · 리본🎀 15개\n주간 보상을 받으면 두 기록이 함께 초기화돼요.\n📋 진행 확인 · /ㅋ 또는 /퀘스트\n🎁 리본 사용법 · /선물가이드\n━━━━━━━━━━━━\n🎰 몬스터슬롯은 별도 콘텐츠예요.\n슬롯 이용 횟수와 피버는\n일일퀘스트 완료 조건에 포함되지 않아요.\n━━━━━━━━━━━━\n📚 목차: /펫정보가이드 · 전체: /가이드",
     "{nickname}\n🐶 펫정보 가이드 · 6/6\n【 🎰 몬스터슬롯·피버 】[ALLSEE]\n━━━━━━━━━━━━\n몬스터슬롯은 일일퀘스트와 별개의 사냥 콘텐츠예요.\n사냥은 /슬롯으로 진행해요.\n\n일반: 하루 기본 5판\n호이패스 프리미엄: 하루 기본 6판\n\n📙 슬롯 추가판 스킬\n한 판만 더📙[A]: 장착 중 하루 기본 +1판\n아 두 판만 더📙[SS]: 장착 중 하루 기본 +2판\n※ 동일 스킬 및 두 스킬 서로 중복 장착 불가\n장착을 바꿔도 오늘 사용한 기본판은 초기화되지 않아요.\n늘어난 기본판도 피버 확률은 1판당 2%예요.\n기본판은 대전권 없이 이용해요.\n가방의 몬스터슬롯대전권🎰 1개로\n추가 사냥 1판을 진행할 수 있어요.\n━━━━━━━━━━━━\n🎰 슬롯: 기본 5판 남음 · 대전권 3개\n지금 기본판 5판과 가방 대전권 3개가 남았어요.\n\n🎰 기본 [2/7] 사용 · 대전권 3개\n프리미엄 6판에 한 판만 더 1판을 더한\n하루 기본 7판 중 2판을 사용한 예시예요.\n장착한 추가판 스킬에 맞는 한도로 표시돼요.\n피버판·대전권판은 기본판 사용 수에 더하지 않아요.\n\n🔥피버 3판 남음\n기본판과 별도로 받은 추가판이 3판 남았어요.\n피버가 없을 때는 피버 표시를 숨겨요.\n━━━━━━━━━━━━\n🔥 피버가 뜨는 조건\n실제로 실행한 기본판·대전권판마다 독립적으로 2%!\n당첨되면 피버 5판을 받아요.\n\n꽝·일반 성공·보스·잭팟 결과와 별도로 추첨해요.\n마지막 기본판과 마지막 대전권판도 동일하게 발동할 수 있어요.\n매력·사냥터·치명타로 발동률이 높아지지 않으며,\n실패가 누적돼도 확률이 오르거나 확정되지 않아요.\n\n피버판의 재발동 확률은 0%예요.\n피버판의 마지막 판에서도 재발동하지 않아요.\n━━━━━━━━━━━━\n사용 순서: 피버 → 기본 → 대전권\n피버판에서는 기본판과 대전권이 줄지 않아요.\n기본판에서는 대전권이 줄지 않아요.\n기본판이 0판이어도 남은 피버로 계속 사냥할 수 있어요.\n\n기본 0판 + 피버 5판 → 5판 더 사냥 가능!\n기본 0판 + 피버 0판 + 대전권 있음 → 대전권으로 사냥\n기본 0판 + 피버 0판 + 대전권 0개 → 오늘 횟수 소진\n\n사냥터를 옮겨도 남은 피버는 유지돼요.\n미사용 피버는 다음 일일 초기화 때 사라져요.\n가방의 미사용 대전권은 다음 날에도 남아요.\n조회·이동·가이드에서는 판수·대전권을 쓰거나 피버를 추첨하지 않아요.\n━━━━━━━━━━━━\n🧪 지정된 테스트 계정은 기본판 무제한으로 표시돼요.\n일반·프리미엄의 하루 횟수와 구분해서 봐주세요.\n━━━━━━━━━━━━\n🎰 사냥: /슬롯\n🗺️ 사냥터: /슬롯사냥터\n📖 전체 규칙: /몬스터슬롯가이드\n🔥 피버 확률 상세: /몬스터슬롯가이드 9\n📚 목차: /펫정보가이드 · 전체: /가이드"
 ];
 var petInfoReplyLock = new java.util.concurrent.locks.ReentrantLock(); // 외형과 본문의 연속 응답 순서 유지
@@ -1616,14 +1617,13 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
 			var skillSlot = getPetSkillSlotCount(data, petSkillData, sender);
 
 			// 일퀘 기록: 시련탑 목표
-			var towerUsed = data.member[sender] && data.member[sender].towerCnt ? data.member[sender].towerCnt : 0;
-			var towerMax = GLOBAL_CONFIG.daily.questTargets.tower;
+			var petQuests = getDailyQuestStatus(data, petData, guildData, sender);
+			var towerUsed = petQuests.towerUsed, towerMax = petQuests.towerGoal;
 			var towerFloor = trialTower.user && trialTower.user[sender] ? trialTower.user[sender].floor || 0 : 0;
 
 			// 일퀘 기록: 캐슬대전 목표
 			var battleObj = data.member[sender] && data.member[sender].battle ? data.member[sender].battle : null;
-			var castleUsed = battleObj ? battleObj.count || 0 : 0;
-			var castleMax = GLOBAL_CONFIG.daily.questTargets.castle;
+			var castleUsed = petQuests.castleUsed, castleMax = petQuests.castleGoal;
 			var castleScore = battleObj ? battleObj.score || 0 : 0;
 			var castleRankName = getCastleBattleRankEmoji(castleScore, castleBattleData);
 
@@ -1633,25 +1633,22 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
 			var miniLose = miniBattle.lose || 0;
 			var miniTotal = miniWin + miniLose;
 			var miniRate = miniTotal > 0 ? ((miniWin / miniTotal) * 100).toFixed(2) : "0.00";
-			var miniUsed = miniBattle.count || 0;
-			var miniMax = GLOBAL_CONFIG.daily.questTargets.mini;
+			var miniUsed = petQuests.miniUsed, miniMax = petQuests.miniGoal;
 
 			var rec = petExploreData.record && petExploreData.record[sender] ? petExploreData.record[sender] : null;
 			var win = rec && typeof rec.win === "number" ? rec.win : 0;
 
-			var exploreCount = data.member[sender].exploreCnt;
-			var dailyQuestRewardDone = ((data.member[sender] && data.member[sender].dailyQuestCnt) || 0) >= 1;
-			var hasPassDailyQuest = hasInfoPrivateChatPass(data, sender); // 기본·프리미엄 패스 전용 일퀘 표시 여부
-			var hasPremiumPass = isInfoSupportPassActive(data, sender, "premium");
-			var passHeartGiveUsed = Math.min(GLOBAL_CONFIG.daily.passHeartGiveMax, Math.max(0, parseInt(data.member[sender].passHeartGiveCnt, 10) || 0));
-			var passDollDrawUsed = Math.min(GLOBAL_CONFIG.daily.passDollDrawMax, Math.max(0, parseInt(data.member[sender].passDollDrawCnt, 10) || 0));
-			var homeAlertOpenUsed = Math.min(GLOBAL_CONFIG.daily.passHomeAlertOpenMax, Math.max(0, parseInt(data.member[sender].homeAlertOpenCnt, 10) || 0));
+			var dailyRewardText = "📋 일퀘 보상: " + (petQuests.dailyRewardDone ? "지급 완료" : petQuests.isComplete ? "수령 가능" : "미지급");
+			var hasPassDailyQuest = petQuests.hasPassDailyQuest;
+			var hasPremiumPass = petQuests.hasPremiumDailyQuest;
+			var passHeartGiveUsed = petQuests.passHeartGiveUsed;
+			var passDollDrawUsed = petQuests.passDollDrawUsed;
+			var homeAlertOpenUsed = petQuests.homeAlertOpenUsed;
 			var passDailyIconMsg = hasPassDailyQuest
 				? (hasPremiumPass ? "[👑호프 전용]" : "[🐶호패 전용]") + "[💗" + getC(passHeartGiveUsed >= GLOBAL_CONFIG.daily.passHeartGiveMax) + "][🧸" + getC(passDollDrawUsed >= GLOBAL_CONFIG.daily.passDollDrawMax) + "][🔔" + getC(homeAlertOpenUsed >= GLOBAL_CONFIG.daily.passHomeAlertOpenMax) + "]\n"
 				: ""; // 패스 회원에게만 전용 3종 완료 아이콘 표시
-			var weeklyQuestMax = 7;
-			var weeklyQuestCnt = Math.max(0, Math.min(parseInt(data.member[sender].weeklyQuestCnt, 10) || 0, weeklyQuestMax));
-			var weeklyQuestRemain = Math.max(0, weeklyQuestMax - weeklyQuestCnt);
+			var dailyLeft = petQuests.weeklyMax - petQuests.weeklyUsed; // 주간 목표까지 남은 일일 보상 횟수
+			var exploreLeft = petQuests.weeklyExploreMax - petQuests.weeklyExplore;
 
 			// 메신저봇전용: /펫정보의 몬스터 슬롯 잔량 표시 (공통 펫정보는 별도)
 			var infoSlotState;
@@ -1661,9 +1658,10 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
 			}
 			var slot = buildInfoMonsterSlotStatus(data.member[sender], getEquippedPetSkillNames(petSkillData, sender), sender, hasPremiumPass, Date.now(), infoSlotState);
 			var nick = checkRank(data, petData, guildData, sender);
-			var resultMsg = typeof equippedPetTitle === "string" && equippedPetTitle.trim() ? "🏷️ 「" + equippedPetTitle + "」\n" : "";
+			var resultMsg = "[" + nick + "] 님\n";
+			if (typeof equippedPetTitle === "string" && equippedPetTitle.trim()) resultMsg += "🏷️ 「" + equippedPetTitle + "」\n";
 			var displayPetName = (petInfo.petname + " " + (petInfo.petimg || "")).trim(); // 이름이 공백인 기존 펫은 외형만 표시
-			resultMsg += "🐶 [" + nick + "] 님의\n━━━ ✦ 펫정보 ✦ ━━━\n";
+			resultMsg += "━━━ ✦ 펫정보 ✦ ━━━\n";
 			resultMsg += "📝 이름: " + displayPetName + " · ♻️ " + petInfo.pettype + "\n😶 성격: " + petInfo.pettitle + "\n";
 			resultMsg += "🐾 친밀도: Lv." + numberWithCommas(getUserIntimacyInfo(data, sender).level) + "\n";
 			resultMsg += "👑 종합 " + (memberRank > 0 ? memberRank + "등" : "순위없음") + " · 🍼 친밀도 " + (intimacyRank > 0 ? intimacyRank + "등" : "순위없음");
@@ -1672,10 +1670,10 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
 			} else resultMsg += "\n\n";
 			resultMsg += "━━━ ✦ 종합 스탯 ✦ ━━━\n👑 종합매력: " + formatKoreanShort(totalExpNum) + "💞\n└ ⚔️캐슬 " + castleShort + " · 👾레이드 " + raidShort + "\n";
 			resultMsg += "⭐ 펫강화: " + effectivePetUpgrade + "강 · 💥" + Number(critChance).toFixed(2) + "% · " + critMul + "배\n📙 펫스킬: " + skillStore.equipped.length + "/" + skillSlot + " 장착\n\n";
-			var challengeProgress = getQuestChallengeProgress(data, guildData, sender);
-			resultMsg += "━━━ ✦ 일일·주간 현황 ✦ ━━━\n[😈" + getC(towerUsed >= towerMax) + "][🏆" + getC(castleUsed >= castleMax) + "][🐹" + getC(miniUsed >= miniMax) + "][⛰️" + getC(exploreCount >= GLOBAL_CONFIG.daily.petExploreMax) + "][👾" + getC(challengeProgress.done) + "]\n" + passDailyIconMsg;
+			var challengeProgress = petQuests.challenge;
+			resultMsg += "━━━ ✦ 일일·주간 현황 ✦ ━━━\n[😈" + getC(towerUsed >= towerMax) + "][🏆" + getC(castleUsed >= castleMax) + "][🐹" + getC(miniUsed >= miniMax) + "][👾" + getC(challengeProgress.done) + "]\n" + passDailyIconMsg;
 			if (slot.summary) resultMsg += slot.summary + "\n";
-			resultMsg += "📋 일퀘 보상: " + (dailyQuestRewardDone ? "지급 완료" : "미지급") + "\n🦋 주간: " + weeklyQuestCnt + "/" + weeklyQuestMax + " · " + (weeklyQuestRemain ? "보상까지 일퀘 " + weeklyQuestRemain + "회" : getWeeklyQuestRemainText(weeklyQuestCnt, weeklyQuestMax));
+			resultMsg += dailyRewardText + "\n" + buildWeeklyQuestSummary(petQuests);
 			resultMsg += "\n📖 장비·활동 상세보기" + allsee + "\n\n━━━ ✦ 장비 정보 ✦ ━━━\n💎 펜던트: " + (petInfo.pendant ? formatPendantDisplayForInfo(petInfo.pendant) : "현재 펜던트가 없습니다.") + "\n";
 			var miniPet = petInfo.miniPet;
 			resultMsg += "🐹 미니: " + (miniPet ? formatPetInfo(miniPet) + (miniPet.upgrade ? "(" + getMiniPetUpgradeDisplay(miniPet) + "💫)" : "") : "펫 나만 없어..") + "\n";
@@ -1684,8 +1682,14 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
 			resultMsg += "\n━━━ ✦ 일일퀘스트 ✦ ━━━\n😈 시련탑 [" + Math.min(towerUsed, towerMax) + "/" + towerMax + "] · " + numberWithCommas(towerFloor) + "층 공략";
 			resultMsg += "\n🏆 캐대전 [" + Math.min(castleUsed, castleMax) + "/" + castleMax + "] · " + numberWithCommas(castleScore) + "pt(" + castleRankName + ")";
 			resultMsg += "\n🐹 미대전 [" + Math.min(miniUsed, miniMax) + "/" + miniMax + "] · " + numberWithCommas(miniWin) + "승(" + miniRate + "%)";
-			resultMsg += "\n⛰️ 펫탐험 [" + Math.min(exploreCount || 0, GLOBAL_CONFIG.daily.petExploreMax) + "/" + GLOBAL_CONFIG.daily.petExploreMax + "] · " + numberWithCommas(win) + "승(" + (rankInfo ? rankInfo.rank + "등" : "순위없음") + ")";
-			resultMsg += "\n" + challengeProgress.line;
+			resultMsg += challengeProgress.done ? "\n👾 펫도전 [1/1] · 공격 기록 완료" :
+				"\n👾 펫도전 [0/1] · " + (challengeProgress.joined ? "/펫도전" : "길드 가입 후 /펫도전 · /펫챌린지가이드 6");
+			resultMsg += "\n" + dailyRewardText;
+			resultMsg += "\n\n━━━ ✦ 주간퀘스트 ✦ ━━━";
+			resultMsg += "\n📜 일반 일퀘 보상 [" + petQuests.weeklyUsed + "/" + petQuests.weeklyMax + "] · " + (dailyLeft ? dailyLeft + "회 남음" : "✅");
+			resultMsg += "\n⛰️ 펫탐험 [" + petQuests.weeklyExplore + "/" + petQuests.weeklyExploreMax + "] · " + (exploreLeft ? exploreLeft + "회 남음" : "✅");
+			resultMsg += "\n└ 탐험 전적 " + numberWithCommas(win) + "승(" + (rankInfo ? rankInfo.rank + "등" : "순위없음") + ")";
+			resultMsg += "\n🔎 조건·보상 확인 · /ㅋ 또는 /퀘스트\n🎁 보상 받기 · ㅇ 또는 /일퀘완료";
 			resultMsg += "\n\n━━━ ✦ 호이패스 전용 일퀘 ✦ ━━━\n";
 			resultMsg += "💗 마음 주기 " + (hasPassDailyQuest ? getC(passHeartGiveUsed >= GLOBAL_CONFIG.daily.passHeartGiveMax) + " · /마음 닉네임" : "[호이패스 회원전용]") + "\n";
 			resultMsg += "🧸 인형뽑기 " + (hasPassDailyQuest ? getC(passDollDrawUsed >= GLOBAL_CONFIG.daily.passDollDrawMax) + " · /인형뽑기" : "[호이패스 회원전용]") + "\n";
@@ -3602,53 +3606,96 @@ function getPetSkillSlotCount(data, petSkillData, user) {
 function numberWithCommas(x) {
 	return x.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 }
-// 조건 충족 여부에 따라 체크 표시 반환 함수
-function buildDailyQuestInfoMessage(data, petData, guildData, sender) {
-	var status = getDailyQuestStatus(data, petData, guildData, sender);
-	var lines = [];
+// 주간 수령 상태와 남은 두 목표를 조회·수령·펫정보에서 같은 순서로 표시한다.
+function buildWeeklyQuestSummary(status) {
+	var dailyLeft = status.weeklyMax - status.weeklyUsed;
+	var exploreLeft = status.weeklyExploreMax - status.weeklyExplore;
+	var lines = [status.weeklyReady ? "✅ 주간 퀘스트 완료!" : "🦋 주간 퀘스트"];
+	lines.push("📜 일반 일퀘 보상 " + status.weeklyUsed + "/" + status.weeklyMax + " · ⛰️ 펫탐험 " + status.weeklyExplore + "/" + status.weeklyExploreMax);
+	if (status.weeklyReady) {
+		lines.push(status.isComplete && !status.dailyRewardDone ? "🎁 일일·주간 보상 받기 · ㅇ 또는 /일퀘완료" : "🎁 주간 보상 받기 · ㅇ 또는 /일퀘완료");
+	} else if (dailyLeft) {
+		lines.push("└ 일퀘 보상 " + dailyLeft + "회" + (exploreLeft ? " · 펫탐험 " + exploreLeft + "회" : "") + " 남음");
+	} else {
+		lines.push("└ 펫탐험 " + exploreLeft + "회 남음 · /탐");
+	}
+	return lines.join("\n");
+}
 
-	lines.push("[" + checkRank(data, petData, guildData, sender) + "] 님");
-	lines.push("📜 일일 · 주간 · 🐶호이패스 ");
-	lines.push("퀘스트 보상 안내 🦋 ");
-	lines.push("━━━━━━━━━━━━");
-	lines.push("📝 자동일퀘권이 있다면 /자동일퀘\n시탑·캐대전·미대전 각 5판 추가 보상\n펫탐험과 /펫도전은 따로 진행해요.");
-	lines.push("━━━━━━━━━━━━━━━━");
-	lines.push("【 🐶호이패스 전용 일퀘 조건 】");
+// 일반 일퀘 네 종과 이용 중인 패스 세 종의 달성 수 및 실제 지급 상태를 요약한다.
+function buildQuestTodaySummary(status) {
+	var done = Number(status.towerUsed >= status.towerGoal) + Number(status.castleUsed >= status.castleGoal) +
+		Number(status.miniUsed >= status.miniGoal) + Number(status.challenge.done);
+	var today = "📋 오늘의 일퀘 " + done + "/4";
+	if (status.dailyRewardDone) today += " · 지급 완료";
+	else if (status.isComplete) {
+		today += " · 수령 가능";
+		if (!status.weeklyReady) today += "\n🎁 일일 보상 받기 · ㅇ 또는 /일퀘완료";
+	} else if (done === 3 && !status.challenge.done) {
+		today += " · 펫도전 1회 남음\n" + (!status.challenge.joined ? "└ 길드 가입 후 /펫도전 · /펫챌린지가이드 6" : "└ /펫도전");
+	}
+	if (!status.hasPassDailyQuest) return today;
+	var heart = status.passHeartGiveUsed >= status.passHeartGiveMax;
+	var doll = status.passDollDrawUsed >= status.passDollDrawMax;
+	var home = status.homeAlertOpenUsed >= status.homeAlertOpenMax;
+	var passCount = Number(heart) + Number(doll) + Number(home);
+	var pass = "패스 전용 " + passCount + "/3";
+	var paid = (!status.hasBasePassDailyQuest || status.passDailyRewardDone) && (!status.hasPremiumDailyQuest || status.premiumDailyRewardDone);
+	if (!paid && !status.dailyRewardDone && !status.isComplete && (done !== 3 || status.challenge.done) && passCount < 3) return today + " · " + pass;
+	if (paid) pass += " · 지급 완료";
+	else if (passCount === 3) pass += " · 수령 가능";
+	else if (passCount === 2) pass += !home ? " · 홈알림 1회 남음\n└ /홈알림" : !heart ? " · 마음 주기 1회 남음\n└ /마음 닉네임" : " · 인형뽑기 1회 남음\n└ /인형뽑기";
+	return today + (status.hasPremiumDailyQuest ? "\n👑 " : "\n🐶 ") + pass;
+}
+
+// 패스 자격별 전용 조건과 보상 내역을 표시한다.
+function buildQuestPassDetails(status) {
+	var lines = ["【 🐶호이패스 전용 일퀘 조건 】"];
 	if (status.hasPassDailyQuest) {
-		lines.push("━━━━━━━━━━━━━━━━");
 		lines.push("마음 주기💗(/마음 닉네임)[" + status.passHeartGiveUsed + "/" + status.passHeartGiveMax + "][" + getC(status.passHeartGiveUsed >= status.passHeartGiveMax) + "]");
 		lines.push("인형뽑기🧸(/인형뽑기)[" + status.passDollDrawUsed + "/" + status.passDollDrawMax + "][" + getC(status.passDollDrawUsed >= status.passDollDrawMax) + "]");
 		lines.push("홈알림 열기🔔(/홈알림)[" + status.homeAlertOpenUsed + "/" + status.homeAlertOpenMax + "][" + getC(status.homeAlertOpenUsed >= status.homeAlertOpenMax) + "]");
-		lines.push("");
 		if (status.hasBasePassDailyQuest) {
+			lines.push("");
 			lines.push("《🎁 호이패스 퀘스트 보상》");
 			lines.push("1억포인트상자🪙(/포인트상자오픈) " + GLOBAL_CONFIG.daily.passDailyPointBoxReward + "개");
 			if (status.passDailyRewardDone) lines.push("[✅ 금일 호이패스 일퀘 보상 지급 완료]");
 		}
 		if (status.hasPremiumDailyQuest) {
+			lines.push("");
 			lines.push("《👑 호이패스 프리미엄 추가 보상》");
-			lines.push("📊 경험치: +" + GLOBAL_CONFIG.supportPass.premium.questExperienceReward + "exp");
+			lines.push("📊 기본 경험치 +" + GLOBAL_CONFIG.supportPass.premium.questExperienceReward + " EXP");
 			lines.push("다이아상자💎(/다이아상자오픈) " + GLOBAL_CONFIG.supportPass.premium.questDiamondBoxCount + "개");
 			lines.push(GLOBAL_CONFIG.howolGift.ribbon + " " + GLOBAL_CONFIG.howolGift.premiumRibbon + "개");
 			if (status.premiumDailyRewardDone) lines.push("[✅ 금일 프리미엄 일퀘 보상 지급 완료]");
 		}
-		lines.push("");
 	} else {
-		lines.push("");
 		lines.push("마음 주기💗(/마음 닉네임)[호이패스 회원전용]");
 		lines.push("인형뽑기🧸(/인형뽑기)[호이패스 회원전용]");
 		lines.push("홈알림 열기🔔(/홈알림)[호이패스 회원전용]");
 	}
-	lines.push("━━━━━━━━━━━━");
+	return lines.join("\n");
+}
+
+// 조회한 계정의 진행도와 보상 안내를 한 번만 접어 보낸다.
+function buildDailyQuestInfoMessage(data, petData, guildData, sender) {
+	var status = getDailyQuestStatus(data, petData, guildData, sender);
+	var divider = "━━━━━━━━━━━━━━━━";
+	var lines = ["[" + checkRank(data, petData, guildData, sender) + "] 님", "📜 일일 · 주간 퀘스트", divider, buildQuestTodaySummary(status)];
+	if (status.dailyRewardDone || status.isComplete) lines.push(divider);
+	lines.push(buildWeeklyQuestSummary(status));
+	if (!status.weeklyReady && !status.isComplete && !status.dailyRewardDone) {
+		lines.push(divider, "🎁 완료한 보상 받기 · ㅇ 또는 /일퀘완료");
+	}
+	lines.push("📖 조건·보상 상세보기" + allsee, divider);
 	lines.push("【📜일일 퀘스트 조건 】");
-	lines.push("시련탑😈[" + status.towerUsed + "/" + status.towerGoal + "][" + getC(status.towerUsed >= status.towerGoal) + "]");
-	lines.push("캐대전🏆[" + status.castleUsed + "/" + status.castleGoal + "][" + getC(status.castleUsed >= status.castleGoal) + "]");
-	lines.push("미대전🐹[" + status.miniUsed + "/" + status.miniGoal + "][" + getC(status.miniUsed >= status.miniGoal) + "]");
-	lines.push("펫탐험⛰️[" + status.exploreUsed + "/" + status.exploreMax + "][" + getC(status.exploreUsed >= status.exploreMax) + "]");
+	lines.push("시련탑😈[" + Math.min(status.towerUsed, status.towerGoal) + "/" + status.towerGoal + "][" + getC(status.towerUsed >= status.towerGoal) + "]");
+	lines.push("캐대전🏆[" + Math.min(status.castleUsed, status.castleGoal) + "/" + status.castleGoal + "][" + getC(status.castleUsed >= status.castleGoal) + "]");
+	lines.push("미대전🐹[" + Math.min(status.miniUsed, status.miniGoal) + "/" + status.miniGoal + "][" + getC(status.miniUsed >= status.miniGoal) + "]");
 	lines.push(status.challenge.line);
 	lines.push("");
 	lines.push("《🎁 일일 퀘스트 보상》");
-	lines.push("📊 경험치: +" + GLOBAL_CONFIG.daily.dailyQuestExperienceReward + "exp");
+	lines.push("📊 기본 경험치 +" + GLOBAL_CONFIG.daily.dailyQuestExperienceReward + " EXP");
 	lines.push("다이아상자💎(/다이아상자오픈) 1개");
 	lines.push("1억포인트상자🪙(/포인트상자오픈) 1개");
 	lines.push("펫 강화석⭐ 30개");
@@ -3656,26 +3703,30 @@ function buildDailyQuestInfoMessage(data, petData, guildData, sender) {
 	lines.push("인형뽑기이용권🧸(/인형뽑기) " + GLOBAL_CONFIG.daily.dailyQuestDollTicketReward + "개");
 	lines.push("펫던전 입장권🌋 " + GLOBAL_CONFIG.daily.dailyQuestDungeonTicketReward + "개");
 	lines.push(GLOBAL_CONFIG.howolGift.ribbon + " " + GLOBAL_CONFIG.howolGift.dailyRibbon + "개");
-	lines.push("━━━━━━━━━━━━━━━━");
+	if (status.dailyRewardDone) lines.push("✅ 오늘의 일일 보상 지급 완료");
+	lines.push(divider);
 	lines.push("【🦋주간 퀘스트 조건 】");
-	lines.push("일일 퀘스트 7번 완료📜(" + status.weeklyUsed + "/" + status.weeklyMax + ")");
+	lines.push("일반 일퀘 보상 수령📜[" + status.weeklyUsed + "/" + status.weeklyMax + "][" + getC(status.weeklyUsed >= status.weeklyMax) + "]");
+	lines.push((status.dailyRewardDone ? "펫탐험⛰️[" : "펫탐험 정산⛰️[") + status.weeklyExplore + "/" + status.weeklyExploreMax + "][" + getC(status.weeklyExplore >= status.weeklyExploreMax) + "]");
+	if (!status.weeklyReady) lines.push("└ 두 조건을 모두 채우면 받을 수 있어요.");
 	lines.push("");
 	lines.push("《🎁 주간 퀘스트 보상》");
-	lines.push("📊 경험치: +" + numberWithCommas(GLOBAL_CONFIG.daily.weeklyQuestExperienceReward) + "exp");
-	lines.push("펫스킬북📙(/펫스킬오픈) 1개");
+	lines.push("📊 기본 경험치 +" + numberWithCommas(GLOBAL_CONFIG.daily.weeklyQuestExperienceReward) + " EXP");
+	lines.push(GLOBAL_CONFIG.petSkill.bookItemName + " 1개");
 	lines.push("다이아상자💎(/다이아상자오픈) 2개");
 	lines.push("땅문서📜 1개");
 	lines.push("미니펫뽑기🐹(/미니펫오픈) 100개");
 	lines.push("펫스윗홈인테리어샵🖼️(/샵오픈) 100개");
 	lines.push(GLOBAL_CONFIG.howolGift.ribbon + " " + GLOBAL_CONFIG.howolGift.weeklyRibbon + "개");
+	lines.push(divider, buildQuestPassDetails(status), divider);
+	lines.push("📝 자동일퀘권이 있다면 /자동일퀘\n시탑·캐대전·미대전 각 5판 추가 보상\n👾 펫도전은 길드 가입 후 /펫도전으로 진행해요.\n⛰️ 펫탐험은 주간 퀘스트에만 반영돼요.");
 	lines.push("");
-	lines.push("📜일일,주간퀘스트 보상 명령어 안내📜" + allsee);
-	lines.push("");
-	lines.push("일반 5종과 패스 전용 3종은 각각 채운 뒤 /일퀘완료로 받아요.\n/정리 또는 ㅇㅇㅇ로도 완료한 보상을 받아요.");
+	lines.push(status.dailyRewardDone ? "일반 일퀘 4종과 패스 전용 3종은 각각 완료한 뒤 받아요.\n주간 보상은 일반 일퀘 보상 7회와 펫탐험 100회를 모두 채우면 받아요." : "일일·주간·패스 보상은 각각 받을 수 있어요.");
+	lines.push("🔎 진행 확인 · /ㅋ 또는 /퀘스트\n🎁 보상 받기 · ㅇ 또는 /일퀘완료\n└ /정리 또는 ㅇㅇㅇ로도 받을 수 있어요.");
 	return lines.join("\n");
 }
 
-// /리셋 회차의 계정별 최종 공격 기록만 일퀘에 반영한다.
+// 해당 /리셋 회차의 공격 기록과 일퀘 전용 정정값으로 완료 여부를 판단한다.
 function getQuestChallengeProgress(data, guildData, sender) {
 	var game = data.petChallenge, member = data.member[sender];
 	var id = member && member.serverRaidAccount && member.serverRaidAccount.id;
@@ -3689,11 +3740,26 @@ function getQuestChallengeProgress(data, guildData, sender) {
 		done = game.lastFinal.rows.some(function (row) { return row.id === "$" + id; });
 	}
 	var joined = !!(guild && guild.members && guild.members[sender]);
-	return { done: done, line: done ? "펫도전👾[1/1][✅]" : joined ? "펫도전👾[0/1][❌] · /펫도전" :
+	if (member && member.dailyChallengeOverride !== undefined) done = member.dailyChallengeOverride === 1;
+	return { done: done, joined: joined, line: done ? "펫도전👾[1/1][✅]" : joined ? "펫도전👾[0/1][❌] · /펫도전" :
 		"펫도전👾[0/1][❌]\n└ 길드 가입 후 /펫도전 · /펫챌린지가이드 6" };
 }
 
-// 일반 5종과 패스 전용 3종의 진행 상태를 구분한다.
+// 전환 전 남은 주간 보상과 당일 탐험을 조회 시 저장 없이 계산한다.
+function getWeeklyQuestProgress(member) {
+	var daily = GLOBAL_CONFIG.daily;
+	var used = Math.max(0, Math.min(parseInt(member.weeklyQuestCnt, 10) || 0, daily.weeklyQuestMax));
+	var legacy = member.weeklyExploreCnt === undefined;
+	var explore = parseInt(legacy ? member.exploreCnt : member.weeklyExploreCnt, 10) || 0;
+	explore = Math.max(0, Math.min(explore, daily.weeklyExploreMax));
+	return {
+	    weeklyUsed: used, weeklyMax: daily.weeklyQuestMax,
+	    weeklyExplore: explore, weeklyExploreMax: daily.weeklyExploreMax,
+	    weeklyReady: used >= daily.weeklyQuestMax && (legacy || member.weeklyLegacyReady === true || explore >= daily.weeklyExploreMax)
+	};
+}
+
+// 일반 4종과 패스 전용 3종의 진행 상태를 구분한다.
 function getDailyQuestStatus(data, petData, guildData, sender) {
 	var member = data.member[sender]; // 일퀘 상태를 확인할 회원 데이터
 	var challenge = getQuestChallengeProgress(data, guildData, sender);
@@ -3708,20 +3774,8 @@ function getDailyQuestStatus(data, petData, guildData, sender) {
 	var miniUsed = miniBattle.count || 0;
 	var miniMax = GLOBAL_CONFIG.daily.miniPetBattleMax;
 
-	var petExploreData = loadJsonFile(petExplorePath);
-	petExploreData = initPetExploreData(petExploreData);
-	var rec = petExploreData.record && petExploreData.record[sender] ? petExploreData.record[sender] : { win: 0, lose: 0 };
-	var win = typeof rec.win === "number" ? rec.win : 0;
-	var lose = typeof rec.lose === "number" ? rec.lose : 0;
-	var exploreUsed = data.member[sender] && typeof data.member[sender].exploreCnt === "number" ? data.member[sender].exploreCnt : 0;
-	var exploreMax = GLOBAL_CONFIG.daily.petExploreMax;
-
-	var rankInfo = getPetExploreRank(data, petExploreData, sender);
-	var rankText = rankInfo ? rankInfo.rank + "등" : "순위없음";
-	var weeklyMax = 7;
-	var weeklyUsed = data.member[sender] ? parseInt(data.member[sender].weeklyQuestCnt, 10) || 0 : 0;
-	weeklyUsed = Math.max(0, Math.min(weeklyUsed, weeklyMax));
-	var dailyRewardDone = data.member[sender] ? (data.member[sender].dailyQuestCnt || 0) >= 1 : false;
+	var weekly = getWeeklyQuestProgress(member);
+	var dailyRewardDone = member.dailyQuestPaid === true || (member.dailyQuestCnt || 0) >= 1;
 	var hasBasePassDailyQuest = hasInfoBasePass(data, sender); // 호이·초보패스 포인트상자 일퀘 적용 여부
 	var hasPremiumDailyQuest = isInfoSupportPassActive(data, sender, "premium"); // 프리미엄 다이아상자 일퀘 적용 여부
 	var hasPassDailyQuest = hasBasePassDailyQuest || hasPremiumDailyQuest;
@@ -3747,14 +3801,11 @@ function getDailyQuestStatus(data, petData, guildData, sender) {
 		miniUsed: miniUsed,
 		miniMax: miniMax,
 		miniGoal: GLOBAL_CONFIG.daily.questTargets.mini,
-		exploreUsed: exploreUsed,
-		exploreMax: exploreMax,
-		exploreWin: win,
-		exploreLose: lose,
-		exploreRankText: rankText,
-		weeklyUsed: weeklyUsed,
-		weeklyMax: weeklyMax,
-		weeklyComplete: weeklyUsed >= weeklyMax,
+		weeklyUsed: weekly.weeklyUsed,
+		weeklyMax: weekly.weeklyMax,
+		weeklyExplore: weekly.weeklyExplore,
+		weeklyExploreMax: weekly.weeklyExploreMax,
+		weeklyReady: weekly.weeklyReady,
 		dailyRewardDone: dailyRewardDone,
 		hasPassDailyQuest: hasPassDailyQuest,
 		hasBasePassDailyQuest: hasBasePassDailyQuest,
@@ -3770,15 +3821,8 @@ function getDailyQuestStatus(data, petData, guildData, sender) {
 		premiumDailyComplete: premiumDailyComplete,
 		premiumDailyRewardDone: premiumDailyRewardDone,
 		challenge: challenge,
-		isComplete: towerUsed >= GLOBAL_CONFIG.daily.questTargets.tower && castleUsed >= GLOBAL_CONFIG.daily.questTargets.castle && miniUsed >= GLOBAL_CONFIG.daily.questTargets.mini && exploreUsed >= exploreMax && challenge.done
+		isComplete: towerUsed >= GLOBAL_CONFIG.daily.questTargets.tower && castleUsed >= GLOBAL_CONFIG.daily.questTargets.castle && miniUsed >= GLOBAL_CONFIG.daily.questTargets.mini && challenge.done
 	};
-}
-
-function getWeeklyQuestRemainText(weeklyUsed, weeklyMax) {
-	weeklyUsed = Math.max(0, Math.min(parseInt(weeklyUsed, 10) || 0, weeklyMax));
-	var remain = Math.max(0, weeklyMax - weeklyUsed);
-	if (remain <= 0) return "주간 보상 수령 가능✅";
-	return "주간 보상까지 " + remain + "번 일퀘 남음";
 }
 
 // 현재 날짜 문자열 반환 함수

@@ -9,7 +9,7 @@ Status: PARTIAL
 - `main.js`와 `Info.js`의 `GLOBAL_CONFIG.pendant.promotionCharmPerLevel`은 별 하나당 1,000만이다. 기존 장비도 현재 별 수로 계산하고 강화 수치와 저장 원본은 바꾸지 않는다.
 - `/마음`은 수신자, `/홈알림`과 `ㅎㄹ`은 조회자의 `isHoiPassPremiumActive`로 사진만 결정한다. 기존 저장 이후 `replyPetHomeBadgeImage`에서 전송 실패를 처리하며 개별 표현 4종은 그대로 유지한다.
 - `getPetChallengeSpeed`는 각 단계 15초 미만의 정답에 초별 피해와 EXP를 계산한다. 일요일 두 단계는 성공 시 평균으로 판정한다. `finishPetChallengeAttempt`는 `getPetChallengeRewardUser`로 지급 대상을 찾고 최종 공격·포인트·가호·EXP·결과를 회원 데이터에 함께 반영한다. `recordPetChallengeAttack`은 최고 기록을 유지한다.
-- `getQuestChallengeProgress`는 `/리셋`에서 저장한 `rewardPayoutReset.at`과 계정별 `petChallenge.records`를 대조한다. 구버전에서 순위만 먼저 마감된 경우 직전 회차 `lastFinal.rows`도 확인한다. `resetAttendance`는 동일 회차 재실행 시 일반·패스 진행도와 수령 표식을 유지한다. 일반 일퀘는 최종 공격 1회 포함 5종이며 패스 일퀘와 독립이다.
+- `getQuestChallengeProgress`는 `/리셋`에서 저장한 `rewardPayoutReset.at`과 계정별 `petChallenge.records`를 대조한다. 구버전에서 순위만 먼저 마감된 경우 직전 회차 `lastFinal.rows`도 확인한다. `resetAttendance`는 동일 회차 재실행 시 일반·패스 진행도와 수령 표식을 유지한다. 일반 일퀘는 최종 공격 1회 포함 4종이다. 펫탐험은 주간에만 집계한다. 운영자 정정값 `dailyChallengeOverride`는 새 일일 회차에 해제하며, 0으로 정정한 뒤 다시 공격하면 완료로 인정한다.
 - `/가구등급확률`은 `buildFurnitureGradeRateMessage`에서 `/샵오픈`과 같은 `GLOBAL_CONFIG.furniture.gradeRates`를 읽는다. `getAstraFurnitureCatalog`와 `rollAstraFurniture`는 일반 추첨 및 매력 미지정 패키지 가구에 사용한다. 별채 등록은 `preparePetHomeVillageRegistration`으로 확인하며 `getPetHomeVillageState`에서 기존 집의 아스트라를 0으로 해석한다. 양쪽 `getPetHomeFurnitureCharm`에서 동일하게 반영한다.
 - `/슬롯`은 조각 반영 후 `getMonsterSlotResultRank`를 호출한다. `/몬스터슬롯도감순위`와 같은 `getMonsterSlotCodexRankRow` 및 `compareMonsterSlotCodexRanks`로 계산하며 결과 문구는 기존 발송 대기 기록에 포함한다.
 - `/호여!!`에서 `/펫성장가이드` 목차로 연결한다. 8번은 튜토리얼 안내만 제공한다. `/명령어가이드`는 `/명령어`와 같은 16개 분류를, `/레벨가이드`는 8개 항목을 제공한다. 원고와 교육 안내는 `HOI_GUIDE_COPY` 및 관련 가이드 함수를 확인한다.
@@ -3105,9 +3105,9 @@ Status: VERIFIED
 
 - Triggers: `/자동일퀘`, `ㅇㅋㅋ`
 - Requires `자동일퀘권📝` in the user bag
-- 오늘 일일퀘스트 보상을 이미 받은 사용자는 자동 계산을 시작하지 않고 완료 안내를 즉시 표시한다.
+- 오늘 일반 보상 수령 후 주간 보상만 남은 경우 전투를 재실행하거나 이용권을 쓰지 않는다. 주간 수령 가능 시 `ㅇ` 또는 `/일퀘완료`를 안내한다.
 - 시탑·캐대전·미니펫대전을 자동일퀘 보너스 횟수까지 이미 완료한 사용자는 0회 결과표 대신 완료 안내를 즉시 표시한다.
-- `자동일퀘권📝` allows 5 additional reward runs for 시탑/캐대전/미대전, so automatic execution targets 20 while manual commands remain capped at 15
+- `자동일퀘권📝`으로 시탑·캐대전·미대전 각 5회에 추가 5회씩, 총 10회씩 진행한다.
 - 자동일퀘 완료 화면은 총 경험치, 포인트 순변동, 실제 레벨업 횟수와 추가 보상 적용 여부를 요약한다. `🎁 보상 상세보기 및 안내` 바로 뒤에서 접는다.
 - The 5 bonus runs reuse the existing battle flows, including reset-ticket/point costs, random rewards, win/loss records, and pet-skill effects
 - Pet exploration is intentionally excluded; daily quest reward is only claimed when all four daily quest categories are complete
@@ -3119,13 +3119,13 @@ Status: VERIFIED
 - 캐슬대전·미니펫대전·수동/자동 퀘스트에서 가호가 0개가 되면 공통 소진 안내를 결과 본문에 합치지 않고 별도 메시지로 출력한다.
 - 자동일퀘 내부에서도 경험치가 필요량을 넘는 즉시 레벨과 레벨당 포인트 보상을 처리하고, 해당 레벨업·승급·대승급 안내를 바로 출력한다. 최종 결과까지 문구를 모아두거나 다음 채팅을 기다리지 않는다.
 - 상단에는 레벨업 횟수와 레벨업 보상을 포함한 포인트 순변동을 표시한다. 상세에는 전투·퀘스트 경험치, 진행 결과, 통합 획득 아이템을 순서대로 표시한다. 레벨업 포인트와 실제 발동 펫스킬은 해당할 때만 표시한다.
-- Daily quest target counts are 시탑 5, 캐대전 5, 미대전 5, 펫탐험 10
+- 일반 일퀘 목표는 시련탑·캐슬대전·미니펫대전 각 5회와 펫도전 공격 기록 1회다. 펫도전은 직접 진행한다.
 - 활성 호이패스·초보패스 유저에게 마음 주기·인형뽑기·홈알림 열기 각각 1회의 별도 일퀘가 적용되며, 완료 시 `1억포인트상자🪙(/포인트상자오픈)` 2개를 독립 지급한다. 기존 좋아홈·유저 좋아요는 이 일퀘에 반영하지 않으며 기존 4종 일퀘 완료 판정과 주간 누적에는 영향을 주지 않는다.
-- `/퀘스트`와 `/ㅋ`에서는 제목을 `📜 일일 · 주간 · 🐶호이패스`로 표시하고, 패스 전용 일퀘 조건·보상을 일반 일일 퀘스트 조건보다 먼저 보여준다.
+- `/퀘스트`와 `/ㅋ`는 첫 화면에 오늘의 진행 상황과 두 가지 주간 누적값을 표시한다. 상세보기에서 일반·주간·패스 조건과 보상을 확인한다.
 - `/퀘스트`, `/ㅋ`, `ㄹㄹㄹ` 안내 화면은 첫 줄에 요청 유저의 `[checkRank] 님`을 표시한다.
 - `/퀘스트` 안내에는 일일 200 EXP, 주간 1,000 EXP, 프리미엄 전용 일퀘 50 EXP를 각 보상 영역에 표시한다. 완료 시 기본 EXP에 현재 티어의 고정 EXP를 먼저 더하고 보유 가호 범위에서 최대 3배까지 적용하며, 실제 총 지급량과 기본·티어·가호 추가분·사용량을 표시한다. 가호 소진과 레벨업도 기존 공통 흐름으로 처리한다.
-- 패스가 없는 사용자도 `/퀘스트`와 `/ㅋ`에서 패스 전용 일퀘 영역을 볼 수 있으며, 제목 다음 빈 줄에 세 조건을 `[호패,초패 회원전용]`으로 표시하고 마지막 조건 바로 아래에 구분선을 둔다.
-- `/일퀘완료`와 `/ㅇ`의 미완료 안내에서는 일반 일퀘 진행도와 패스 전용 일퀘 사이에 구분선을 표시하고, 전용 보상 제목 앞에 빈 줄을 둔다.
+- 패스 미이용자에게는 `buildQuestPassDetails`에서 회원 전용 안내를 표시한다.
+- `ㅇ`과 `/일퀘완료`는 지급할 보상을 먼저 처리하고 미완료 조건은 상세보기에서 안내한다.
 - 패스 전용 조건은 정상 `/마음` 및 `/귀여워`·`/응원해`·`/멋져요`·`/사랑해`의 공유 `passHeartGiveCnt`, 실제 이용권을 소모한 `/인형뽑기`의 `passDollDrawCnt`, 정상 `/홈알림`의 `homeAlertOpenCnt`로 판정한다. 마음의 수량 생략/명시 모두 인정하며 기존 UI는 유지한다. 인형 실패도 인정한다. 옛 댓글/피드 카운터는 해당 기능에서 유지되지만 패스 일퀘 판정에는 사용하지 않는다. 새 진행도와 전용 수령 횟수는 기존 `/리셋` 주기에 초기화된다.
 - Daily quest, battle, command-use, display, happy-foundation, title-gift, punch-machine, and guild-territory settings are grouped directly in `GLOBAL_CONFIG` in `main.js`; large domains such as guild territory use nested `limits`/`timers`/`rates`/`rewards`/`items`, and mirrored display logic in `Info.js` uses the needed subset of the same object shape
 - 캐슬대전 and 미니펫대전 each allow 1 free run before requiring reset tickets
@@ -3141,18 +3141,28 @@ Status: VERIFIED
 - 종료 상태(closing)를 먼저 저장하고 전체 회원의 미개봉 상자와 종료 완료를 같은 회원 파일에 저장한다. 회수 중 실패는 종료 명령 재시도로 처리한다. 회수 중 시작을 요청하면 /산타종료 재입력을 안내한다.
 - 개봉은 기존 명령 잠금 안에서 한 상자의 소모와 당첨 묶음 지급을 같은 회원 파일에 저장한다.
 
-# /일퀘완료 · /정리 · /자동일퀘 보상 출력
+# /ㅋ · /퀘스트 · ㅇ · /일퀘완료 · /정리 · /자동일퀘
 
-- 일반 일퀘 완료 후 패스 전용 조건이 남은 상태에서 `/일퀘완료`를 다시 요청하면 `buildIncompleteHoiPassDailyMessage`가 패스 조건을 표시한다. 추가 보상·주간 진행·완료 명령은 상세 제목 직후부터 전체보기로 접는다.
+Status: PARTIAL
 
-Status: VERIFIED
+## 조회와 지급
+
+- `main.js`와 `Info.js`에서 `getDailyQuestStatus`와 `getWeeklyQuestProgress`로 상태를 읽는다. `buildDailyQuestInfoMessage`는 `buildQuestTodaySummary`, `buildWeeklyQuestSummary`, `buildQuestPassDetails`를 사용한다. `/펫정보`도 같은 주간 요약을 표시한다. `/ㅋ`·`/퀘스트`·`ㄹㄹㄹ` 조회는 횟수와 지급 상태를 바꾸지 않는다.
+- `ㅇ`·`/일퀘완료`·`ㅎㅎㅎ`·`/ㅇ`·`/ㅇㅇㅇ`는 전체 입력이 일치할 때만 수령한다. `ㅇㅇㅇ`는 `/정리`, `ㅇㅋㅋ`는 `/자동일퀘`, `/퀘스트완료`는 모험가퀘스트다. `buildPendingQuestMessage`에서 미완료 조건을 안내한다.
+- `claimQuestReward`는 실제 지급할 품목과 수량으로 가방 한도를 먼저 확인한다. 일반 4종 수령 시 기본 200 EXP·리본 5개를 지급하고 `weeklyQuestCnt`를 최대 7까지 올린다. 패스 전용 보상은 별도로 판정하며 주간 횟수에 포함하지 않는다.
+- 일반 수령 직후에도 주간 조건을 판정한다. 일반 수령 7회와 탐험 정산 100회 모두 충족하면 주간 기본 1,000 EXP·리본 15개를 지급한다. 당일 일반 미완료·기수령 상태에서도 주간 단독 수령이 가능하다. 주간 지급 시 두 누적값을 0으로 돌리고 `weeklyLegacyReady`를 해제한다. 티어·가호는 보상별로 적용한다.
+
+## 주간 저장 흐름
+
+- `incrementDailyExploreCountForParticipants` → `recordWeeklyExploreSettlement`에서 수동·자동 정산 명단의 회원마다 `lastQuestExploreRound`로 중복을 거르고 `weeklyExploreCnt`를 최대 100까지 올린다. 탐험 신청·지역 변경·자동 고정만으로는 증가하지 않는다.
+- 구회원은 `ensureWeeklyQuestProgress`에서 기존 `exploreCnt`를 최초 한 번 반영한다. 종전 주간 조건을 이미 충족하면 `weeklyLegacyReady`로 1회 수령 권리를 유지한다. `resetAttendance`는 당일 기록 초기화 전에 이월하고 두 주간 누적값을 보존한다.
 
 - 정상 일일·주간 보상의 실제 경험치 요약을 먼저 표시하고 상세 제목 뒤에 전체보기 한 번을 적용한다. 수동·정리·자동은 같은 claimQuestReward 지급 조건을 사용한다.
-- 첫 줄에는 해당 유저의 실제 채크랭크를 사용한다. 지급값, 일일·주간 완료 조건과 기존 패스 지급 처리는 유지한다.
+- 수동 조회·수령은 첫 줄에 실제 채크랭크를 한 번 표시한다. `/정리`와 `/자동일퀘`는 각 결과의 상세보기에 퀘스트 보상을 합친다.
 
-# /일퀘횟수수정
+# /일퀘횟수수정 · /탐험횟수수정 · /주간횟수수정 · /주간횟수초기화
 
-Status: VERIFIED
+Status: PARTIAL
 
 ## Command Anchors
 
@@ -3173,7 +3183,8 @@ Status: VERIFIED
 - `data.member[targetUser].towerCnt`
 - `data.member[targetUser].battle.count`
 - `data.member[targetUser].battle.ticket`
-- `data.member[targetUser].exploreCnt`
+- `data.member[targetUser].dailyChallengeOverride`, `dailyQuestPaid`
+- `data.member[targetUser].weeklyQuestCnt`, `weeklyExploreCnt`, `weeklyLegacyReady`
 - `data.member[targetUser].dailyQuestCnt`
 - `petData[targetUser].miniPetBattle.count`
 
@@ -3193,10 +3204,10 @@ Status: VERIFIED
 
 ## AI Notes
 
-- Master-only test helper for setting daily quest counters in one command
-- Usage: `/일퀘횟수수정 유저명 시탑 캐대전 미대전 펫탐험 [일일보상횟수]`
-- The outer command guard accepts `/일퀘횟수수정` and spaced arguments, then `editDailyQuestCountsForTest` returns usage/validation errors
-- Count values must be 시탑/캐대전/미대전 0~15, 펫탐험 0~10
+- `isMaster` 권한으로 `/일퀘횟수수정 유저명 시탑 캐대전 미대전 펫도전 [일일보상횟수]`를 입력한다. 시탑·캐대전·미대전은 각 0~5, 펫도전은 0 또는 1이다.
+- `editDailyQuestCountsForTest`는 변경 전후를 보여 주고 `dailyQuestEditSessions`에 보관한다. 같은 운영자·방·환경에서 만료 전 `/일퀘횟수수정 확인`을 입력해 현재 상태가 미리보기와 일치할 때만 회원과 펫을 저장한다.
+- 일일보상횟수 생략 시 기존 값을 유지한다. 이미 지급한 횟수를 0으로 바꾸면 `dailyQuestPaid`로 재지급을 막는다. 펫도전 정정은 실제 공격·도전 기회·순위·EXP·가호를 변경하지 않는다.
+- `/탐험횟수수정 유저명 숫자`는 주간 펫탐험만 0~100, `/주간횟수수정 유저명, 숫자`는 주간 일반 수령만 0~7로 조정한다. 횟수 수정 자체로 보상을 지급하지 않는다. `/초기화`에서 `/주간횟수초기화` 실행 시 전체 회원의 두 누적값과 이전 주기 수령 권리를 초기화한다.
 - Castle `battle.ticket` is normalized to `min(캐대전, 1)` so test state matches free-battle usage
 
 ---
@@ -3586,7 +3597,7 @@ Status: VERIFIED
 - `/패스목록`
 - `/패키지가방`
 - `/퀘스트`, `/ㅋ`
-- `/일퀘완료`, `/ㅇ`, `/ㅇㅇㅇ`, `ㅎㅎㅎ`
+- `ㅇ`, `/일퀘완료`, `/ㅇ`, `/ㅇㅇㅇ`, `ㅎㅎㅎ`
 - `/포인트`, `/내정보`, `/정리`
 - `/홈알림`, `/팔로워`, `/팔로잉`, `/내마음`
 - `/펫정보`, `/펫스킬가방`, `/펫스킬장착`
@@ -8956,7 +8967,7 @@ Status: VERIFIED
 
 ## 2026-10-14 통합 수정요청서 후속 (ver_2.638)
 
-- 일반 일퀘는 `GLOBAL_CONFIG.daily.questTargets`의 시탑·캐슬·미니펫 5회와 기존 탐험 10회로 판정한다. 콘텐츠 최대 `*Max`는 사용자 정정에 따라 5회이며 자동 추가 5회(총 10회)를 적용한다. Main의 안내·미완료 응답·자동 결과 및 Info의 일퀘·펫정보 표시도 목표 5회 기준이다.
+- 당시 시탑·캐슬·미니펫 5회와 탐험 10회를 적용했다. 현재 일반 일퀘와 주간 집계는 위 `/ㅋ · /퀘스트 · ㅇ · /일퀘완료 · /정리 · /자동일퀘` 항목을 따른다.
 - `claimQuestReward`는 기존 일반 보상 뒤에 인형 이용권 1개를 추가한다. `dailyQuestCnt`가 이미 완료라면 재지급하지 않으며 기존 회원 저장 흐름을 사용한다.
 - `/인형뽑기`는 이용권 1개로만 실행하며 포인트만으로는 추첨·변경·저장하지 않는다. 중복 판매와 레벨업 포인트는 기존대로 지급한다. 구독 정책은 유지하며 인형 전용 방 제한은 ver_2.643에서 해제한다.
 - `buildTierPromotionSuccessMessage` 일반 응답에서 현재 최종 인형 성공확률·혜택·다음 목표를 구분선으로 안내하며 다음 확률 변화 문구는 제외한다.
