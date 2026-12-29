@@ -3794,7 +3794,7 @@ const GLOBAL_CONFIG = {
             masterIdentity: ["/관리자순위초기화", "/인증초기화", "/길드전쟁공격초기화", "/세율5적용"],
             adminIdentity: ["/인증", "/검색인증", "/인증필요"],
             adminMasterIdentity: ["/미정", "/정보", "/인증순위", "/관리자순위", "/기록실", "/기록보관소1", "/기록"],
-            operator: ["/글자수통계", "/캐슬스코어", "/캐슬대전횟수리셋", "/캐슬초기화", "/상점삭제", "/외형", "/좋아리셋", "/레벨수정", "/경험치수정", "/레벨초기화", "/r", "/매력", "/펫제거", "/이름", "/미니펫강화속성", "/판매금지아이템", "/판매금지아이템추가", "/판매금지아이템제거", "/미니펫대전횟수", "/펫데이터비교", "/펫데이터동기화", "/펫타이틀동기화", "/시련의탑동기화", "/반지정보", "/시련의탑수정", "/시련의탑시즌초기화", "/시련의탑시즌시작", "/시련의탑시즌종료", "/미니펫추가", "/미니펫삭제", "/미니펫해제", "/탐험알림", "/펫탐험이벤트활성화", "/펫탐험이벤트비활성화", "/레이드이벤트활성화", "/레이드이벤트비활성화"],
+            operator: ["/글자수통계", "/캐슬스코어", "/캐슬대전횟수리셋", "/캐슬초기화", "/상점삭제", "/외형", "/좋아리셋", "/레벨수정", "/경험치수정", "/레벨초기화", "/r", "/매력", "/펫제거", "/이름", "/미니펫강화속성", "/선물금지아이템", "/선물금지아이템추가", "/선물금지아이템제거", "/판매금지아이템", "/판매금지아이템추가", "/판매금지아이템제거", "/미니펫대전횟수", "/펫데이터비교", "/펫데이터동기화", "/펫타이틀동기화", "/시련의탑동기화", "/반지정보", "/시련의탑수정", "/시련의탑시즌초기화", "/시련의탑시즌시작", "/시련의탑시즌종료", "/미니펫추가", "/미니펫삭제", "/미니펫해제", "/탐험알림", "/펫탐험이벤트활성화", "/펫탐험이벤트비활성화", "/레이드이벤트활성화", "/레이드이벤트비활성화"],
             operatorBot: ["/리셋", "/캐슬대전시즌시작", "/캐슬대전시즌종료", "/캐슬대전초기화", "/연금지급", "/티어보상지급", "/보상지급"],
             operatorAdminMaster: [],
             auctionOperators: ["칠가 남", "감자 여", "벨라 여", "티모 여", "진주 여"]
@@ -6377,6 +6377,7 @@ blockedNicknameTerms: [
         visibleRankCount: 10
     },
     howolGift: {
+        policyPageChars: 2800, // 금지 목록을 품목 단위로 나눠 전송할 기준
         ribbon: "리본🎀", dailyRibbon: 5, weeklyRibbon: 15, premiumRibbon: 1,
         inboxLimit: 15, historyLimit: 10, letterLimit: 20, cardsPerTheme: 10, sessionMs: 120000,
         minimumDiamond: 1000, diamondFeePercent: 25,
@@ -23039,6 +23040,16 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     }
                 }
 
+                var giftPolicyCommand = /^\/선물금지아이템(?:(추가|제거)(?:[ \t]+([^\r\n]+))?)?$/.exec(msg);
+                if (giftPolicyCommand) {
+                    if (sender !== "호이 남" && !isOrderLogRoomBot(sender)) return;
+                    var giftPolicyItems = loadJsonFile(itemListPath);
+                    var giftPolicyPackages = requirePackageInfoData(loadJsonFile(packageInfoPath));
+                    var giftPolicyResult = manageHowolGiftPolicy(data, giftPolicyItems, giftPolicyPackages, giftPolicyCommand);
+                    if (giftPolicyResult.changed) saveJsonFile(giftPolicyItems, itemListPath);
+                    giftPolicyResult.messages.forEach(function (message) { replier.reply(message); });
+                    return;
+                }
                 if (msg == "/판매금지아이템" && (sender == "호이 남" || isOrderLogRoomBot(sender))) {
                     var itemListData = loadJsonFile(itemListPath);
                     replier.reply("비활성화된 아이템 목록 (" + itemListData.nonItems.length + "개)\n" + allsee + "\n" + itemListData.nonItems.join(", "));
@@ -64140,16 +64151,94 @@ function removeHowolGiftsForDeletedAccount(data, user) {
     });
 }
 
-// 현행 시장 제한과 기존 개인거래 금지 목록을 함께 대조하는 함수
-function isHowolGiftTradable(name, assets) {
-    if (!name || isRetiredCarrotValue(name) || !isFreeMarketTradableItem(name, assets.packages, assets.items)) return false;
+// 자유시장과 선물의 고정 제한은 관리 목록과 독립적으로 유지한다.
+function isHowolGiftFixedBlock(name, assets) {
+    if (!name || !isFreeMarketTradableItem(name, assets.packages, assets.items)) return true;
     var policy = getFreeMarketItemPolicyName(name);
-    if (policy === getFreeMarketItemPolicyName(GLOBAL_CONFIG.howolGift.ribbon)) return true;
-    if (policy === getFreeMarketItemPolicyName(GLOBAL_CONFIG.sealedVault.keyItemName) ||
-        /^펫친밀도|^(?:다이아상자|(?:\d+억)?포인트상자|럭키박스)|(?:자동권|회원권|패스권|패스영구권)/.test(policy)) return false;
-    return !(assets.items.untradableList || []).some(function (blocked) {
-        return getFreeMarketItemPolicyName(blocked) === policy;
+    return /^펫친밀도|^(?:다이아상자|(?:\d+억)?포인트상자|럭키박스)|(?:자동권|회원권|패스권|패스영구권)/.test(policy);
+}
+
+// 첫 변경 전에는 기존 개인거래 제한과 열쇠 제한을 그대로 적용한다.
+function getHowolGiftPolicyList(items) {
+    if (!Array.isArray(items.untradableList)) throw new Error("호월선물 거래 금지 목록 확인 필요");
+    if (items.giftBlockedItems === undefined) {
+        var ribbon = getFreeMarketItemPolicyName(GLOBAL_CONFIG.howolGift.ribbon);
+        return [GLOBAL_CONFIG.sealedVault.keyItemName].concat(items.untradableList.filter(function (name) {
+            return getFreeMarketItemPolicyName(name) !== ribbon;
+        }));
+    }
+    if (!Array.isArray(items.giftBlockedItems)) throw new Error("호월선물 거래 금지 목록 확인 필요");
+    return items.giftBlockedItems;
+}
+
+// 상품 목록을 만들 때 한 번만 금지 품목을 색인하고 발송 재검증 때 다시 읽는다.
+function isHowolGiftTradable(name, assets) {
+    if (isHowolGiftFixedBlock(name, assets)) return false;
+    if (!assets.giftBlocks) {
+        assets.giftBlocks = {};
+        getHowolGiftPolicyList(assets.items).forEach(function (blocked) {
+            assets.giftBlocks["$" + getFreeMarketItemPolicyName(blocked)] = true;
+        });
+    }
+    return !assets.giftBlocks["$" + getFreeMarketItemPolicyName(name)];
+}
+
+// 가방 이름과 공백·이모지를 생략한 이름을 대조하고 중복 후보는 거절한다.
+function resolveHowolGiftPolicyItem(data, items, packages, list, input) {
+    var key = getFreeMarketItemPolicyName(input);
+    if (!key) return null;
+    if (key === "봉인금고" || key === "호이의봉인금고") return GLOBAL_CONFIG.sealedVault.vaultItemName;
+    if (key === "해방의열쇠") return GLOBAL_CONFIG.sealedVault.keyItemName;
+    var names = getDiamondShopItemNames(data, items, packages);
+    Object.keys(data.member).forEach(function (user) {
+        Object.keys(data.member[user].bag || {}).forEach(function (name) { names[name] = true; });
     });
+    var candidates = list.concat(Object.keys(names)), matches = {}, exact = null;
+    candidates.forEach(function (name) {
+        var policy = getFreeMarketItemPolicyName(name);
+        if (policy === key) exact = name;
+        if (policy.replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]|[\u200D\u2600-\u27BF]/g, "") === key) matches["$" + policy] = name;
+    });
+    var keys = Object.keys(matches);
+    return exact || (keys.length === 1 ? matches[keys[0]] : null);
+}
+
+// 관리 가능한 금지 목록만 조회하거나 변경하고 저장 성공 후 보낼 응답을 반환한다.
+function manageHowolGiftPolicy(data, items, packages, command) {
+    var assets = { items: items, packages: packages }, seen = {}, list = [];
+    getHowolGiftPolicyList(items).forEach(function (name) {
+        var key = "$" + getFreeMarketItemPolicyName(name);
+        if (!seen[key] && !isHowolGiftFixedBlock(name, assets)) {
+            seen[key] = true;
+            list.push(name);
+        }
+    });
+    var action = command[1], input = (command[2] || "").trim();
+    if (!action) {
+        var header = "선물 금지 아이템 (" + list.length + "개)\n" + allsee + "\n";
+        var pages = [], page = "";
+        list.forEach(function (name) {
+            if (page && page.length + name.length + 1 > GLOBAL_CONFIG.howolGift.policyPageChars) {
+                pages.push(header + page);
+                page = "";
+            }
+            page += (page ? "\n" : "") + name;
+        });
+        pages.push(header + page);
+        return { messages: pages };
+    }
+    if (!input) return { messages: ["❌ 아이템명을 입력해주세요."] };
+    var item = resolveHowolGiftPolicyItem(data, items, packages, list, input);
+    if (!item) return { messages: ["❌ 아이템명을 정확히 입력해주세요."] };
+    var adding = action === "추가", policy = getFreeMarketItemPolicyName(item);
+    if (isHowolGiftFixedBlock(item, assets)) return { messages: [adding ? "이미 등록된 금지 아이템입니다." : "❌ 선물 금지를 해제할 수 없는 아이템입니다."] };
+    if (adding && seen["$" + policy]) return { messages: ["이미 등록된 금지 아이템입니다."] };
+    if (!adding && !seen["$" + policy]) return { messages: ["❌ 해당 아이템은 금지 아이템 목록에 없습니다."] };
+    if (adding) list.push(item);
+    else list = list.filter(function (name) { return getFreeMarketItemPolicyName(name) !== policy; });
+    items.giftBlockedItems = list;
+    return { changed: true, messages: [adding ? "✅ 선물 금지 아이템에 [" + item + "]을(를) 추가했습니다." :
+        "✅ 선물 금지 아이템에서 [" + item + "]을(를) 제거했습니다."] };
 }
 
 // 미니펫 가방과 같은 능력치·등급·강화 표기를 만드는 함수

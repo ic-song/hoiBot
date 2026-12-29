@@ -1156,6 +1156,11 @@ Status: VERIFIED
 
 ---
 
+# /선물금지아이템 · /선물금지아이템추가 · /선물금지아이템제거
+
+- main.js에서 판매금지 관리와 같은 운영자만 실행한다. manageHowolGiftPolicy는 첫 변경 전 기존 개인거래 목록과 열쇠 제한을 사용한다.
+- itemList.json의 giftBlockedItems만 변경한다. 고정 제한은 유지하고 isHowolGiftTradable에서 목록 생성과 발송 직전에 재검사한다.
+
 # /선물 · /선물함 · /선물기록 · /선물가이드
 
 - main.js에서 `runHowolGiftEntry`가 환경·계정·방별 입력을 처리한다. `/선물 닉네임`은 상품 종류 선택으로 바로 이동하고 `/선물함`의 화면에 표시한 번호로 미수령 한 건을 직접 받는다.
