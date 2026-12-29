@@ -1308,7 +1308,7 @@ const HOI_GUIDE_COPY = {
         "{nickname}\n🧙‍♂️ 장착·소멸·중복 제한 · 3/20[ALLSEE]\n━━━━━━━━━━━━━\n🧙‍♂️ 장착하기\n/펫스킬가방 → /펫스킬장착 [가방번호]\n장착한 책 1권이 소모되고 스킬은 귀속돼요.\n현재 장착 여부는 /펫스킬로 확인해요.\n\n🔍 /펫스킬중복\n같은 스킬을 두 번 장착할 수 없어요.\n아래는 줄마다 하나만 장착할 수 있어요.\n· 금고털이범 / 경제사범\n· 십원 / 구원\n· 헌터 / 만렙헌터\n· 건물주 / 하느님 위에 갓물주\n· 쇼핑광 / VIP블랙카드\n· 한 판만 더 / 아 두 판만 더\n· 기도 / 신성한 기도 / 호월신의 총애\n\n티어 전용 무기는 한 종류만 장착해요.\n일반 종합매력 무기와 함께 쓸 수 있어요.\n기존 스킬은 자동으로 교체되지 않아요.\n\n⚠️ 장착 스킬 소멸\n/펫스킬소멸 [장착목록번호]\n소멸권 1개를 사용해 해당 스킬을 삭제해요.\n책은 가방으로 돌아오지 않아요.\n━━━━━━━━━━━━━\n📙 목차 · /펫스킬가이드",
         "{nickname}\n🧩 친밀도·장착 칸 확장 · 4/20\n장착한 수 / 현재 한도로 표시돼요.\n📖 자세히 보기[ALLSEE]\n━━━━━━━━━━━━━\n🧙‍♂️ /펫스킬에서 [26/50]이 보이면\n└ 50칸 중 26칸 사용 · 빈칸 24칸\n\n🍼 /냠냠 [수량]으로 친밀도 올리기\n└ 친밀도 100레벨마다 기본 +1칸\n└ 3,000레벨에서 기본 최대 30칸\n\n📙 펫스킬 학개론 장착 시 +3칸\n👑 호이패스 프리미엄 이용 중 +7칸\n📜 슬롯 확장권 1개 사용 시 영구 +1칸\n└ /다이아상점에서 구입할 수 있어요.\n\n📌 /펫스킬슬롯오픈 [수량]\n예) /펫스킬슬롯오픈 2 → 2칸 확장\n전체 장착 한도는 최대 100칸이에요.\n\n학개론 소멸·프리미엄 종료 후에도\n확장권으로 늘린 칸과 기존 장착은 유지돼요.\n빈칸이 생기면 추가로 장착할 수 있어요.\n━━━━━━━━━━━━━\n📙 목차 · /펫스킬가이드",
         "{nickname}\n⚔️ 티어 전용 무기 · 5/20\n티어 전용은 한 종류만 장착해요.\n📖 40종 자세히 보기[ALLSEE]\n━━━━━━━━━━━━━\n🏅 /티어에서 내 전용 무기와 적용 상태를 확인해요.\n표시된 티어부터 장착할 수 있어요.\n낮은 티어 무기도 가능하지만 한 종류만 장착해요.\n일반 종합매력 무기와는 함께 쓸 수 있어요.\n소멸하면 해당 무기로 오른 매력은 회수돼요.\n\n예를 들어 스타로드가 피닉스 무기를 쓰면\n유성 단검은 ‘미적용중’으로 표시돼요.\n피닉스 무기의 효과는 그대로 적용돼요.\n\n예) /펫스킬정보 마왕의 멸망검\n└ 마왕부터 레이드·캐슬 각각 +1,200만\n   종합매력은 +2,400만이에요.\n\n📖 아래 수치는 레이드·캐슬 각각의 증가량이에요.\n\n⚔️ C등급\n🪽 엠퍼러의 천공 날개📙[C]\n└ 각각 +10만\n🪬 올마이티의 전능 부적📙[C]\n└ 각각 +15만\n🤍 하얀하트의 순백 반지📙[C]\n└ 각각 +20만\n🩵 하늘하트의 창공 목걸이📙[C]\n└ 각각 +30만\n💛 노랑하트의 황금 팔찌📙[C]\n└ 각각 +40만\n💜 보라하트의 환상 보주📙[C]\n└ 각각 +50만\n❤️ 빨강하트의 맹세검📙[C]\n└ 각각 +65만\n🖤 블랙하트의 칠흑 대낫📙[C]\n└ 각각 +80만\n\n⚔️ B등급\n💖 반짝하트의 별빛 왕관📙[B]\n└ 각각 +100만\n❤️‍🔥 열정하트의 화염 건틀릿📙[B]\n└ 각각 +125만\n💘 화살하트의 운명 활📙[B]\n└ 각각 +150만\n💗 두근하트의 설렘 마법봉📙[B]\n└ 각각 +180만\n❤️‍🩹 심장하트의 수호 방패📙[B]\n└ 각각 +220만\n💟 보라보라하트의 자수정 귀걸이📙[B]\n└ 각각 +260만\n🫶 손하트의 인연 반지📙[B]\n└ 각각 +300만\n♠️ 스페이드의 사신 흑창📙[B]\n└ 각각 +350만\n\n⚔️ A등급\n♥️ 하트의 생명 목걸이📙[A]\n└ 각각 +400만\n♦️ 다이아몬드의 불멸검📙[A]\n└ 각각 +460만\n♣️ 클로바의 행운 지팡이📙[A]\n└ 각각 +520만\n🃏 풀하우스의 승부 카드📙[A]\n└ 각각 +600만\n🧸 곰찌의 수호 인형📙[A]\n└ 각각 +700만\n🌱 초심의 모험가 단검📙[A]\n└ 각각 +800만\n🌸 벚꽃의 천화앵검📙[A]\n└ 각각 +900만\n🎲 해피왕의 운명 주사위📙[A]\n└ 각각 +1,000만\n\n⚔️ S등급\n😈 마왕의 멸망검📙[S]\n└ 각각 +1,200만\n🦄 페가수스의 성운 신창📙[S]\n└ 각각 +1,400만\n👻 유령왕의 망령낫📙[S]\n└ 각각 +1,600만\n🐶 왕왕왕의 수호왕 갑주📙[S]\n└ 각각 +1,800만\n🐉 용용용의 용신 여의주📙[S]\n└ 각각 +2,100만\n🐦‍🔥 피닉스의 불멸 성검📙[S]\n└ 각각 +2,500만\n\n⚔️ SS등급\n🌠 스타로드의 유성 단검📙[SS]\n└ 각각 +3,000만\n🪐 코스모스의 행성 고리📙[SS]\n└ 각각 +3,500만\n🌌 갤럭시의 은하 장궁📙[SS]\n└ 각각 +4,000만\n🔱 초월자의 시공 삼지창📙[SS]\n└ 각각 +4,600만\n⚛️ 창세자의 개벽 망치📙[SS]\n└ 각각 +5,200만\n🧬 오리진의 태초 발톱📙[SS]\n└ 각각 +6,000만\n♾️ 이터널의 무한 모래시계📙[SS]\n└ 각각 +6,800만\n☀️ 태양신의 홍염 대검📙[SS]\n└ 각각 +7,800만\n🌙 월광신의 초승달 낫📙[SS]\n└ 각각 +8,800만\n🌟 호월신의 일월쌍검📙[SS]\n└ 각각 +1억\n━━━━━━━━━━━━━\n🔎 /펫스킬정보 [스킬이름]\n📙 목차 · /펫스킬가이드",
-        "{nickname}\n📚 컬렉션 등록·보상 · 6/20\n책 등록은 가방 번호를 써요.\n📖 자세히 보기[ALLSEE]\n━━━━━━━━━━━━━\n📚 /펫스킬컬렉션\n└ 등록 현황과 남은 한도를 확인해요.\n\n🎒 /펫스킬가방에서 번호 확인\n/펫스킬컬렉션등록 [가방번호] ...\n예) /펫스킬컬렉션등록 1 3 5\n한 번에 서로 다른 번호 최대 10개예요.\n확인 후 ‘등록’으로 확정, ‘ㄴㄴ’로 취소해요.\n\n등록한 책은 가방에서 소모돼요.\n성공한 수량만큼 홈뱃지 큐브💟를 받아요.\n한도에 도달한 스킬은 빼고 선택해요.\n\n📊 등급별 한도 · 등록 보상\n한 종류당 최대 수량 / 1권당 큐브\nSSS　6개 / 2,000개\nSS　10개 / 1,000개\nS　20개 / 200개\nA　40개 / 150개\nB　100개 / 80개\nC　200개 / 50개\nD　400개 / 30개\n한정판　20개 / 700개\n\n전체 완성에 따른 추가 보상은 없어요.\n🗝️ 만능열쇠는 /펫스킬가이드 7\n━━━━━━━━━━━━━\n📙 목차 · /펫스킬가이드",
+        "{nickname}\n📚 컬렉션 등록·보상 · 6/20\n책 등록은 가방 번호를 써요.\n📖 자세히 보기[ALLSEE]\n━━━━━━━━━━━━━\n📚 /펫스킬컬렉션\n└ 등록 현황과 남은 한도를 확인해요.\n\n🎒 /펫스킬가방에서 번호 확인\n/펫스킬컬렉션등록 [가방번호] ...\n예) /펫스킬컬렉션등록 1 3 5\n한 번에 서로 다른 번호 최대 10개예요.\n확인 후 ‘등록’으로 확정, ‘ㄴㄴ’로 취소해요.\n\n등록한 책은 가방에서 소모돼요.\n성공한 수량만큼 홈뱃지 큐브💟를 받아요.\n한도에 도달한 스킬은 빼고 선택해요.\n\n📊 등급별 한도 · 등록 보상\n스킬 한 종류당 최대 수량 / 등록 1개당 큐브\nSSS　300개 / 2,000개\nSS　300개 / 1,000개\nS　300개 / 200개\nA　300개 / 150개\nB　300개 / 80개\nC　300개 / 50개\nD　500개 / 30개\n한정판　300개 / 700개\n\n전체 완성에 따른 추가 보상은 없어요.\n🗝️ 만능열쇠는 /펫스킬가이드 7\n━━━━━━━━━━━━━\n📙 목차 · /펫스킬가이드",
         "{nickname}\n🗝️ 컬렉션 만능열쇠 · 7/20\n만능열쇠는 컬렉션 번호를 써요.\n📖 자세히 보기[ALLSEE]\n━━━━━━━━━━━━━\n🗝️ 책이 없어도 만능열쇠로 등록할 수 있어요.\n\n① /펫스킬컬렉션에서 번호 확인\n② /펫스킬컬렉션만능 [컬렉션번호] ...\n③ ‘등록’으로 확정 · ‘ㄴㄴ’로 취소\n\n같은 번호도 남은 한도와 열쇠 수에 맞춰\n반복해서 입력할 수 있어요. 한 번에 최대 10개예요.\n성공 1회마다 열쇠가 1개씩 소모돼요.\n\n📙 책으로 등록 → 가방 번호\n🗝️ 열쇠로 등록 → 컬렉션 번호\n한도·보상은 /펫스킬가이드 6\n━━━━━━━━━━━━━\n📙 목차 · /펫스킬가이드",
         "{nickname}\n🔧 분해·조합 · 8/20\n조각 10개로 스킬북 1권을 만들어요.\n📖 자세히 보기[ALLSEE]\n━━━━━━━━━━━━━\n🔨 분해하기\n/펫스킬북분해 [가방번호] [개수]\n/펫스킬가방에서 이름과 수량을 확인해요.\n책 1권을 분해하면 조각 3~4개를 받아요.\n분해한 책은 소모돼요.\n\n🧩 조합하기\n/펫스킬북조합 [수량]\n조각 10개 → 오픈용 펫스킬북 1권\n숫자를 생략하면 1권을 조합해요.\n예) /펫스킬북조합 3 → 조각 30개 사용\n\n📦 받은 책은 /펫스킬오픈 [수량]으로 열어요.\n━━━━━━━━━━━━━\n📙 목차 · /펫스킬가이드",
         "{nickname}\n🆕 최근 추가 스킬 · 9/20[ALLSEE]\n━━━━━━━━━━━━━\n🏅 티어 전용 무기 10종\nSS등급: 스타로드~호월신 · 10종\n내 티어 무기와 적용 상태: /티어\n예: /펫스킬정보 스타로드의 유성 단검\n예: /펫스킬정보 호월신의 일월쌍검\n장착 조건: /펫스킬가이드 5\n\n📙 한정판 8종 · 콘텐츠별로 찾기\n🎰 /펫스킬가이드 11\n또 너냐? · 조각의 연금술사\n└ /펫스킬정보 또 너냐?\n└ /펫스킬정보 조각의 연금술사\n\n🧸 /펫스킬가이드 12\n집게에 힘 좀 줘 · 중복도 사랑이야\n거거익선 · 보스의 비상금\n└ /펫스킬정보 거거익선\n\n🗝️ /펫스킬가이드 16\n열쇠 복사의 달인\n\n✨ /펫스킬가이드 18\n호월신의 절약정신\n└ /펫스킬정보 호월신의 절약정신\n\n한정판은 /펫스킬오픈에서 나오지 않아요.\n\n🎰 기존 몬스터 슬롯 스킬\n한 걸음 더📙[SS] → 다음 입장 단계 개방\n한 판만 더📙[A] → 하루 기본 +1판\n아 두 판만 더📙[SS] → 하루 기본 +2판\n추가판 스킬은 둘 중 하나만 장착해요.\n\n🔎 다른 효과도 이름으로 찾을 수 있어요.\n/펫스킬정보 수수료 시져시져\n/펫스킬정보 삼성전자\n/펫스킬정보 망작귀의 지팡이\n/펫스킬정보 강철왁뿌볼\n/펫스킬정보 반짝반짝\n/펫스킬정보 엘리트 박사\n/펫스킬정보 레이드정복자\n━━━━━━━━━━━━━\n📙 목차 · /펫스킬가이드",
@@ -5365,7 +5365,7 @@ const GLOBAL_CONFIG = {
     },
     petSkillCollection: { // 펫스킬 컬렉션 등록 한도와 보상 설정
         gradeOrder: ["SSS", "SS", "S", "A", "B", "C", "D", "한정판"],
-        maxCounts: { SSS: 6, SS: 10, S: 20, A: 40, B: 100, C: 200, D: 400, "한정판": 20 },
+        maxCounts: { SSS: 300, SS: 300, S: 300, A: 300, B: 300, C: 300, D: 500, "한정판": 300 },
         rewardCounts: { SSS: 2000, SS: 1000, S: 200, A: 150, B: 80, C: 50, D: 30, "한정판": 700 },
         rewardItemName: "홈뱃지 큐브💟",
         maxSelectionCount: 10
@@ -33158,7 +33158,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         return;
                     }
 
-                    var petSkillCollectionBagList = getPetSkillBagList(petSkillData, sender);
+                    var petSkillCollectionBagList = getPetSkillCollectionBagSlots(getPetSkillBagList(petSkillData, sender), petSkillData[sender].petSkills.bag);
                     var petSkillCollectionUsedNumbers = {};
                     var petSkillCollectionSelected = [];
                     var petSkillCollectionPreview = ensurePetSkillCollection(petSkillData, sender);
@@ -33281,27 +33281,28 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         var petSkillCollectionCurrentMax = petSkillCollectionCurrentSkillData ? GLOBAL_CONFIG.petSkillCollection.maxCounts[petSkillCollectionCurrentSkillData.grade] : 0;
                         var petSkillCollectionBefore = getPetSkillCollectionCount(petSkillCollectionSave, petSkillCollectionPicked.name);
 
+                        var petSkillCollectionProgress = petSkillCollectionCurrentMax ? " [" + petSkillCollectionBefore + "/" + petSkillCollectionCurrentMax + "]" : "";
                         if (petSkillCollectionCurrentName !== petSkillCollectionPicked.name || !petSkillCollectionCurrentSkillData) {
-                            petSkillCollectionSkippedLines.push("[" + petSkillCollectionDisplayNumber + "번] " + formatPetSkillName(petSkillCollectionPicked.name) + "\n└ 가방 정보가 변경되어 등록에서 제외되었습니다.");
+                            petSkillCollectionSkippedLines.push("[" + petSkillCollectionDisplayNumber + "번] " + formatPetSkillName(petSkillCollectionPicked.name) + petSkillCollectionProgress + "\n└ 가방 정보가 변경되어 등록에서 제외되었습니다.");
                             continue;
                         }
                         if (petSkillCollectionCurrentSkillData.collectionEligible === false || petSkillCollectionCurrentMax === undefined) {
-                            petSkillCollectionSkippedLines.push("[" + petSkillCollectionDisplayNumber + "번] " + formatPetSkillName(petSkillCollectionPicked.name) + "[" + petSkillCollectionCurrentSkillData.grade + "]\n└ 펫스킬 컬렉션 등록 대상이 아닙니다.");
+                            petSkillCollectionSkippedLines.push("[" + petSkillCollectionDisplayNumber + "번] " + formatPetSkillName(petSkillCollectionPicked.name) + "[" + petSkillCollectionCurrentSkillData.grade + "]" + petSkillCollectionProgress + "\n└ 펫스킬 컬렉션 등록 대상이 아닙니다.");
                             continue;
                         }
                         if (petSkillCollectionBefore >= petSkillCollectionCurrentMax) {
-                            petSkillCollectionSkippedLines.push("[" + petSkillCollectionDisplayNumber + "번] " + formatPetSkillName(petSkillCollectionPicked.name) + "[" + petSkillCollectionCurrentSkillData.grade + "]\n└ 이미 컬렉션 최대 등록 수량까지 완성된 상태입니다.");
+                            petSkillCollectionSkippedLines.push("[" + petSkillCollectionDisplayNumber + "번] " + formatPetSkillName(petSkillCollectionPicked.name) + "[" + petSkillCollectionCurrentSkillData.grade + "]" + petSkillCollectionProgress + "\n└ 이미 컬렉션 최대 등록 수량까지 완성된 상태입니다.");
                             continue;
                         }
                         if (petSkillCollectionUseKey) {
                             if (!hasItem(data, sender, GLOBAL_CONFIG.universalBox.petSkillKeyItemName, 1)) {
-                                petSkillCollectionSkippedLines.push("[" + petSkillCollectionDisplayNumber + "번] " + formatPetSkillName(petSkillCollectionPicked.name) + "\n└ " + GLOBAL_CONFIG.universalBox.petSkillKeyItemName + "가 부족하여 등록에서 제외되었습니다.");
+                                petSkillCollectionSkippedLines.push("[" + petSkillCollectionDisplayNumber + "번] " + formatPetSkillName(petSkillCollectionPicked.name) + petSkillCollectionProgress + "\n└ " + GLOBAL_CONFIG.universalBox.petSkillKeyItemName + "가 부족하여 등록에서 제외되었습니다.");
                                 continue;
                             }
                             removeItem(data, sender, GLOBAL_CONFIG.universalBox.petSkillKeyItemName, 1);
                         } else {
                             if (!removePetSkillFromBag(petSkillData, sender, petSkillCollectionPicked.name, 1)) {
-                                petSkillCollectionSkippedLines.push("[" + petSkillCollectionDisplayNumber + "번] " + formatPetSkillName(petSkillCollectionPicked.name) + "\n└ 펫스킬북 수량이 부족하여 등록에서 제외되었습니다.");
+                                petSkillCollectionSkippedLines.push("[" + petSkillCollectionDisplayNumber + "번] " + formatPetSkillName(petSkillCollectionPicked.name) + petSkillCollectionProgress + "\n└ 펫스킬북 수량이 부족하여 등록에서 제외되었습니다.");
                                 continue;
                             }
                         }
@@ -33339,6 +33340,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         petSkillCollectionResult += "\n\n━━━━━━━━━━━━━━━\n등록 제외❌ [" + petSkillCollectionSkippedLines.length + "개]\n\n" + petSkillCollectionSkippedLines.join("\n\n");
                     }
                     petSkillCollectionResult += "\n\n━━━━━━━━━━━━━━━";
+                    petSkillCollectionResult += "\n※ 현재 펫스킬 컬렉션 목록📊:" + allsee + "\n\n" + buildPetSkillCollectionProgressLines(petSkillCollectionSave).join("\n");
                     replier.reply(petSkillCollectionResult);
                     return;
                 }
@@ -58420,6 +58422,18 @@ function removeFreeMarketDataByUser(freeMarketData, user) {
     return freeMarketData;
 }
 
+// 기존 가방 번호 뒤에 같은 스킬의 추가 등록분을 한 번에 선택 가능한 수만큼 배정한다.
+function getPetSkillCollectionBagSlots(names, bag) {
+    var slots = names.slice();
+    for (var i = 0; i < names.length; i++) {
+        var skill = getPetSkillData(names[i]);
+        if (!skill || skill.collectionEligible === false) continue;
+        var copies = Math.min(bag[names[i]], GLOBAL_CONFIG.petSkillCollection.maxSelectionCount);
+        for (var j = 1; j < copies; j++) slots.push(names[i]);
+    }
+    return slots;
+}
+
 // 유저의 펫스킬 컬렉션 저장 구조를 보장하고 반환하는 함수
 function ensurePetSkillCollection(petSkillData, user) {
     initPetSkillUser(petSkillData, user);
@@ -58477,11 +58491,13 @@ function getPetSkillCollectionTargetList() {
 function buildPetSkillCollectionMessage(data, petData, guildData, user, collection) {
     var config = GLOBAL_CONFIG.petSkillCollection;
     var lines = [];
-    lines.push("📙[" + checkRank(data, petData, guildData, user) + "]의 펫스킬 컬렉션📙");
+    lines.push("📙[" + checkRank(data, petData, guildData, user) + "] 님의 펫스킬 컬렉션📙");
     lines.push("");
-    lines.push("각 펫스킬은 등급별 최대 등록 수량까지 등록 가능합니다.");
-    lines.push("펫스킬북📙 1개 등록 시 등급에 따라");
-    lines.push(config.rewardItemName + "가 즉시 지급됩니다.");
+    lines.push("스킬 한 종류마다 " + config.maxCounts.SSS + "개까지 등록할 수 있어요.");
+    lines.push("D등급은 한 종류마다 " + config.maxCounts.D + "개까지 등록할 수 있어요.");
+    lines.push("스킬북과 만능열쇠로 등록한 수량은 합산해요.");
+    lines.push("등록에 성공할 때마다 등급에 따라");
+    lines.push(config.rewardItemName + "를 바로 받아요.");
     lines.push("");
     lines.push("🗝️ 만능열쇠 등록");
     lines.push("/펫스킬컬렉션만능 [펫스킬컬렉션번호] ...");
@@ -59687,6 +59703,15 @@ function formatSkillBagMessage(data, petData, petSkillData, guildData, user) {
         msg += "\n";
     }
 
+    var slots = getPetSkillCollectionBagSlots(list, skills.bag);
+    if (slots.length > list.length) {
+        msg += "\n📙 컬렉션 등록" + (list.length <= 5 ? allsee : "") + "\n/펫스킬컬렉션등록 [펫스킬가방번호] ...\n";
+        for (var slot = list.length; slot < slots.length; slot++) {
+            var name = slots[slot], numbers = [list.indexOf(name) + 1, slot + 1];
+            while (slots[slot + 1] === name) numbers.push(++slot + 1);
+            msg += formatPetSkillName(name) + " [" + numbers.join(" ") + "]\n";
+        }
+    }
     return msg.trim();
 }
 
