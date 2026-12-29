@@ -28735,7 +28735,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         gradeRateTotal += Number(gradeRates[i].rate);
                     }
                     let gradePools = buildFurnitureGradePools(furnitureInfo, gradeRates);
-                    let results = [];
+                    let results = [], gradeProbabilities = {};
                     let noticeGrade = ["로열 루미에르", "아르카나 루미에르", GLOBAL_CONFIG.furniture.astraGrade], furnitureNotices = [];
                     for (let i = 0; i < count; i++) {
                         // 2단계 추첨: 등급 → 가구
@@ -28763,14 +28763,16 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                                 ")", furnitureCard
                             ));
                         }
-                        userHome.furnitureBag.push(newItem);
                         results.push(newItem);
                     }
-                    results = sortFurnitureList(results);
-                    userHome.furnitureBag = sortFurnitureList(userHome.furnitureBag);
+                    userHome.furnitureBag = mergeShopFurniture(userHome.furnitureBag, results);
                     removeItem(data, sender, ticketName, count);
-                    saveJsonFile(homeData, homeDataFile);
+                    let shopSaveStart = Date.now();
+                    saveJsonFile(homeData, homeDataFile, false, { retainShopHome: true });
+                    addResponseTiming("샵오픈 홈 저장", shopSaveStart);
+                    shopSaveStart = Date.now();
                     saveJsonFile(data, filePath);
+                    addResponseTiming("샵오픈 회원 저장", shopSaveStart);
                     endDataSaveTransaction(); beginDataSaveTransaction();
                     for (var furnitureNoticeIndex = 0; furnitureNoticeIndex < furnitureNotices.length; furnitureNoticeIndex++) noticeMsg(furnitureNotices[furnitureNoticeIndex]);
                     let lines = [];
@@ -28778,8 +28780,9 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         let r = results[i];
                         let grade = r.grade || "";
                         let gradeRate = gradeRateMap[grade] || Number(r.rate) || 0;
+                        if (!gradeProbabilities[grade]) gradeProbabilities[grade] = formatGachaProbability(gradeRateTotal > 0 ? gradeRate / gradeRateTotal : 0);
                         let gtxt = i == 5 ? allsee : "";
-                        lines.push(gtxt + getFurnitureDisplay(r) + " (등급 확률:" + formatGachaProbability(gradeRateTotal > 0 ? gradeRate / gradeRateTotal : 0) + ")");
+                        lines.push(gtxt + getFurnitureDisplay(r) + " (등급 확률:" + gradeProbabilities[grade] + ")");
                     }
                     let leftTicketAfter = data.member[sender] && data.member[sender].bag && data.member[sender].bag[ticketName] ? data.member[sender].bag[ticketName] : 0;
                     let msgOut =
@@ -28803,6 +28806,12 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         "━━━━━━━━━━━━━━━\n" +
                         lines.join("\n");
                     replier.reply(msgOut);
+                    // 공통 펫 변경은 보존하고 방금 확정한 회원의 재직렬화·재읽기는 생략한다.
+                    updateResponseQueueStage(request, "회원·펫 저장");
+                    commonStepStart = Date.now();
+                    saveJsonFile(petData, memberPetPath, false, null, true);
+                    addResponseTiming("펫 저장", commonStepStart);
+                    return;
                 }
                 if (msg.indexOf("/가구제거 ") === 0) {
                     if (!(isMaster(sender) || isAdmin(sender) || sender == "오픈채팅봇")) {
@@ -37914,6 +37923,12 @@ function saveJsonFile(data, path, skipManagedBackup, rollbackSnapshotText, skipU
                 throw new Error("Transactional JSON snapshot requires command transaction: " + path);
             }
             if (path === resolveActiveDataPath(filePath) && data.__adventureRecordContext && !getDataSaveTransaction()) { beginDataSaveTransaction(); splitOwnTransaction = true; }
+            // 샵오픈은 회원 저장이 끝날 때까지 교체 전 홈 원본을 같은 트랜잭션에 보관한다.
+            if (rollbackSnapshotText && rollbackSnapshotText.retainShopHome === true && path === resolveActiveDataPath(homeDataFile)) {
+                if (!getDataSaveTransaction()) throw new Error("Transactional JSON snapshot requires command transaction: " + path);
+                writeMemberSplitSlot(path, jsonText, null, true);
+                return;
+            }
             if (isProtectedManagedJsonPath(path) || typeof rollbackSnapshotText === "string" || isJsonRollbackSnapshot(rollbackSnapshotText)) {
                 if (splitPlan) {
                     if (isJsonRollbackSnapshot(rollbackSnapshotText)) rollbackSnapshotText = FileStream.read(rollbackSnapshotText.snapshotPath, "utf-8");
@@ -63320,20 +63335,46 @@ function createCuId() {
     }
     return id;
 }
-// 가구 리스트 정렬: 매력 높은 순 → 이름 가나다 순 → id 순
-function sortFurnitureList(list) {
-    list.sort(function (a, b) {
-        // 1 매력 높은 순
-        if (b.exp !== a.exp) return b.exp - a.exp;
-        let nameA = a.name || "";
-        let nameB = b.name || "";
-        let nameCompare = nameA.localeCompare(nameB, "ko");
+// 가구 정렬 기준은 매력 높은 순 → 이름 가나다 순 → id 순
+function compareFurniture(a, b) {
+    if (b.exp !== a.exp) return b.exp - a.exp;
+    var nameA = a.name || "", nameB = b.name || "";
+    if (nameA !== nameB) {
+        var nameCompare = nameA.localeCompare(nameB, "ko");
         if (nameCompare !== 0) return nameCompare;
-        let idA = a.id || "";
-        let idB = b.id || "";
-        return idA.localeCompare(idB);
-    });
+    }
+    return (a.id || "").localeCompare(b.id || "");
+}
+
+// 가구 리스트를 표시 순서로 정렬하는 함수
+function sortFurnitureList(list) {
+    list.sort(compareFurniture);
     return list;
+}
+
+// 기존 가방과 한 번 정렬한 신규 결과를 병합하고 동일 키는 기존 가구를 우선한다.
+function mergeShopFurniture(bag, results) {
+    var i, j;
+    for (i = 0; i < bag.length; i++) {
+        // 과거 문자열 매력 등은 비교 순서가 달라질 수 있어 기존 두 단계 정렬을 유지한다.
+        if (typeof bag[i].exp !== "number" || !isFinite(bag[i].exp)) {
+            var combined = bag.concat(results);
+            sortFurnitureList(results);
+            return sortFurnitureList(combined);
+        }
+    }
+    sortFurnitureList(results);
+    if (!bag.length) return results;
+    var merged = [];
+    i = 0;
+    j = 0;
+    while (i < bag.length && j < results.length) {
+        if (compareFurniture(bag[i], results[j]) <= 0) merged.push(bag[i++]);
+        else merged.push(results[j++]);
+    }
+    while (i < bag.length) merged.push(bag[i++]);
+    while (j < results.length) merged.push(results[j++]);
+    return merged;
 }
 // 특정 아이템의 개수 조회
 function getItemCount(data, user, itemName) {

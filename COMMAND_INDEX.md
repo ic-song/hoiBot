@@ -1438,6 +1438,8 @@ Status: VERIFIED
 - If investigating furniture slot counts, inspect `getFurnitureMaxSlots`
 - `/샵오픈`의 1회 최대 수량은 `GLOBAL_CONFIG.furniture.openMaxCount`에서 관리하며 현재 5,000개다.
 - `/샵오픈`은 `GLOBAL_CONFIG.furniture.gradeRates`를 기준으로 `buildFurnitureGradePools`로 등급별 후보 배열을 명령당 한 번 구성하고 `getRandomFurnitureByGrade`에 전달한다. 후보는 원래 목록 순서와 객체 참조를 유지하며 중복 등급은 배열을 공유한다. 명령 간 캐시는 없고 아스트라는 가구 선택 후 매력을 추가로 추첨한다.
+- `/샵오픈`은 정렬된 기존 가방과 신규 결과를 `mergeShopFurniture`로 병합한다. `compareFurniture`는 매력, 이름, ID 순으로 비교하며 기존 매력에 문자열 등이 섞이면 전체 재정렬을 유지한다.
+- 가구 지급과 이용권 차감은 홈 → 회원 순으로 저장한다. 홈은 `saveJsonFile`의 `retainShopHome` 옵션으로 `writeMemberSplitSlot`의 검증 교체와 원본 보관을 사용한다. 회원 저장 예외 시 같은 명령에서 홈도 롤백한다. 확정 후 알림·답변과 공통 펫 저장을 처리하고 마지막 회원 재비교를 생략한다.
 - `/샵오픈` 결과와 전체알림은 등급 가중치를 실제 추첨 가중치 합계로 나눈 뒤 `formatGachaProbability`로 소수점 최대 6자리의 `등급 확률`을 표시한다. 같은 등급 내 개별 가구의 확률과 구분하며, 추첨 테이블과 보상은 변경하지 않는다.
 
 ---
