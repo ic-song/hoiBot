@@ -9,7 +9,7 @@ Status: PARTIAL
 - `main.js`와 `Info.js`의 `GLOBAL_CONFIG.pendant.promotionCharmPerLevel`은 별 하나당 1,000만이다. 기존 장비도 현재 별 수로 계산하고 강화 수치와 저장 원본은 바꾸지 않는다.
 - `/마음`은 수신자, `/홈알림`과 `ㅎㄹ`은 조회자의 `isHoiPassPremiumActive`로 사진만 결정한다. 기존 저장 이후 `replyPetHomeBadgeImage`에서 전송 실패를 처리하며 개별 표현 4종은 그대로 유지한다.
 - `getPetChallengeSpeed`는 각 단계 15초 미만의 정답에 초별 피해와 EXP를 계산한다. 일요일 두 단계는 성공 시 평균으로 판정한다. `finishPetChallengeAttempt`는 `getPetChallengeRewardUser`로 지급 대상을 찾고 최종 공격·포인트·가호·EXP·결과를 회원 데이터에 함께 반영한다. `recordPetChallengeAttack`은 최고 기록을 유지한다.
-- `getQuestChallengeProgress`는 `/리셋`에서 저장한 `rewardPayoutReset.at`의 한국 날짜와 `petChallenge.day` 및 계정별 `players`의 `lastResult.day`를 대조한다. 00:01은 도전 입장 경계에만 적용하고 리셋 회차 및 같은 날 재실행 비교에서는 1분을 빼지 않는다. 실제 최종 공격(성공·오답·시간 초과)만 인정하며 순위·전날 기록·탐험은 인정하지 않는다. `/펫정보` 상단은 실제 공격을, 일퀘는 운영자 정정을 포함한 판정을 쓴다. `resetAttendance`는 동일 회차 재실행 시 일반·패스 진행도와 수령 표식을 유지한다. 일반 일퀘는 최종 공격 1회 포함 4종이다. 펫탐험은 주간에만 집계한다. 운영자 정정값 `dailyChallengeOverride`는 새 일일 회차에 해제하며, 0으로 정정한 뒤 다시 공격하면 완료로 인정한다.
+- `getQuestChallengeProgress`는 `/리셋`에서 저장한 `rewardPayoutReset.at`의 한국 날짜와 `petChallenge.day` 및 계정별 `players`의 `lastResult.day`를 대조한다. 도전 입장·답안·순위 모두 저장된 회차를 사용한다. 자정 경과만으로 도전을 차단하거나 회차를 넘기지 않는다. 실제 최종 공격(성공·오답·시간 초과)만 인정하며 순위·전날 기록·탐험은 인정하지 않는다. `/펫정보` 상단은 실제 공격을, 일퀘는 운영자 정정을 포함한 판정을 쓴다. `resetAttendance`는 동일 회차 재실행 시 일반·패스 진행도와 수령 표식을 유지한다. 일반 일퀘는 최종 공격 1회 포함 4종이다. 펫탐험은 주간에만 집계한다. 운영자 정정값 `dailyChallengeOverride`는 새 일일 회차에 해제하며, 0으로 정정한 뒤 다시 공격하면 완료로 인정한다.
 - `/가구등급확률`은 `buildFurnitureGradeRateMessage`에서 `/샵오픈`과 같은 `GLOBAL_CONFIG.furniture.gradeRates`를 읽는다. `getAstraFurnitureCatalog`와 `rollAstraFurniture`는 일반 추첨 및 매력 미지정 패키지 가구에 사용한다. 별채 등록은 `preparePetHomeVillageRegistration`으로 확인하며 `getPetHomeVillageState`에서 기존 집의 아스트라를 0으로 해석한다. 양쪽 `getPetHomeFurnitureCharm`에서 동일하게 반영한다.
 - `/슬롯`은 조각 반영 후 `getMonsterSlotResultRank`를 호출한다. `/몬스터슬롯도감순위`와 같은 `getMonsterSlotCodexRankRow` 및 `compareMonsterSlotCodexRanks`로 계산하며 결과 문구는 기존 발송 대기 기록에 포함한다. `buildMonsterSlotResult`는 도감 순위를 상단에, 입장 가능한 상위 사냥터가 있을 때만 이동 안내를, 순위 조회 명령은 상단 도감 순위 다음 줄의 첫 구분선 바로 위에 한 번 표시한다.
 - `/호여!!`에서 `/펫성장가이드` 목차로 연결한다. 8번은 튜토리얼 안내만 제공한다. `/명령어가이드`는 `/명령어`와 같은 16개 분류를, `/레벨가이드`는 8개 항목을 제공한다. `buildHoiGuidePortal`은 설명·예시 없이 열린 항목만 표시하며 6번은 `/명령어` 목차를 공유한다. `/레벨가이드`는 2·4·5·7편에만 전체보기를 둔다. 원고와 교육 안내는 `HOI_GUIDE_COPY` 및 관련 가이드 함수를 확인한다.
@@ -2326,7 +2326,7 @@ Status: VERIFIED
 - 펫 챌린지 자동 마감·지연 기록은 큐 대기·잠금 점유·저장·전송 시간을 분리해 기록한다.
 - 발송이 미확정이면 발송 확인·답변 시간을 보장한 뒤 자동 작업 또는 다음 /펫도전에서 그 예약을 취소한다. 정상 발송된 도전의 시간 초과와 별도로 처리하며, 지난 회차의 횟수는 이월하지 않는다.
 
-- `getPetChallengeResetDay`는 회원에 저장된 `rewardPayoutReset.at`을 KST 00:01 기준으로 구분한다. `advanceDuePetChallengeRound`는 그 회차가 `game.day`보다 앞선 경우에만 마감한다. `Info.js`의 `buildInfoPetChallengeRankLine`도 실제 `game.day`를 표시한다.
+- `getPetChallengeResetDay`는 회원에 저장된 `rewardPayoutReset.at`의 한국 날짜를 사용한다. 리셋 기록이 없을 때는 진행 회차를 유지하며 최초 생성에만 현재 한국 날짜를 사용한다. `advanceDuePetChallengeRound`는 그 회차가 `game.day`보다 앞선 경우에만 마감한다. `Info.js`의 `buildInfoPetChallengeRankLine`도 실제 `game.day`를 표시한다.
 - `getPetChallengeWorkAt`은 공격 기록만으로 마감을 예약하지 않는다. 문제 만료·보상 재시도·확정 공지 예약은 유지한다. `/리셋`의 마감 저장 실패 또는 재기동 시 저장된 리셋 회차까지 복구한다.
 - 순위별 다이아상자는 회원 가방, 회차 확정, 미지급 계정 상태와 함께 저장한다. 이미 가방에 들어간 보상은 공지 재시도로 다시 지급하지 않는다.
 - 첫 문제 전에 등장 이미지, 최종 협공 결과 확인 후 판정 이미지를 별도로 보내며 도전 본문의 발송 확인 시점부터 제한 시간을 계산한다.
@@ -2533,7 +2533,7 @@ Status: PARTIAL
 - `main.js`: 목차, 1~6번 상세, 잘못된 번호의 노션 원고를 출력한다. 가이드는 접기를 사용하지 않으며, 별도 `/펫도전도움말`에만 상세 규칙을 접어 표시한다.
 - `/펫도전`은 계정별 최초 안내·길드·하루 2회·15초 판정·포인트 지급을, `/펫도전순위`는 공동 등수를 처리한다. 최초 안내·출제·지급·순위는 회원 저장 파일에서 일관되게 확정한다.
 - 문제 은행은 운영 데이터 경로의 `petChallengeBanks/`에 별도로 배치한다. 문제의 정답과 내부 ID는 응답에 포함하지 않는다.
-- 내부 응답 큐에서 제한 시간과 00:01 정산을 처리한다. `Info.js`의 `/내정보`·`/펫정보`는 같은 저장 원본을 읽는다. 최종 공지, `/내정보 전체`, 튜토리얼 연동 검증 전까지 Main과 Info 기본 설정을 끈다.
+- 내부 응답 큐에서 제한 시간과 `/리셋` 정산을 처리한다. `Info.js`의 `/내정보`·`/펫정보`는 같은 저장 원본을 읽는다. 최종 공지, `/내정보 전체`, 튜토리얼 연동 검증 전까지 Main과 Info 기본 설정을 끈다.
 
 ---
 
@@ -9168,7 +9168,7 @@ Status: VERIFIED
 
 # /스케줄
 
-- 하루 단위 콘텐츠에서 펫 챌린지의 한국 시간 00:01 정산과 도전·순위·보상표 명령을 안내한다.
+- 하루 단위 콘텐츠에서 펫 챌린지의 `/리셋` 정산과 도전·순위·보상표 명령을 안내한다.
 
 Status: VERIFIED
 

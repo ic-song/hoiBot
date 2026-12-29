@@ -8,7 +8,7 @@ const BASE_CRIT_DAMAGE_MULTIPLIER = 1.7; // 크리티컬 데미지
 const PET_SKILL_MAX_EQUIP_SLOT = 30;
 const GLOBAL_CONFIG = {
     howolGift: { ribbon: "리본🎀", dailyRibbon: 5, weeklyRibbon: 15, premiumRibbon: 1 },
-    petChallenge: { enabled: true, closeOffsetMs: 60000, weekdays: ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"] },
+    petChallenge: { enabled: true, weekdays: ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"] },
     monsterSlot: {"regions":[{"name":"🌲 고블린 숲","minimum":0},{"name":"⛏️ 폐광 동굴","minimum":3000000},{"name":"🌿 늪지 유적","minimum":5000000},{"name":"🏜️ 사막 왕릉","minimum":10000000},{"name":"❄️ 얼어붙은 협곡","minimum":20000000},{"name":"🌋 화산 요새","minimum":35000000},{"name":"🏚️ 망령의 성","minimum":50000000},{"name":"🌊 심해 신전","minimum":75000000},{"name":"☁️ 천공 성채","minimum":100000000},{"name":"🔥 마계 전초기지","minimum":150000000},{"name":"🌀 혼돈의 왕좌","minimum":300000000},{"name":"⚙️ 태엽 도시","minimum":400000000},{"name":"🪞 거울 미궁","minimum":500000000},{"name":"🎭 악몽 극장","minimum":1000000000},{"name":"🌻 황금 정원","minimum":1500000000},{"name":"🌙 달의 궁전","minimum":2000000000},{"name":"🌠 별똥별 평원","minimum":3000000000},{"name":"⏳ 시간의 균열","minimum":4000000000},{"name":"⚖️ 신들의 심판장","minimum":5000000000}],"pointStep":3,"pointScale":10,"experienceStart":100,"experienceStep":5,"experienceScale":100,"premiumHeader":"👑호이패스 프리미엄👑\n"}, // Main과 같은 슬롯 입장·배율 표시 기준
 
     adventureGem: { // Main과 같은 보석 원본·집계 캐시 검증 설정
@@ -3256,7 +3256,7 @@ function buildInfoPetChallengeRankLine(data, sender, now, challenge) {
 	var config = GLOBAL_CONFIG.petChallenge;
 	var game = data.petChallenge;
 	challenge = challenge || getQuestChallengeProgress(data, null, sender);
-	var day = challenge.day != null ? challenge.day : Math.floor((now + 32400000 - config.closeOffsetMs) / 86400000);
+	var day = challenge.day != null ? challenge.day : Math.floor((now + 32400000) / 86400000);
 	var weekday = config.weekdays[new Date(day * 86400000).getUTCDay()];
 	var key = getInfoPetChallengeAccountKey(data, sender);
 	var records = game && game.records;
