@@ -1,6 +1,6 @@
 // 버전
 Device.acquireWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "봇");
-const HoiBotVersion = "3.057"; // 수정 시 0.001 단위 증가
+const HoiBotVersion = "3.058"; // 수정 시 0.001 단위 증가
 let isDebuggerFlag = false; //
 let userState = {}; // 유저 상태 저장용
 var diamondLiveOwnedCache = {}; // 환경별 검증 회원 원문에 대응하는 실시간 재화 합계
@@ -76351,6 +76351,12 @@ function getDollNoticeCard(id) {
     return typeof url === "string" && isHoiAlbumShareUrl(url) ? url : null;
 }
 
+// 도감 검증을 통과한 등급별 스페셜 종수로 전체 수집 목표를 계산한다.
+function getDollSpecialTotal() {
+    var cfg = GLOBAL_CONFIG.doll;
+    return cfg.limits.specialsPerGrade * cfg.grades.length;
+}
+
 // 저장이 완료된 한 획득 결과의 전체알림을 한 번만 구성하는 함수
 function claimDollBroadcastMessage(data, petData, guildData, catalog, user, result) {
     if (!result.success || result.noticeClaimed || !result.eventId) return null;
@@ -76359,11 +76365,12 @@ function claimDollBroadcastMessage(data, petData, guildData, catalog, user, resu
     result.noticeClaimed = true;
     var nick = checkRank(data, petData, guildData, user);
     if (doll.special === true) {
+        var progress = "\n🌟 스페셜 수집 " + result.specialCollected + "/" + getDollSpecialTotal() + "종"; // 이번 획득 직후의 고유 종수
         if (result.fresh) {
             var emoji = getDollEmoji(doll.name), name = doll.name.substring(0, doll.name.length-emoji.length).trim();
-            return "📢 🌟 스페셜 인형 발견!\n━━━━━━━━━━━━\n["+nick+"] 님이\n"+cfg.emojis[doll.grade]+" "+cfg.grades[doll.grade]+" 스페셜을 획득했습니다!\n\n"+emoji+" "+name+"\n✨ 최초 수집 · 도감 등록 완료\n💞 수집 매력 +"+numberWithCommas(result.charm)+"\n🌟 스페셜 수집 "+result.specialCollected+"/"+cfg.grades.length+"종\n━━━━━━━━━━━━";
+            return "📢 🌟 스페셜 인형 발견!\n━━━━━━━━━━━━\n["+nick+"] 님이\n"+cfg.emojis[doll.grade]+" "+cfg.grades[doll.grade]+" 스페셜을 획득했습니다!\n\n"+emoji+" "+name+"\n✨ 최초 수집 · 도감 등록 완료\n💞 수집 매력 +"+numberWithCommas(result.charm)+progress+"\n━━━━━━━━━━━━";
         }
-        return "📢 🌟 스페셜 인형 획득!\n━━━━━━━━━━━━\n["+nick+"] 님\n"+cfg.emojis[doll.grade]+" "+cfg.grades[doll.grade]+" · "+doll.name+"\n🔁 중복 획득 · 자동 판매\n💞 중복 매력 +"+numberWithCommas(result.charm)+"\n🪙 판매 포인트 +"+numberWithCommas(result.sale)+"\n━━━━━━━━━━━━";
+        return "📢 🌟 스페셜 인형 획득!\n━━━━━━━━━━━━\n["+nick+"] 님\n"+cfg.emojis[doll.grade]+" "+cfg.grades[doll.grade]+" · "+doll.name+"\n🔁 중복 획득 · 자동 판매\n💞 중복 매력 +"+numberWithCommas(result.charm)+"\n🪙 판매 포인트 +"+numberWithCommas(result.sale)+progress+"\n━━━━━━━━━━━━";
     }
     return "[🧸 전체알림]\n"+cfg.emojis[doll.grade]+" "+cfg.grades[doll.grade]+" 등급 인형 등장!\n━━━━━━━━━━━━\n["+nick+"] 님이 "+cfg.grades[doll.grade]+" 등급 인형을 뽑았어요!\n\n"+cfg.emojis[doll.grade]+" "+cfg.grades[doll.grade]+"｜"+doll.name+"\n📏 "+(result.length/10).toFixed(1)+"cm · "+result.size.label+"\n━━━━━━━━━━━━";
 }
@@ -76572,7 +76579,7 @@ function buildDollCollectionMessage(data,petData,guildData,catalog,record,user,r
     for(var a=0;a<cfg.grades.length;a++){counts[a]=0;totals[a]=0;charms[a]=0;specials[a]=0;}
     for(var id in catches){if(!Object.prototype.hasOwnProperty.call(catches,id))continue;var d=catalog.dolls[Number(id.substring(1))-1];if(!d||d.id!==id)throw new Error("인형 도감 ID 오류");counts[d.grade]++;totals[d.grade]+=catches[id].count;charms[d.grade]+=getDollRecordCharm(d,catches[id]);if(d.special===true)specials[d.grade]++;}
     var g=request.grade,lines=[],specialCount=getDollSpecialCount(catalog,record);
-    var perGrade = cfg.limits.specialsPerGrade, specialTotal = perGrade * cfg.grades.length; // 검증된 등급별 목록과 전체 목록의 스페셜 분모
+    var perGrade = cfg.limits.specialsPerGrade, specialTotal = getDollSpecialTotal(); // 검증된 등급별 목록과 전체 목록의 스페셜 분모
     if(request.special){
         if (g < 0) {
             lines.push(dollTitle(data,petData,guildData,user,"인형도감 스페셜"),"🌟 스페셜 수집 "+specialCount+"/"+specialTotal+"종");
