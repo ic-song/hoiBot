@@ -9,10 +9,10 @@ Status: PARTIAL
 - `main.js`와 `Info.js`의 `GLOBAL_CONFIG.pendant.promotionCharmPerLevel`은 별 하나당 1,000만이다. 기존 장비도 현재 별 수로 계산하고 강화 수치와 저장 원본은 바꾸지 않는다.
 - `/마음`은 수신자, `/홈알림`과 `ㅎㄹ`은 조회자의 `isHoiPassPremiumActive`로 사진만 결정한다. 기존 저장 이후 `replyPetHomeBadgeImage`에서 전송 실패를 처리하며 개별 표현 4종은 그대로 유지한다.
 - `getPetChallengeSpeed`는 각 단계 15초 미만의 정답에 초별 피해와 EXP를 계산한다. 일요일 두 단계는 성공 시 평균으로 판정한다. `finishPetChallengeAttempt`는 `getPetChallengeRewardUser`로 지급 대상을 찾고 최종 공격·포인트·가호·EXP·결과를 회원 데이터에 함께 반영한다. `recordPetChallengeAttack`은 최고 기록을 유지한다.
-- `getQuestChallengeProgress`는 `/리셋`에서 저장한 `rewardPayoutReset.at`과 계정별 `petChallenge.records`를 대조한다. 구버전에서 순위만 먼저 마감된 경우 직전 회차 `lastFinal.rows`도 확인한다. `resetAttendance`는 동일 회차 재실행 시 일반·패스 진행도와 수령 표식을 유지한다. 일반 일퀘는 최종 공격 1회 포함 4종이다. 펫탐험은 주간에만 집계한다. 운영자 정정값 `dailyChallengeOverride`는 새 일일 회차에 해제하며, 0으로 정정한 뒤 다시 공격하면 완료로 인정한다.
+- `getQuestChallengeProgress`는 `/리셋`에서 저장한 `rewardPayoutReset.at`과 `petChallenge.day` 및 계정별 `players`의 `lastResult.day`를 대조한다. 실제 최종 공격(성공·오답·시간 초과)만 인정하며 순위·전날 기록·탐험은 인정하지 않는다. `/펫정보` 상단은 실제 공격을, 일퀘는 운영자 정정을 포함한 판정을 쓴다. `resetAttendance`는 동일 회차 재실행 시 일반·패스 진행도와 수령 표식을 유지한다. 일반 일퀘는 최종 공격 1회 포함 4종이다. 펫탐험은 주간에만 집계한다. 운영자 정정값 `dailyChallengeOverride`는 새 일일 회차에 해제하며, 0으로 정정한 뒤 다시 공격하면 완료로 인정한다.
 - `/가구등급확률`은 `buildFurnitureGradeRateMessage`에서 `/샵오픈`과 같은 `GLOBAL_CONFIG.furniture.gradeRates`를 읽는다. `getAstraFurnitureCatalog`와 `rollAstraFurniture`는 일반 추첨 및 매력 미지정 패키지 가구에 사용한다. 별채 등록은 `preparePetHomeVillageRegistration`으로 확인하며 `getPetHomeVillageState`에서 기존 집의 아스트라를 0으로 해석한다. 양쪽 `getPetHomeFurnitureCharm`에서 동일하게 반영한다.
-- `/슬롯`은 조각 반영 후 `getMonsterSlotResultRank`를 호출한다. `/몬스터슬롯도감순위`와 같은 `getMonsterSlotCodexRankRow` 및 `compareMonsterSlotCodexRanks`로 계산하며 결과 문구는 기존 발송 대기 기록에 포함한다.
-- `/호여!!`에서 `/펫성장가이드` 목차로 연결한다. 8번은 튜토리얼 안내만 제공한다. `/명령어가이드`는 `/명령어`와 같은 16개 분류를, `/레벨가이드`는 8개 항목을 제공한다. 원고와 교육 안내는 `HOI_GUIDE_COPY` 및 관련 가이드 함수를 확인한다.
+- `/슬롯`은 조각 반영 후 `getMonsterSlotResultRank`를 호출한다. `/몬스터슬롯도감순위`와 같은 `getMonsterSlotCodexRankRow` 및 `compareMonsterSlotCodexRanks`로 계산하며 결과 문구는 기존 발송 대기 기록에 포함한다. `buildMonsterSlotResult`는 도감 순위를 상단에, 입장 가능한 상위 사냥터가 있을 때만 이동 안내를, 순위 조회 명령은 상세 맨 아래에 한 번 표시한다.
+- `/호여!!`에서 `/펫성장가이드` 목차로 연결한다. 8번은 튜토리얼 안내만 제공한다. `/명령어가이드`는 `/명령어`와 같은 16개 분류를, `/레벨가이드`는 8개 항목을 제공한다. `buildHoiGuidePortal`은 설명·예시 없이 열린 항목만 표시하며 6번은 `/명령어` 목차를 공유한다. `/레벨가이드`는 2·4·5·7편에만 전체보기를 둔다. 원고와 교육 안내는 `HOI_GUIDE_COPY` 및 관련 가이드 함수를 확인한다.
 
 ## 데이터정리 안내 문구 (2026-11-24)
 
@@ -186,7 +186,7 @@ Status: VERIFIED
 - `buildGuildWarFormation`은 8슬롯과 길마 기본권·정찰 역할권·공격자 개인 합계를 구분한다. 정찰·자폭은 횟수를 제목 줄에, 담당자·실행 안내를 다음 줄에 표시한다. 공격·방어 자리는 `🥇선/🥈중/🥉대`로 축약하고 방어 캐슬버프는 한 줄로 표시한다. 개인 선포·교체·정찰·자폭 횟수는 모두 잔여/총이며 전체보기 패딩은 `📚 길드원 현황·편성 설명·방법 전체보기` 직후 한 번이다. 겸직 제한·범례·전환 제한 안내와 기존 전체 길드원 상세는 접힌 영역에 보존한다. `/정찰`은 기존 길드명 인자 형식을 유지한다.
 - 잔여 표기는 `getGuildWarPersonalAvailability.remaining`을 재사용하며 길마·정찰 행은 해당 역할 소진 여부도 확인한다. 정찰 역할 잔여는 공용 재고와 별도이고 실제 선포 판정은 유지한다. 교체는 기존 한도에서 사용량을 한 번 빼며 초기 무료 편성·동일 재입력·미기록 구 진형 사용량0·기존 이력/리셋을 유지한다. `buildGuildWarTicketHelp`는 실제6개 인수의 회원 자료로 잔여 개인 합계와 다른 선포자를 안내한다.
 - 자폭은 `GLOBAL_CONFIG.guildWar.bombSuccessRates`를 사용해 게임일·길드 공용 첫 50%, 두 번째 30%로 판정한다. 0~9번은 같은 횟수를 공유하고 `/전쟁편성`에 다음 확률과 종료 상태를 표시한다. 일일 실행·교체 한도와 보상·점령 처리·저장 흐름은 유지한다. `buildGuildWarRosterDetails`는 `/길드정보` 번호와 현재 직책·캐슬/종합 계산을 유지해 고유 길드원 한 명당 두 줄로 표시한다. 전체 명령·규칙·보상은 `GLOBAL_CONFIG.guildWar.guide`의 9개 장에 통합한다.
-- `commitGuildWarRoster`는 정찰·자폭·공격·방어 후보 전체를 검증한 뒤 유형별 교체를 함께 반영한다. 공격·방어·자폭은 각각 2회, 최초 무료·동일 재입력 무료·해제/초기화/재편성 이력 유지이며 소진한 행동권을 복구하지 않는다. 기존 저장본의 없는 공격/방어 교체 필드만 기존 편성 유무로 시작하고, 존재하는 손상 필드는 `requireGuildWarState`에서 거절한다. `resetGuildWarDay`에서 기존 일일 기준으로 교체 횟수를 초기화한다.
+- `commitGuildWarRoster`는 정찰·자폭·공격·방어 후보 전체를 검증한 뒤 유형별 교체를 함께 반영한다. 각 유형 하루 2회로 최초·초기화·동일 인원 복구·순서 변경은 무료다. 비운 유형은 `<role>LastRoster`에 마지막 확정 인원을 보관하며 새 명단이 다를 때만 유형별 1회 차감한다. 소진한 행동권은 복구하지 않는다. 기존 저장본의 없는 공격/방어 교체 필드만 기존 편성 유무로 시작하고, 존재하는 손상 필드는 `requireGuildWarState`에서 거절한다. `resetGuildWarDay`에서 기존 일일 기준으로 교체 횟수를 초기화한다.
 - `setGuildWarFormation`은 진행 중 방어 인원·자리 변경을 전부 차단한다. 공격 정찰 승리 시 해당 전쟁 기존 3명의 임시 순서 변경은 유지하며 기본 진형/교체 한도에 합산하지 않는다. 전체 길드원 공격 편성·직책 유지·최대2역·공방 중복 금지·개인 선포권 보호는 유지한다.
 - `/방어`는 `getGuildWarRequest`의 정확 일치로만 실행한다. `runGuildWarEntry` → `applyGuildWarDefenseJoin`에서 등록 길드톡·확정 방어자·준비 시간·현재 소속을 검증하고, 시작이 빠른 대상 전투 한 건에만 캐슬+5%·방어확률+5%·개인5천만을 반영한다. `requireGuildWarDefenseJoins`가 전투/계정 중복·기한·보상 기록을 검증한다. `getGuildWarDefenseBonuses`를 UI/실제 `resolveGuildWarMatch`에서 공용으로 사용해 13/8/15/5% 가산을 일치시킨다.
 - 방어 참여는 회원·길드를 `publishGuildWar(data, guildData, true)`의 기존 저널·분리 저장 보호로 함께 확정한 뒤 성공 응답한다. 실패는 기존 롤백/재시작 복구를 유지하며 helper에 파일 IO를 추가하지 않는다. 기본 편성은 길드만, 정찰·자폭 개인 보상은 기존 회원+길드 저장 흐름을 유지한다. DEV/PROD 경로·로드 실패 전파·자동 결과 알림 정책은 유지한다.
@@ -301,7 +301,7 @@ Status: VERIFIED
 - 공통 확정 게시: `beginFreeMarketMutation`/`finishFreeMarketMutation`이 명령 내 변경 파일만 메모리에 모은 뒤 `publishOperationalRows`로 확정 원문을 먼저 보존한다. 집 확장도 같은 `adventureGrowthPending.json` 복구 흐름을 사용한다. 회원 분리 저장 계획의 실제 쓰기/참조를 함께 게시하고 일반 명령 롤백이 확정 게시를 되돌리지 않도록 경계를 분리한다. 성공 응답 전 저장하며 Info는 미완료 게시 중 결과를 표시하지 않는다. DEV/PROD 경로 및 기존 로드 실패 전파를 유지한다.
 - 길드전쟁: 기존 version2 원본에 확장 표식을 사용한다. 최초 전환은 진행 전쟁 양측 무효·선포권1회 환급·실소모 복구·무보상, 소유권/영주 유지 후6번 다이아광산을 지구방위대 소유로 추가한다. 초기 추가 보상은 없다. `processGuildWars`가 경기 예정시각→선포시각→ID 순서로 처리해 동시 전쟁의 소모품을 중복 사용하지 않는다. 같은 길드·같은 지역만 중복 제한하며 각 전쟁의 3분/15초 절차와 공용5회·역할권은 유지한다.
 - 상대 교체: 매 경기 직전 최신 소유권을 확인한다. `retargetGuildWar`가 기존 대진 중단 이력·실소모를 보존하고 원래 공격 능력치·순서를 유지해 새 방어 스냅샷/재정찰/3분 준비로 재개한다. 교체 횟수 제한·추가 선포권 소모·중간 보상은 없다. 자기 길드 소유가 되면 무보상 무효 종료·원래 선포일 권리1회 환급. 탈퇴한 원래 공격 전투원은 재정찰 후에도 탈퇴 상태를 유지한다.
-- `/일괄전쟁편성`은 정찰·자폭·공격3·방어3의8숫자를 모두 검증 후 적용한다. 정찰·자폭·방어0 허용, 공격0 금지, 기존7인 중복 금지, 자폭 겸직 유지. 같은 자리 재입력 무차감·미편성 변경은 변경 이력에 포함한다. `/전쟁편성초기화`는8칸 해제하되 최초 편성 이력·권한·횟수를 유지한다. 진행 전쟁이 하나라도 있으면 기본 변경/일괄/초기화는 차단한다. `/전쟁공격편성 번호 번호 번호`만 허용하며 네 숫자·추가 안내문은 실행하지 않는다. 준비 중 대상 공격전이 하나일 때 정찰 승리·동일3인 순서 변경만 허용하고 여러 공격전이면 기존 순서를 유지한 채 안내한다.
+- `/일괄전쟁편성`은 정찰·자폭·공격3·방어3의8숫자를 모두 검증 후 적용한다. 정찰·자폭·방어0 허용, 공격0 금지, 기존7인 중복 금지, 자폭 겸직 유지. 명단 비교는 유형별로 하며 비운 유형은 차감하지 않는다. `/전쟁편성초기화`는8칸 해제하되 최초 편성 이력·권한·횟수를 유지한다. 진행 전쟁이 하나라도 있으면 기본 변경/일괄/초기화는 차단한다. `/전쟁공격편성 번호 번호 번호`만 허용하며 네 숫자·추가 안내문은 실행하지 않는다. 준비 중 대상 공격전이 하나일 때 정찰 승리·동일3인 순서 변경만 허용하고 여러 공격전이면 기존 순서를 유지한 채 안내한다.
 - 길드 보상: 점령3억/방어1억에 수상 길드의 현재 큐브3을 한 번 적용해 내림한다. 큐브1/2는 기존 공통 매력 계산에 이미 반영되므로 전쟁에서 추가 곱하지 않는다.5번 광산은 공방 성공 조각1,6번은 공방 성공 상자1을 건별1회·일일 제한 없이 지급한다. 상자는 통화 `warehouse.diamond`와 분리한 `warehouse.diamondBox`에 보관하고 기존 길드창고 표시/길드분배에 연결한다. 자폭은30%·하루2회·교체1회다. 직접 응답은 전체 닉네임 헤더, 자동 길드 알림은 기존 헤더를 유지한다. `/전쟁기록`은 최신5건 요약+30건 상세·KST 시각이며 과거 누락 정보는 미기록으로 표시한다.
 
 ## 2026-11-09 운영 명령 제거 (ver_2.784)
@@ -1628,7 +1628,7 @@ Status: VERIFIED
 - `/펫홈소셜뱃지마이그레이션` is Admin/Master-only and one-time; it validates or creates an activity-file backup, initializes existing comment/like/reaction/visit totals without mass alerts, saves, and reload-verifies the migration marker.
 - `/펫홈피드마이그레이션` is Admin/Master-only and one-time; it validates or creates a home-data backup, converts all legacy one-line reviews to the first feed, saves `homeDataFile`, and reload-verifies every user migration marker.
 - `/홈알림`은 활동 파일을 로드한 뒤 한 번 전체 검증하고, 읽음 처리와 일일 횟수 저장 및 실패 시 복구 순서를 유지한다.
-- `/펫홈`·마음표현 5종·`/홈알림`·`ㅎㄹ`은 대상 명령의 사진 표시 조건을 충족하면 대표 뱃지 링크 한 장을 본문 앞에 보낸다. `/홈뱃지정보`는 조회한 ID, 장착·교체 완료는 확정된 대표 ID를 사용한다. `/펫홈`은 방명록 개수 바로 뒤에서 접는다.
+- `/펫홈`·마음표현 5종·`/홈알림`·`ㅎㄹ`은 대상 명령의 사진 표시 조건을 충족하면 대표 뱃지 링크 한 장을 본문 앞에 보낸다. `/홈뱃지정보`는 조회한 ID, 장착·교체 완료는 확정된 대표 ID를 사용한다. `/펫홈`은 방문자와 무관하게 `isHoiPassPremiumActive(data, targetName)`인 집주인의 대표 이미지만 보내며 이름·번호는 유지한다. 방명록 개수 바로 뒤에서 접는다.
 - `/홈알림` and `ㅎㄹ`: keep pass access, 100 activity alerts, read handling and daily completion with existing rollback. The top shows current follows/mutuals/heart allowance, the sum and compact counts of all five received-heart types, unread/stored alert counts and recent-visitor counts. Only the displayed alerts are marked as read. Existing alerts, follow lists and restored recent visitors appear below `allsee`, followed by cumulative visits and visit-badge progress/ownership. Visitor storage and badge progression remain.
 - `/피드 [내용]`: runs under the response data write lock; active hoi/newbie pass users write a free feed of up to 100 characters, keep the latest 10 entries in `homeDataFile`, add the same feed alert to the writer and each valid follower, record one KST feed activity date per day, award feed activity badges, and complete the pass `피드 글 작성` daily condition only after home/activity/member saves succeed; all three files use rollback handling. Stored feeds are not included in `/펫홈` output.
 - `/피드삭제 [번호]` and `/피드전체삭제`: active hoi/newbie pass users remove their own stored feeds and save `homeDataFile`.
@@ -2319,7 +2319,7 @@ Status: VERIFIED
 
 # /펫도전 · /펫도전순위
 - `buildPetChallengeQuestionBody`는 8개 문제은행의 제시어·보기 순서를 유지하고 유형별 입력 안내를 붙인다. `buildPetChallengeQuestion`은 최초 발송과 같은 방 재조회에 공통으로 쓰며, 재조회에는 기존 마감까지의 남은 초만 표시한다.
-- `buildPetChallengeResult`는 기믹 성공 여부·포인트를 협공과 공격값 앞에 표시한다. `/펫도전도움말`은 규칙 상세부터 접고, 순위와 마감 발표는 공동 3등까지 펼친 뒤 4등 이하가 있을 때만 전체보기를 표시한다.
+- `buildPetChallengeResult`는 포인트·실패 안내를 협공 앞에 표시하고 최종 공격 아래에 성공한 경우만 ⌛ 소요 시간을 표시한다. EXP의 기본·티어와 가호 추가분은 별도 줄로 표시한다. `/펫도전도움말`은 규칙 상세부터 접고, 순위와 마감 발표는 공동 3등까지 펼친 뒤 4등 이하가 있을 때만 전체보기를 표시한다.
 - /펫도전복구 [전체 닉네임]은 관리자·MASTER가 지정한 회원의 마감 회차 발송 대기를 정리한다. `recoverPetChallengeDelivery`에서 기존 발송 취소 처리를 사용하며, 정리된 경우에만 해당 환경의 회원 원본을 저장한다. 집계·보상·출제 이력은 보존한다.
 - `/정산`은 운영자 명령이다. 저장된 `/리셋` 이후 중단된 마감 또는 기존 미지급분만 재시도한다.
 
@@ -3117,13 +3117,13 @@ Status: VERIFIED
 - 공통 카드형 UI로 바뀐 시탑·캐슬대전·미니펫대전 제목을 성공 결과로 인식해 정상 진행 결과가 중단 사유로 오인되지 않는다.
 - 내부 캐슬대전·미니펫대전은 장착 펫스킬 효과를 동일하게 적용하며, 실제 발동한 스킬과 횟수를 자동일퀘 결과에 표시한다. `약탈자`는 누적 획득 포인트, `숙련된 전사`는 누적 획득 매력을 함께 표시한다.
 - 자동일퀘 경험치는 실행 전후의 잔여 경험치 차이가 아니라 내부 캐슬대전·미니펫대전 결과와 같은 실행에서 수령한 일일·주간·프리미엄 퀘스트 보상의 실제 지급값을 합산하므로, 반복 중 레벨업으로 잔여 경험치가 차감되어도 정확히 표시된다.
-- 자동일퀘 결과는 각 지급 시점의 `기본 경험치`, `티어 보너스`, `호월신의 가호 추가 경험치`, `총 경험치`, `가호 사용량`을 각각 합산해 분리한다. 가호 잔량이 최대 추가 경험치보다 적으면 남은 수량만큼만 추가 지급·차감한다. 가호를 사용한 경우 전투·퀘스트 사용량을 나누어 표시한다.
+- 자동일퀘 결과는 각 지급 시점의 `기본 경험치`, `티어 보너스`, `호월신의 가호 추가 경험치`, `총 경험치`, `가호 사용량`을 각각 합산해 분리한다. 가호 잔량이 최대 추가 경험치보다 적으면 남은 수량만큼만 추가 지급·차감한다. `buildAutoDailyQuestMessage`는 자동 전투 3종과 일반 일퀘 4종을 구분한다. 이번에 지급한 전투·퀘스트의 실제 추가 EXP와 최대 추가 EXP 합계로 미적용·일부 적용·적용을 구분하고 상세에서 사용량을 나눈다.
 - 캐슬대전·미니펫대전·수동/자동 퀘스트에서 가호가 0개가 되면 공통 소진 안내를 결과 본문에 합치지 않고 별도 메시지로 출력한다.
 - 자동일퀘 내부에서도 경험치가 필요량을 넘는 즉시 레벨과 레벨당 포인트 보상을 처리하고, 해당 레벨업·승급·대승급 안내를 바로 출력한다. 최종 결과까지 문구를 모아두거나 다음 채팅을 기다리지 않는다.
 - 상단에는 레벨업 횟수와 레벨업 보상을 포함한 포인트 순변동을 표시한다. 상세에는 전투·퀘스트 경험치, 진행 결과, 통합 획득 아이템을 순서대로 표시한다. 레벨업 포인트와 실제 발동 펫스킬은 해당할 때만 표시한다.
 - 일반 일퀘 목표는 시련탑·캐슬대전·미니펫대전 각 5회와 펫도전 공격 기록 1회다. 펫도전은 직접 진행한다.
 - 활성 호이패스·초보패스 유저에게 마음 주기·인형뽑기·홈알림 열기 각각 1회의 별도 일퀘가 적용되며, 완료 시 `1억포인트상자🪙(/포인트상자오픈)` 2개를 독립 지급한다. 기존 좋아홈·유저 좋아요는 이 일퀘에 반영하지 않으며 기존 4종 일퀘 완료 판정과 주간 누적에는 영향을 주지 않는다.
-- `/퀘스트`와 `/ㅋ`는 첫 화면에 오늘의 진행 상황과 두 가지 주간 누적값을 표시한다. 상세보기에서 일반·주간·패스 조건과 보상을 확인한다.
+- `/퀘스트`와 `/ㅋ`는 첫 화면에 `buildQuestProgressBar`로 일반 4칸·패스 대상 3칸과 주간 누적값을 표시한다. 일반 완료 수는 `getDailyQuestCompletedCount`, 주간 상세는 `buildWeeklyQuestDetails`를 공유한다. `/ㅇ` 미수령 화면은 같은 판정으로 남은 조건을 표시한다. 상세보기에서 일반·주간·패스 조건과 보상을 확인한다.
 - `/퀘스트`, `/ㅋ`, `ㄹㄹㄹ` 안내 화면은 첫 줄에 요청 유저의 `[checkRank] 님`을 표시한다.
 - `/퀘스트` 안내에는 일일 200 EXP, 주간 1,000 EXP, 프리미엄 전용 일퀘 50 EXP를 각 보상 영역에 표시한다. 완료 시 기본 EXP에 현재 티어의 고정 EXP를 먼저 더하고 보유 가호 범위에서 최대 3배까지 적용하며, 실제 총 지급량과 기본·티어·가호 추가분·사용량을 표시한다. 가호 소진과 레벨업도 기존 공통 흐름으로 처리한다.
 - 패스 미이용자에게는 `buildQuestPassDetails`에서 회원 전용 안내를 표시한다.
@@ -9369,7 +9369,7 @@ Status: VERIFIED
 
 Status: VERIFIED
 
-- `/패키지추가시작`: 기존 관리자·방 제한 안에서 이름→설명→보상→미리보기→등록. 보상 1~4 의미 유지, 5 미니펫·6 가구·7 펜던트·8 혼합 일괄·9 지정 스킬·10 완성 보석. 실제 `itemList.json`의 `nonItems`/`untradableList`와 현재 상점·실물 정의를 전달하며 누락 옵션·수량, 동명 후보, 일괄 오류 항목만 보완한다. `splitPackageComposition`, `resolvePackageRewardInput`, `handlePackageActualFlowMessage` 사용. 빠른 추가·수정도 같은 검증기를 거친다.
+- `/패키지추가시작`: 기존 관리자·방 제한 안에서 이름→설명→보상→미리보기→등록. 보상 1~4 의미 유지, 5 미니펫·6 가구·7 펜던트·8 혼합 일괄·9 지정 스킬·10 완성 보석. 실제 `itemList.json`의 `nonItems`/`untradableList`와 현재 상점·실물 정의를 전달하며 누락 옵션·수량, 동명 후보, 일괄 오류 항목만 보완한다. `splitPackageComposition`, `resolvePackageRewardInput`, `handlePackageActualFlowMessage` 사용. 빠른 추가·수정도 같은 검증기를 거친다. 아스트라 루미에르 가구도 명시한 매력은 일반 가구와 같은 정수 검증 후 고정 지급한다. 매력을 생략하면 개봉 시 기존 범위에서 추첨한다.
 - 지정 펫스킬북을 포함한 정상 일괄 입력은 기존 구성품과 합산한 최종 등록 미리보기로 바로 이어진다. 등록에는 별도 확인이 필요하며 지급은 `/패키지사용`에서만 실행한다.
 - 일괄 보상을 합산한 뒤 수정할 때 표시 번호와 편집 원본을 일치시킨다. `parsePackageOptionInteger`는 옵션의 잘못된 천 단위 쉼표를 거절하며, `normalizePackageLookup`·구성 분리는 이름 안의 쉼표를 보존한다. 기존 미니펫 `💞`·`(+강화💫)`·`(MAX💫)` 복사를 지원하고 실제 강화 표기를 재사용한다. `getPackageRewardEditChoices`는 실제 옵션이 있는 보상에만 옵션 편집을 제공한다. 최종 등록에서 정의가 바뀌면 새 미리보기 후 재확인한다. `/패키지사용` 수량의 `1000`·`1,000`은 같은 파서로 실행·레이드 예외를 판정한다.
 - `getPackageActualDefinitions`는 이미 읽은 정의와 기존 생성 권한(미니펫: 호이 남·주문기록방 봇, 가구: Admin/Master, 펜던트: Master)을 전달한다. `resolvePackageCustomRewardInput`은 명시한 사용자 지정 이름·실제 옵션만 공통 실물 규격으로 구성하며, 미니펫의 이름/외형 경계·가격 등 미확정 값은 기존 누락 옵션 단계에서 확인한다. `applyPackageActualInputResult`는 개별·후보·옵션 보완 결과를 같은 수량/추가 경로에 연결한다. 개별/일괄/빠른 등록·수정·최종 등록에 같은 권한을 적용하고, 사용 시에는 저장된 `custom: true` 구성의 필드·수량을 다시 검증해 일반 수령자도 확정 실물을 받는다. 과거 정의를 일괄 수정하지 않는다. 정식 이름 완전 일치를 공백 별칭보다 우선하며, 일반 아이템과 실물 표시가 같으면 종류 선택을 받는다.
@@ -9437,7 +9437,7 @@ Status: VERIFIED
 Status: VERIFIED
 
 - main.js의 /가이드는 전체 목차와 1~5 카테고리, /펫성장가이드는 목차와 1~8 상세를 제공한다. buildHoiNumberedGuide는 마블·인형 1~12번, 홈·뱃지·큐브 1~10번 중 하나만 반환한다. 목차를 펴고 상세는 제목 뒤에서 접는다. 마블 조회는 게임판을 로드하지 않으며 인형 안내의 수집 수치는 도감과 동일한 카탈로그를 사용한다.
-- Info.js의 /펫정보가이드는 목차와 1~6번을 제공한다. /펫정보는 `pet_title.json`의 실제 장착 타이틀을 첫 줄에 표시한다. 주간 진행도 다음의 `📖 장비·활동 상세보기` 뒤에서 접으며, 슬롯 잔량은 기본 화면과 상세에 같은 값으로 표시한다.
+- Info.js의 /펫정보가이드는 목차와 1~6번을 제공한다. /펫정보는 `pet_title.json`의 실제 장착 타이틀을 첫 줄에 표시한다. 슬롯 다음 줄의 `📖 장비·활동 상세보기` 직후 접고 일퀘 보상 및 주간 진행도는 장비 아래 상세에만 표시하며, 슬롯 잔량은 기본 화면과 상세에 같은 값으로 표시한다.
 - 관련 도움말은 안내와 읽기 전용 조회 경로를 사용하며 게임을 실행하지 않는다.
 
 
