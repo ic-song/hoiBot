@@ -6159,7 +6159,7 @@ blockedNicknameTerms: [
             vaultRefund: { name: "열쇠 복사의 달인", rate: 0.05 },
             blessing: { name: "호월신의 절약정신", bonusPercent: 10 }
         },
-        gradeTotalRates: { SSS: 0.15, SS: 0.6, S: 6.3, A: 10.4, B: 12, C: 30 }, // D는 100%에서 나머지 등급의 총확률을 뺀 잔여분
+        gradeTotalRates: { SSS: 0.07, SS: 0.6, S: 6.3, A: 10.4, B: 12, C: 30 }, // D는 100%에서 나머지 등급의 총확률을 뺀 잔여분
         slots: { maxCount: 100, introBonus: 3, intimacyLevelsPerSlot: 100, expansionItemName: "펫스킬 슬롯 확장권📜(/펫스킬슬롯오픈 숫자)", legacyExpansionItemName: "펫스킬 슬롯 확장권📜" },
         miniPetSupportCharmRate: 0.5, // 등급 조건부 스킬의 보조 슬롯 반영률
         bookItemName: "펫스킬북📙(/펫스킬오픈)",
@@ -59617,10 +59617,10 @@ function getPetSkillActualRate(skillData) {
     return (getPetSkillRandomWeight(skillData, gradeWeights) / totalRate) * 100;
 }
 
-// 불필요한 0을 제거해 실제 펫스킬 확률을 최대 소수 둘째 자리까지 표시
+// 불필요한 0을 제거해 실제 펫스킬 확률을 최대 소수 넷째 자리까지 표시
 function formatPetSkillRate(rate) {
     var numericRate = Number(rate) || 0;
-    return numericRate.toFixed(2).replace(/0+$/, "").replace(/\.$/, "");
+    return numericRate.toFixed(4).replace(/0+$/, "").replace(/\.$/, "");
 }
 
 // 무작위 펫 스킬을 선택하는 함수
