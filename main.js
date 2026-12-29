@@ -21989,11 +21989,11 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
 
                 if (msg === "ㅇ" || msg === "/일퀘완료" || msg === "ㅎㅎㅎ" || msg === "/ㅇ" || msg === "/ㅇㅇㅇ") {
                     if (!castleSiegeFlag && data.member && data.member[sender]) {
-                        var rewardResult = claimQuestReward(data, petData, guildData, petSkillData, sender);
+                        var rewardResult = claimQuestReward(data, petData, guildData, petSkillData, sender, true);
                         if (rewardResult.claimed) saveJsonFile(data, filePath);
                         var questReply = rewardResult.message || buildPendingQuestMessage(rewardResult.status);
                         replyAdventureLevelResult(data, petData, guildData, sender, rewardResult.levelUps, room, replier,
-                            buildQuestRankHeader(data, petData, guildData, sender) + "\n" + questReply);
+                            buildQuestRankHeader(data, petData, guildData, sender) + " " + questReply);
                         if (rewardResult.boosterDepletionMessage) replier.reply(rewardResult.boosterDepletionMessage);
                     }
                 }
@@ -52308,7 +52308,7 @@ function canAddQuestItems(bag, items) {
 }
 
 // 일일·주간·패스의 미수령 보상을 한 번 지급한다.
-function claimQuestReward(data, petData, guildData, petSkillData, sender) {
+function claimQuestReward(data, petData, guildData, petSkillData, sender, directClaim) {
     var status = getDailyQuestStatus(data, petData, guildData, sender);
     var member = data.member[sender];
     var messages = [], questSummaries = [], questDetails = [], questExperience = [];
@@ -52442,14 +52442,26 @@ function claimQuestReward(data, petData, guildData, petSkillData, sender) {
         addPoint(data, sender, 100000000);
         messages.push("🎉 일일루틴📙 1억 포인트를 지급받습니다.");
     }
-    if (claimed && !getAutoDailyBatchContext()) {
-        status = getDailyQuestStatus(data, petData, guildData, sender);
-        var pendingPass = getPendingPassLines(status), pending = getPendingQuestLines(status).concat(pendingPass);
-        if (pending.length) messages.push(pending.join("\n") + (!status.dailyRewardDone || pendingPass.length ? "\n남은 조건을 채운 뒤 /일퀘완료로 보상을 받아요." : ""));
+    if ((claimed || (directClaim && blocked)) && !getAutoDailyBatchContext()) {
+        if (claimed) status = getDailyQuestStatus(data, petData, guildData, sender);
+        var pendingPass = getPendingPassLines(status);
+        if (directClaim) {
+            if (!status.isComplete) messages.push("━━━━━━━━━━━━━━━━\n" + buildPendingDailyQuestDetails(status));
+            if (pendingPass.length) messages.push(pendingPass.join("\n"));
+        } else {
+            var pending = getPendingQuestLines(status).concat(pendingPass);
+            if (pending.length) messages.push(pending.join("\n") + (!status.dailyRewardDone || pendingPass.length ? "\n남은 조건을 채운 뒤 /일퀘완료로 보상을 받아요." : ""));
+        }
         if (!willClaimWeekly) messages.push(buildWeeklyQuestDetails(status));
     }
     var otherQuestSummary = blocked ? "" : questSummaries.slice(dailyClaimed ? 1 : 0).join("\n"); // 일반 보상과 가호 안내를 제외한 자동일퀘용 지급 내역
-    if (questExperience.length && questExperience.every(function (result) { return result.boosterResult.extraExperience === 0; })) {
+    if (directClaim && dailyClaimed) {
+        // 주간·패스 동시 지급 여부와 무관하게 일반 일퀘의 실제 추가 EXP만 비교한다.
+        var dailyExtra = dailyBoosterResult.extraExperience;
+        var dailyState = dailyExtra <= 0 ? "미적용" : dailyExtra < dailyBoosterResult.maximumExtraExperience ? "일부 적용" : "적용";
+        questSummaries[0] = "✅ 일반 일퀘 보상 지급 완료\n📊 일퀘 경험치 +" + formatAdventureExperience(dailyExperienceResult.total) +
+            " EXP\n✨ 호월신의 가호 " + dailyState;
+    } else if (!directClaim && questExperience.length && questExperience.every(function (result) { return result.boosterResult.extraExperience === 0; })) {
         questSummaries.push("✨ 가호 미적용 · 적용 시 경험치 3배");
     }
     var detailMessage = questDetails.length ? "━━━━━━━━━━━━\n" + questDetails.join("\n\n") : "";
@@ -52473,7 +52485,7 @@ function claimQuestReward(data, petData, guildData, petSkillData, sender) {
         boosterDepletionMessage: boosterDepletionMessage,
         summary: summary,
         detailMessage: detailMessage,
-        message: summary ? summary + "\n\n" + buildQuestRewardFold(detailMessage) : detailMessage
+        message: summary ? (directClaim ? "🎁 퀘스트 보상\n━━━━━━━━━━━━━━\n" + summary + "\n━━━━━━━━━━━━━━\n" : summary + "\n\n") + buildQuestRewardFold(detailMessage) : detailMessage
     };
 }
 
@@ -54733,17 +54745,20 @@ function getPendingPassLines(status) {
     return lines;
 }
 
+// 보상 미수령·부분 수령·지급 실패 시 같은 일퀘 조건을 보여 준다.
+function buildPendingDailyQuestDetails(status) {
+    var lines = ["【📜 오늘 남은 일퀘 】", getPendingQuestLines(status).join("\n")];
+    if (!status.dailyRewardDone) lines.push("└ 4종을 마치면 기본 200 EXP · 리본🎀 5개");
+    return lines.join("\n");
+}
+
 // 이번에 지급할 보상이 없으면 미완료 항목과 주간 진행도를 한 번만 접는다.
 function buildPendingQuestMessage(status) {
     var divider = "━━━━━━━━━━━━━━━━";
     var lines = ["🎁 퀘스트 보상", "━━━━━━━━━━━━━━", "⏳ 아직 받을 보상이 없어요.", "",
         buildQuestTodaySummary(status, true), "", buildWeeklyQuestSummary(status, true), "━━━━━━━━━━━━━━",
         "🔎 진행 현황 · /ㅋ 또는 /퀘스트", "📖 남은 조건·보상 상세보기" + allsee, divider];
-    if (!status.isComplete) {
-        lines.push("【📜 오늘 남은 일퀘 】", getPendingQuestLines(status).join("\n"));
-        if (!status.dailyRewardDone) lines.push("└ 4종을 마치면 기본 200 EXP · 리본🎀 5개");
-        lines.push("");
-    }
+    if (!status.isComplete) lines.push(buildPendingDailyQuestDetails(status), "");
     lines.push(buildWeeklyQuestDetails(status), divider, buildQuestPassDetails(status), divider,
         "📝 자동일퀘권이 있다면 /자동일퀘", "시탑·캐대전·미대전 각 5판 추가 보상", "👾 펫도전은 길드 가입 후 /펫도전으로 진행해요.",
         "⛰️ 펫탐험은 주간 퀘스트에만 반영돼요.", "", "완료한 보상부터 받을 수 있어요.", "🎁 보상 받기 · ㅇ 또는 /일퀘완료", "└ /정리 또는 ㅇㅇㅇ로도 받을 수 있어요.");
@@ -54832,7 +54847,7 @@ function buildQuestPassDetails(status) {
 function buildDailyQuestInfoMessage(data, petData, guildData, sender) {
     var status = getDailyQuestStatus(data, petData, guildData, sender);
     var divider = "━━━━━━━━━━━━━━━━";
-    var lines = ["[" + checkRank(data, petData, guildData, sender) + "] 님", "📜 퀘스트 진행 현황", "━━━━━━━━━━━━━━",
+    var lines = ["[" + checkRank(data, petData, guildData, sender) + "] 님 📜 퀘스트 진행 현황", "━━━━━━━━━━━━━━",
         buildQuestTodaySummary(status), "", buildWeeklyQuestSummary(status), "━━━━━━━━━━━━━━",
         "🎁 보상 받기 · ㅇ 또는 /일퀘완료", "📖 조건·보상 상세보기" + allsee, divider];
     lines.push("【📜일일 퀘스트 조건 】");
@@ -78972,10 +78987,10 @@ function commitGuildWarRoster(entry, candidate, guild, day, data) {
         var role = roles[i], formation = role === "attack" || role === "defense";
         var changed = formation ? entry[role].some(function (name, slot) { return name !== candidate[role][slot]; }) : entry[role] !== candidate[role];
         if (!changed) continue;
-        // 현재 편성이 비어 있을 때만 초기화 직전 명단을 비교 기준으로 쓴다.
+        // 초기화 또는 탈퇴로 일부만 남은 경우에도 마지막 확정 명단과 비교한다.
         var previous = formation ? entry[role].filter(function (name) { return !!name; }) : entry[role] ? [entry[role]] : [];
         var next = formation ? candidate[role].filter(function (name) { return !!name; }) : candidate[role] ? [candidate[role]] : [];
-        if (!previous.length && entry[role + "LastRoster"] !== undefined) previous = entry[role + "LastRoster"];
+        if (entry[role + "LastRoster"] !== undefined) previous = entry[role + "LastRoster"];
         var assigned = previous.length > 0 || entry[role + "Assigned"] === true; // 명단이 없던 구버전의 사용 기록도 유지
         var charge = next.length > 0 && assigned && (next.length !== previous.length || next.some(function (name) { return previous.indexOf(name) === -1; }));
         var used = entry[role + "Changes"] === undefined && formation ? 0 : entry[role + "Changes"]; // 기존 저장본에 없던 진형 교체 이력만 0부터 시작
@@ -80992,6 +81007,24 @@ function creditGuildWarVictory(guildData, war, random) {
     war.reward = guild ? { guildId: gid, amount: amount, pieces: pieces, miniPetStones: stones, boxes: 0, diamonds: war.no === GLOBAL_CONFIG.guildWar.campaign.diamondMine ? GLOBAL_CONFIG.guildWar.mineReward : 0, cubePercent: cube, kind: war.occupied ? "capture" : "defense" } : null;
 }
 
+// 탈퇴·회원 정리로 생긴 빈자리는 새 편성으로 확정하지 않고 최초 이탈 전 명단을 유지한다.
+function applyGuildWarRosterVacancies(data, entry, remaining) {
+    recordGuildWarSupplyRoleRelease(data, entry, remaining, Date.now());
+    var roles = ["scout", "bomber", "attack", "defense"];
+    for (var i = 0; i < roles.length; i++) {
+        var role = roles[i], saved = role + "LastRoster";
+        var current = entry[role], next = remaining[role];
+        if (entry[saved] === undefined) {
+            if (Array.isArray(current)) {
+                if (current.some(function (name, slot) { return name && !next[slot]; })) {
+                    entry[saved] = current.filter(function (name) { return !!name; });
+                }
+            } else if (current && !next) entry[saved] = [current];
+        }
+        entry[role] = next;
+    }
+}
+
 // 길드원이 탈퇴하면 진행 중 전쟁에서는 재가입하더라도 0매력으로 유지하는 함수
 function detachGuildWarMember(guildData, gid, user, data) {
     var state = guildData.war24;
@@ -81002,9 +81035,7 @@ function detachGuildWarMember(guildData, gid, user, data) {
         remaining.scout = remaining.scout === user ? "" : remaining.scout; remaining.bomber = remaining.bomber === user ? "" : remaining.bomber;
         remaining.attack = remaining.attack.map(function (name) { return name === user ? "" : name; });
         remaining.defense = remaining.defense.map(function (name) { return name === user ? "" : name; });
-        recordGuildWarSupplyRoleRelease(data, entry, remaining, Date.now());
-        entry.scout = remaining.scout; entry.bomber = remaining.bomber;
-        entry.attack = remaining.attack; entry.defense = remaining.defense;
+        applyGuildWarRosterVacancies(data, entry, remaining);
     }
     for (var i = 0; i < state.active.length; i++) {
         var war = state.active[i], fighters = war.attackId === gid ? war.attack : war.defenseId === gid ? war.defense : [];
@@ -81800,8 +81831,7 @@ function reconcileGuildWarRoster(state, guildData, gid, skills, data) {
     if (candidate.bomber && !guild.members[candidate.bomber]) { candidate.bomber = ""; changed = true; }
     if (candidate.scout && !guild.members[candidate.scout]) { candidate.scout = ""; changed = true; }
     if (changed) {
-        recordGuildWarSupplyRoleRelease(data, entry, candidate, Date.now());
-        entry.attack = candidate.attack; entry.defense = candidate.defense; entry.scout = candidate.scout; entry.bomber = candidate.bomber;
+        applyGuildWarRosterVacancies(data, entry, candidate);
     }
     return changed;
 }

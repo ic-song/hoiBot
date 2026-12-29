@@ -3689,7 +3689,7 @@ function buildQuestPassDetails(status) {
 function buildDailyQuestInfoMessage(data, petData, guildData, sender) {
 	var status = getDailyQuestStatus(data, petData, guildData, sender);
 	var divider = "━━━━━━━━━━━━━━━━";
-	var lines = ["[" + checkRank(data, petData, guildData, sender) + "] 님", "📜 퀘스트 진행 현황", "━━━━━━━━━━━━━━",
+	var lines = ["[" + checkRank(data, petData, guildData, sender) + "] 님 📜 퀘스트 진행 현황", "━━━━━━━━━━━━━━",
 		buildQuestTodaySummary(status), "", buildWeeklyQuestSummary(status), "━━━━━━━━━━━━━━",
 		"🎁 보상 받기 · ㅇ 또는 /일퀘완료", "📖 조건·보상 상세보기" + allsee, divider];
 	lines.push("【📜일일 퀘스트 조건 】");
