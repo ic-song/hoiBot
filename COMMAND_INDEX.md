@@ -2,6 +2,18 @@
 
 Status: PARTIAL
 
+## 펫도전·성장·길드전쟁 및 안내 통합
+
+Status: PARTIAL
+
+- `main.js`와 `Info.js`의 `GLOBAL_CONFIG.pendant.promotionCharmPerLevel`은 별 하나당 1,000만이다. 기존 장비도 현재 별 수로 계산하고 강화 수치와 저장 원본은 바꾸지 않는다.
+- `/마음`은 수신자, `/홈알림`과 `ㅎㄹ`은 조회자의 `isHoiPassPremiumActive`로 사진만 결정한다. 기존 저장 이후 `replyPetHomeBadgeImage`에서 전송 실패를 처리하며 개별 표현 4종은 그대로 유지한다.
+- `getPetChallengeSpeed`는 각 단계 15초 미만의 정답에 초별 피해와 EXP를 계산한다. 일요일 두 단계는 성공 시 평균으로 판정한다. `finishPetChallengeAttempt`는 `getPetChallengeRewardUser`로 지급 대상을 찾고 최종 공격·포인트·가호·EXP·결과를 회원 데이터에 함께 반영한다. `recordPetChallengeAttack`은 최고 기록을 유지한다.
+- `getQuestChallengeProgress`는 `/리셋`에서 저장한 `rewardPayoutReset.at`과 계정별 `petChallenge.records`를 대조한다. 순위 마감이 먼저 끝나면 직전 회차 `lastFinal.rows`를 사용한다. `resetAttendance`는 동일 회차 재실행 시 수령 표식을 유지한다. 일반 일퀘는 최종 공격 1회 포함 5종이며 패스 일퀘와 독립이다.
+- `/가구등급확률`은 `buildFurnitureGradeRateMessage`에서 `/샵오픈`과 같은 `GLOBAL_CONFIG.furniture.gradeRates`를 읽는다. `getAstraFurnitureCatalog`와 `rollAstraFurniture`는 일반 추첨 및 매력 미지정 패키지 가구에 사용한다. 별채 등록은 `preparePetHomeVillageRegistration`으로 확인하며 `getPetHomeVillageState`에서 기존 집의 아스트라를 0으로 해석한다. 양쪽 `getPetHomeFurnitureCharm`에서 동일하게 반영한다.
+- `/슬롯`은 조각 반영 후 `getMonsterSlotResultRank`를 호출한다. `/몬스터슬롯도감순위`와 같은 `getMonsterSlotCodexRankRow` 및 `compareMonsterSlotCodexRanks`로 계산하며 결과 문구는 기존 발송 대기 기록에 포함한다.
+- `/호여!!`에서 `/펫성장가이드` 목차로 연결한다. 8번은 튜토리얼 안내만 제공한다. `/명령어가이드`는 `/명령어`와 같은 16개 분류를, `/레벨가이드`는 8개 항목을 제공한다. 원고와 교육 안내는 `HOI_GUIDE_COPY` 및 관련 가이드 함수를 확인한다.
+
 ## 데이터정리 안내 문구 (2026-11-24)
 
 Status: VERIFIED
@@ -42,11 +54,11 @@ Status: VERIFIED
 
 - 이 절은 아래 과거 길드전쟁의 일일 초기화·킹덤 지도·세율 설명보다 우선한다. `initializeGuildWarKingdomTerm`은 현재 [9] 점령 길드만 `war24.kingdomTerm.captured`에 최초 기록하며 과거 점령을 추정하거나 기존 전투·재산·기록을 정리하지 않는다.
 - `occupyGuildWarTerritory`의 실제 무혈입성·전투 점령 성공만 중복 없이 기록한다. 당일 상실·재탈환에도 성공 길드를 유지하며 공격 실패·정찰·방어·자폭에는 추가하지 않는다. 새 목록은 `requireGuildWarKingdomTerm`으로 검증하고 전투 정산 실패 시 `snapshotGuildWarSettlement` / `restoreGuildWarSettlement`로 함께 복구한다.
-- 일반 조회는 게임일이나 일일 권리를 전환하지 않는다. `/리셋`의 기존 저장 성공 뒤 `resetGuildWarDay`가 새 KST 날짜에 한 번만 `transitionGuildWarKingdomDay`를 실행한다. 미확정 [9] 전투마다 기존 소비 영수증으로 권리를 환급한 뒤 일일 권리를 초기화하고, 전체 성공 목록을 다음 게임일 제한으로 옮기며 킹덤·영주·세금·탐험 혜택을 종료한다. 같은 날 재실행은 새 점령·전투·권리를 보존한다. 1~8번 진행 전투와 기존 재산·확정 보상은 유지한다.
-- 전환은 최종 회원·길드 게시 저널로 함께 확정한다. 완료 전 실패 시 이전 점령·기록으로 복구하며 이전 예약은 잠금 안에서 최신 활성 전투를 다시 읽는다. 날짜 차이가 여러 날이어도 직전 게임일의 성공 목록만 다음 제한으로 사용한다. 새 목록 도입은 기존 JSON 정리 명령의 대상 확장이나 자동 데이터 삭제를 수행하지 않는다.
+- 일반 조회는 게임일이나 일일 권리를 전환하지 않는다. `/리셋`의 기존 저장 성공 뒤 `resetGuildWarDay`가 새 KST 날짜에 한 번만 `transitionGuildWarKingdomDay`를 실행한다. 미확정 [9] 전투마다 기존 소비 영수증으로 권리를 환급한 뒤 일일 권리를 초기화하고, 전체 성공 목록을 다음 게임일 쟁탈권 보급 대상으로 옮기며 킹덤·영주·세금·탐험 혜택을 종료한다. 같은 날 재실행은 새 점령·전투·권리를 보존한다. 1~8번 진행 전투와 기존 재산·확정 보상은 유지한다.
+- 전환은 최종 회원·길드 게시 저널로 함께 확정한다. 완료 전 실패 시 이전 점령·기록으로 복구하며 이전 예약은 잠금 안에서 최신 활성 전투를 다시 읽는다. 날짜 차이가 여러 날이어도 직전 게임일의 성공 목록만 다음 보급 기준으로 사용한다. 새 목록 도입은 기존 JSON 정리 명령의 대상 확장이나 자동 데이터 삭제를 수행하지 않는다.
 - `/쟁탈포기`는 등록된 자기 길드톡에서 현재 점령 길드의 길드마스터만 길드당 게임일 1회 성공할 수 있다. 0번 전투 준비·진행 중을 거절하며, 성공한 날과 점령 해제를 함께 저장한다.
 - `/전쟁선포 0`은 기존 진형과 별도 역할 쟁탈권을 읽는다. 소진 거절과 선포 직후에는 쟁탈권이 남은 길드원과 닉네임별 잔여 횟수를 표시한다. 0번의 소유권·정산 양측 군량미 및 방어 한도는 기존 길드전쟁 게시·복구 경로로 저장하며, 방어 지급 기록은 당시 확정액을 표시한다.
-- `getGuildWarAdvance`와 직접 `/전쟁선포 9`는 전날 성공 길드를 무혈입성·개인권·추가권 차감보다 먼저 제한한다. 미점령 [9]에도 현재 [8] 루미에르 요새 보유를 요구한다. 지도·진격 가능 목록도 같은 판정을 사용한다. 자폭·1~8번에는 임기 제한을 적용하지 않는다.
+- `getGuildWarAdvance`와 직접 `/전쟁선포 9`는 전날 점령 길드도 허용한다. `didGuildCaptureKingdomYesterday`는 쟁탈권 보급과 잔여 검증에만 사용한다. 미점령 [9]에도 현재 [8] 루미에르 요새 보유를 요구한다. 지도·진격 가능 목록도 같은 판정을 사용한다. 자폭·1~8번에는 임기 제한을 적용하지 않는다.
 - Main/Info의 `getHoiCastleTaxRate`는 실제 영주 장착 스킬이 악덕한 영주이면 20%, 영주가 없으면 0%, 그 외에는 기존 저장 세율을 반환한다. `/세금`, `/호월킹덤`, 포인트·길드 상점 표시, 구매 견적·차감·정산 및 메달 자동 구매에 같은 값을 사용한다. 기존 세금 감면과 15% 길드·85% 재단 분배는 유지한다. Info는 `/상점` 진입에서만 스킬을 읽어 전달한다.
 
 ## 다이아상점 구매·후원 안내
@@ -82,7 +94,7 @@ Status: VERIFIED
 - 길드전쟁 지도1~9: 동부1·중앙2·서부3·북부4·펫스킬5·다이아6·미강석7·요새8·킹덤9. 금광 네 곳 합계1, 각 단계1·총4 점령 한도와 기본/추가 공격권·보급·정액 보상은 유지한다.
 - 기존8개 거점의 번호 전환은 `/데이터정리` 미리보기 지문→확인에서만 `prepareGuildWarMapMigration`으로 옮긴다. 소유자/점령 시각/진행 전투/양측 공유 기록/중첩 대진/예약 알림은 고유 거점에 맞춰 한 번 이동하고 북부만 미점령으로 생성한다. 기존 상태의 자동 작업·전쟁 실행은 전환 전 유예하며, 새 빈 전쟁 상태만 초기 생성 시9개 거점으로 만든다. 기존 보관 백업을 별도로 열거나 정리하지 않는다.
 - `getGuildWarVisibleOwner`는 우리 점령·킹덤 공개, 타 길드1~8 기본???·실제 미점령 표시를 적용한다. `/정찰 1~9` 성공은 `knownTerritories`에 고유 거점/점령 회차를 기록한다. `transferGuildWarTerritory`가 소유자 변경 시 회차를 올리고 이전 공개를 제거해 재점령으로 부활하지 않는다. 날짜 변경·재시작·다른 거점 정찰은 유지한다.
-- `buildGuildWarMain`의 킹덤 행도 같은 `getGuildWarVisibleOwner`를 사용한다. 전날 점령 제한·공격 가능 안내와 현재 점령 길드명은 별도로 표시하며, 과거 예시인 `특별(🎁)`을 고정 출력하지 않는다. `/전쟁지도`도 같은 출력이며 점령·영주·전쟁 기록을 수정하지 않는다.
+- `buildGuildWarMain`의 킹덤 행도 같은 `getGuildWarVisibleOwner`를 사용한다. 진격 가능 여부와 현재 점령 길드명은 별도로 표시하며, 과거 예시인 `특별(🎁)`을 고정 출력하지 않는다. `/전쟁지도`도 같은 출력이며 점령·영주·전쟁 기록을 수정하지 않는다.
 - 사용자 확정 정책: 정찰병이 우리 거점·킹덤·파악한 동일 점령 상태·미점령을 조회하면 기존 지도만 반환하고 횟수/보상을 소모하지 않는다. 기존 정찰병 권한·등록방·일2회·교체 규칙은 유지한다. 실패한 수동 정찰은 숨은 길드명을 출력하지 않고 기존 정찰병 역공개를 유지한다. 선포 자동 정찰의 판정·정보·버프는 유지하며 지도 공개 기록을 늘리지 않는다.
 - `/길드전쟁 길드명`은 상대 정보 없이 지정 안내만 반환한다. `/전쟁지도`와 미가입자에도 같은 공개 정책을 적용한다. 편성/전체보기/정찰 안내/가이드는 `/정찰 길드전쟁번호`로 통일한다.
 
@@ -1420,7 +1432,7 @@ Status: VERIFIED
 - Pet-home command entry must not create/save sweet-home defaults for users missing from `data.member`
 - If investigating furniture slot counts, inspect `getFurnitureMaxSlots`
 - `/샵오픈`의 1회 최대 수량은 `GLOBAL_CONFIG.furniture.openMaxCount`에서 관리하며 현재 5,000개다.
-- `/샵오픈`은 `buildGradeRates` 뒤 `buildFurnitureGradePools`로 등급별 후보 배열을 명령당 한 번 구성하고 `getRandomFurnitureByGrade`에 전달한다. 후보는 원래 목록 순서와 객체 참조를 유지하며 중복 등급은 배열을 공유한다. 명령 간 캐시는 없고 등급 추첨·가구 추첨·ID 생성의 난수 순서와 저장 순서는 그대로다.
+- `/샵오픈`은 `GLOBAL_CONFIG.furniture.gradeRates`를 기준으로 `buildFurnitureGradePools`로 등급별 후보 배열을 명령당 한 번 구성하고 `getRandomFurnitureByGrade`에 전달한다. 후보는 원래 목록 순서와 객체 참조를 유지하며 중복 등급은 배열을 공유한다. 명령 간 캐시는 없고 아스트라는 가구 선택 후 매력을 추가로 추첨한다.
 - `/샵오픈` 결과와 전체알림은 등급 가중치를 실제 추첨 가중치 합계로 나눈 뒤 `formatGachaProbability`로 소수점 최대 6자리의 `등급 확률`을 표시한다. 같은 등급 내 개별 가구의 확률과 구분하며, 추첨 테이블과 보상은 변경하지 않는다.
 
 ---
@@ -1609,7 +1621,7 @@ Status: VERIFIED
 - `/펫홈소셜뱃지마이그레이션` is Admin/Master-only and one-time; it validates or creates an activity-file backup, initializes existing comment/like/reaction/visit totals without mass alerts, saves, and reload-verifies the migration marker.
 - `/펫홈피드마이그레이션` is Admin/Master-only and one-time; it validates or creates a home-data backup, converts all legacy one-line reviews to the first feed, saves `homeDataFile`, and reload-verifies every user migration marker.
 - `/홈알림`은 활동 파일을 로드한 뒤 한 번 전체 검증하고, 읽음 처리와 일일 횟수 저장 및 실패 시 복구 순서를 유지한다.
-- `/펫홈`·마음표현 5종·`/홈알림`·`ㅎㄹ`은 대상 명령에 맞는 대표 뱃지 링크 한 장을 본문 앞에 보낸다. `/홈뱃지정보`는 조회한 ID, 장착·교체 완료는 확정된 대표 ID를 사용한다. `/펫홈`은 방명록 개수 바로 뒤에서 접는다.
+- `/펫홈`·마음표현 5종·`/홈알림`·`ㅎㄹ`은 대상 명령의 사진 표시 조건을 충족하면 대표 뱃지 링크 한 장을 본문 앞에 보낸다. `/홈뱃지정보`는 조회한 ID, 장착·교체 완료는 확정된 대표 ID를 사용한다. `/펫홈`은 방명록 개수 바로 뒤에서 접는다.
 - `/홈알림` and `ㅎㄹ`: keep pass access, 100 activity alerts, read handling and daily completion with existing rollback. The top shows current follows/mutuals/heart allowance, the sum and compact counts of all five received-heart types, unread/stored alert counts and recent-visitor counts. Only the displayed alerts are marked as read. Existing alerts, follow lists and restored recent visitors appear below `allsee`, followed by cumulative visits and visit-badge progress/ownership. Visitor storage and badge progression remain.
 - `/피드 [내용]`: runs under the response data write lock; active hoi/newbie pass users write a free feed of up to 100 characters, keep the latest 10 entries in `homeDataFile`, add the same feed alert to the writer and each valid follower, record one KST feed activity date per day, award feed activity badges, and complete the pass `피드 글 작성` daily condition only after home/activity/member saves succeed; all three files use rollback handling. Stored feeds are not included in `/펫홈` output.
 - `/피드삭제 [번호]` and `/피드전체삭제`: active hoi/newbie pass users remove their own stored feeds and save `homeDataFile`.
@@ -3105,7 +3117,7 @@ Status: VERIFIED
 - 활성 호이패스·초보패스 유저에게 마음 주기·인형뽑기·홈알림 열기 각각 1회의 별도 일퀘가 적용되며, 완료 시 `1억포인트상자🪙(/포인트상자오픈)` 2개를 독립 지급한다. 기존 좋아홈·유저 좋아요는 이 일퀘에 반영하지 않으며 기존 4종 일퀘 완료 판정과 주간 누적에는 영향을 주지 않는다.
 - `/퀘스트`와 `/ㅋ`에서는 제목을 `📜 일일 · 주간 · 🐶호이패스`로 표시하고, 패스 전용 일퀘 조건·보상을 일반 일일 퀘스트 조건보다 먼저 보여준다.
 - `/퀘스트`, `/ㅋ`, `ㄹㄹㄹ` 안내 화면은 첫 줄에 요청 유저의 `[checkRank] 님`을 표시한다.
-- `/퀘스트` 안내에는 일일 100 EXP, 주간 500 EXP, 프리미엄 전용 일퀘 50 EXP를 각 보상 영역에 표시한다. 완료 시 기본 EXP에 현재 티어의 고정 EXP를 먼저 더하고 보유 가호 범위에서 최대 3배까지 적용하며, 실제 총 지급량과 기본·티어·가호 추가분·사용량을 표시한다. 가호 소진과 레벨업도 기존 공통 흐름으로 처리한다.
+- `/퀘스트` 안내에는 일일 200 EXP, 주간 1,000 EXP, 프리미엄 전용 일퀘 50 EXP를 각 보상 영역에 표시한다. 완료 시 기본 EXP에 현재 티어의 고정 EXP를 먼저 더하고 보유 가호 범위에서 최대 3배까지 적용하며, 실제 총 지급량과 기본·티어·가호 추가분·사용량을 표시한다. 가호 소진과 레벨업도 기존 공통 흐름으로 처리한다.
 - 패스가 없는 사용자도 `/퀘스트`와 `/ㅋ`에서 패스 전용 일퀘 영역을 볼 수 있으며, 제목 다음 빈 줄에 세 조건을 `[호패,초패 회원전용]`으로 표시하고 마지막 조건 바로 아래에 구분선을 둔다.
 - `/일퀘완료`와 `/ㅇ`의 미완료 안내에서는 일반 일퀘 진행도와 패스 전용 일퀘 사이에 구분선을 표시하고, 전용 보상 제목 앞에 빈 줄을 둔다.
 - 패스 전용 조건은 정상 `/마음` 및 `/귀여워`·`/응원해`·`/멋져요`·`/사랑해`의 공유 `passHeartGiveCnt`, 실제 이용권을 소모한 `/인형뽑기`의 `passDollDrawCnt`, 정상 `/홈알림`의 `homeAlertOpenCnt`로 판정한다. 마음의 수량 생략/명시 모두 인정하며 기존 UI는 유지한다. 인형 실패도 인정한다. 옛 댓글/피드 카운터는 해당 기능에서 유지되지만 패스 일퀘 판정에는 사용하지 않는다. 새 진행도와 전용 수령 횟수는 기존 `/리셋` 주기에 초기화된다.
@@ -8412,7 +8424,7 @@ Status: VERIFIED
 - `/펜던트조합창조`는 서로 다른 양의 가방 번호 3개를 받고 가방의 창세 펜던트를 강화·승급 수치와 관계없이 재료로 사용한다. 재료에 박힌 에메랄드도 함께 소멸하며, 포인트와 별도로 보유한 아이템은 소모하지 않고 100% 확률로 기본 창조 펜던트 1개를 가방에 넣는다.
 - `/펜던트순위`는 장착 펜던트만 대상으로 등급 → 강화수치 → 닉네임 가나다순으로 100명까지 표시하고, 11등부터 `allsee` 뒤에 표시한다.
 - `/펜던트강화`는 펜던트가방 번호를 입력하며, 장착 펜던트는 숫자 `0`으로 강화한다.
-- `/펜던트승급`은 창조등급만 대상으로 하며 장착 펜던트는 `0`으로 선택한다. 목표 ★N 단계마다 다른 가방 창조 펜던트 1개, 펜던트 강화석 `N×10`개, 포인트 `N×100억`을 사용하고 100% 성공한다. 승급 1단계당 종합매력만 500만 증가하며 탐험 확률·강화·내구도는 유지한다. `/펫정보`의 기존 `펜던트💎:` 행에 `이름🪬[창조★N][⚒️현재/최대](+강화)` 형식으로 승급 단계를 표시하고 실제 캐슬·레이드 매력에도 승급 수치를 반영한다. 재료는 승급→강화→내구도→가방 번호 오름차순으로 자동 선택하고 확인 후에는 고유 `pendantId`로 같은 본체와 재료를 재검증한다.
+- `/펜던트승급`은 창조등급만 대상으로 하며 장착 펜던트는 `0`으로 선택한다. 목표 ★N 단계마다 다른 가방 창조 펜던트 1개, 펜던트 강화석 `N×10`개, 포인트 `N×100억`을 사용하고 100% 성공한다. 승급 1단계당 종합매력만 1,000만 증가하며 탐험 확률·강화·내구도는 유지한다. `/펫정보`의 기존 `펜던트💎:` 행에 `이름🪬[창조★N][⚒️현재/최대](+강화)` 형식으로 승급 단계를 표시하고 실제 캐슬·레이드 매력에도 승급 수치를 반영한다. 재료는 승급→강화→내구도→가방 번호 오름차순으로 자동 선택하고 확인 후에는 고유 `pendantId`로 같은 본체와 재료를 재검증한다.
 - 승급 조건 부족 화면은 다른 창조 펜던트, 포인트, 강화석 중 실제 충족하지 못한 항목만 구분해 표시한다.
 - `/펜던트거래정보 [자유시장번호]`는 자유시장 등록 목록의 펜던트 payload를 기존 펜던트 정보 형식으로 보여준다.
 - 펜던트 이름 끝에 이미 같은 이모지가 있으면 `formatPendantNameWithIcon`이 표시 이모지를 중복으로 붙이지 않는다.
@@ -9403,7 +9415,7 @@ Status: VERIFIED
 
 Status: VERIFIED
 
-- main.js의 /가이드는 전체 목차와 1~5 카테고리, /펫성장가이드는 목차와 1~7 상세를 제공한다. buildHoiNumberedGuide는 마블·인형 1~12번, 홈·뱃지·큐브 1~10번 중 하나만 반환한다. 목차를 펴고 상세는 제목 뒤에서 접는다. 마블 조회는 게임판을 로드하지 않으며 인형 안내의 수집 수치는 도감과 동일한 카탈로그를 사용한다.
+- main.js의 /가이드는 전체 목차와 1~5 카테고리, /펫성장가이드는 목차와 1~8 상세를 제공한다. buildHoiNumberedGuide는 마블·인형 1~12번, 홈·뱃지·큐브 1~10번 중 하나만 반환한다. 목차를 펴고 상세는 제목 뒤에서 접는다. 마블 조회는 게임판을 로드하지 않으며 인형 안내의 수집 수치는 도감과 동일한 카탈로그를 사용한다.
 - Info.js의 /펫정보가이드는 목차와 1~6번을 제공한다. /펫정보는 `pet_title.json`의 실제 장착 타이틀을 첫 줄에 표시한다. 주간 진행도 다음의 `📖 장비·활동 상세보기` 뒤에서 접으며, 슬롯 잔량은 기본 화면과 상세에 같은 값으로 표시한다.
 - 관련 도움말은 안내와 읽기 전용 조회 경로를 사용하며 게임을 실행하지 않는다.
 
