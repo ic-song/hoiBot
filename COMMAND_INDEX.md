@@ -9,7 +9,7 @@ Status: PARTIAL
 - `main.js`와 `Info.js`의 `GLOBAL_CONFIG.pendant.promotionCharmPerLevel`은 별 하나당 1,000만이다. 기존 장비도 현재 별 수로 계산하고 강화 수치와 저장 원본은 바꾸지 않는다.
 - `/마음`은 수신자, `/홈알림`과 `ㅎㄹ`은 조회자의 `isHoiPassPremiumActive`로 사진만 결정한다. 기존 저장 이후 `replyPetHomeBadgeImage`에서 전송 실패를 처리하며 개별 표현 4종은 그대로 유지한다.
 - `getPetChallengeSpeed`는 각 단계 15초 미만의 정답에 초별 피해와 EXP를 계산한다. 일요일 두 단계는 성공 시 평균으로 판정한다. `finishPetChallengeAttempt`는 `getPetChallengeRewardUser`로 지급 대상을 찾고 최종 공격·포인트·가호·EXP·결과를 회원 데이터에 함께 반영한다. `recordPetChallengeAttack`은 최고 기록을 유지한다.
-- `getQuestChallengeProgress`는 `/리셋`에서 저장한 `rewardPayoutReset.at`과 계정별 `petChallenge.records`를 대조한다. 순위 마감이 먼저 끝나면 직전 회차 `lastFinal.rows`를 사용한다. `resetAttendance`는 동일 회차 재실행 시 수령 표식을 유지한다. 일반 일퀘는 최종 공격 1회 포함 5종이며 패스 일퀘와 독립이다.
+- `getQuestChallengeProgress`는 `/리셋`에서 저장한 `rewardPayoutReset.at`과 계정별 `petChallenge.records`를 대조한다. 구버전에서 순위만 먼저 마감된 경우 직전 회차 `lastFinal.rows`도 확인한다. `resetAttendance`는 동일 회차 재실행 시 일반·패스 진행도와 수령 표식을 유지한다. 일반 일퀘는 최종 공격 1회 포함 5종이며 패스 일퀘와 독립이다.
 - `/가구등급확률`은 `buildFurnitureGradeRateMessage`에서 `/샵오픈`과 같은 `GLOBAL_CONFIG.furniture.gradeRates`를 읽는다. `getAstraFurnitureCatalog`와 `rollAstraFurniture`는 일반 추첨 및 매력 미지정 패키지 가구에 사용한다. 별채 등록은 `preparePetHomeVillageRegistration`으로 확인하며 `getPetHomeVillageState`에서 기존 집의 아스트라를 0으로 해석한다. 양쪽 `getPetHomeFurnitureCharm`에서 동일하게 반영한다.
 - `/슬롯`은 조각 반영 후 `getMonsterSlotResultRank`를 호출한다. `/몬스터슬롯도감순위`와 같은 `getMonsterSlotCodexRankRow` 및 `compareMonsterSlotCodexRanks`로 계산하며 결과 문구는 기존 발송 대기 기록에 포함한다.
 - `/호여!!`에서 `/펫성장가이드` 목차로 연결한다. 8번은 튜토리얼 안내만 제공한다. `/명령어가이드`는 `/명령어`와 같은 16개 분류를, `/레벨가이드`는 8개 항목을 제공한다. 원고와 교육 안내는 `HOI_GUIDE_COPY` 및 관련 가이드 함수를 확인한다.
@@ -2319,12 +2319,13 @@ Status: VERIFIED
 - `buildPetChallengeQuestionBody`는 8개 문제은행의 제시어·보기 순서를 유지하고 유형별 입력 안내를 붙인다. `buildPetChallengeQuestion`은 최초 발송과 같은 방 재조회에 공통으로 쓰며, 재조회에는 기존 마감까지의 남은 초만 표시한다.
 - `buildPetChallengeResult`는 기믹 성공 여부·포인트를 협공과 공격값 앞에 표시한다. `/펫도전도움말`은 규칙 상세부터 접고, 순위와 마감 발표는 공동 3등까지 펼친 뒤 4등 이하가 있을 때만 전체보기를 표시한다.
 - /펫도전복구 [전체 닉네임]은 관리자·MASTER가 지정한 회원의 마감 회차 발송 대기를 정리한다. `recoverPetChallengeDelivery`에서 기존 발송 취소 처리를 사용하며, 정리된 경우에만 해당 환경의 회원 원본을 저장한다. 집계·보상·출제 이력은 보존한다.
-- /정산은 운영자 명령이다. KST 00:01에 이미 마감된 펫 챌린지 회차를 자동 작업·/리셋과 같은 경로에서 확정하거나 기존 미지급분을 재시도한다.
+- `/정산`은 운영자 명령이다. 저장된 `/리셋` 이후 중단된 마감 또는 기존 미지급분만 재시도한다.
 
 - 펫 챌린지 자동 마감·지연 기록은 큐 대기·잠금 점유·저장·전송 시간을 분리해 기록한다.
 - 발송이 미확정이면 발송 확인·답변 시간을 보장한 뒤 자동 작업 또는 다음 /펫도전에서 그 예약을 취소한다. 정상 발송된 도전의 시간 초과와 별도로 처리하며, 지난 회차의 횟수는 이월하지 않는다.
 
-- 기존 도전의 경쟁 순위를 한국 시간 00:01에 마감한다. /리셋과 자동 예약 모두 같은 회차 확정 경로를 사용한다.
+- `getPetChallengeResetDay`는 회원에 저장된 `rewardPayoutReset.at`을 KST 00:01 기준으로 구분한다. `advanceDuePetChallengeRound`는 그 회차가 `game.day`보다 앞선 경우에만 마감한다. `Info.js`의 `buildInfoPetChallengeRankLine`도 실제 `game.day`를 표시한다.
+- `getPetChallengeWorkAt`은 공격 기록만으로 마감을 예약하지 않는다. 문제 만료·보상 재시도·확정 공지 예약은 유지한다. `/리셋`의 마감 저장 실패 또는 재기동 시 저장된 리셋 회차까지 복구한다.
 - 순위별 다이아상자는 회원 가방, 회차 확정, 미지급 계정 상태와 함께 저장한다. 이미 가방에 들어간 보상은 공지 재시도로 다시 지급하지 않는다.
 - 첫 문제 전에 등장 이미지, 최종 협공 결과 확인 후 판정 이미지를 별도로 보내며 도전 본문의 발송 확인 시점부터 제한 시간을 계산한다.
 
@@ -7798,7 +7799,7 @@ Status: VERIFIED
 - 미리보기에는 완료 보상 원장·교육 축소 예상량·숫자 0 가방·포인트 소수점·가구 표시/빈 항목·회원 목록 외 잔여 식별자·인형 잔여 계정·기록 이전 필요 여부를 표시한다. 인형 원본은 파일별로 읽고 대기 상태에 보관하지 않는다.
 - 퀘스트 준비 기록은 `compactAdventureQuestPreparedRecords(data, true)`로 원본을 바꾸지 않고 압축 계획을 계산한다. 확인 서명에 계획을 포함하고, 확인된 정리 본문에서만 실제 압축하여 기존 `saveJsonFile(data, filePath)`로 저장한다.
 - `cleanupUnusedMemberFields(data, previewOnly)`는 지정한 일일 횟수 8종의 숫자 `0`과 `adventureOnboarding.stage === "COMPLETE"`의 `characterCreatedAt`·`petNamedAt`·`completedAt`·`petName`만 계획·제거한다. 미리보기와 확인 서명에 건수·대상을 포함하고 확인된 기존 회원 저장에 함께 반영한다. 양수 횟수·이용 한도·진행 중 가입·완료 상태·추천인/보상 영수증·실제 펫 이름은 보존한다.
-- 일일 횟수 8종은 `petHomeCommentCnt`·`homeAlertOpenCnt`·`passHeartGiveCnt`·`passDollDrawCnt`·`homeLikeCnt`·`feedPostCnt`·`cntlike`·`towerCnt`다. 조회·한도 계산은 누락값을 0으로 사용하고, 실제 이용 시 횟수를 기록한다. `/리셋`은 8종 키를 제거하고 허용된 `/r`은 `cntlike`만 제거한다. 지난 날짜 채팅 EXP 정리·오늘 채팅 EXP 한도와 기존 리셋 범위는 유지한다.
+- 일일 횟수 8종은 `petHomeCommentCnt`·`homeAlertOpenCnt`·`passHeartGiveCnt`·`passDollDrawCnt`·`homeLikeCnt`·`feedPostCnt`·`cntlike`·`towerCnt`다. 조회·한도 계산은 누락값을 0으로 사용하고, 실제 이용 시 횟수를 기록한다. `/리셋`은 새 일퀘 회차에서 8종을 제거한다. 동일 회차에는 `questProgressKeys` 4종을 보존하고 허용된 `/r`은 `cntlike`만 제거한다. 지난 날짜 채팅 EXP 정리·오늘 채팅 EXP 한도와 기존 리셋 범위는 유지한다.
 - 확인 시 최신 대상을 다시 계산한다. 정리 대상이 달라지면 새 안내 후 재확인하며, 정리와 무관한 채팅 횟수 변경은 확인을 막지 않는다. 미완료 보상·불일치·파일 오류·권한 해제·레이드 진행은 실행하지 않는다.
 - 확인 뒤 기존 단계별 회원/로그·퀘스트 이전이 먼저 필요한 경우 기존처럼 먼저 처리하고 반환한다. 나머지는 새 `/데이터정리` 안내와 확인을 거쳐 진행한다. 최종 정리 본문은 완료 보상 원장 제거·교육 영수증 축소를 기존 정리와 같은 회원 저장에 포함한다. 별도 보상 정리 명령은 두지 않는다.
 

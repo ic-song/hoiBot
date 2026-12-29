@@ -3248,13 +3248,14 @@ function getInfoPetChallengeAccountKey(data, sender) {
 	return account && typeof account.id === "string" && account.id ? "$" + account.id : "";
 }
 
-// 지난 날짜의 순위를 표시하지 않고 현재 등수와 동점 여부만 조회하는 함수
+// /리셋으로 확정된 도전 회차의 요일과 등수·동점 여부를 조회하는 함수
 function buildInfoPetChallengeRankLine(data, sender, now) {
 	var config = GLOBAL_CONFIG.petChallenge;
-	var day = Math.floor((now + 32400000 - config.closeOffsetMs) / 86400000);
+	var game = data.petChallenge;
+	var day = game ? game.day : Math.floor((now + 32400000 - config.closeOffsetMs) / 86400000);
 	var weekday = config.weekdays[new Date(day * 86400000).getUTCDay()];
-	var key = getInfoPetChallengeAccountKey(data, sender), game = data.petChallenge;
-	var records = game && game.day === day ? game.records : null;
+	var key = getInfoPetChallengeAccountKey(data, sender);
+	var records = game && game.records;
 	var current = records && key ? records[key] : null;
 	var prefix = "👾 " + weekday + " 펫 챌린지 · ";
 	if (!current) return prefix + "미참여(/펫도전)";

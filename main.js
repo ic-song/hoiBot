@@ -4889,6 +4889,7 @@ const GLOBAL_CONFIG = {
     },
     dataCleanup: {
         confirmationTimeoutMs: 60000,
+        questProgressKeys: ["homeAlertOpenCnt", "passHeartGiveCnt", "passDollDrawCnt", "towerCnt"], // 동일 회차 재리셋에서 유지할 일퀘 진행도
         zeroDailyCounterKeys: ["petHomeCommentCnt", "homeAlertOpenCnt", "passHeartGiveCnt", "passDollDrawCnt", "homeLikeCnt", "feedPostCnt", "cntlike", "towerCnt"],
         completedOnboardingAuxKeys: ["characterCreatedAt", "petNamedAt", "completedAt", "petName"]
     },
@@ -13080,8 +13081,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         writeVerifiedJsonFile(marblePendingPath, resetMarbleJournal, true);
                     }
                     var questResetAt = Date.now();
-                    var sameQuestDay = data.rewardPayoutReset && data.rewardPayoutReset.at > 0 &&
-                        getPetChallengeDay(data.rewardPayoutReset.at) === getPetChallengeDay(questResetAt);
+                    var sameQuestDay = getPetChallengeResetDay(data) === getPetChallengeDay(questResetAt);
                     advanceDailyRankingPayoutCycle(data, questResetAt);
                     resetAttendance(petData, data, replier, sameQuestDay);
                     stopAllIntervals(data, ctx.isDev);
@@ -13134,7 +13134,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                             finally { endDataSaveTransaction(); beginDataSaveTransaction(); }
                             debuggerLog("[펫 챌린지 일일 마감 보류] " + petResetError);
                         }
-                        schedulePetChallengeWork(ctx, data.petChallenge, false);
+                        schedulePetChallengeWork(ctx, data.petChallenge, getPetChallengeResetDay(data) > data.petChallenge.day);
                     }
                     scheduleGuildWarWork(ctx);
                     if (miniGameResetWrites.length) scheduleMiniGameWork(ctx, 1);
@@ -44507,14 +44507,10 @@ function resetAttendance(petData, data, replier, sameQuestDay) {
         if (petData[user]) {
             petData[user].petraid = 0;
             petData[user].raidItemCount = 0;
-            if (!petData[user].miniPetBattle) {
-                petData[user].miniPetBattle = {
-                    win: 0,
-                    lose: 0,
-                    count: 0
-                };
+            if (!sameQuestDay) {
+                if (!petData[user].miniPetBattle) petData[user].miniPetBattle = { win: 0, lose: 0, count: 0 };
+                petData[user].miniPetBattle.count = 0;
             }
-            petData[user].miniPetBattle.count = 0; // 미니펫 전투 횟수 초기화
         }
         if (data.member[user].noticeItemCount !== undefined) {
             delete data.member[user].noticeItemCount;
@@ -44538,9 +44534,13 @@ function resetAttendance(petData, data, replier, sameQuestDay) {
             delete data.member[user].worldNewsLotteryPlayed;
         }
         data.member[user].battle.ticket = 0;
-        data.member[user].battle.count = 0;
-        for (var counterIndex = 0; counterIndex < GLOBAL_CONFIG.dataCleanup.zeroDailyCounterKeys.length; counterIndex++) delete data.member[user][GLOBAL_CONFIG.dataCleanup.zeroDailyCounterKeys[counterIndex]];
-        if (data.member[user].exploreCnt !== undefined) {
+        if (!sameQuestDay) data.member[user].battle.count = 0;
+        for (var counterIndex = 0; counterIndex < GLOBAL_CONFIG.dataCleanup.zeroDailyCounterKeys.length; counterIndex++) {
+            var counterKey = GLOBAL_CONFIG.dataCleanup.zeroDailyCounterKeys[counterIndex];
+            if (sameQuestDay && GLOBAL_CONFIG.dataCleanup.questProgressKeys.indexOf(counterKey) !== -1) continue;
+            delete data.member[user][counterKey];
+        }
+        if (!sameQuestDay && data.member[user].exploreCnt !== undefined) {
             delete data.member[user].exploreCnt;
         }
 
@@ -52018,8 +52018,8 @@ function getQuestChallengeProgress(data, guildData, sender) {
     var id = member && member.serverRaidAccount && member.serverRaidAccount.id;
     var guildId = getMyGuildId(data, sender);
     var guild = guildId && guildData && guildData.guilds && guildData.guilds[guildId];
-    var reset = data.rewardPayoutReset; // /리셋이 확정한 회차를 그대로 사용
-    var day = reset && reset.at > 0 ? getPetChallengeDay(reset.at) : game && game.day;
+    var day = getPetChallengeResetDay(data);
+    if (day === null && game) day = game.day; // 리셋 기록 도입 전 기존 회차 호환
     var done = !!(game && game.day === day && id && game.records && game.records["$" + id]);
     if (game && game.day > day && id && game.lastFinal && game.lastFinal.day === day) {
         // 순위가 먼저 마감돼도 /리셋 전까지 직전 회차의 일퀘를 유지한다.
@@ -64973,6 +64973,12 @@ function getPetChallengeDay(now) {
     return getVaultRobberyDay(now - GLOBAL_CONFIG.petChallenge.closeOffsetMs);
 }
 
+// 권한 확인 후 회원에 기록한 /리셋만 회차 전환 근거로 사용한다.
+function getPetChallengeResetDay(data) {
+    var reset = data.rewardPayoutReset;
+    return reset && reset.at > 0 ? getPetChallengeDay(reset.at) : null;
+}
+
 // 회차의 요일과 다음 마감 시각을 같은 한국시각 기준으로 계산하는 함수
 function getPetChallengeCalendar(day) {
     var config = GLOBAL_CONFIG.petChallenge;
@@ -65619,6 +65625,10 @@ function applyPetChallengeRequest(data, args, deps) {
     var config = GLOBAL_CONFIG.petChallenge, day = getPetChallengeDay(args.receivedAt);
     var game = data.petChallenge, changed = false;
     if (!game) {
+        var resetDay = getPetChallengeResetDay(data);
+        if (resetDay !== null && day !== resetDay && args.command !== "rank") {
+            return { changed: false, text: args.command === "start" ? renderPetChallengeCopy(HOI_GUIDE_COPY.petChallengeClosing, args.rank) : "" };
+        }
         game = { version: 1, day: day, players: {}, rooms: {}, records: {} };
         if (args.command === "rank") return { changed: false, text: buildPetChallengeRanking(game, args.rank, day) };
         data.petChallenge = game;
@@ -65790,10 +65800,6 @@ function getPetChallengeWorkAt(game) {
         return notice.deliveries.some(function (row) { return row.status === "pending" || row.status === "sending"; });
     })) return 1;
     var at = game.rankRewardRetryAt || 0;
-    if (Object.keys(game.records).length) {
-        var closeAt = getPetChallengeCalendar(game.day).closesAt;
-        if (!at || closeAt < at) at = closeAt;
-    }
     var keys = Object.keys(game.players);
     for (var i = 0; i < keys.length; i++) {
         var player = game.players[keys[i]];
@@ -65861,13 +65867,13 @@ function reservePetChallengeFinalNotice(game) {
     return { changed: changed, selected: selected };
 }
 
-// 그 요청이 접수된 시점에 마감된 펫 챌린지 회차를 같은 경로로 확정하는 함수
+// /리셋이 지정한 회차만 확정한다. 자동 작업과 /정산은 저장 중단분만 복구한다.
 function advanceDuePetChallengeRound(game, data, ctx, now, bagUndo) {
     if (game.version !== 1 || !game.players || !game.rooms || !game.records) {
         throw new Error("펫 챌린지 저장 원본 확인 필요");
     }
-    var day = getPetChallengeDay(now);
-    if (day <= game.day) return false;
+    var day = getPetChallengeResetDay(data);
+    if (day === null || day <= game.day) return false;
     var rooms = getNoticeTargetRooms(ctx).filter(function (room) { return !isRetiredHoiRoom(room); });
     return advancePetChallengeGame(game, day, rooms, data, now, bagUndo);
 }
@@ -78056,7 +78062,7 @@ try {
     if (recoverGuildWarPublication()) initData = loadJsonFile(filePath, "bootstrap");
     startupWork = initializeLegacyStartup(initData);
     initializeGuildWarStartup();
-    if (initData.petChallenge) schedulePetChallengeWork(createCommandContext(false), initData.petChallenge, false);
+    if (initData.petChallenge) schedulePetChallengeWork(createCommandContext(false), initData.petChallenge, getPetChallengeResetDay(initData) > initData.petChallenge.day);
     if (initData.diceTournament) scheduleDiceTournamentWork(createCommandContext(false, GLOBAL_CONFIG.diceTournament.publicRoom), requireDiceTournament(initData.diceTournament), Date.now());
 }
 finally { initData = null; }
