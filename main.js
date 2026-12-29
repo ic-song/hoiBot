@@ -13082,7 +13082,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         writeVerifiedJsonFile(marblePendingPath, resetMarbleJournal, true);
                     }
                     var questResetAt = Date.now();
-                    var sameQuestDay = getPetChallengeResetDay(data) === getPetChallengeDay(questResetAt);
+                    var sameQuestDay = getPetChallengeResetDay(data) === getVaultRobberyDay(questResetAt);
                     advanceDailyRankingPayoutCycle(data, questResetAt);
                     resetAttendance(petData, data, replier, sameQuestDay);
                     stopAllIntervals(data, ctx.isDev);
@@ -65096,10 +65096,10 @@ function getPetChallengeDay(now) {
     return getVaultRobberyDay(now - GLOBAL_CONFIG.petChallenge.closeOffsetMs);
 }
 
-// 권한 확인 후 회원에 기록한 /리셋만 회차 전환 근거로 사용한다.
+// /리셋이 실행된 한국 날짜를 사용한다. 도전 입장 시각(00:01)을 리셋 기록에서 다시 빼지 않는다.
 function getPetChallengeResetDay(data) {
     var reset = data.rewardPayoutReset;
-    return reset && reset.at > 0 ? getPetChallengeDay(reset.at) : null;
+    return reset && reset.at > 0 ? getVaultRobberyDay(reset.at) : null;
 }
 
 // 회차의 요일과 다음 마감 시각을 같은 한국시각 기준으로 계산하는 함수
@@ -86080,7 +86080,7 @@ function buildMonsterSlotResult(data, user, nickname, result, pet, effectiveUpgr
     var petDisplay = (pet.newimg || pet.petimg || "") + String(pet.petname || "").trim(); // 현재 외형이 없으면 기본 외형과 이름을 사용
     var text = result.premium ? cfg.premiumHeader : "";
     if (result.grade === 3) text += "🎰🎉 JACKPOT! 잭팟 당첨! 🎉🎰\n";
-    text += "🎰 [" + nickname + "] 님 · 📊도감 " + getMonsterSlotResultRank(data.member, user) + "\n━━━━━━━━━━━━\n";
+    text += "🎰 [" + nickname + "] 님 · 📊도감 " + getMonsterSlotResultRank(data.member, user) + "\n📖 내 순위는? /몬스터슬롯도감순위\n━━━━━━━━━━━━\n";
     var highest = result.access.highest;
     if (getMonsterSlotRegion(highest).minimum > region.minimum) {
         text += getMonsterSlotRegion(highest).name + " 입장 가능!\n👉 /슬롯사냥터 " + getMonsterSlotDisplayNumber(highest) + "\n━━━━━━━━━━━━\n";
@@ -86150,7 +86150,7 @@ function buildMonsterSlotResult(data, user, nickname, result, pet, effectiveUpgr
     var required = getLevelRequiredExperience(member.lv), percent = required > 0 ? member.exp / required * 100 : 0;
     text += "🌟 EXP " + numberWithCommas(member.exp) + "/" + numberWithCommas(required) + " · " + percent.toFixed(2) + "%";
     if (awarded && awarded.scoreChange) text += "\n\n" + buildMonsterSlotCodexHuntDetail(awarded, awardedMonster);
-    return text + "\n📖 내 순위는? /몬스터슬롯도감순위";
+    return text;
 }
 
 // 실제 잭팟 보상과 당첨 몬스터를 전체알림 원고로 만드는 함수

@@ -3733,7 +3733,7 @@ function getQuestChallengeProgress(data, guildData, sender) {
 	var guildId = getMyGuildId(data, sender);
 	var guild = guildId && guildData && guildData.guilds && guildData.guilds[guildId];
 	var reset = data.rewardPayoutReset; // /리셋이 확정한 회차를 그대로 사용
-	var day = reset && reset.at > 0 ? Math.floor((reset.at + 32400000 - GLOBAL_CONFIG.petChallenge.closeOffsetMs) / 86400000) : game && game.day;
+	var day = reset && reset.at > 0 ? Math.floor((reset.at + 32400000) / 86400000) : game && game.day;
 	var player = game && game.players && id && game.players["$" + id];
 	var result = player && player.lastResult; // 첫 공격은 두 번째 도전 중에도 유지된다.
 	var recorded = !!(game && game.day === day && result && result.day === day && typeof result.attack === "number" && isFinite(result.attack) && result.attack >= 0 &&
