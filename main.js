@@ -1364,8 +1364,10 @@ var responseQueueLastCompletedState = new java.util.concurrent.atomic.AtomicRefe
 var mainDiagnosticNoticeSending = new java.util.concurrent.atomic.AtomicBoolean(false);
 var mainDiagnosticNotices = {}; // 반복 알림만 제한하며 오류·지연 원문은 별도 로그에 보존
 var responseQueueLastStartError = "";
-var operatorDrawLock = getLegacySharedLock("operator-draw", true).writeLock(); // 연속 직접 뽑기는 한 건만 공통 잠금 앞에 대기
+var operatorCommandLock = getLegacySharedLock("operator-draw", true).writeLock(); // 기존 인형뽑기와 같은 공정 잠금으로 운영 명령을 직렬화
+var operatorRecoveryLock = getLegacySharedLock("operator-recovery", true).writeLock(); // 긴급 복구는 일반 운영 명령의 대기를 우회
 var responseQueueDirectOperators = new java.util.concurrent.atomic.AtomicInteger(); // MQ를 우회한 운영자 요청의 실행 중 건수
+var plainChatFileViews = {}; // 데이터 잠금 안에서 환경별 펫·스킬 원문과 읽기 전용 조회 결과만 보관
 var responseQueueThread = new java.lang.ThreadLocal(); // 내부 명령은 현재 작업에서 바로 실행
 var serverRaidAdmissionStates = new java.util.concurrent.ConcurrentHashMap(); // 공개된 회원의 레이드 상태만 MQ 진입 전에 확인
 var dataSaveTransactionThreadLocal = new java.lang.ThreadLocal(); // 명령별 최초 백업과 자동 롤백 상태
@@ -3908,6 +3910,7 @@ const GLOBAL_CONFIG = {
     petHomeFloor: { perMode: 110000, maxSafe: 9007199254740991 },
     commandQueue: {
         capacity: 128, maxWaitMs: 120000, statusCommandChars: 60, statusErrorChars: 200,
+        recoveryCommands: ["/봇살리기", "/펫홈활동살리기", "/데이터상태", "/데이터복구"],
         plainInputExceptions: ["호월 봇 이용약관", "다음에 한다", "출발한다", "자유시장 판매가이드", "변환하기", "안하기", "스탯 찍기", "안 찍기", "확인", "취소", "초기화", "수정", "완료", "전체", "포인트", "아이템", "POINT", "ITEM", "DONE", "CANCEL", "해방열쇠조합", "가정", "가정정", "가정정정정정", "노동", "어버"],
         permissions: {
             adminMaster: ["/봇살리기", "/펫홈활동살리기", "/데이터상태", "/펫홈댓글파일생성", "/펫홈활동파일생성", "/요청횟수", "/요청설정", "/요청예외명령추가", "/요청예외명령삭제", "/요청예외방추가", "/요청예외방삭제", "/필터리스트", "/필터데이터정리", "/필터추가", "/필터제거", "/맞짱시간체크", "/다이아상점추가", "/다이아상점삭제", "/다이아추가", "/다이아차감", "/펫스킬일괄지급", "/선물삭제", "/반지보상통계", "/건설수정", "/가구추가", "/데이터정리", "/펫홈방문초기화", "/좋아홈초기화", "/기록삭제", "/빌런", "/봉인금고보상설정", "/해방열쇠지급", "/해방열쇠회수", "/소식작성", "/소식관리", "/소식등록", "/소식취소", "/소식픽해제", "/소식삭제", "/소식수정", "/소식픽"],
@@ -7477,11 +7480,15 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
     var rejected = false, rateRejected = false, admitted = false, floodInfo = null;
     var operatorContext = enterCommandContext(createCommandContext(isDevCommandMessage(msg), room));
     var directOperator;
-    try { directOperator = isAdminIdentity(sender) || isMasterIdentity(sender); }
+    try {
+        directOperator = (isAdminIdentity(sender) || isMasterIdentity(sender)) &&
+            (privateCoupon || !isOperatorQueueChat(request, getCurrentContext()));
+    }
     finally { exitCommandContext(operatorContext); }
     var directRequest = directOperator || privateCoupon; // 개인 쿠폰 번호는 살아 있는 수신 콜백에만 답장
     responseQueueLock.lock();
     try {
+        pruneExpiredResponseQueue(Date.now());
         request.admissionRateChecked = true;
         if (!isExcludedRequestMonitoring(room, getServerRaidAdmissionCommand(msg), false) && isRapidUserRequest(sender)) {
             rateRejected = true;
@@ -7509,7 +7516,7 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
         if (directOperator) responseQueueDirectOperators.incrementAndGet();
         try {
             responseQueueThread.set(true);
-            if (directOperator && getServerRaidAdmissionCommand(msg) === "/인형뽑기") executeDirectDollRequest(request);
+            if (directOperator && !privateCoupon) executeDirectOperatorRequest(request);
             else executeResponseRequest(request);
         }
         catch (directError) {
@@ -7523,14 +7530,31 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
     }
 }
 
-// 직접 뽑기만 접수 잠금 밖에서 순서대로 실행해 일반 MQ가 공통 잠금을 얻을 기회를 보장하는 함수
-function executeDirectDollRequest(request) {
+// 단체방의 일반 대화만 MQ에 넣고 운영 명령·작성 중인 응답·예약 입력은 직접 처리한다.
+function isOperatorQueueChat(request, ctx) {
+    var sender = request.sender, room = request.room;
+    if (!request.isGroupChat || request.petExploreTick || sender === "오픈채팅봇" || !isPlainChatInput(request.msg)) return false;
+    if (userState[sender] || worldNewsDraftState[getWorldNewsDraftKey(sender, room)]) return false;
+    var gift = getHowolGiftSession(ctx, sender);
+    if (gift && gift.room === room && request.receivedAt < gift.until) return false;
+    for (var key in miniPetEditSessions) {
+        var edit = miniPetEditSessions[key];
+        if (edit && edit.sender === sender && edit.room === room && request.receivedAt < edit.expiresAt) return false;
+    }
+    return true;
+}
+
+// 접수 잠금 밖에서 일반 운영 명령과 긴급 복구를 각각 한 건씩만 공통 잠금에 진입시킨다.
+function executeDirectOperatorRequest(request) {
+    var command = getServerRaidAdmissionCommand(request.msg).split(/\s/)[0];
+    var gate = GLOBAL_CONFIG.commandQueue.recoveryCommands.indexOf(command) >= 0 ? operatorRecoveryLock : operatorCommandLock;
     var startedAt = Date.now();
-    operatorDrawLock.lock();
+    gate.lock();
     try {
-        request.operatorDrawWaitMs = Math.max(0, Date.now() - startedAt);
+        request.operatorWaitMs = Math.max(0, Date.now() - startedAt);
+        if (command === "/인형뽑기") request.operatorDrawWaitMs = request.operatorWaitMs;
         executeResponseRequest(request);
-    } finally { operatorDrawLock.unlock(); }
+    } finally { gate.unlock(); }
 }
 
 // 기존 요청 감지 알림을 실행 대기 없이 운영자에게 전달하는 함수
@@ -7563,14 +7587,27 @@ function recordResponseQueueCompletion(request) {
     } catch (diagnosticError) {} // 진단 실패는 처리 결과와 MQ 진행에 영향을 주지 않음
 }
 
+// 데이터 잠금이 유지되는 동안 게시된 명령 이름만 읽고 스레드·인수·채팅 원문은 제외한다.
+function getResponseQueueLockOwner() {
+    try {
+        var raw = java.lang.System.getProperty(LEGACY_SHARED_LOCK_PREFIX + "owner");
+        if (raw === null || !dataTransactionLock.isLocked()) return null;
+        var owner = JSON.parse(String(raw));
+        if (!owner || !owner.id || typeof owner.command !== "string") return null;
+        if (owner.command === "일반 채팅" || owner.command === "단축 명령") return owner.command;
+        return /^\/[가-힣ㄱ-ㅎA-Za-z0-9]+$/.test(owner.command) ? owner.command.substring(0, GLOBAL_CONFIG.commandQueue.statusCommandChars) : "단축 명령";
+    } catch (ignored) { return null; }
+}
+
 // 데이터 잠금과 MQ 대기를 거치지 않고 메모리 대기열 상태를 표시하는 함수
 function buildResponseQueueStatusMessage(includeDetails) {
     var now = Date.now(), count = null, oldestMs = 0, workerState = "접수 상태 확인 중", lastError = "";
     var locked = responseQueueLock.tryLock();
     if (locked) {
         try {
+            pruneExpiredResponseQueue(now);
             count = responseQueue.length;
-            oldestMs = count ? Math.max(0, now - responseQueue[0].receivedAt) : 0;
+            for (var q = 0; q < count; q++) oldestMs = Math.max(oldestMs, now - responseQueue[q].receivedAt);
             workerState = responseQueueWorker ? (responseQueueWorker.isAlive() ? String(responseQueueWorker.getState()) : "종료됨") : "없음";
             lastError = responseQueueLastStartError;
         } finally { responseQueueLock.unlock(); }
@@ -7579,6 +7616,8 @@ function buildResponseQueueStatusMessage(includeDetails) {
     var lines = ["📬 명령 MQ 상태", "ver_" + HoiBotVersion, "저장 위치: 메모리", "대기: " + (count === null ? "접수 처리 중" : count + "/" + GLOBAL_CONFIG.commandQueue.capacity + "건"), "최장 대기: " + (oldestMs / 1000).toFixed(1) + "초", "작업자: " + workerState];
     if (active) lines.push("진행 작업: " + active.command, "처리 단계: " + active.stage, "작업 경과: " + (Math.max(0, now - active.startedAt) / 1000).toFixed(1) + "초");
     else lines.push("진행 작업: 없음");
+    var ownerCommand = getResponseQueueLockOwner();
+    if (ownerCommand) lines.push("데이터 잠금 점유: " + ownerCommand);
     lines.push("관리자·MASTER 직접 처리: " + responseQueueDirectOperators.get() + "건", "대기 만료 기준: " + (GLOBAL_CONFIG.commandQueue.maxWaitMs / 1000) + "초");
     lines.push("대기 만료 누적: " + responseQueueExpiredCount.get() + "건");
     if (lastError) lines.push("작업자 시작 오류: " + lastError.substring(0, GLOBAL_CONFIG.commandQueue.statusErrorChars));
@@ -7743,6 +7782,26 @@ function startQueuedResponseWorker() {
     }
 }
 
+// 예약 작업을 제외하고 기존 만료 기준을 초과한 대기 요청만 선별한다.
+function isExpiredResponseRequest(request, now) {
+    return !request.petExploreTick && !request.petExploreDeparture && !request.petChallengeTick &&
+        now - request.receivedAt > GLOBAL_CONFIG.commandQueue.maxWaitMs;
+}
+
+// 접수 잠금 안에서 만료 요청을 한 번만 집계하고 나머지의 순서를 보존한다.
+function pruneExpiredResponseQueue(now) {
+    var keep = 0, size = responseQueue.length;
+    for (var i = 0; i < size; i++) {
+        if (isExpiredResponseRequest(responseQueue[i], now)) continue;
+        if (keep !== i) responseQueue[keep] = responseQueue[i];
+        keep++;
+    }
+    if (keep < size) {
+        responseQueue.length = keep;
+        responseQueueExpiredCount.addAndGet(size - keep);
+    }
+}
+
 // 한 작업자가 접수 순서대로 실행하고 오류 후에도 다음 요청을 처리하는 함수
 function drainResponseQueue() {
     try {
@@ -7750,6 +7809,7 @@ function drainResponseQueue() {
         var request;
         responseQueueLock.lock();
         try {
+            pruneExpiredResponseQueue(Date.now());
             if (!responseQueue.length) { responseQueueRunning = false; responseQueueWorker = null; return; }
             request = responseQueue.shift();
         } finally { responseQueueLock.unlock(); }
@@ -7757,7 +7817,7 @@ function drainResponseQueue() {
             request.queueRoot = true;
             request.queueStartedAt = Date.now();
             updateResponseQueueStage(request, "실행 전 확인");
-            if (!request.petExploreTick && !request.petExploreDeparture && !request.petChallengeTick && Date.now() - request.receivedAt > GLOBAL_CONFIG.commandQueue.maxWaitMs) {
+            if (isExpiredResponseRequest(request, Date.now())) {
                 responseQueueExpiredCount.incrementAndGet();
                 updateResponseQueueStage(request, "대기 만료");
                 // 임시 안내 중지: notifyResponseQueue(request, "⚠️ 대기가 길어 실행하지 않았어요. 명령어를 다시 입력해 주세요.");
@@ -9768,7 +9828,9 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
         }
         commonStepStart = Date.now();
         updateResponseQueueStage(request, "펫 자료 로드");
-        var petData = loadJsonFile(memberPetPath, undefined, dollOriginals);
+        var chatViews = plainChatMemberMode && !dollOriginals && !getHowolGiftSession(ctx, sender) &&
+            !isPetChallengeAnswerInput(data.petChallenge, getGuildWarAccountId(data, sender), room, msg) ? {} : null;
+        var petData = loadJsonFile(memberPetPath, undefined, dollOriginals, chatViews);
         addResponseTiming("member_pet.json 로드", commonStepStart);
         var dollManualRequest = getDollManualRequest(msg);
         if (dollManualRequest) {
@@ -9803,11 +9865,12 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
         }
 
         if (petData && petData[sender] && petData[sender].starterBlessingApplied === true && assignAdventureStarterPetAppearance(petData[sender])) {
+            chatViews = null; // 외형을 변경한 객체는 이전 원문으로 재사용하지 않는다.
             saveJsonFile(petData, memberPetPath);
         }
         commonStepStart = Date.now();
         updateResponseQueueStage(request, "펫스킬 자료 로드");
-        var petSkillData = loadJsonFile(petSkillDataPath);
+        var petSkillData = loadJsonFile(petSkillDataPath, undefined, null, chatViews);
         addResponseTiming("petSkillData.json 로드", commonStepStart);
         commonStepStart = Date.now();
         var plainChatFastPath = canUsePlainChatFastPath(data, petData, petSkillData, sender, room, msg, ctx);
@@ -9897,6 +9960,11 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
             replyChatExperienceResult(data, petData, guildData, sender, room, plainChatExp, replier);
             replyPremiumMentMessages(premiumMentReplies, premiumMentReplier, ctx);
             addResponseTiming("일반 채팅 결과 전송", plainChatReplyStartedAt);
+            // 정상 채팅을 마친 두 원본만 반환한다. 세션·보정·저장 실패·명령 경로에서는 폐기한다.
+            if (chatViews && chatViews.pet && chatViews.skills && !guildData) {
+                plainChatFileViews[chatViews.pet.path] = chatViews.pet;
+                plainChatFileViews[chatViews.skills.path] = chatViews.skills;
+            }
             return;
         }
         updateResponseQueueStage(request, "공통 게임 보정");
@@ -26330,12 +26398,12 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         return;
                     }
                     endDataSaveTransaction(); beginDataSaveTransaction();
-                    sendDrawOutput(message, replier);
-                    // 전체 알림
+                    var miniNotices = [];
                     for (var alertIndex = 0; alertIndex < alerts.length; alertIndex++) {
                         var alertPet = alerts[alertIndex];
-                        sendDrawOutput(buildDrawNotice(nickName, true, alertPet, miniRateMap[alertPet.grade]));
+                        miniNotices.push(buildDrawNotice(nickName, true, alertPet, miniRateMap[alertPet.grade]));
                     }
+                    request.drawOutput = { reply: message, replier: replier, notices: miniNotices, replyFirst: true };
                     return; // 회원·펫 저장을 확정했으므로 공통 저장에서 다시 직렬화하지 않는다.
                 }
                 if (/^\/미니펫장착\s+\d+$/.test(msg)) {
@@ -28800,8 +28868,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         return;
                     }
                     endDataSaveTransaction(); beginDataSaveTransaction();
-                    for (var furnitureNoticeIndex = 0; furnitureNoticeIndex < furnitureNotices.length; furnitureNoticeIndex++) sendDrawOutput(furnitureNotices[furnitureNoticeIndex]);
-                    sendDrawOutput(shopReply, replier);
+                    request.drawOutput = { reply: shopReply, replier: replier, notices: furnitureNotices, replyFirst: false };
                     return;
                 }
                 if (msg.indexOf("/가구제거 ") === 0) {
@@ -34381,6 +34448,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     try {
                         request.flowLockHeldMs = Math.max(0, Date.now() - responseFlowLockAcquiredAt);
                         responseDataLock.unlock();
+                        if (request.drawOutput) flushCommittedDrawOutput(request, ctx);
                     } finally { finishMainDiagnostic(request, ctx, responseFlowLockStartMs); }
                 }
             }
@@ -36832,7 +36900,7 @@ function getLockedJsonReadText(originals, path) {
 }
 
 // 회원 분리 참조와 기존 DEV/PROD 경로를 확인해 JSON을 로드하는 함수
-function loadJsonFile(path, memberStoreMode, lockedOriginals) {
+function loadJsonFile(path, memberStoreMode, lockedOriginals, chatViews) {
     assertMonsterSlotStorageReady();
     assertAdventurePublicationReady(path);
     if (resolveActiveDataPath(path) === resolveActiveDataPath(filePath)) assertHowolDramaNoPending();
@@ -36868,7 +36936,13 @@ function loadJsonFile(path, memberStoreMode, lockedOriginals) {
             var chatReadLength = chatReadTransaction ? file.length() : null;
             var chatReadModified = chatReadTransaction ? file.lastModified() : null;
             let fileContent = FileStream.read(path, "utf-8"); // 명시적으로 UTF-8 인코딩 사용
-            var loadedData = isProtectedManagedJsonPath(path) ? parseManagedJsonContent(fileContent, path) : parseJsonContent(fileContent, path);
+            var viewKey = chatViews && !autoDailyBatch && transactionLockAcquired && dataTransactionLock.getHoldCount() > 1 &&
+                (path === resolveActiveDataPath(memberPetPath) ? "pet" : path === resolveActiveDataPath(petSkillDataPath) ? "skills" : null);
+            var priorView = viewKey && plainChatFileViews[path];
+            if (priorView) delete plainChatFileViews[path]; // 요청이 객체를 수정하는 경로로 전환돼도 공유되지 않도록 먼저 분리
+            var viewText = viewKey && fileContent != null ? String(fileContent) : null;
+            var loadedData = priorView && viewText !== null && priorView.text === viewText ? priorView.value :
+                (isProtectedManagedJsonPath(path) ? parseManagedJsonContent(fileContent, path) : parseJsonContent(fileContent, path));
             loadedData = normalizeGuildCombatLoadedData(path, loadedData);
             if (path === resolveActiveDataPath(filePath)) getCurrentContext().diamondLiveMemberText = String(fileContent);
             if (path === resolveActiveDataPath(filePath) && typeof MEMBER_STORAGE_SPLIT_CONFIG !== "undefined") {
@@ -36914,6 +36988,7 @@ function loadJsonFile(path, memberStoreMode, lockedOriginals) {
                 }
                 lockedOriginals[path] = original;
             }
+            if (viewKey && viewText !== null) chatViews[viewKey] = { path: path, text: viewText, value: loadedData };
             return loadedData;
         }
         if (autoDailyBatch && autoDailyBatch.managedPaths[path]) autoDailyBatch.files[path] = null;
@@ -37128,13 +37203,13 @@ function notifyManagedJsonRecoveryFailure(path, reason, detail) {
 
 // 자동 직전 백업 원본과 백업 파일에 안전 저장을 적용할지 확인하는 함수
 function isProtectedManagedJsonPath(path) {
-    if (/^petChallengeAccount_[a-f0-9]{64}(?:_back2?)?\.json$/.test(String(new java.io.File(path).getName()))) return true;
-    if (/^guild(?:Data(?:_back2?)?|WarPending)\.json$/.test(String(new java.io.File(path).getName()))) return true;
-    if (/^dailyRankingPayout(?:Pending|_back2?)?\.json$/.test(String(new java.io.File(path).getName()))) return true;
-    if (/^packageGrant(?:Stats(?:_back2?)?|Pending)\.json$/.test(String(new java.io.File(path).getName()))) return true;
-    if (String(new java.io.File(path).getName()) === "serverRaidNoticeReceipts.json") return true;
-    if (/^adventureQuestHistory(?:_legacy|Pending)?\.json$/.test(String(new java.io.File(path).getName()))) return true;
     var fileName = String(new java.io.File(path).getName());
+    if (/^petChallengeAccount_[a-f0-9]{64}(?:_back2?)?\.json$/.test(fileName)) return true;
+    if (/^guild(?:Data(?:_back2?)?|WarPending)\.json$/.test(fileName)) return true;
+    if (/^dailyRankingPayout(?:Pending|_back2?)?\.json$/.test(fileName)) return true;
+    if (/^packageGrant(?:Stats(?:_back2?)?|Pending)\.json$/.test(fileName)) return true;
+    if (fileName === "serverRaidNoticeReceipts.json") return true;
+    if (/^adventureQuestHistory(?:_legacy|Pending)?\.json$/.test(fileName)) return true;
     return /^miniPetRobbery(?:History(?:_legacy)?|Pending)\.json$/.test(fileName) || /^(dollIndex|dollPending|dollRecords_(?:[0-9]|1[0-5]))\.json$/.test(fileName) || fileName === "member.json" || fileName === "member_back.json" ||
         /^(serverRaidData|memberOperationLogs)(_next|_back|_back2)?\.json$/.test(fileName) ||
         fileName === "member_pet.json" || fileName === "member_pet_back.json" ||
@@ -37334,6 +37409,18 @@ function rollbackDataSaveTransaction() {
     }
 }
 
+// 저장이 확정된 개봉 결과만 잠금 해제 뒤 원래 방·환경·발송 순서로 한 번 전송한다.
+function flushCommittedDrawOutput(request, ctx) {
+    var output = request.drawOutput, previous = enterCommandContext(ctx);
+    delete request.drawOutput;
+    try {
+        updateResponseQueueStage(request, "결과 전송");
+        if (output.replyFirst) sendDrawOutput(output.reply, output.replier);
+        for (var i = 0; i < output.notices.length; i++) sendDrawOutput(output.notices[i]);
+        if (!output.replyFirst) sendDrawOutput(output.reply, output.replier);
+    } finally { exitCommandContext(previous); }
+}
+
 // 현재 데이터 잠금 보유 요청의 작은 상태만 JVM에 공개하는 진단 함수
 function publishMainDiagnosticOwner(request) {
     try {
@@ -37432,13 +37519,13 @@ function finishMainDiagnostic(request, ctx, flowStartedAt) {
         writePetHomePerformanceDiagnostic(request, ctx);
         var now = Date.now(), config = GLOBAL_CONFIG.diagnostics;
         var queueMs = request.queueStartedAt ? Math.max(0, request.queueStartedAt - request.receivedAt) : 0;
-        var workMs = Math.max(0, now - (request.queueStartedAt || flowStartedAt)) + (request.operatorDrawWaitMs || 0); // 실제 실행·잠금 대기를 포함하고 MQ 대기는 제외
+        var workMs = Math.max(0, now - (request.queueStartedAt || flowStartedAt)) + (request.operatorWaitMs || 0); // 실제 실행·잠금 대기를 포함하고 MQ 대기는 제외
         var kind = request.diagnosticError || request.diagnosticWarning ? "ERROR" : request.diagnosticWrites ? "STORAGE" : request.diagnosticNotices ? "RECOVERY" :
             queueMs >= config.slowQueueMs || workMs >= config.slowWorkMs ? "SLOW" : null;
         if (!kind) return;
         var command = getServerRaidAdmissionCommand(request.msg);
         emitMainDiagnostic(ctx, { kind: kind, id: request.diagnosticId, command: command.charAt(0) === "/" ? command.split(/[\s,]/)[0].substring(0, GLOBAL_CONFIG.commandQueue.statusCommandChars) : isPlainChatInput(command) ? "일반 채팅" : "단축 명령",
-            elapsedMs: now - request.receivedAt, queueMs: queueMs, workMs: workMs, operatorDrawWaitMs: request.operatorDrawWaitMs, stage: request.queueStage,
+            elapsedMs: now - request.receivedAt, queueMs: queueMs, workMs: workMs, operatorWaitMs: request.operatorWaitMs, operatorDrawWaitMs: request.operatorDrawWaitMs, stage: request.queueStage,
             flowLockHeldMs: request.flowLockHeldMs, dataLockHeldMs: request.dataLockHeldMs,
             verifiedWriteMs: request.verifiedWriteMs, replyMs: request.replyMs, noticeMs: request.noticeMs,
             error: request.diagnosticError ? String(request.diagnosticError).substring(0, config.maxErrorChars) : null, stack: request.diagnosticStack || null,
