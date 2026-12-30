@@ -1406,7 +1406,7 @@ const GLOBAL_CONFIG = {
     drawTickets: {
         mini: "미니펫뽑기🐹(/미니펫오픈)",
         furniture: "펫스윗홈인테리어샵🖼️(/샵오픈)",
-        luckyUnits: 3, weekly: 10, protectedCount: 50, ratio: 10, detailLimit: 3500
+        luckyUnits: 3, weekly: 10, protectedCount: 50, ratio: 10, receiptPackThreshold: 3500
     },
     guildContribution: { foodPerMedal: 15 },
     // 상품별 미니펫 기존·변경, 가구 기존·변경 수량 (0은 미포함)
@@ -26291,7 +26291,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     let bagMax = getMiniPetBagLimit(data, sender);
                     var miniError = getDrawInputError(msg, nickName, count, true, data.member[sender].bag[itemTicket] || 0, bag.length, bagMax);
                     if (miniError) { replier.reply(miniError); return; }
-                    var openedPets = [], miniRateMap = {};
+                    var existingDrawPets = bag.slice(), miniRateMap = {}; // 개봉 전 보유분만 참조로 구분한다.
                     var miniDrawRates = getMiniPetDrawGradeRates(miniPetData.gradeTable);
                     var miniDrawPools = buildMiniPetDrawPools(miniPetData.miniPet);
                     for (var mi = 0; mi < miniDrawRates.length; mi++) {
@@ -26306,7 +26306,6 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         if (!pet) { replier.reply(drawStorageError(nickName)); return; }
                         let newPet = JSON.parse(JSON.stringify(pet));
                         bag.push(newPet);
-                        openedPets.push(newPet);
                         if (isAlertGrade(grade)) {
                             alerts.push(newPet);
                         }
@@ -26316,10 +26315,11 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     let bagCount = petData[sender].miniPetBag.length; // 현재 가방 수
 
                     refreshMiniPetSortIndex(petData, sender, miniPetData.gradeTable);
-                    openedPets = sortMiniPetBag(openedPets, miniPetData.gradeTable);
+                    // 가방 정렬을 한 번만 실행하고 이번에 지급한 개체의 표시 순서만 추린다.
+                    var openedPets = existingDrawPets.length ? bag.filter(function (pet) { return existingDrawPets.indexOf(pet) < 0; }) : bag;
                     // 출력 메시지
-                    var message = buildDrawResult(nickName, true, openedPets, miniRateMap, remainTicket, bagCount);
-                    recordDrawReceipt(data.member[sender], request, { reply: message });
+                    var message = buildDrawResult(nickName, true, openedPets, miniRateMap, remainTicket, bagCount, bagMax);
+                    recordDrawReceipt(data.member[sender], request, buildDrawReplyReceipt(message));
                     try {
                         saveJsonFile(petData, memberPetPath);
                         saveJsonFile(data, filePath);
@@ -26330,11 +26330,11 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         return;
                     }
                     endDataSaveTransaction(); beginDataSaveTransaction();
-                    replier.reply(message);
+                    sendDrawOutput(message, replier);
                     // 전체 알림
-                    for (let p of alerts) {
-                        var miniPetCard = p.grade === "창조" && p.name !== "컬렉션창조 미니펫" ? GLOBAL_CONFIG.rareNoticeCards.miniPetCreation : null;
-                        noticeMsg(appendPublicNoticeCard("🐹[전체알림]🎉\n[" + nickName + "] 님\n✨ " + p.grade + " · " + p.name + p.emoji + "\n💞 +" + numberWithCommas(p.battleExp) + " · 등급 확률 " + formatDrawRate(miniRateMap[p.grade], 4), miniPetCard));
+                    for (var alertIndex = 0; alertIndex < alerts.length; alertIndex++) {
+                        var alertPet = alerts[alertIndex];
+                        sendDrawOutput(buildDrawNotice(nickName, true, alertPet, miniRateMap[alertPet.grade]));
                     }
                     return; // 회원·펫 저장을 확정했으므로 공통 저장에서 다시 직렬화하지 않는다.
                 }
@@ -28739,7 +28739,8 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     if (!userHome.furnitureBag) {
                         userHome.furnitureBag = [];
                     }
-                    var shopError = getDrawInputError(msg, nickName, count, false, data.member[sender].bag[ticketName] || 0, userHome.furnitureBag.length, getFurnitureBagLimit(data, sender));
+                    var shopBagMax = getFurnitureBagLimit(data, sender);
+                    var shopError = getDrawInputError(msg, nickName, count, false, data.member[sender].bag[ticketName] || 0, userHome.furnitureBag.length, shopBagMax);
                     if (shopError) { replier.reply(shopError); return; }
                     var gradeRates = getBestDrawRates(GLOBAL_CONFIG.furniture.gradeRates);
                     if (gradeRates.length !== 8) { replier.reply(drawStorageError(nickName)); return; }
@@ -28765,22 +28766,14 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                             // display: item.display
                         };
                         let grade = item.grade || "";
-                        let gradeRate = gradeRateMap[grade] || Number(item.rate) || 0;
-                        if (grade && noticeGrade.includes(grade)) {
-                            var furnitureCard = grade === GLOBAL_CONFIG.furniture.astraGrade ? GLOBAL_CONFIG.rareNoticeCards.furnitureAstra :
-                                grade === "아르카나 루미에르" ? GLOBAL_CONFIG.rareNoticeCards.furnitureArcana : null;
-                            furnitureNotices.push(appendPublicNoticeCard(
-                                "🏡[전체알림]🎉\n[" + nickName + "] 님\n✨ " + grade + "\n" + item.name + " · 💞 +" + numberWithCommas(item.exp) +
-                                "\n🎲 등급 확률 " + formatDrawRate(gradeRate, 4), furnitureCard
-                            ));
-                        }
+                        if (noticeGrade.includes(grade)) furnitureNotices.push(buildDrawNotice(nickName, false, newItem, gradeRateMap[grade]));
                         results.push(newItem);
                     }
                     userHome.furnitureBag = mergeShopFurniture(userHome.furnitureBag, results);
                     removeItem(data, sender, ticketName, count);
-                    var shopReply = buildDrawResult(nickName, false, results, gradeRateMap, data.member[sender].bag[ticketName] || 0, userHome.furnitureBag.length);
+                    var shopReply = buildDrawResult(nickName, false, results, gradeRateMap, data.member[sender].bag[ticketName] || 0, userHome.furnitureBag.length, shopBagMax);
                     let shopSaveStart = Date.now();
-                    recordDrawReceipt(data.member[sender], request, { reply: shopReply });
+                    recordDrawReceipt(data.member[sender], request, buildDrawReplyReceipt(shopReply));
                     try {
                         saveJsonFile(homeData, homeDataFile, false, { retainShopHome: true });
                         addResponseTiming("샵오픈 홈 저장", shopSaveStart);
@@ -28794,8 +28787,8 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         return;
                     }
                     endDataSaveTransaction(); beginDataSaveTransaction();
-                    for (var furnitureNoticeIndex = 0; furnitureNoticeIndex < furnitureNotices.length; furnitureNoticeIndex++) noticeMsg(furnitureNotices[furnitureNoticeIndex]);
-                    replier.reply(shopReply);
+                    for (var furnitureNoticeIndex = 0; furnitureNoticeIndex < furnitureNotices.length; furnitureNoticeIndex++) sendDrawOutput(furnitureNotices[furnitureNoticeIndex]);
+                    sendDrawOutput(shopReply, replier);
                     return;
                 }
                 if (msg.indexOf("/가구제거 ") === 0) {
@@ -59848,7 +59841,10 @@ function getDrawRequestKey(request) {
 // 같은 요청의 보상과 응답을 재사용하며 새 메시지의 반복 판매는 구분한다.
 function getDrawReceipt(member, request) {
     var rows = member.drawReceipts || [], key = getDrawRequestKey(request);
-    for (var i = 0; i < rows.length; i++) if (rows[i].id === key) return rows[i];
+    for (var i = 0; i < rows.length; i++) {
+        if (rows[i].id !== key) continue;
+        return rows[i].packedDraw ? readGuildCombatDonationReceipts(rows[i].packedDraw) : rows[i];
+    }
     return null;
 }
 
@@ -59992,31 +59988,80 @@ function drawStorageError(rank) {
     return "[" + rank + "] 님\n⚠️ 이번 결과를 모두 보관할 수 없어요.\n※ 뽑기권은 차감되지 않았어요.";
 }
 
-// 등급별 합계와 동일 개체 표시를 묶되 보관한 개체는 합치지 않는다.
-function buildDrawResult(rank, mini, results, rates, remaining, size) {
-    var name = mini ? "미니펫" : "가구", unit = mini ? "마리" : "개";
-    var totals = Object.create(null), details = Object.create(null), summary = [], order = [], lines = [];
+// 긴 개봉 응답만 기존 영수증의 무손실 압축과 복원 검사를 거쳐 저장한다.
+function buildDrawReplyReceipt(reply) {
+    var receipt = { reply: reply };
+    if (reply.length <= GLOBAL_CONFIG.drawTickets.receiptPackThreshold) return receipt;
+    var packed = packGuildCombatDonationReceipts(receipt);
+    return typeof packed === "string" ? { packedDraw: packed } : receipt;
+}
+
+// 저장 확정 후 답장과 전체알림을 독립적으로 한 번씩 시도한다.
+function sendDrawOutput(text, replier) {
+    try {
+        var sent = replier ? replier.reply(text) : noticeMsg(text);
+        if (sent !== false) return;
+    } catch (sendError) {
+        try { debuggerLog("[뽑기 전송 오류] " + sendError); } catch (ignored) {}
+        return;
+    }
+    try { debuggerLog(replier ? "[뽑기 결과 전송 실패]" : "[뽑기 전체알림 전송 실패]"); } catch (ignored) {}
+}
+
+// 전체알림 대상은 개봉 분기에서 결정하고 확률 다음 줄에 해당 카드만 붙인다.
+function buildDrawNotice(rank, mini, item, rate) {
+    var cards = GLOBAL_CONFIG.rareNoticeCards, card = null, text;
+    if (mini) {
+        if (item.grade === "창조" && item.name !== "컬렉션창조 미니펫") card = cards.miniPetCreation;
+        text = "🐹[전체알림]🎉\n\n[" + rank + "] 님이 " + item.grade + " 등급 미니펫 [" + item.name + item.emoji +
+            "] 을(를) 뽑았습니다!\n(매력도: " + numberWithCommas(item.battleExp) + "💞)";
+    } else {
+        if (item.grade === GLOBAL_CONFIG.furniture.astraGrade) card = cards.furnitureAstra;
+        else if (item.grade === "아르카나 루미에르") card = cards.furnitureArcana;
+        text = "🏡[전체알림]🎉\n\n[" + rank + "]님이 " + getFurnitureDisplay(item) + "(을)를 뽑았습니다!";
+    }
+    return appendPublicNoticeCard(text + "\n(등급 확률: " + formatDrawRate(rate, 4) + ")", card);
+}
+
+// 가방 순서의 개별 결과와 추첨표 순서의 등급 집계를 분리한다.
+function buildDrawResult(rank, mini, results, rates, remaining, size, limit) {
+    var unit = mini ? "마리" : "개", divider = "━━━━━━━━━━━━━";
+    var grades = mini ? GLOBAL_CONFIG.miniPet.allowedGrades : GLOBAL_CONFIG.furniture.gradeRates;
+    var medals = ["🥇", "🥈", "🥉"], summary = [], probabilities = [];
+    var top = Math.min(3, results.length), rest = results.length; // 상위 3등급을 제외한 수량
+    var totals = Object.create(null), details = [], previous, label;
     for (var i = 0; i < results.length; i++) {
-        var item = results[i], grade = item.grade;
-        var label = (mini ? item.name + item.emoji : item.name) + "(+" + numberWithCommas(mini ? item.battleExp : item.exp) + "💞)[" + grade + "]";
-        if (!totals[grade]) order.push(grade);
-        totals[grade] = (totals[grade] || 0) + 1;
-        if (!details[label]) lines.push({ label: label, grade: grade });
-        details[label] = (details[label] || 0) + 1;
+        var item = results[i];
+        totals[item.grade] = (totals[item.grade] || 0) + 1;
+        // 연속으로 나온 동일 항목은 표시 문자열만 재사용하고 번호는 각각 부여한다.
+        if (!previous || previous.name !== item.name || previous.grade !== item.grade ||
+                (mini ? previous.battleExp !== item.battleExp || previous.emoji !== item.emoji : previous.exp !== item.exp)) {
+            label = mini ? formatPetInfo(item) : getFurnitureDisplay(item);
+        }
+        details.push((i + 1) + ". " + label + (i + 1 === top ? allsee : ""));
+        previous = item;
     }
-    for (var j = 0; j < order.length; j++) summary.push(order[j] + " " + numberWithCommas(totals[order[j]]) + unit);
-    var count = numberWithCommas(results.length);
-    var out = "[" + rank + "] 님\n" + (mini ? "🐹 미니펫 뽑기\n🎲 /미니펫등급확률" : "🖼️ 가구 뽑기\n🎲 /가구등급확률") +
-        "\n\n✅️ 사용 " + count + "개 · " + name + " " + count + unit +
-        "\n" + (mini ? "🐹 남은 뽑기권 " : "🏡 남은 샵오픈권 ") + numberWithCommas(remaining) + "개\n🎒 " + name + " 가방 · " + numberWithCommas(size) + unit +
-        " 보관 중\n━━━━━━━━━━━━━━━\n" + summary.join(" · ") + "\n📖 뽑기 결과 보기" + allsee;
-    var body = "";
-    for (var k = 0; k < lines.length; k++) {
-        var row = lines[k], n = details[row.label];
-        body += "\n" + row.label + (n > 1 ? " ×" + numberWithCommas(n) : "") + "\n└ 등급 확률 " + formatDrawRate(rates[row.grade], 4);
-        if (out.length + body.length > GLOBAL_CONFIG.drawTickets.detailLimit) return out + "\n/" + name + "가방";
+    for (var j = grades.length - 1; j >= 0; j--) {
+        var grade = mini ? grades[j] : grades[j].grade;
+        var count = totals[grade];
+        if (!count) continue;
+        if (summary.length < medals.length) {
+            summary.push(medals[summary.length] + " " + grade + " " + numberWithCommas(count) + unit);
+            rest -= count;
+        }
+        probabilities.push(grade + " · " + formatDrawRate(rates[grade], 4));
     }
-    return out + body;
+    var header = [
+        "[" + rank + "] 님",
+        "🎟️ " + (mini ? "뽑기권 " : "샵오픈권 ") + numberWithCommas(results.length) + "개 사용 (" + size + "/" + limit + ")",
+        "└ 남은 수량 " + numberWithCommas(remaining) + "개",
+        mini ? "🎲 /미니펫확률" : "🎲 /가구등급확률",
+        divider, "🏆 획득 등급 TOP " + summary.length, summary.join("\n")
+    ];
+    if (rest > 0) header.push("그 외 " + numberWithCommas(rest) + unit);
+    header.push(divider, "✨ " + (mini ? "미니펫" : "가구") + " 뽑기 매력 TOP " + top,
+        details.join("\n"), divider, "🎲 획득 등급별 뽑기 확률", probabilities.join("\n"));
+    return header.join("\n");
 }
 
 // 등급별 미니펫 중 랜덤 선택
