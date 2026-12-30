@@ -240,6 +240,7 @@ const GLOBAL_CONFIG = {
 		dailyQuestDollTicketReward: 1, // 일반 일퀘 인형 이용권 보상
 		dailyQuestDungeonTicketReward: 1, // 일반 일퀘 펫던전 입장권 보상
 		dailyQuestExperienceReward: 200, // 일반 일일퀘스트 경험치 보상
+		weeklyDrawTickets: 10,
 		weeklyQuestExperienceReward: 1000 // 주간퀘스트 경험치 보상
 	},
 	command: { // 명령어 입력/실행 설정
@@ -2032,6 +2033,7 @@ function getStarterRecoveryStatus(member) {
 	if (member.bag !== undefined && member.bag !== null && typeof member.bag !== "object") invalid.push("가방");
 	for (var i = 0; i < recovery.items.length; i++) {
 		var item = recovery.items[i];
+		if (member.drawTicketsConverted && (item[0] === "미니펫뽑기🐹(/미니펫오픈)" || item[0] === "펫스윗홈인테리어샵🖼️(/샵오픈)")) continue;
 		var owned = getStarterRecoverableCount(bag[item[0]], item[1]); // 실제 회수 가능한 아이템 수량
 		if (owned === null) invalid.push(item[0]);
 		else {
@@ -3715,8 +3717,7 @@ function buildDailyQuestInfoMessage(data, petData, guildData, sender) {
 	lines.push(GLOBAL_CONFIG.petSkill.bookItemName + " 1개");
 	lines.push("다이아상자💎(/다이아상자오픈) 2개");
 	lines.push("땅문서📜 1개");
-	lines.push("미니펫뽑기🐹(/미니펫오픈) 100개");
-	lines.push("펫스윗홈인테리어샵🖼️(/샵오픈) 100개");
+	lines.push("🎟️ 미니펫·가구 뽑기권 각 " + GLOBAL_CONFIG.daily.weeklyDrawTickets + "개");
 	lines.push(GLOBAL_CONFIG.howolGift.ribbon + " " + GLOBAL_CONFIG.howolGift.weeklyRibbon + "개");
 	lines.push(divider, buildQuestPassDetails(status), divider);
 	lines.push("📝 자동일퀘권이 있다면 /자동일퀘\n시탑·캐대전·미대전 각 5판 추가 보상\n👾 펫도전은 길드 가입 후 /펫도전으로 진행해요.\n⛰️ 펫탐험은 주간 퀘스트에만 반영돼요.");
@@ -4723,7 +4724,7 @@ function getPositiveMemberMetricRank(username, data, metricKey) {
 }
 
 function formatPetInfo(pet) {
-	return pet.name + pet.emoji + "(+" + numberWithCommas(pet.battleExp) + "💕)[" + pet.grade + "]";
+	return pet.name + pet.emoji + "(+" + numberWithCommas(pet.battleExp) + "💞)[" + pet.grade + "]";
 }
 
 function getMiniPetGradeStats(petData, gradeTable) {

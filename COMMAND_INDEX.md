@@ -7,7 +7,7 @@ Status: PARTIAL
 Status: VERIFIED
 
 - main.js와 Info.js의 `getBagSpecialOrder`는 고정된 특수 아이템과 구형 상자 이름의 순서만 재사용한다. 회원 보유량은 매번 읽는다. main.js의 `generateBagOutput(bag, false, true)`는 친밀도까지 포함한 번호만 구성한다.
-- /미니펫오픈은 `getMiniPetDrawGradeRates`를 한 번 호출하고 다건이면 `buildMiniPetDrawPools`로 등급별 후보 순서를 유지한다. 성공한 수량만 차감하고 펫 → 회원 저장과 트랜잭션 확정 → 응답·전체 알림 후 반환한다.
+- /미니펫오픈은 `getMiniPetDrawGradeRates`를 한 번 호출하고 다건이면 `buildMiniPetDrawPools`로 등급별 후보 순서를 유지한다. 모든 실물을 준비한 후 요청 수량을 차감하고 펫 → 회원 저장과 트랜잭션 확정 → 응답·전체 알림 후 반환한다.
 - /샵오픈은 등급 가중치 합계를 추첨에도 전달한다. /펜던트오픈은 이번에 뽑은 초기 펜던트의 등급별 표시 문구만 재사용한다. /보석오픈은 `countAdventureGemBag`으로 미장착 개수만 세고 번호가 필요한 선택에서 정렬한다.
 - /인형뽑기는 `buildDollRepresentative`에서 스페셜 수집 수도 집계한다. /슬롯과 /몬스터슬롯도감순위의 `getMonsterSlotRankLookup`은 설정의 조각 키와 단계만 보관하며 참여자별 수량은 매번 검증한다.
 - `payOverallRankingReward`는 지급마다 회원별 캐슬·레이드 공통 입력을 공유하고 종합 매력을 정렬 전에 계산한다. `resolvePackageRewardInput`과 `getPackageOptionDraft`는 입력 이름을 후보별로 다시 정규화하지 않는다.
@@ -1448,11 +1448,11 @@ Status: VERIFIED
 - `/가구장착`은 로열 하우스 조건 충족 시 기존 멘트를 유지하고, 아르카나 하우스와 아르카나 루미에르 5개 보유 조건을 충족하면 전용 멘트를 추가한다.
 - Pet-home command entry must not create/save sweet-home defaults for users missing from `data.member`
 - If investigating furniture slot counts, inspect `getFurnitureMaxSlots`
-- `/샵오픈`의 1회 최대 수량은 `GLOBAL_CONFIG.furniture.openMaxCount`에서 관리하며 현재 5,000개다.
+- `/샵오픈`의 1회 최대 수량은 `GLOBAL_CONFIG.furniture.openMaxCount`에서 관리하며 현재 3,000개다.
 - `/샵오픈`은 `GLOBAL_CONFIG.furniture.gradeRates`를 기준으로 `buildFurnitureGradePools`로 등급별 후보 배열을 명령당 한 번 구성하고 `getRandomFurnitureByGrade`에 전달한다. 후보는 원래 목록 순서와 객체 참조를 유지하며 중복 등급은 배열을 공유한다. 명령 간 캐시는 없고 아스트라는 가구 선택 후 매력을 추가로 추첨한다.
 - `/샵오픈`은 정렬된 기존 가방과 신규 결과를 `mergeShopFurniture`로 병합한다. `compareFurniture`는 매력, 이름, ID 순으로 비교하며 기존 매력에 문자열 등이 섞이면 전체 재정렬을 유지한다.
 - 가구 지급과 이용권 차감은 홈 → 회원 순으로 저장한다. 홈은 `saveJsonFile`의 `retainShopHome` 옵션으로 `writeMemberSplitSlot`의 검증 교체와 원본 보관을 사용한다. 회원 저장 예외 시 같은 명령에서 홈도 롤백한다. 확정 후 알림·답변과 공통 펫 저장을 처리하고 마지막 회원 재비교를 생략한다.
-- `/샵오픈` 결과와 전체알림은 등급 가중치를 실제 추첨 가중치 합계로 나눈 뒤 `formatGachaProbability`로 소수점 최대 6자리의 `등급 확률`을 표시한다. 같은 등급 내 개별 가구의 확률과 구분하며, 추첨 테이블과 보상은 변경하지 않는다.
+- 개봉 결과와 전체알림의 등급 확률은 `formatDrawRate`로 소수점 최대 4자리까지 표시한다. 등급 내 개별 가구의 획득 확률과 구분한다.
 
 ---
 
@@ -2878,13 +2878,13 @@ Status: VERIFIED
 ## Data Usage
 
 - `petData[sender].miniPetBag`
-- `data.member[sender].point`
+- `data.member[sender].bag`, `data.member[sender].drawReceipts`
 
 ## Save Flow
 
 - Mutates mini-pet bag
-- Mutates member point state
-- Saves `petData` and member data in branch
+- 실제로 판매한 마리마다 50% 확률로 미니펫 강화석💫 1개를 지급한다.
+- `finishDrawSale`에서 펫과 회원의 변경을 함께 게시한다.
 
 ## Related Commands
 
@@ -2894,7 +2894,7 @@ Status: VERIFIED
 ## AI Notes
 
 - Threshold-based mini-pet cleanup and sale command
-- 숫자 기준 매력 전체 형식만 실행한다. `getSafeSalePoint`와 `isSafePointSaleCredit`로 모든 대상의 가격·합산 보상·지급 후 잔액을 검사한 후 가방을 교체한다. 잘못된 값이 하나라도 있으면 포인트·가방을 변경하지 않는다.
+- 기준 매력은 숫자만 받는다. 대상과 보상 보관 가능 수량을 확인하고 판매한다. 마스터는 매력 정리 보호 등급에 포함되지 않는다.
 - `창조`, `창세`, `태초+`, `태초`, and elite mini-pets are protected from cleanup sale
 - Inspect this branch first for reports about unexpected bulk removals
 
@@ -5164,7 +5164,7 @@ Status: VERIFIED
 - The command and its guide are available to every registered user in every room.
 - The command accepts exactly five numeric, non-duplicate bag indexes; suffix guide text does not execute.
 - Master reward pool contains 영겁의 템푸스, 무한의 인피니타, 천상의 엠피레온 with equal selection probability after the 5% combination succeeds.
-- Master mini-pets gain 15,000 charm per successful upgrade, support up to 300 upgrades, and sell for 5000억 points.
+- Master mini-pets gain 15,000 charm per successful upgrade and support up to 300 upgrades.
 
 ---
 
@@ -5373,70 +5373,26 @@ Status: VERIFIED
 
 ---
 
-# /미니펫전체정리
+# 미니펫·가구 뽑기권 전환과 개봉
+
 Status: VERIFIED
-## Command Anchors
-- Search in main.js: `/미니펫전체정리`
-## Files
-- `main.js`
-## Related Helpers
-- `refreshMiniPetSortIndex`
-- `checkRank`
-## Data Usage
-- all users `petData[*].miniPetBag`
-## Save Flow
-- Admin bulk cleanup mutates many mini-pet bags and saves `petData`
-## Related Commands
-- `/미니펫가방정리`
 
----
+- `main.js`의 `applyDrawTicketUpdate`는 시작 복구 후 운영 자료에, DEV에서는 첫 명령의 복구 후 별도로 실행한다. `convertExistingDrawTickets`는 회원별 두 종류 각각 50개까지 보존하고 초과분의 10개당 1개를 남긴다. 회원·회원 파일·시장 파일의 `drawTicketsConverted`로 재실행을 구분한다.
+- `convertDrawListings`와 `convertDrawGiftInbox`는 판매 중인 묶음과 미수령 선물을 각각 10개당 1개, 최소 1개로 환산한다. 가격과 대기 일정은 유지한다. 이전 구매 확인에는 `drawTicketBasis`가 없어 새 확인이 필요하다.
+- `updateDrawPackages`는 지정한 88종의 기존 수량만 변경한다. `registerDrawRecommendations`는 추천 8종과 판매금지를 등록한다. 패키지·아이템·시장 원본과 회원 자료를 같은 저장 트랜잭션에서 관리한다.
+- `/미니펫오픈`과 `/샵오픈`은 생략 시 1개, 최대 3,000개다. 시작 시 가방 한도는 일반 10칸, 프리미엄 15칸이다. `getBestDrawRates`가 정규화한 누적확률의 10제곱 차이로 14등급과 8등급을 계산한다. 후보 확인 후 개당 한 번 뽑아 저장하고 `buildDrawResult`와 기존 전체알림을 전달한다.
+- `/미니펫등급확률`과 별칭 `/미니펫확률`, `/미니펫가이드 6`, `/가구등급확률`은 개봉과 같은 확률을 사용한다. 가이드 24개와 호월 교육 3·6·8·9·10장에 변경된 보상과 매력을 안내한다.
+- 길드 공헌 수동·자동은 훈장당 먹이 15개, 주간 퀘스트는 각 10개다. `Info.js`에도 주간 수량과 회수 제외 기준을 적용한다. 대전은 헌터 0.7%, 만렙헌터 1.5% 중 하나만 판정한다.
+- 초보패스는 지급 횟수 기준 2회·5회마다 1개씩 지급한다. `settleDrawTicketUnits`는 럭키·펀치 잔여량을 각각 누적한다. 조합 14~16번은 500·1,000·2,000개를 사용한다. 길드 순위는 `getGuildRankRewardTable`을 따른다.
 
-# /미니펫판매 [번호]
+# /미니펫판매 [번호] · /미니펫지정판매 [시작]~[끝] · /미니펫등급정리 · /미니펫가방정리
+
 Status: VERIFIED
-## Command Anchors
-- Search in main.js: `/미니펫판매`
-## Files
-- `main.js`
-## Related Helpers
-- `checkRank`
-## Data Usage
-- `petData[sender].miniPetBag`
-- `data.member[sender].point`
-## Save Flow
-- Removes selected mini-pet, adds points, saves member data and `petData`
-- Before removal, `getSafeSalePoint` validates a nonnegative safe-integer price (numeric strings allowed), and `isSafePointSaleCredit` checks the wallet and credit result. Missing/zero mini-pet prices retain the 100,000-point default. Invalid data aborts without a point or bag mutation.
-## Related Commands
-- `/미니펫가방`
-- `/미니펫가방정리`
-- `/미니펫지정판매`
 
----
-
-# /미니펫지정판매 [시작]~[끝]
-Status: VERIFIED
-## Command Anchors
-- Search in `main.js`: `/미니펫지정판매`
-## Files
-- `main.js`
-## Related Helpers
-- `checkRank`
-- `addPoint`
-- `refreshMiniPetSortIndex`
-## Data Usage
-- `petData[sender].miniPetBag`
-- `data.member[sender].point`
-## Save Flow
-- Removes mini-pets whose `sortIndex` is within the inclusive range
-- Adds the summed sale price to member points
-- Saves member data and `petData`
-## Related Commands
-- `/미니펫가방`
-- `/미니펫판매`
-- `/타이틀지정판매`
-## AI Notes
-- Accepted as `/미니펫지정판매 [start]~[end]`; suffix guide text must not execute.
-- Uses the same default mini-pet sale price fallback as `/미니펫판매`.
-- `/미니펫지정판매`·`/미니펫등급정리`는 모든 판매 대상의 가격과 합계를 검증하고 지급 후 잔액을 확인한 다음 가방을 변경한다. 대상 외 미니펫은 검증·판매하지 않는다.
+- `main.js`의 `prepareDrawSale`은 판매한 마리마다 50%로 미니펫 강화석💫 1개를 판정한다. `/가구판매`·`/가구가방정리`·`/집청소`는 판매한 가구마다 잡템☠️ 1개를 준다. 7개 명령 모두 판매 포인트는 없다.
+- `finishDrawSale`은 `publishOperationalRows`로 회원과 펫 또는 홈·장착 변경을 함께 게시한다. `recordDrawReceipt`는 미당첨도 포함해 개봉·판매 등 최근 10건을 회원에 남긴다. 같은 이벤트 ID 또는 같은 큐 요청은 `getDrawReceipt`로 확인한다.
+- `/가구장착`은 `getPetHomeFurnitureCharm`의 배치 전후 차이를 표시한다. `/가구해제`는 가방에 돌려주며 판매 재료가 없다.
+- `/미니펫전체정리`·`/가구전체정리`·`/글자수전체정리`에서는 보관 한도를 초과한 미니펫과 가구를 삭제하지 않는다.
 
 ---
 
@@ -6923,13 +6879,13 @@ Status: VERIFIED
 - Regular mines are `/탐 1~3`: 펫강화, 친밀도, 행운. Random `/탐` selects one of these three without an entry ticket and applies a `-5%` success penalty.
 - Dungeon entries are `/탐 4~7`: 전도르, 양계장, 땅문서, 샵오픈. They apply a `-15%` success penalty and check `펫던전 입장권🌋` at settlement.
 - `/탐 6` rewards `땅문서던전박스📜(/땅문서박스오픈)` 1개, and `/탐 7` rewards `샵오픈던전박스🏡(/샵오픈박스오픈)` 1개 on success.
-- `/땅문서박스오픈` grants `땅문서📜` 1개 per box, and `/샵오픈박스오픈` grants `펫스윗홈인테리어샵🖼️(/샵오픈)` 70개 per box; both boxes are auto-opened by `/정리`.
+- `/땅문서박스오픈` grants `땅문서📜` 1개 per box, and `/샵오픈박스오픈` grants `펫스윗홈인테리어샵🖼️(/샵오픈)` 7개 per box; both boxes are auto-opened by `/정리`.
 - Maze entries `/탐 8~9` require `미궁 입장권🕋` and apply a `-45%` success penalty.
 - `/탐 8` rewards `펜던트미궁박스💎(/펜던트미궁박스오픈)` on success.
 - `/탐 1` 강화박스는 `펫 강화석⭐` 70~100개, `/탐 2` 펫먹이박스는 `펫먹이🍼` 40~50개, `/탐 3` 행운의박스는 `럭키박스🍀(/럭키오픈)` 5개를 지급한다.
 - `/탐 8` 펜던트미궁박스는 `펜던트 강화석📿` 3~4개와 독립 1% 확률의 `펜던트 복원석🔷` 1개를 지급한다.
 - `/탐 9` requires `/종합순위` top 20, can be fixed with `/자동탐고정 9`, and auto-opens `대마법사의 유적박스📜(/대마법박스오픈)` on success to grant `펫스킬북 조각📙` 3~5개 with an independent 1% chance for `펫스킬북📙(/펫스킬오픈)`.
-- 이벤트 던전의 `이벤트박스✡️(/이벤박스오픈)`는 샵오픈 100개와 펫던전 입장권 1개를 고정 지급하며 `/이벤트박스오픈✡️`도 같은 박스를 여는 별칭이다.
+- 이벤트 던전의 `이벤트박스✡️(/이벤박스오픈)`는 샵오픈 10개와 펫던전 입장권 1개를 고정 지급하며 `/이벤트박스오픈✡️`도 같은 박스를 여는 별칭이다.
 - `migratePetExploreContentSlots` runs once through `initPetExploreData`, moves existing participation and auto-fixed selections to the reworked slots, and marks `contentRework20260721` for persistence through the existing migration save flow.
 - `initPetExploreData` preserves current visible participants and only records the old `pendantMazeSlotResetV2191` / `currentExploreSlotOneResetV2192` migration flags when they are missing.
 - `/탐험유저확인` is an operator-only command. It loads `petExploreData`, removes deleted-account leftovers from `bet`, `userBet`, `autoFixedDungeon`, and `record`, saves only when cleanup occurs, then reports current participants and fixed auto-explore users.
@@ -7518,7 +7474,7 @@ Status: VERIFIED
 
 - Exact/full-pattern command guard: `/샵오픈박스오픈` or `/샵오픈박스오픈 숫자`.
 - Included in `/정리` bulk explore-box opening through `openExploreBoxesAllForOpenAll`.
-- Each box grants `펫스윗홈인테리어샵🖼️(/샵오픈)` 70개.
+- Each box grants `펫스윗홈인테리어샵🖼️(/샵오픈)` 7개.
 
 ---
 
@@ -8276,9 +8232,9 @@ Status: VERIFIED
 - Master 또는 `호이월드 GM 관리자방`의 Admin·`오픈채팅봇`이 실행하는 통합 정리 명령이다.
 - 주문기록방은 정확한 직접 `/글자수전체정리`에 한해 공통 운영방 검사에서 예외를 적용하고 기존 `isMaster`로 등록 MASTER·해당 방의 오픈채팅봇만 허용한다. 일반 사용자·MASTER가 아닌 Admin, 다른 초기화 명령·메뉴·확인 입력에는 이 예외가 적용되지 않는다.
 - 정확한 `/글자수전체정리` 직접 입력은 확인 메뉴 없이 즉시 실행한다. 권한별 `/초기화` 메뉴의 `[정리] 글자수 전체 정리` 선택 → 범위 확인 → `1삭제` 경로도 같은 실행 분기로 연결한다. 메뉴의 `2취소`·만료·권한 상실 시 정리하지 않는다. 안내 문구가 붙은 접미사 입력은 즉시 실행하지 않는다.
-- 미니펫·가구 가방은 일반 10개, 호이패스 프리미엄 15개 한도만 남기고 초과분을 삭제한다.
+- 미니펫과 가구는 대량 개봉이나 프리미엄 만료로 한도를 초과해도 보존한다.
 - 펜던트는 기존 등급·이름 정렬 후 50개를 남기며, 모든 정리는 장착 데이터와 재화를 보존한다.
-- 미니펫 또는 펜던트 정리 결과가 있으면 `member_pet.json`을, 가구 정리 결과가 있으면 `petSweetHomeData.json`을 저장한다.
+- 펜던트 정리 결과가 있으면 `member_pet.json`을 저장한다.
 
 ## Related Commands
 
