@@ -1467,7 +1467,8 @@ Status: VERIFIED
 
 # /펫홈
 
-- 자기 펫홈 조회는 활동 파일을 읽지 않는다. 다른 회원의 펫홈 방문은 기존대로 활동 원본을 검증하고 방문수·최근 방문·뱃지·알림을 저장한다.
+- 자기 펫홈도 대표 뱃지 표시를 위해 활동 파일을 읽는다. 타인 방문 시에만 방문수·최근 방문·뱃지·알림을 갱신한다.
+- `/펫홈`, 마음표현 5종, `/댓글`, `/홈알림`은 `useLoadedPetHomeActivityData`로 같은 요청에서 로드·복구 검증을 마친 활동 객체를 사용한다. 누락·배치 객체는 기존 검증을 거친다. 저장할 새 본문을 검증하며, 백업 직전 원문은 같은 저장 트랜잭션의 잠금 안에서 검증한 원문과 완전히 일치할 때만 재검증을 생략한다. 검증된 원문의 백업 복사본은 임시 파일 길이와 전체 내용을 대조한다.
 
 Status: VERIFIED
 
@@ -1617,6 +1618,7 @@ Status: VERIFIED
 
 ## Save Flow
 
+- `/펫홈` 타인 방문과 마음표현은 홈 파일, `/댓글`은 댓글 파일의 변경 전 내용을 저장 트랜잭션에 등록한다. 후속 저장 오류 시 먼저 저장한 파일까지 복구한다. 자동 복구가 이미 시도된 트랜잭션에서는 다시 저장하지 않는다.
 - `/펫홈`: loads home, placed furniture, activity and comments once. Shows house, final furniture charm, village level/progress and distinct furniture TOP 3, followed by the guestbook in one reply. Other-user visits retain cumulative counts, visitor records and badge awards. Over-limit historical comment lists are saved as the latest 30 with separate pinned copies preserved; normal views skip comment serialization/saves.
 - `/댓글`: active hoi/newbie pass users write up to 30 characters and pay zero cost; mutates `data.member[sender].point` only when a cost applies, appends to `petHomeCommentsData.comments[target]`, adds an activity alert, then saves `filePath`, `petHomeCommentsFile`, and `petHomeActivityFile` with rollback handling.
 - `/댓글핀 [번호]`: active hoi/newbie pass users pay zero cost; adds the displayed newest-first comment to `pinnedComments[sender]`, then saves `filePath` and `petHomeCommentsFile`. Captures comments before trimming/mutation and passes that snapshot to `saveJsonFile`, so comments use verified transactional saves even though this file is not in the default protected-path list. Failures restore both member and comments.
@@ -1639,7 +1641,7 @@ Status: VERIFIED
 - `/특별뱃지지급` and `/특별뱃지회수` are Admin/Master-only, accept an optional comma after the target plus `S01`, `[S01]`, the exact name, or the `[ID] emoji name` list label, save an audit log and activity alert, and automatically unequip a revoked representative badge.
 - `/펫홈소셜뱃지마이그레이션` is Admin/Master-only and one-time; it validates or creates an activity-file backup, initializes existing comment/like/reaction/visit totals without mass alerts, saves, and reload-verifies the migration marker.
 - `/펫홈피드마이그레이션` is Admin/Master-only and one-time; it validates or creates a home-data backup, converts all legacy one-line reviews to the first feed, saves `homeDataFile`, and reload-verifies every user migration marker.
-- `/홈알림`은 활동 파일을 로드한 뒤 한 번 전체 검증하고, 읽음 처리와 일일 횟수 저장 및 실패 시 복구 순서를 유지한다.
+- `/홈알림`은 새로 읽은 알림이 있으면 활동 파일을 저장하고, 없으면 활동 원문을 비교한다. `/홈알림`과 마음표현은 해당 일일 횟수가 그대로인 경우에도 회원 정보 변경을 확인한다. `saveJsonFile`의 `skipUnchanged` 조건을 충족할 때만 동일 원문 쓰기를 생략하며 저장 실패 시 기존 읽음 상태와 일일 횟수를 복구한다.
 - `/펫홈`·마음표현 5종·`/홈알림`·`ㅎㄹ`은 대상 명령의 사진 표시 조건을 충족하면 대표 뱃지 링크 한 장을 본문 앞에 보낸다. `/홈뱃지정보`는 조회한 ID, 장착·교체 완료는 확정된 대표 ID를 사용한다. `/펫홈`은 방문자와 무관하게 `isHoiPassPremiumActive(data, targetName)`인 집주인의 대표 이미지만 보내며 이름·번호는 유지한다. 방명록 개수 바로 뒤에서 접는다.
 - `/홈알림` and `ㅎㄹ`: keep pass access, 100 activity alerts, read handling and daily completion with existing rollback. The top shows current follows/mutuals/heart allowance, the sum and compact counts of all five received-heart types, unread/stored alert counts and recent-visitor counts. Only the displayed alerts are marked as read. Existing alerts, follow lists and restored recent visitors appear below `allsee`, followed by cumulative visits and visit-badge progress/ownership. Visitor storage and badge progression remain.
 - `/피드 [내용]`: runs under the response data write lock; active hoi/newbie pass users write a free feed of up to 100 characters, keep the latest 10 entries in `homeDataFile`, add the same feed alert to the writer and each valid follower, record one KST feed activity date per day, award feed activity badges, and complete the pass `피드 글 작성` daily condition only after home/activity/member saves succeed; all three files use rollback handling. Stored feeds are not included in `/펫홈` output.
@@ -2352,6 +2354,7 @@ Status: VERIFIED
 ## Command Anchors
 
 - Search in `Info.js`: `/펫정보`
+- `getMemberRank`는 한 조회에서 스킬명 정규화 결과만 회원 간에 공유한다. 같은 회원의 캐슬·레이드 점수 계산에 한해 스킬 조건과 티어 보너스, 레벨 배율, 검증된 스탯·도감 점수를 재사용한다. 두 모드의 합산·내림 및 동점 정렬 기준은 유지한다. 친밀도 키 검색은 `findIntimacyItemKey`를 사용한다.
 - 펫 챌린지의 당일 순위 또는 미참여 안내를 종합·친밀도 순위와 종합 스탯 사이에 표시한다. `buildInfoPetChallengeRankLine`은 현재 회차 기록만 조회한다.
 - Aliases: `/ㅎ`, `ㅁㅁㅁ`
 
@@ -2368,6 +2371,7 @@ Status: VERIFIED
 - `calculateCastleExp`
 - `calculateTotalExp`
 - `getEquippedNonTierPetSkillExp`
+- `getRankPetSkillName`
 - `isInfoPetSkillCharmConditionActive`
 - `getMemberRank`
 - `getTitle`

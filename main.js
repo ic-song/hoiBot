@@ -28023,26 +28023,28 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         replier.reply("[" + targetName + "] 님은 아직 펫을 생성하지 않았습니다.");
                         return;
                     }
+                    var visitHomeSnapshot = targetName !== sender && getDataSaveTransaction() ? JSON.stringify(homeData) : null;
                     homeData = initSweetHomeUser(homeData, targetName);
                     let userHome = homeData[targetName];
                     var feedMigrationResultForHome = ensurePetHomeFeedList(userHome);
-                    var petHomeActivityDataForVisit = requirePetHomeActivityData(loadJsonFile(petHomeActivityFile));
+                    var visitActivityOriginals = targetName === sender ? null : {};
+                    var petHomeActivityDataForVisit = useLoadedPetHomeActivityData(loadJsonFile(petHomeActivityFile, undefined, visitActivityOriginals), visitActivityOriginals);
                     // 다른 회원의 집에 방문할 때만 방문을 기록
                     if (targetName !== sender) {
                         var hadPreviousVisitCnt = userHome.hasOwnProperty("visitCnt");
                         var previousVisitCnt = userHome.visitCnt || 0;
                         var hadPreviousVisitors = petHomeActivityDataForVisit.recentVisitors.hasOwnProperty(targetName);
-                        var previousVisitors = JSON.parse(JSON.stringify(getPetHomeRecentVisitorList(petHomeActivityDataForVisit, targetName)));
-                        var visitSocialSnapshot = snapshotPetHomeSocialUser(petHomeActivityDataForVisit, targetName);
+                        var previousVisitors = JSON.parse(JSON.stringify(getPetHomeRecentVisitorList(petHomeActivityDataForVisit, targetName, true)));
+                        var visitSocialSnapshot = snapshotPetHomeSocialUser(petHomeActivityDataForVisit, targetName, true);
                         var hadPreviousVisitAlerts = petHomeActivityDataForVisit.alerts.hasOwnProperty(targetName);
-                        var previousVisitAlerts = JSON.parse(JSON.stringify(getPetHomeAlertList(petHomeActivityDataForVisit, targetName)));
+                        var previousVisitAlerts = JSON.parse(JSON.stringify(getPetHomeAlertList(petHomeActivityDataForVisit, targetName, true)));
                         userHome.visitCnt = previousVisitCnt + 1;
-                        updatePetHomeRecentVisitor(petHomeActivityDataForVisit, targetName, sender);
+                        updatePetHomeRecentVisitor(petHomeActivityDataForVisit, targetName, sender, true);
                         raisePetHomeBadgeStat(petHomeActivityDataForVisit, targetName, "totalVisits", userHome.visitCnt);
                         var visitAwardedBadges = awardPetHomeAchievementBadges(petHomeActivityDataForVisit, targetName);
                         addPetHomeBadgeAwardAlerts(petHomeActivityDataForVisit, targetName, visitAwardedBadges);
                         try {
-                            saveJsonFile(homeData, homeDataFile);
+                            saveJsonFile(homeData, homeDataFile, false, visitHomeSnapshot);
                             saveJsonFile(petHomeActivityDataForVisit, petHomeActivityFile);
                         } catch (petHomeVisitSaveError) {
                             if (hadPreviousVisitCnt) userHome.visitCnt = previousVisitCnt;
@@ -28052,6 +28054,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                             restorePetHomeSocialUser(petHomeActivityDataForVisit, targetName, visitSocialSnapshot);
                             if (hadPreviousVisitAlerts) petHomeActivityDataForVisit.alerts[targetName] = previousVisitAlerts;
                             else delete petHomeActivityDataForVisit.alerts[targetName];
+                            if (getDataSaveTransaction() && getDataSaveTransaction().rollbackAttempted) throw petHomeVisitSaveError;
                             try {
                                 saveJsonFile(homeData, homeDataFile);
                                 saveJsonFile(petHomeActivityDataForVisit, petHomeActivityFile);
@@ -28090,7 +28093,8 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         return;
                     }
                     var homeReadStart = homeProfile ? getPetHomePerformanceElapsed(homeProfile) : 0;
-                    var petHomeActivityDataForAlert = requirePetHomeActivityData(loadJsonFile(petHomeActivityFile));
+                    var alertActivityOriginals = {};
+                    var petHomeActivityDataForAlert = useLoadedPetHomeActivityData(loadJsonFile(petHomeActivityFile, undefined, alertActivityOriginals), alertActivityOriginals);
                     var homeDataForAlert = loadJsonFile(homeDataFile);
                     var homeAlertSocialSnapshot = snapshotPetHomeSocialUser(petHomeActivityDataForAlert, sender, true);
                     var homeAlertListSnapshot = snapshotPetHomeAlertLists(petHomeActivityDataForAlert, [sender]);
@@ -28104,17 +28108,19 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                             { label: "본문 생성", ms: getPetHomePerformanceElapsed(homeProfile) - homeRenderStart }];
                     }
                     var homeSaveStart = homeProfile ? getPetHomePerformanceElapsed(homeProfile) : 0;
-                    markPetHomeAlertsRead(displayedHomeAlerts);
+                    var homeReadChanged = markPetHomeAlertsRead(displayedHomeAlerts);
                     data.member[sender].homeAlertOpenCnt = Math.min((parseInt(data.member[sender].homeAlertOpenCnt, 10) || 0) + 1, GLOBAL_CONFIG.daily.passHomeAlertOpenMax);
                     try {
-                        saveJsonFile(petHomeActivityDataForAlert, petHomeActivityFile);
-                        saveJsonFile(data, filePath);
+                        // 읽음 외에 소셜 초기화·일일 갱신도 있으므로 저장 원문이 동일한 경우에만 쓰기를 생략한다.
+                        saveJsonFile(petHomeActivityDataForAlert, petHomeActivityFile, false, null, !homeReadChanged);
+                        saveJsonFile(data, filePath, false, null, previousHomeAlertOpenCnt === data.member[sender].homeAlertOpenCnt);
                     } catch (homeAlertSaveError) {
                         if (homeProfile) homeProfile.outcome = "SAVE_FAILED";
                         restorePetHomeSocialUser(petHomeActivityDataForAlert, sender, homeAlertSocialSnapshot);
                         restorePetHomeAlertLists(petHomeActivityDataForAlert, homeAlertListSnapshot);
                         if (previousHomeAlertOpenCnt === undefined) delete data.member[sender].homeAlertOpenCnt;
                         else data.member[sender].homeAlertOpenCnt = previousHomeAlertOpenCnt;
+                        if (getDataSaveTransaction() && getDataSaveTransaction().rollbackAttempted) throw homeAlertSaveError;
                         try {
                             saveJsonFile(petHomeActivityDataForAlert, petHomeActivityFile);
                             saveJsonFile(data, filePath);
@@ -28166,14 +28172,16 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     }
 
                     var heartHomeData = loadJsonFile(homeDataFile);
+                    var heartHomeSnapshot = getDataSaveTransaction() ? JSON.stringify(heartHomeData) : null;
                     heartHomeData = initSweetHomeUser(heartHomeData, sender);
                     heartHomeData = initSweetHomeUser(heartHomeData, heartTargetName);
                     var heartSenderHome = heartHomeData[sender];
                     var heartTargetHome = heartHomeData[heartTargetName];
                     var heartToday = getPetHomeTodayText();
-                    var petHomeActivityDataForHeart = requirePetHomeActivityData(loadJsonFile(petHomeActivityFile));
-                    var heartSenderSocialSnapshot = snapshotPetHomeSocialUser(petHomeActivityDataForHeart, sender);
-                    var heartTargetSocialSnapshot = snapshotPetHomeSocialUser(petHomeActivityDataForHeart, heartTargetName);
+                    var heartActivityOriginals = {};
+                    var petHomeActivityDataForHeart = useLoadedPetHomeActivityData(loadJsonFile(petHomeActivityFile, undefined, heartActivityOriginals), heartActivityOriginals);
+                    var heartSenderSocialSnapshot = snapshotPetHomeSocialUser(petHomeActivityDataForHeart, sender, true);
+                    var heartTargetSocialSnapshot = snapshotPetHomeSocialUser(petHomeActivityDataForHeart, heartTargetName, true);
                     var heartUsageStatus = getPetHomeHeartUsageStatus(data, petSkillData, petHomeActivityDataForHeart, heartHomeData, sender);
                     if (!heartUsageStatus.unlimited && heartUseCount > heartUsageStatus.remaining) {
                         replier.reply("사용 가능한 마음표현 횟수가 부족합니다.💞\n남은 마음: " + heartUsageStatus.remaining + "개 / 오늘 한도: " + heartUsageStatus.limit + "개");
@@ -28188,20 +28196,20 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     var hadPreviousHeartDate = heartSenderHome.hasOwnProperty("lastHeartExpressionDate");
                     var previousHeartDate = heartSenderHome.lastHeartExpressionDate;
                     var hadPreviousHeartAlerts = petHomeActivityDataForHeart.alerts.hasOwnProperty(heartTargetName);
-                    var previousHeartAlerts = JSON.parse(JSON.stringify(getPetHomeAlertList(petHomeActivityDataForHeart, heartTargetName)));
+                    var previousHeartAlerts = JSON.parse(JSON.stringify(getPetHomeAlertList(petHomeActivityDataForHeart, heartTargetName, true)));
 
                     var heartAllocations = applyPetHomeHeartExpressions(heartTargetHome, heartCommandName, heartUseCount);
                     heartSenderHome.lastHeartExpressionDate = heartToday;
                     getPetHomeSocialUser(petHomeActivityDataForHeart, sender).heartUsage.count += heartUseCount;
                     addPetHomeBadgeStat(petHomeActivityDataForHeart, heartTargetName, "receivedReactions", heartUseCount);
-                    addPetHomeHeartAllocationAlerts(petHomeActivityDataForHeart, heartTargetName, sender, heartAllocations);
+                    addPetHomeHeartAllocationAlerts(petHomeActivityDataForHeart, heartTargetName, sender, heartAllocations, true);
                     var heartAwardedBadges = awardPetHomeAchievementBadges(petHomeActivityDataForHeart, heartTargetName);
                     addPetHomeBadgeAwardAlerts(petHomeActivityDataForHeart, heartTargetName, heartAwardedBadges);
                     data.member[sender].passHeartGiveCnt = GLOBAL_CONFIG.daily.passHeartGiveMax; // 정상 마음표현 5종은 동일한 패스 일퀘 조건을 공유
                     try {
-                        saveJsonFile(heartHomeData, homeDataFile);
+                        saveJsonFile(heartHomeData, homeDataFile, false, heartHomeSnapshot);
                         saveJsonFile(petHomeActivityDataForHeart, petHomeActivityFile);
-                        saveJsonFile(data, filePath);
+                        saveJsonFile(data, filePath, false, null, previousPassHeartGiveCnt === data.member[sender].passHeartGiveCnt);
                     } catch (heartSaveError) {
                         if (previousPassHeartGiveCnt === undefined) delete data.member[sender].passHeartGiveCnt;
                         else data.member[sender].passHeartGiveCnt = previousPassHeartGiveCnt;
@@ -28213,6 +28221,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         restorePetHomeSocialUser(petHomeActivityDataForHeart, heartTargetName, heartTargetSocialSnapshot);
                         if (hadPreviousHeartAlerts) petHomeActivityDataForHeart.alerts[heartTargetName] = previousHeartAlerts;
                         else delete petHomeActivityDataForHeart.alerts[heartTargetName];
+                        if (getDataSaveTransaction() && getDataSaveTransaction().rollbackAttempted) throw heartSaveError;
                         try {
                             saveJsonFile(heartHomeData, homeDataFile);
                             saveJsonFile(petHomeActivityDataForHeart, petHomeActivityFile);
@@ -28439,17 +28448,20 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         replier.reply("포인트가 부족합니다. (필요: 🅟" + numberWithCommas(cost) + ")");
                         return;
                     }
-                    var petHomeCommentsData = initPetHomeCommentsData(loadJsonFile(petHomeCommentsFile));
-                    var petHomeActivityDataForComment = requirePetHomeActivityData(loadJsonFile(petHomeActivityFile));
+                    var petHomeCommentsData = loadJsonFile(petHomeCommentsFile);
+                    var commentFileSnapshot = getDataSaveTransaction() ? JSON.stringify(petHomeCommentsData) : null; // 활동 저장 실패 시 댓글도 함께 복구
+                    petHomeCommentsData = initPetHomeCommentsData(petHomeCommentsData);
+                    var commentActivityOriginals = {};
+                    var petHomeActivityDataForComment = useLoadedPetHomeActivityData(loadJsonFile(petHomeActivityFile, undefined, commentActivityOriginals), commentActivityOriginals);
                     var hadPreviousPetHomeComments = petHomeCommentsData.comments.hasOwnProperty(targetName);
                     var petHomeCommentList = getPetHomeCommentList(petHomeCommentsData, targetName);
                     var petHomePinnedCommentList = getPetHomePinnedCommentList(petHomeCommentsData, targetName);
                     var previousCommentPoint = data.member[sender].point;
                     var previousCommentDailyCount = data.member[sender].petHomeCommentCnt;
                     var previousPetHomeComments = JSON.parse(JSON.stringify(petHomeCommentList));
-                    var commentTargetSocialSnapshot = snapshotPetHomeSocialUser(petHomeActivityDataForComment, targetName);
+                    var commentTargetSocialSnapshot = snapshotPetHomeSocialUser(petHomeActivityDataForComment, targetName, true);
                     var hadPreviousCommentAlerts = petHomeActivityDataForComment.alerts.hasOwnProperty(targetName);
-                    var previousCommentAlerts = JSON.parse(JSON.stringify(getPetHomeAlertList(petHomeActivityDataForComment, targetName)));
+                    var previousCommentAlerts = JSON.parse(JSON.stringify(getPetHomeAlertList(petHomeActivityDataForComment, targetName, true)));
                     addPoint(data, sender, -cost);
                     // 최신 댓글 추가
                     petHomeCommentList.push({
@@ -28460,13 +28472,13 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     data.member[sender].petHomeCommentCnt = Math.min((data.member[sender].petHomeCommentCnt || 0) + 1, GLOBAL_CONFIG.daily.passPetHomeCommentMax);
                     // 최대 50개 유지 (오래된 순으로 삭제)
                     trimPetHomeComments(petHomeCommentList, petHomePinnedCommentList);
-                    addPetHomeActivityAlert(petHomeActivityDataForComment, targetName, "comment", sender, getPetHomeCommentPreview(comment));
+                    addPetHomeActivityAlert(petHomeActivityDataForComment, targetName, "comment", sender, getPetHomeCommentPreview(comment), true);
                     addPetHomeBadgeStat(petHomeActivityDataForComment, targetName, "receivedComments", 1);
                     var commentAwardedBadges = awardPetHomeAchievementBadges(petHomeActivityDataForComment, targetName);
                     addPetHomeBadgeAwardAlerts(petHomeActivityDataForComment, targetName, commentAwardedBadges);
                     try {
                         saveJsonFile(data, filePath);
-                        saveJsonFile(petHomeCommentsData, petHomeCommentsFile);
+                        saveJsonFile(petHomeCommentsData, petHomeCommentsFile, false, commentFileSnapshot);
                         saveJsonFile(petHomeActivityDataForComment, petHomeActivityFile);
                     } catch (petHomeCommentSaveError) {
                         data.member[sender].point = previousCommentPoint;
@@ -28477,6 +28489,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         restorePetHomeSocialUser(petHomeActivityDataForComment, targetName, commentTargetSocialSnapshot);
                         if (hadPreviousCommentAlerts) petHomeActivityDataForComment.alerts[targetName] = previousCommentAlerts;
                         else delete petHomeActivityDataForComment.alerts[targetName];
+                        if (getDataSaveTransaction() && getDataSaveTransaction().rollbackAttempted) throw petHomeCommentSaveError;
                         try {
                             saveJsonFile(data, filePath);
                             saveJsonFile(petHomeCommentsData, petHomeCommentsFile);
@@ -37584,7 +37597,7 @@ function writeVerifiedJsonFile(path, jsonText, skipManagedBackup, verifiedMember
         var verifyMemberText = isMemberTarget && verifiedMemberBackup && verifiedMemberBackup.verifyChatText;
         // 같은 잠금에서 검증한 원문을 그대로 복사할 때만 임시 파일 전체 대조로 재파싱을 대신한다.
         var verifyBackupCopy = skipManagedBackup === true && typeof verifiedCopyText === "string" &&
-            /^(?:member|member_pet|guildData|board|petSkillData)_back2?\.json$/.test(String(targetFile.getName()));
+            /^(?:member|member_pet|guildData|board|petSkillData|petHomeActivityData)_back2?\.json$/.test(String(targetFile.getName()));
         outputStream = new java.io.FileOutputStream(tempFile, false);
         if (verifyMemberText || verifyBackupCopy) {
             var memberBytes = new java.lang.String(jsonText).getBytes("UTF-8");
@@ -37622,7 +37635,11 @@ function writeVerifiedJsonFile(path, jsonText, skipManagedBackup, verifiedMember
                 var currentJsonText = reuseMemberBackup ? verifiedMemberBackup.text : FileStream.read(path, "utf-8");
                 // 기록 명령에서 이미 검증한 원문과 현재 파일 전체가 일치할 때만 중복 파싱을 생략한다.
                 var recordOriginal = repeatedSaveTransaction && repeatedSaveTransaction.recordOriginalText;
-                if (!reuseMemberBackup && !(recordOriginal &&
+                var activityOriginal = repeatedSaveTransaction && repeatedSaveTransaction.petHomeActivityOriginalText;
+                // 같은 명령 안에서 검증한 원문과 백업 직전 파일 전체가 일치해야 재검증을 생략한다.
+                var sameActivity = activityOriginal && !repeatedSaveTransaction.failed && !repeatedSaveTransaction.rollingBack &&
+                    path === resolveActiveDataPath(petHomeActivityFile) && activityOriginal === String(currentJsonText);
+                if (!reuseMemberBackup && !sameActivity && !(recordOriginal &&
                     !repeatedSaveTransaction.failed && !repeatedSaveTransaction.rollingBack && path === resolveActiveDataPath(boardPath) &&
                     recordOriginal === String(currentJsonText))) parseManagedJsonContent(currentJsonText, path);
                 var currentPrimaryBackupFile = new java.io.File(managedBackupPath);
@@ -60872,6 +60889,14 @@ function initPetHomeCommentsData(commentsData) {
     return commentsData;
 }
 
+// 보호 파일 로드·복구에서 검증한 활동 원본을 사용하고, 누락 및 배치 객체는 기존 검증을 거친다.
+function useLoadedPetHomeActivityData(activityData, originals) {
+    if (!activityData || getAutoDailyBatchContext()) return requirePetHomeActivityData(activityData);
+    var source = originals && originals[resolveActiveDataPath(petHomeActivityFile)];
+    if (source && source.transaction === getDataSaveTransaction()) source.transaction.petHomeActivityOriginalText = source.text;
+    return activityData;
+}
+
 // 펫홈 활동 파일의 필수 구조를 검증하는 함수
 function requirePetHomeActivityData(activityData) {
     if (!activityData || typeof activityData !== "object" || activityData instanceof Array) {
@@ -62528,8 +62553,8 @@ function getPetHomeRecentVisitorList(activityData, user, alreadyValidated) {
 }
 
 // 펫홈 활동 알림을 추가하고 최대 보관 개수를 유지하는 함수
-function addPetHomeActivityAlert(activityData, targetUser, type, actorId, commentPreview) {
-    var alerts = getPetHomeAlertList(activityData, targetUser);
+function addPetHomeActivityAlert(activityData, targetUser, type, actorId, commentPreview, alreadyValidated) {
+    var alerts = getPetHomeAlertList(activityData, targetUser, alreadyValidated);
     var alert = {
         type: type,
         actorId: actorId,
@@ -62543,8 +62568,8 @@ function addPetHomeActivityAlert(activityData, targetUser, type, actorId, commen
 }
 
 // 최근 방문자를 중복 없이 최신순으로 기록하는 함수
-function updatePetHomeRecentVisitor(activityData, targetUser, visitorId) {
-    var visitors = getPetHomeRecentVisitorList(activityData, targetUser);
+function updatePetHomeRecentVisitor(activityData, targetUser, visitorId, alreadyValidated) {
+    var visitors = getPetHomeRecentVisitorList(activityData, targetUser, alreadyValidated);
     for (var i = visitors.length - 1; i >= 0; i--) {
         if (visitors[i] && visitors[i].visitorId === visitorId) visitors.splice(i, 1);
     }
@@ -62732,9 +62757,14 @@ function buildPetHomeActivityMessage(data, petData, petSkillData, guildData, sen
 
 // 이번 화면에 포함된 펫홈 활동 알림만 읽음 처리하는 함수
 function markPetHomeAlertsRead(alerts) {
+    var changed = false;
     for (var i = 0; i < alerts.length; i++) {
-        if (alerts[i]) alerts[i].read = true;
+        if (alerts[i] && alerts[i].read !== true) {
+            alerts[i].read = true;
+            changed = true;
+        }
     }
+    return changed;
 }
 
 // 모든 일반 댓글을 삭제하고 댓글핀 보존 수량을 집계하는 함수
@@ -62873,12 +62903,12 @@ function applyPetHomeHeartExpressions(userHome, commandName, count) {
 }
 
 // 유형별 마음표현 수량을 펫홈 활동 알림으로 기록하는 함수
-function addPetHomeHeartAllocationAlerts(activityData, targetUser, actorId, allocations) {
+function addPetHomeHeartAllocationAlerts(activityData, targetUser, actorId, allocations, alreadyValidated) {
     for (var key in allocations) {
         if (!allocations.hasOwnProperty(key)) continue;
         var heartType = getPetHomeHeartTypeByKey(key);
         if (!heartType) continue;
-        var alert = addPetHomeActivityAlert(activityData, targetUser, heartType.alertType, actorId, "");
+        var alert = addPetHomeActivityAlert(activityData, targetUser, heartType.alertType, actorId, "", alreadyValidated);
         alert.count = allocations[key];
     }
 }

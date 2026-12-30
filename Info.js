@@ -557,8 +557,8 @@ function isAdventureStatCount(value) {
 }
 
 // 완료한 단계의 보상을 합산해 표시와 실제 계산에 함께 사용하는 함수
-function getAdventureStatBonus(member, treeIndex) {
-    var state = getAdventureStatState(member), tree = GLOBAL_CONFIG.adventureStats.trees[treeIndex];
+function getAdventureStatBonus(member, treeIndex, validatedState) {
+    var state = validatedState || getAdventureStatState(member), tree = GLOBAL_CONFIG.adventureStats.trees[treeIndex];
     var completed = state[tree.key][0], total = 0; // 부분 투자는 효과에 포함하지 않음
     for (var i = 0; i < completed; i++) total += Math.round(tree.rewards[i] * 100);
     return total / 100;
@@ -2553,7 +2553,8 @@ function calculateCastleExp(memberName, data, petData, homeData, petSkillData, e
 	let homeExp = commonInputs ? commonInputs.homeExp : (getHomeTotalExp(homeData, memberName) || 0);
 	var commonHomeExp = homeExp; // 인테리어·별채를 적용하기 전의 순수 집 매력만 공유
 
-	var equippedSkillNames = commonInputs ? commonInputs.equippedSkillNames : getEquippedPetSkillNames(petSkillData, memberName);
+	var rankPair = commonCalculation && commonCalculation.rankPair; // 펫정보 순위에서 바로 이어지는 같은 회원의 레이드 계산용
+	var equippedSkillNames = commonInputs ? commonInputs.equippedSkillNames : getEquippedPetSkillNames(petSkillData, memberName, rankPair && rankPair.skillNames);
 	if (equippedSkillNames.indexOf("인테리어 장인") !== -1) {
 		homeExp = Math.floor(homeExp * 1.1); // 인테리어 장인 스킬 보유 시 가구 매력 10% 추가
 	}
@@ -2565,25 +2566,35 @@ function calculateCastleExp(memberName, data, petData, homeData, petSkillData, e
 	homeExp += homeCharm.bonus + homeCharm.floor; // 기존 집·가구 배율 계산 뒤 평수 기본분을 한 번 가산
 
 	// 펫 스킬
-	var skillExp = getEquippedNonTierPetSkillExp(petSkillData, petData, homeData, memberName, "castleExp", equippedSkillNames);
+	var skillExp = getEquippedNonTierPetSkillExp(petSkillData, petData, homeData, memberName, "castleExp", equippedSkillNames, rankPair);
 	var royalSkillExp = commonInputs ? commonInputs.royalSkillExp : 0;
 	if (!commonInputs && equippedSkillNames.indexOf("로열 하우스") !== -1 &&
 		getPlacedFurnitureCountByGrade(homeData, memberName, "로열 루미에르") >= 10) royalSkillExp = 150000;
 	skillExp += royalSkillExp;
-	skillExp += getEquippedTierPetSkillExp(petSkillData, memberName, equippedSkillNames);
+	var tierSkillExp = getEquippedTierPetSkillExp(petSkillData, memberName, equippedSkillNames);
+	if (rankPair) rankPair.tierSkillExp = tierSkillExp;
+	skillExp += tierSkillExp;
 	var dollCharm = petData && petData[memberName] && petData[memberName].dollCharm !== undefined ? petData[memberName].dollCharm : 0; // 별도 도감의 누적 종합매력 요약
 	if (typeof dollCharm !== "number" || !isFinite(dollCharm) || dollCharm < 0 || Math.floor(dollCharm) !== dollCharm || dollCharm > 9007199254740991) throw new Error("인형 매력 값 오류");
 	var castleTotal = castleItem + itemInfo.castleExp + petExp + miniPetExp + homeExp + intimacyExp + skillExp + dollCharm / 2; // 큐브 적용 전 캐슬 매력 합계
 	var badgePercent = excludeHomeBadgeCube === true ? 0 : getHomeBadgeCubeActiveOptionPercent(data, memberName, "castle");
 	var guildPercent = getGuildContributionCubeMemberPercent(data, guildData, memberName, "castle");
 	var castleCubePercent = badgePercent + guildPercent;
-	castleCubePercent += getInfoAdventureLevelSummary(data && data.member && data.member[memberName] ? data.member[memberName].lv : 1).charmPercent;
-	castleCubePercent += getAdventureStatBonus(data && data.member ? data.member[memberName] : null, 0);
+	var castleMember = data && data.member ? data.member[memberName] : null;
+	var levelPercent = getInfoAdventureLevelSummary(castleMember ? castleMember.lv : 1).charmPercent;
+	if (rankPair) {
+		rankPair.levelPercent = levelPercent;
+		rankPair.statState = getAdventureStatState(castleMember);
+	}
+	castleCubePercent += levelPercent;
+	castleCubePercent += getAdventureStatBonus(castleMember, 0, rankPair && rankPair.statState);
 	var castleQuestState = data && data.member && data.member[memberName] ? data.member[memberName].adventureQuest : null;
 	castleCubePercent += castleQuestState && castleQuestState.totals ? Number(castleQuestState.totals.castlePercent) || 0 : 0;
 	recordSelfInfoCharmBreakdown(commonCalculation, "castle", castleTotal, miniPetExp, skillExp, royalSkillExp, commonHomeExp + homeCharm.floor, homeExp - commonHomeExp - homeCharm.floor, dollCharm / 2, badgePercent, guildPercent);
-	var castleResult = applyInfoPercentWithExactFloor(castleTotal, castleCubePercent, getMonsterSlotCodexScore(data && data.member ? data.member[memberName] : null));
-	if (commonCalculation && !commonInputs) commonCalculation.inputs = { mode: "castle", user: memberName, data: data, petData: petData, homeData: homeData, petSkillData: petSkillData,
+	var codexScore = getMonsterSlotCodexScore(castleMember);
+	if (rankPair) rankPair.codexScore = codexScore;
+	var castleResult = applyInfoPercentWithExactFloor(castleTotal, castleCubePercent, codexScore);
+	if (commonCalculation && !commonInputs) commonCalculation.inputs = { mode: "castle", user: memberName, data: data, petData: petData, homeData: homeData, petSkillData: petSkillData, rankPair: rankPair,
 		itemInfo: rawItemInfo, miniPetExp: miniPetExp, homeExp: commonHomeExp, equippedSkillNames: equippedSkillNames, homeCharm: homeCharm, royalSkillExp: royalSkillExp };
 	return castleResult;
 }
@@ -2608,24 +2619,25 @@ function calculateRaidExp(memberName, data, petData, homeData, petSkillData, exc
 	homeExp += homeCharm.bonus + homeCharm.floor; // 기존 집·가구 배율 계산 뒤 평수 기본분을 한 번 가산
 
 	// 펫스킬
-	let skillExp = getEquippedNonTierPetSkillExp(petSkillData, petData, homeData, memberName, "raidExp", equippedSkillNames);
+	var rankPair = commonInputs && commonInputs.rankPair;
+	let skillExp = rankPair ? rankPair.raidSkillExp : getEquippedNonTierPetSkillExp(petSkillData, petData, homeData, memberName, "raidExp", equippedSkillNames);
 	var royalSkillExp = commonInputs ? commonInputs.royalSkillExp : 0;
 	if (!commonInputs && equippedSkillNames.indexOf("로열 하우스") !== -1 &&
 		getPlacedFurnitureCountByGrade(homeData, memberName, "로열 루미에르") >= 10) royalSkillExp = 150000;
 	skillExp += royalSkillExp;
-	skillExp += getEquippedTierPetSkillExp(petSkillData, memberName, equippedSkillNames);
+	skillExp += rankPair ? rankPair.tierSkillExp : getEquippedTierPetSkillExp(petSkillData, memberName, equippedSkillNames);
 	var dollCharm = petData && petData[memberName] && petData[memberName].dollCharm !== undefined ? petData[memberName].dollCharm : 0; // 별도 도감의 누적 종합매력 요약
 	if (typeof dollCharm !== "number" || !isFinite(dollCharm) || dollCharm < 0 || Math.floor(dollCharm) !== dollCharm || dollCharm > 9007199254740991) throw new Error("인형 매력 값 오류");
 	var raidTotal = itemInfo.raidExp + petExp + miniPetExp + homeExp + skillExp + dollCharm / 2; // 큐브 적용 전 레이드 매력 합계
 	var badgePercent = excludeHomeBadgeCube === true ? 0 : getHomeBadgeCubeActiveOptionPercent(data, memberName, "raid");
 	var guildPercent = getGuildContributionCubeMemberPercent(data, guildData, memberName, "raid");
 	var raidCubePercent = badgePercent + guildPercent;
-	raidCubePercent += getInfoAdventureLevelSummary(data && data.member && data.member[memberName] ? data.member[memberName].lv : 1).charmPercent;
-	raidCubePercent += getAdventureStatBonus(data && data.member ? data.member[memberName] : null, 1);
+	raidCubePercent += rankPair ? rankPair.levelPercent : getInfoAdventureLevelSummary(data && data.member && data.member[memberName] ? data.member[memberName].lv : 1).charmPercent;
+	raidCubePercent += getAdventureStatBonus(data && data.member ? data.member[memberName] : null, 1, rankPair && rankPair.statState);
 	var raidQuestState = data && data.member && data.member[memberName] ? data.member[memberName].adventureQuest : null;
 	raidCubePercent += raidQuestState && raidQuestState.totals ? Number(raidQuestState.totals.raidPercent) || 0 : 0;
 	recordSelfInfoCharmBreakdown(commonCalculation, "raid", raidTotal, miniPetExp, skillExp, royalSkillExp, commonHomeExp + homeCharm.floor, homeExp - commonHomeExp - homeCharm.floor, dollCharm / 2, badgePercent, guildPercent);
-	var raidResult = applyInfoPercentWithExactFloor(raidTotal, raidCubePercent, getMonsterSlotCodexScore(data && data.member ? data.member[memberName] : null));
+	var raidResult = applyInfoPercentWithExactFloor(raidTotal, raidCubePercent, rankPair ? rankPair.codexScore : getMonsterSlotCodexScore(data && data.member ? data.member[memberName] : null));
 	if (commonCalculation && !commonInputs) commonCalculation.inputs = { mode: "raid", user: memberName, data: data, petData: petData, homeData: homeData, petSkillData: petSkillData,
 		itemInfo: rawItemInfo, miniPetExp: miniPetExp, homeExp: commonHomeExp, equippedSkillNames: equippedSkillNames, homeCharm: homeCharm, royalSkillExp: royalSkillExp };
 	return raidResult;
@@ -2812,6 +2824,7 @@ function buildTotalRankingGapGuide(userScores, sender, data, petData, guildData,
 function getMemberRank(memberName, data, petData, homeData, petSkillData, guildData, knownMemberTotalExp) {
 	let members = data.member;
 	let userScores = [];
+	var rankSkillNames = Object.create(null); // 한 번의 순위 계산 안에서 동일한 스킬명 변환 결과만 공유
 
 	// 사용자별 점수 계산 후 배열에 저장
 	for (let key in members) {
@@ -2819,7 +2832,7 @@ function getMemberRank(memberName, data, petData, homeData, petSkillData, guildD
 			var totalExp;
 			if (key === memberName && typeof knownMemberTotalExp === "number" && isFinite(knownMemberTotalExp)) totalExp = knownMemberTotalExp;
 			else {
-				var castleRaidCommon = {}; // 다른 회원도 캐슬·레이드 한 쌍 안에서만 공통 입력 재사용
+				var castleRaidCommon = { rankPair: { skillNames: rankSkillNames } }; // 한 회원의 캐슬·레이드 계산이 끝나면 폐기
 				let castleExp = calculateCastleExp(key, data, petData, homeData, petSkillData, false, guildData, castleRaidCommon) || 0;
 				let raidExp = calculateRaidExp(key, data, petData, homeData, petSkillData, false, guildData, castleRaidCommon) || 0;
 				let upgradeBonus = calculatePetUpgradeCharm(key, data, petData);
@@ -3401,11 +3414,19 @@ function initPetSkillUser(petSkillData, user) {
 function hasEquippedCreationMiniPet(petData, user) {
 	return getMiniPetSkillCharmRate(petData, user, "creationMiniPet") > 0;
 }
+// 한 순위 조회에서 같은 문자열의 정규화만 재사용하고 비문자 입력은 원래 규칙을 따른다.
+function getRankPetSkillName(name, cache) {
+	if (!cache || typeof name !== "string") return normalizePetSkillName(name);
+	if (cache[name] === undefined) cache[name] = normalizePetSkillName(name);
+	return cache[name];
+}
+
 // 장착된 펫스킬 이름 배열 반환 함수
-function getEquippedPetSkillNames(petSkillData, user) {
+function getEquippedPetSkillNames(petSkillData, user, nameCache) {
 	if (!petSkillData || !petSkillData[user]) return [];
 	var skills = initPetSkillUser(petSkillData, user);
-	return skills.equipped.map(normalizePetSkillName).filter(function (name) {
+	var names = nameCache ? skills.equipped.map(function (name) { return getRankPetSkillName(name, nameCache); }) : skills.equipped.map(normalizePetSkillName);
+	return names.filter(function (name) {
 		return !!name;
 	});
 }
@@ -3447,19 +3468,21 @@ function isInfoPetSkillCharmConditionActive(skillData, petData, homeData, user) 
 	return false;
 }
 // 장착 중인 비티어 종합매력 펫스킬의 레이드 또는 캐슬 보너스를 합산하는 함수
-function getEquippedNonTierPetSkillExp(petSkillData, petData, homeData, user, expType, equippedSkillNames) {
+function getEquippedNonTierPetSkillExp(petSkillData, petData, homeData, user, expType, equippedSkillNames, rankPair) {
+	if (rankPair) rankPair.raidSkillExp = 0;
 	var equipped = equippedSkillNames || getEquippedPetSkillNames(petSkillData, user);
 	var charmSkills = GLOBAL_CONFIG.petSkill.charmSkills;
 	var counted = {};
 	var totalExp = 0;
 	for (var i = 0; i < equipped.length; i++) {
-		var skillName = normalizePetSkillName(equipped[i]);
+		var skillName = getRankPetSkillName(equipped[i], rankPair && rankPair.skillNames);
 		if (counted[skillName]) continue;
 		counted[skillName] = true;
 		var skillData = charmSkills[skillName];
 		if (!skillData || !isInfoPetSkillCharmConditionActive(skillData, petData, homeData, user)) continue;
 		var slotRate = skillData.condition === "eliteMiniPet" || skillData.condition === "creationMiniPet" ? getMiniPetSkillCharmRate(petData, user, skillData.condition) : 1; // 조건 충족 슬롯의 합산 반영률
 		totalExp += Math.floor((parseInt(skillData[expType], 10) || 0) * slotRate);
+		if (rankPair) rankPair.raidSkillExp += Math.floor((parseInt(skillData.raidExp, 10) || 0) * slotRate);
 	}
 	return totalExp;
 }
@@ -5158,17 +5181,7 @@ function getC(isDone) {
 }
 
 function getIntimacyExpFromBag(bagItems) {
-	if (!bagItems) return 0;
-
-	var key = null;
-	for (var k in bagItems) {
-		if (!bagItems.hasOwnProperty(k)) continue;
-		if (normalizeItemName(k) === "펫 친밀도🐾") {
-			// 가변 이름 대응
-			key = k;
-			break;
-		}
-	}
+	var key = findIntimacyItemKey(bagItems);
 	if (!key) return 0;
 
 	// 예: "펫 친밀도🐾 [Lv.3](420/1000)+8500💕"
@@ -5224,7 +5237,7 @@ function findIntimacyItemKey(bagItems) {
 	if (!bagItems) return null;
 	for (var k in bagItems) {
 		if (!bagItems.hasOwnProperty(k)) continue;
-		if (normalizeItemName(k) === "펫 친밀도🐾") return k;
+		if (k.indexOf("펫 친밀도🐾") === 0 && normalizeItemName(k) === "펫 친밀도🐾") return k;
 	}
 	return null;
 }
