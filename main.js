@@ -10014,7 +10014,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
         var chatViews = (plainChatMemberMode || commandView) && !dollOriginals && !getHowolGiftSession(ctx, sender) &&
             !isPetChallengeAnswerInput(data.petChallenge, getGuildWarAccountId(data, sender), room, msg) ? { consumeOnly: commandView } : null;
         var shortcutPetRead = !dollOriginals && (isDiagnosticShortcut(msg) || msg === "/가방" || msg === "/캐슬대전" ||
-            msg === "/미니펫대전" || getPetUpgradeRequestCount(msg) > 0) &&
+            msg === "/미니펫대전" || msg === "/정리" || getPetUpgradeRequestCount(msg) > 0) &&
             !getAutoDailyBatchContext() ? {} : null;
         var petData = loadJsonFile(memberPetPath, undefined, dollOriginals || shortcutPetRead, chatViews);
         if (shortcutPetRead) ctx.shortcutPetRead = shortcutPetRead;
@@ -10289,12 +10289,14 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
         if (msg === "ㅊㅊ") {
             var attendanceResult = processAttendanceForUser(data, petData, petSkillData, guildData, sender);
             if (attendanceResult.ok || combineAttendance) saveJsonFile(data, filePath);
-            if (attendanceResult.ok) {
-                replyAdventureLevelResult(data, petData, guildData, sender, attendanceResult.levelUps, room, replier,
-                    buildAttendanceCompleteMessage(data, petData, guildData, sender, attendanceResult));
-            } else {
-                replier.reply(attendanceResult.message);
-            }
+            var attendanceText = attendanceResult.ok ?
+                buildAttendanceCompleteMessage(data, petData, guildData, sender, attendanceResult) : attendanceResult.message;
+            // 최상위 출석의 단일 답변은 두 잠금을 놓은 뒤 전송한다. 승급·내부 호출은 기존 전달 순서를 유지한다.
+            if (request.queueRoot && !getAutoDailyBatchContext() && (!attendanceResult.ok || !attendanceResult.levelUps.length)) {
+                request.savedReply = { replier: replier, message: attendanceText, command: "ㅊㅊ" };
+            } else if (attendanceResult.ok) {
+                replyAdventureLevelResult(data, petData, guildData, sender, attendanceResult.levelUps, room, replier, attendanceText);
+            } else replier.reply(attendanceText);
             return;
         }
         var shouldCleanupAllPremiumUsers = ((msg === "/패스목록" || msg === "/구독패스지급") && (isMaster(sender) || isAdmin(sender) || sender === "오픈채팅봇")) ||
@@ -13362,6 +13364,8 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                             !(chatExpResult.boosterResult.usedBooster > 0 && Number(data.member[sender].boostercnt) === 0) &&
                             (msg === "/캐슬대전" && hasNormalizedCastleBattleRecord(data.member[sender].battle) ||
                                 exploreBoxOpener || /^\/봉인금고오픈\s+\d+$/.test(msg) || /^\/펜던트오픈(?:\s+\d+)?$/.test(msg) ||
+                                msg === "/미니펫대전" && !hasPetSkill(petSkillData, sender, "약탈자") ||
+                                msg === "/홈뱃지오픈" || msg === "/홈뱃지오픈3" || /^\/홈뱃지오픈[23]?\s+\d+$/.test(msg) ||
                                 msg === "/일퀘완료" || msg === "/ㅇㅇㅇ" ||
                                 data.member[sender].bag && (/^\/(?:다이아상자오픈|포인트상자오픈|펫스킬북조합)(?:\s+\d+)?$/.test(msg) ||
                                     /^\/(?:모험박스오픈|보석뽑기조합)(?:[ \t]+\d+)?$/.test(msg)) ||
@@ -21791,7 +21795,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                                 resultMsg += "\n━━━━━━━━━━━━━━━\n";
                                 // 🎁 전체 오픈
                                 let openResult = runOpenAll(sender, data, petData, replier, guildData);
-                                if (ctx.guildProgressDirty) { publishOperationalRows(buildGuildProgressPublicationRows(data, petData, guildData)); ctx.guildProgressDirty = false; }
+                                if (ctx.guildProgressDirty) { publishOperationalRows(buildGuildProgressPublicationRows(data, petData, guildData), false, true); ctx.guildProgressDirty = false; }
                                 resultMsg += "🎁 [전체 오픈 결과]\n" + openResult + "\n\n";
                                 resultMsg += "\n━━━━━━━━━━━━━━━\n";
                                 // 🛠️ 전체 조합
@@ -21809,7 +21813,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                                     if (cleanupBoosterResult.ok) {
                                         resultMsg += "\n━━━━━━━━━━━━━━━\n";
                                         resultMsg += "\n\n" + cleanupBoosterResult.message;
-                                        saveJsonFile(data, filePath);
+                                        // 자동 구매와 퀘스트 보상까지 계산한 뒤 같은 거래에서 확정한다.
                                     }
                                 }
 
@@ -21871,20 +21875,23 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                                     } else {
                                         resultMsg += "\n━━━━━━━━━━━━━━━\n\n\n" + questRewardResult.detailMessage;
                                     }
-                                    saveJsonFile(data, filePath);
                                 }
+                                if ((cleanupBoosterResult && cleanupBoosterResult.ok) || questRewardResult.message) saveJsonFile(data, filePath);
                                 replyAdventureLevelResult(data, petData, guildData, sender, questRewardResult.levelUps, room, replier,
                                     cleanupQuestHeader + "\n" + resultMsg.trim());
                                 if (questRewardResult.boosterDepletionMessage) replier.reply(questRewardResult.boosterDepletionMessage);
                             }
                         }
                     }
-                    saveJsonFile(guildData, guildPath);
+                    saveJsonFile(guildData, guildPath, false, null, msg === "/정리" || msg === "ㅇㅇㅇ");
                 }
 
                 if (msg === "/퀘스트" || msg === "ㄹㄹㄹ" || msg === "/ㅋ") {
                     if (!castleSiegeFlag && data.member && data.member[sender]) {
-                        replier.reply(buildDailyQuestInfoMessage(data, petData, guildData, sender));
+                        var dailyQuestInfoText = buildDailyQuestInfoMessage(data, petData, guildData, sender);
+                        if (msg === "ㄹㄹㄹ" && request.queueRoot && !getAutoDailyBatchContext() && !userState[sender]) {
+                            request.savedReply = { replier: replier, message: dailyQuestInfoText, command: msg };
+                        } else replier.reply(dailyQuestInfoText);
                     }
                 }
 
@@ -22270,7 +22277,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         replier.reply("[" + checkRank(data, petData, guildData, sender) + "] 님 먼저 /모험시작으로 펫과 함께 모험을 시작해 주세요.");
                         return;
                     }
-                    var adventureQuestMemberSnapshot = JSON.parse(JSON.stringify(data.member[sender]));
+                    var adventureQuestMemberSnapshot = JSON.stringify(data.member[sender]);
                     if (msg !== "/모험가퀘스트" && msg !== "/퀘스트완료" && !getAdventureQuestState(data, sender, false)) {
                         replier.reply("먼저 /모험가퀘스트에서 첫 퀘스트를 확인해 주세요.");
                         return;
@@ -22280,7 +22287,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     if (data.migrations && data.migrations[adventureRecordConfig.markerKey] === true) {
                         var adventureRecordPath = resolveActiveDataPath(DATA_ROOT_PATH + adventureRecordConfig.fileName);
                         var adventureRecordText = FileStream.read(adventureRecordPath, "utf-8");
-                        var adventureRecordStore = requireAdventureRecordStore(parseJsonContent(adventureRecordText, adventureRecordPath));
+                        var adventureRecordStore = parseJsonContent(adventureRecordText, adventureRecordPath);
                         attachAdventureRecordStore(data, adventureRecordStore, sender, adventureRecordText);
                     }
                     var adventureQuestChanged = false;
@@ -22288,7 +22295,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     var adventureQuestHomeInfo = adventureQuestNeedsHome ? loadJsonFile(homeInfoFile) : null;
                     var adventureQuestHomeData = adventureQuestNeedsHome ? initSweetHomeUser(loadJsonFile(homeDataFile), sender) : null;
                     var adventureQuestExploreData = adventureQuestState.currentStage === 6 ? loadJsonFile(petExplorePath) : null;
-                    var adventureQuestActivityData = adventureQuestState.currentStage === 14 ? requirePetHomeActivityData(loadJsonFile(petHomeActivityFile)) : null;
+                    var adventureQuestActivityData = adventureQuestState.currentStage === 14 ? useLoadedPetHomeActivityData(loadJsonFile(petHomeActivityFile)) : null;
                     var adventureQuestGemSummary = getAdventureQuestGemProgress(data.member[sender]) && (msg === "/모험가퀘스트" || msg === "/퀘스트완료") ?
                         getAdventureGemSummary(data, sender) : null;
 
@@ -22314,7 +22321,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                             try {
                                 saveJsonFile(data, filePath);
                             } catch (adventureQuestAutoSaveError) {
-                                data.member[sender] = adventureQuestMemberSnapshot;
+                                data.member[sender] = JSON.parse(adventureQuestMemberSnapshot);
                                 throw adventureQuestAutoSaveError;
                             }
                             replier.reply(buildAdventureQuestCompleteMessage(data, petData, guildData, sender, automaticHomeStageResult, true));
@@ -22329,7 +22336,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                             try {
                                 saveJsonFile(data, filePath);
                             } catch (adventureQuestStartSaveError) {
-                                data.member[sender] = adventureQuestMemberSnapshot;
+                                data.member[sender] = JSON.parse(adventureQuestMemberSnapshot);
                                 throw adventureQuestStartSaveError;
                             }
                         }
@@ -22409,7 +22416,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         try {
                             saveJsonFile(data, filePath);
                         } catch (adventureQuestCompleteSaveError) {
-                            data.member[sender] = adventureQuestMemberSnapshot;
+                            data.member[sender] = JSON.parse(adventureQuestMemberSnapshot);
                             throw adventureQuestCompleteSaveError;
                         }
                         if (questInfoReceiptToken) removeAdventureQuestPetInfoReceipts(questInfoReceiptToken);
@@ -25320,7 +25327,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     }
                     var robberyHistoryData = awardRobbery && separatedRobbery ? requireMiniPetRobberyStore(loadJsonFile(DATA_ROOT_PATH + GLOBAL_CONFIG.miniPet.robberyHistory.fileName)) : null;
                     var mergeMiniLevelSave = miniTierExpResult.levelUps.length > 0 && !awardRobbery; // 약탈 성공 시 기존 복구 사본 시점 유지
-                    var miniBattleReplies = mergeMiniLevelSave ? [] : null; // 레벨업 저장을 합친 판의 기존 응답 순서
+                    var miniBattleReplies = mergeMiniLevelSave || pendingCommandChat ? [] : null; // 합산 저장이 끝난 뒤 기존 순서로 전송
                     // 저장을 합치는 경우 확정 뒤 대전 결과와 성장·스킬 안내를 기존 순서로 전송한다.
                     var deliverMiniBattleReply = function (message) {
                         if (miniBattleReplies) miniBattleReplies.push(message);
@@ -25373,6 +25380,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     if (mergeMiniLevelSave) saveJsonFile(data, filePath); // 레벨업 경로에서 회원을 펫보다 먼저 게시하는 기존 순서 유지
                     saveJsonFile(petData, memberPetPath, false, robberyHistorySnapshots ? robberyHistorySnapshots[1].text : undefined);
                     if (!mergeMiniLevelSave) saveJsonFile(data, filePath);
+                    pendingCommandChat = false;
                     if (robberyHistorySnapshots) {
                         writeMemberSplitSlot(resolveActiveDataPath(DATA_ROOT_PATH + GLOBAL_CONFIG.miniPet.robberyHistory.fileName), robberyHistoryData);
                         if (!getAutoDailyBatchContext()) writeMemberSplitSlot(resolveActiveDataPath(DATA_ROOT_PATH + GLOBAL_CONFIG.miniPet.robberyHistory.pendingName), { pending: null });
@@ -27562,7 +27570,8 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         return;
                     }
 
-                    var homeBadgeActivityData = requirePetHomeActivityData(loadJsonFile(petHomeActivityFile));
+                    var homeBadgeOriginals = {};
+                    var homeBadgeActivityData = useLoadedPetHomeActivityData(loadJsonFile(petHomeActivityFile, undefined, homeBadgeOriginals), homeBadgeOriginals);
                     var homeBadgeSocialSnapshot = snapshotPetHomeSocialUser(homeBadgeActivityData, sender);
                     var homeBadgeBagSnapshot = JSON.parse(JSON.stringify(homeBadgeBag));
                     var homeBadgePointSnapshot = data.member[sender].point; // 저장 실패 시 되돌릴 기존 포인트
@@ -27583,6 +27592,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
 
                     try {
                         saveJsonFile(data, filePath);
+                        pendingCommandChat = false;
                         saveJsonFile(homeBadgeActivityData, petHomeActivityFile);
                     } catch (homeBadgeSaveError) {
                         data.member[sender].bag = homeBadgeBagSnapshot;
@@ -27639,7 +27649,8 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         return;
                     }
 
-                    var homeBadge2ActivityData = requirePetHomeActivityData(loadJsonFile(petHomeActivityFile));
+                    var homeBadge2Originals = {};
+                    var homeBadge2ActivityData = useLoadedPetHomeActivityData(loadJsonFile(petHomeActivityFile, undefined, homeBadge2Originals), homeBadge2Originals);
                     var homeBadge2SocialSnapshot = snapshotPetHomeSocialUser(homeBadge2ActivityData, sender);
                     var homeBadge2BagSnapshot = JSON.parse(JSON.stringify(homeBadge2Bag));
                     var homeBadge2PointSnapshot = data.member[sender].point; // 저장 실패 시 되돌릴 기존 포인트
@@ -27658,6 +27669,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
 
                     try {
                         saveJsonFile(data, filePath);
+                        pendingCommandChat = false;
                         saveJsonFile(homeBadge2ActivityData, petHomeActivityFile);
                     } catch (homeBadge2SaveError) {
                         data.member[sender].bag = homeBadge2BagSnapshot;
@@ -27715,7 +27727,8 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         return;
                     }
 
-                    var homeBadge3ActivityData = requirePetHomeActivityData(loadJsonFile(petHomeActivityFile));
+                    var homeBadge3Originals = {};
+                    var homeBadge3ActivityData = useLoadedPetHomeActivityData(loadJsonFile(petHomeActivityFile, undefined, homeBadge3Originals), homeBadge3Originals);
                     var homeBadge3SocialSnapshot = snapshotPetHomeSocialUser(homeBadge3ActivityData, sender);
                     var homeBadge3BagSnapshot = JSON.parse(JSON.stringify(homeBadge3Bag));
                     var homeBadge3PointSnapshot = data.member[sender].point; // 저장 실패 시 되돌릴 기존 포인트
@@ -27734,6 +27747,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
 
                     try {
                         saveJsonFile(data, filePath);
+                        pendingCommandChat = false;
                         saveJsonFile(homeBadge3ActivityData, petHomeActivityFile);
                     } catch (homeBadge3SaveError) {
                         data.member[sender].bag = homeBadge3BagSnapshot;
@@ -33744,12 +33758,17 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         return;
                     }
 
-                    var miniPetCollectionData = miniPetAllConfirmed ? miniPetAllCollectionData : loadJsonFile(miniPetCollectionPath);
+                    var registrationOriginals = {}; // 직접 선택도 컬렉션·타이틀을 회원·펫과 함께 복구한다.
+                    var miniPetCollectionData = miniPetAllConfirmed ? miniPetAllCollectionData : loadJsonFile(miniPetCollectionPath, undefined, registrationOriginals);
+                    var registrationCollection = registrationOriginals[resolveActiveDataPath(miniPetCollectionPath)];
+                    if (registrationCollection) miniPetAllCollectionSnapshot = registrationCollection.text;
                     if (sanitizeMiniPetCollectionData(miniPetCollectionData)) {
-                        saveJsonFile(miniPetCollectionData, miniPetCollectionPath);
+                        saveJsonFile(miniPetCollectionData, miniPetCollectionPath, false, miniPetAllCollectionSnapshot);
                     }
                     var miniPetAllTitleSnapshot = miniPetAllConfirmed ? String(FileStream.read(resolveActiveDataPath(miniPetTitlePath), "utf-8")) : undefined;
-                    var miniPetTitleData = miniPetAllConfirmed ? parseJsonContent(miniPetAllTitleSnapshot, miniPetTitlePath) : loadJsonFile(miniPetTitlePath);
+                    var miniPetTitleData = miniPetAllConfirmed ? parseJsonContent(miniPetAllTitleSnapshot, miniPetTitlePath) : loadJsonFile(miniPetTitlePath, undefined, registrationOriginals);
+                    var registrationTitle = registrationOriginals[resolveActiveDataPath(miniPetTitlePath)];
+                    if (registrationTitle) miniPetAllTitleSnapshot = registrationTitle.text;
                     var collection = ensureMiniPetCollection(miniPetCollectionData, sender);
                     if (isMiniPetCollectionSeasonOneComplete(collection)) {
                         delete userState[sender].miniPetCollection;
@@ -33946,9 +33965,11 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     }
 
                     saveJsonFile(miniPetCollectionData, miniPetCollectionPath, false, miniPetAllCollectionSnapshot);
-                    saveJsonFile(miniPetTitleData, miniPetTitlePath, false, miniPetAllTitleSnapshot);
-                    saveJsonFile(data, filePath);
-                    saveJsonFile(petData, memberPetPath);
+                    if (!miniPetAllTitleSnapshot || JSON.stringify(miniPetTitleData) !== miniPetAllTitleSnapshot) {
+                        saveJsonFile(miniPetTitleData, miniPetTitlePath, false, miniPetAllTitleSnapshot);
+                    }
+                    saveJsonFile(data, filePath, false, null, true);
+                    saveJsonFile(petData, memberPetPath, false, null, true);
 
                     delete userState[sender].miniPetCollection;
 
@@ -37177,8 +37198,10 @@ function loadJsonFile(path, memberStoreMode, lockedOriginals, chatViews, admissi
         }
         let file = new java.io.File(path);
         if (file.exists()) {
-            var originalTransaction = lockedOriginals && transactionLockAcquired &&
-                dataTransactionLock.getHoldCount() > 1 ? getDataSaveTransaction() : null;
+            var registrationRead = lockedOriginals && !autoDailyBatch && dataTransactionLock.isHeldByCurrentThread() &&
+                (path === resolveActiveDataPath(miniPetCollectionPath) || path === resolveActiveDataPath(miniPetTitlePath));
+            var originalTransaction = lockedOriginals && (registrationRead ||
+                transactionLockAcquired && dataTransactionLock.getHoldCount() > 1) ? getDataSaveTransaction() : null;
             var original = originalTransaction ? { transaction: originalTransaction, length: file.length(), modified: file.lastModified() } : null;
             var chatReadTransaction = memberStoreMode === "chat" && memberReadContext && transactionLockAcquired &&
                 dataTransactionLock.getHoldCount() > 1 ? getDataSaveTransaction() : null; // 로드 반환 후에도 호출자가 잠금을 보유하는 채팅만 대상
@@ -38396,7 +38419,7 @@ function saveJsonFile(data, path, skipManagedBackup, rollbackSnapshotText, skipU
                 activeSave.entries[path].saved && !data.__adventureRecordContext && !dollDeletionState && skipManagedBackup !== true;
             if ((skipUnchanged === true || repeatMember) && rollbackSnapshotText == null &&
                 (path === resolveActiveDataPath(filePath) || path === resolveActiveDataPath(memberPetPath) ||
-                    path === resolveActiveDataPath(petHomeActivityFile)) &&
+                    path === resolveActiveDataPath(petHomeActivityFile) || path === resolveActiveDataPath(guildPath)) &&
                 (!splitPlan || splitPlan.writes.length === 0)) {
                 var unchangedAdventure = path === resolveActiveDataPath(filePath) ? data.__adventureRecordContext : null;
                 var unchangedFile = new java.io.File(path), unchangedBackup = getManagedJsonBackupPath(path);
@@ -38444,7 +38467,7 @@ function saveJsonFile(data, path, skipManagedBackup, rollbackSnapshotText, skipU
                         currentMemberSplitText = getLockedPlainChatMemberText(path, data, plainChatMemberRead);
                     // 잠금과 분리 세대가 유효한 일반 채팅에서만 기존 대량 판매 내역을 출력 사본에 압축한다.
                     if (currentMemberSplitText !== null && !autoDailyBatch && !donationReceiptCompaction && !isServerRaidLocked(data)) {
-                        jsonText = compactChatDrawSales(jsonText);
+                        jsonText = stringifyMemberWithDrawReceipts(jsonText, true);
                     }
                     }
                     if (currentMemberSplitText === null) currentMemberSplitText = FileStream.read(path, "utf-8");
@@ -38471,7 +38494,8 @@ function saveJsonFile(data, path, skipManagedBackup, rollbackSnapshotText, skipU
                 if (adventureRecordContext && adventureRecordContext.deletion) {
                     for (var deletedAdventureUser in adventureRecordContext.store.users) if (Object.prototype.hasOwnProperty.call(adventureRecordContext.store.users, deletedAdventureUser) && !Object.prototype.hasOwnProperty.call(data.member, deletedAdventureUser)) delete adventureRecordContext.store.users[deletedAdventureUser];
                 }
-                var adventureRecordChanged = adventureRecordContext && JSON.stringify(adventureRecordContext.store) !== adventureRecordContext.text;
+                var adventureRecordNextText = adventureRecordContext && JSON.stringify(adventureRecordContext.store); // 변경 비교와 기록 게시에 같은 본문 사용
+                var adventureRecordChanged = adventureRecordContext && adventureRecordNextText !== adventureRecordContext.text;
                 var adventurePendingPath = null;
                 if (adventureRecordChanged) {
                     requireAdventureRecordStore(adventureRecordContext.store);
@@ -38500,14 +38524,18 @@ function saveJsonFile(data, path, skipManagedBackup, rollbackSnapshotText, skipU
                         }
                         adventureRecoveryNames = getAdventureRecordSaveRecoveryNames(currentMemberSplitData, adventurePriorBackup, splitPlan, adventureBackupPlan);
                     }
-                    var adventureJournal = prepareAdventureRecordRecovery(adventureRecoveryNames);
+                    var checkedMemberText = splitPlan && currentMemberSplitData.member && typeof currentMemberSplitData.member === "object" &&
+                        !Array.isArray(currentMemberSplitData.member) ? currentMemberSplitText : null;
+                    var adventureJournal = prepareAdventureRecordRecovery(adventureRecoveryNames,
+                        adventureRecordContext.deletion ? null : adventureRecordContext.text, checkedMemberText);
+                    // 복구 사본 검증 후에도 분리 슬롯의 게시 세대는 다시 확인한다.
                     if (splitPlan) {
                         readPublishedMemberSplitStore(currentMemberSplitMarker, "raid");
                         readPublishedMemberSplitStore(currentMemberSplitMarker, "logs");
                     }
                     adventurePendingPath = resolveActiveDataPath(DATA_ROOT_PATH + GLOBAL_CONFIG.adventureQuest.history.pendingName);
                     writeMemberSplitSlot(adventurePendingPath, adventureJournal);
-                    writeMemberSplitSlot(resolveActiveDataPath(DATA_ROOT_PATH + GLOBAL_CONFIG.adventureQuest.history.fileName), adventureRecordContext.store);
+                    writeMemberSplitSlot(resolveActiveDataPath(DATA_ROOT_PATH + GLOBAL_CONFIG.adventureQuest.history.fileName), adventureRecordNextText, null, true);
                 }
                 if (splitPlan) for (var splitIndex = 0; splitIndex < splitPlan.writes.length; splitIndex++) writeMemberSplitSlot(splitPlan.writes[splitIndex].path, splitPlan.writes[splitIndex].text);
                 // 같은 거래의 후속 저장도 분리 변경이 없고 비교용으로 직접 만든 본문이면 임시 파일 전체를 대조한다.
@@ -38533,7 +38561,7 @@ function saveJsonFile(data, path, skipManagedBackup, rollbackSnapshotText, skipU
                 }
                 if (adventureRecordChanged) {
                     writeMemberSplitSlot(adventurePendingPath, { pending: null });
-                    adventureRecordContext.text = JSON.stringify(adventureRecordContext.store);
+                    adventureRecordContext.text = adventureRecordNextText;
                     cleanupAdventureRecordRecoveryFiles();
                 }
             } else {
@@ -59524,13 +59552,13 @@ function finishFreeMarketMutation(request) {
     batch.completed = true;
 }
 // 검증한 여러 변경 파일의 확정 원문을 먼저 보존한 뒤 기존 복구 경로로 게시하는 함수
-function publishOperationalRows(rows, historySplit, questionPublication) {
+function publishOperationalRows(rows, historySplit, reuseValidatedRows) {
     var journal = { version: 1, pending: rows };
     if (historySplit === true) journal.historySplit = true;
     validateAdventurePublication(journal);
     endDataSaveTransaction(); beginDataSaveTransaction();
-    // 출제 이력은 이 호출에서 검증한 두 원문만 재사용한다. 재시작·이관은 전체 검증을 거친다.
-    var encoded = questionPublication === true && !historySplit ?
+    // 출제 이력과 정리의 길드 진행은 저장한 저널과 원문 전체가 같을 때만 재사용한다. 재시작·이관은 전체 검증을 거친다.
+    var encoded = reuseValidatedRows === true && !historySplit ?
         '{"version":1,' + stringifySnapshotJournal({ pending: rows }).substring(1) : null;
     writeVerifiedJsonFile(resolveActiveDataPath(DATA_ROOT_PATH + GLOBAL_CONFIG.adventurePublication.pendingName), encoded || journal, true);
     endDataSaveTransaction(); beginDataSaveTransaction();
@@ -60579,8 +60607,20 @@ function packLargeDrawSale(row) {
     return typeof packed === "string" ? { packedDraw: packed, id: row.id, time: row.time, command: row.command } : row;
 }
 
+// 직렬화 사본에서 일반 키는 직접 복사하고 프로토타입과 겹치는 키는 기존처럼 자체 속성으로 둔다.
+function copyReceiptOutput(value) {
+    var copy = {}, keys = Object.keys(value);
+    for (var i = 0; i < keys.length; i++) {
+        var key = keys[i];
+        if (key === "__proto__" || key === "__parent__" || key in copy) {
+            Object.defineProperty(copy, key, { value: value[key], enumerable: true, writable: true, configurable: true });
+        } else copy[key] = value[key];
+    }
+    return copy;
+}
+
 // 이미 압축된 긴 영수증은 출력 사본에서만 분리하고 JSON 이스케이프가 필요 없는 원문을 같은 자리에 붙인다.
-function stringifyMemberWithDrawReceipts(source) {
+function stringifyMemberWithDrawReceipts(source, compactSales) {
     if (!source || !source.member || Array.isArray(source.member) || typeof source.toJSON === "function" ||
         typeof source.member.toJSON === "function") return JSON.stringify(source);
     var output = null, parts = [], packedChars = 0, token, unsafe;
@@ -60592,20 +60632,25 @@ function stringifyMemberWithDrawReceipts(source) {
         var copies = null;
         for (var i = 0; i < rows.length; i++) {
             var row = rows[i], text = row && row.packedDraw;
+            // 채팅에서 구형 판매 내역이 발견된 경우에만 기존 압축 절차를 한 번 실행한다.
+            if (compactSales && row && !text && Array.isArray(row.targets) && typeof row.reply === "string" &&
+                (row.targets.length >= GLOBAL_CONFIG.drawSale.packTargetCount || row.reply.length > GLOBAL_CONFIG.drawTickets.receiptPackThreshold)) {
+                return stringifyMemberWithDrawReceipts(compactChatDrawSales(source), false);
+            }
             if (typeof text !== "string" || text.length < GLOBAL_CONFIG.drawTickets.receiptPackThreshold ||
                 text.indexOf(prefix) !== 0 || Array.isArray(row) || typeof row.toJSON === "function") continue;
             if (!unsafe) unsafe = java.util.regex.Pattern.compile('[\\x00-\\x1f"\\\\\\x7f-\\uffff]');
             if (unsafe.matcher(new java.lang.String(text)).find()) continue;
             if (!output) {
-                output = copyJsonObjectShallow(source);
-                output.member = copyJsonObjectShallow(source.member);
+                output = copyReceiptOutput(source);
+                output.member = copyReceiptOutput(source.member);
                 token = String(java.util.UUID.randomUUID()) + ":";
             }
             if (!copies) {
-                output.member[user] = copyJsonObjectShallow(member);
+                output.member[user] = copyReceiptOutput(member);
                 copies = output.member[user].drawReceipts = rows.slice();
             }
-            copies[i] = copyJsonObjectShallow(row);
+            copies[i] = copyReceiptOutput(row);
             copies[i].packedDraw = token + parts.length;
             parts.push(text);
             packedChars += text.length;
@@ -68203,7 +68248,7 @@ function inspectJsonRecoveryFile(sourcePath, copyPath) {
 }
 
 // 기존 복구 범위를 유지하며 원문 대신 파일명과 검증 지문만 저널에 담는 저장 계층 함수
-function prepareAdventureRecordRecovery(selectedNames) {
+function prepareAdventureRecordRecovery(selectedNames, checkedHistoryText, checkedMemberText) {
     var config = GLOBAL_CONFIG.adventureQuest.history, names = selectedNames || getAdventureRecordRecoveryNames();
     if (selectedNames) {
         var allowedNames = getAdventureRecordRecoveryNames(), selectedSeen = {};
@@ -68230,7 +68275,10 @@ function prepareAdventureRecordRecovery(selectedNames) {
             if (fingerprint.bytes !== Number(source.length())) throw new Error("퀘스트 복구 사본 크기 불일치");
             var copied = inspectJsonRecoveryFile(path + config.snapshotSuffix);
             if (copied.bytes !== fingerprint.bytes || copied.hash !== fingerprint.hash) throw new Error("퀘스트 복구 사본 검증 실패");
-            validateAdventureRecoveryText(names[i], FileStream.read(path + config.snapshotSuffix, "utf-8"));
+            var copiedText = FileStream.read(path + config.snapshotSuffix, "utf-8");
+            var checkedText = names[i] === config.fileName ? checkedHistoryText : names[i] === "member.json" ? checkedMemberText : null;
+            // 현재 명령에서 이미 검증한 원문과 사본이 완전히 일치할 때만 재파싱을 생략한다.
+            if (typeof checkedText !== "string" || String(copiedText) !== checkedText) validateAdventureRecoveryText(names[i], copiedText);
             row.bytes = fingerprint.bytes; row.hash = fingerprint.hash;
         }
         journal.pending.push(row);
@@ -75847,7 +75895,7 @@ function buildGuildProgressPublicationRows(data, petData, guildData) {
     var rows = [{ name: "guildData.json", text: JSON.stringify(guildData) }, { name: "member_pet.json", text: JSON.stringify(petData) }];
     var plan = buildMemberSplitSavePlan(data);
     if (plan) for (var i = 0; i < plan.writes.length; i++) rows.push({ name: String(new java.io.File(plan.writes[i].path).getName()), text: typeof plan.writes[i].text === "string" ? plan.writes[i].text : JSON.stringify(plan.writes[i].text) });
-    rows.push({ name: "member.json", text: JSON.stringify(plan ? plan.member : data) });
+    rows.push({ name: "member.json", text: stringifyMemberWithDrawReceipts(plan ? plan.member : data) });
     return rows;
 }
 // 현재 길드의 다음 레벨 진행도 정보 반환
