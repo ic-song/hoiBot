@@ -7488,7 +7488,7 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
     var directRequest = directOperator || privateCoupon; // 개인 쿠폰 번호는 살아 있는 수신 콜백에만 답장
     responseQueueLock.lock();
     try {
-        pruneExpiredResponseQueue(Date.now());
+        var expiredOnAdmission = pruneExpiredResponseQueue(Date.now());
         request.admissionRateChecked = true;
         if (!isExcludedRequestMonitoring(room, getServerRaidAdmissionCommand(msg), false) && isRapidUserRequest(sender)) {
             rateRejected = true;
@@ -7507,6 +7507,7 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
             rejected = true;
         }
     } finally { responseQueueLock.unlock(); }
+    reportExpiredResponseQueue(expiredOnAdmission);
     if (rateRejected) {
         if (floodInfo && floodInfo.isFirstDetect) notifyRequestFlood(request, floodInfo);
         // 임시 안내 중지: notifyResponseQueue(request, "[" + sender + "]" + getUserRequestBlockMessage());
@@ -7622,12 +7623,13 @@ function buildResponseQueueStatusMessage(includeDetails) {
     var locked = responseQueueLock.tryLock();
     if (locked) {
         try {
-            pruneExpiredResponseQueue(now);
+            var expiredOnStatus = pruneExpiredResponseQueue(now);
             count = responseQueue.length;
             for (var q = 0; q < count; q++) oldestMs = Math.max(oldestMs, now - responseQueue[q].receivedAt);
             workerState = responseQueueWorker ? (responseQueueWorker.isAlive() ? String(responseQueueWorker.getState()) : "종료됨") : "없음";
             lastError = responseQueueLastStartError;
         } finally { responseQueueLock.unlock(); }
+        reportExpiredResponseQueue(expiredOnStatus);
     }
     var activeText = responseQueueActiveState.get(), active = activeText === null ? null : JSON.parse(String(activeText));
     var lines = ["📬 명령 MQ 상태", "ver_" + HoiBotVersion, "저장 위치: 메모리", "대기: " + (count === null ? "접수 처리 중" : count + "/" + GLOBAL_CONFIG.commandQueue.capacity + "건"), "최장 대기: " + (oldestMs / 1000).toFixed(1) + "초", "작업자: " + workerState];
@@ -7807,9 +7809,13 @@ function isExpiredResponseRequest(request, now) {
 
 // 접수 잠금 안에서 만료 요청을 한 번만 집계하고 나머지의 순서를 보존한다.
 function pruneExpiredResponseQueue(now) {
-    var keep = 0, size = responseQueue.length;
+    var keep = 0, size = responseQueue.length, expired = null;
     for (var i = 0; i < size; i++) {
-        if (isExpiredResponseRequest(responseQueue[i], now)) continue;
+        if (isExpiredResponseRequest(responseQueue[i], now)) {
+            if (!expired) expired = [];
+            expired.push(responseQueue[i]);
+            continue;
+        }
         if (keep !== i) responseQueue[keep] = responseQueue[i];
         keep++;
     }
@@ -7817,19 +7823,44 @@ function pruneExpiredResponseQueue(now) {
         responseQueue.length = keep;
         responseQueueExpiredCount.addAndGet(size - keep);
     }
+    return expired;
+}
+
+// MQ 잠금을 해제한 뒤 만료된 명령만 안내한다. 채팅·인수·발신자 원문은 진단에 남기지 않는다.
+function reportExpiredResponseQueue(expired) {
+    if (!expired) return;
+    for (var i = 0; i < expired.length; i++) {
+        try {
+            var item = expired[i], command = getServerRaidAdmissionCommand(item.msg);
+            var slash = command.charAt(0) === "/", shortcut = isDiagnosticShortcut(command);
+            var label = slash ? command.split(/[\s,]/)[0].substring(0, GLOBAL_CONFIG.commandQueue.statusCommandChars) :
+                shortcut ? command : isPlainChatInput(command) ? "일반 채팅" : "단축 명령";
+            if (slash && !/^\/[가-힣ㄱ-ㅎA-Za-z0-9]+$/.test(label)) label = "단축 명령";
+            var wait = Date.now() - item.receivedAt;
+            var sent = slash || shortcut ? notifyResponseQueue({ replier: createRequesterReplier(item.replier, item.sender, item.sender) },
+                "⚠️ 대기가 길어 실행하지 않았어요. 명령어를 다시 입력해 주세요.") : null;
+            emitMainDiagnostic(createCommandContext(isDevCommandMessage(item.msg), item.room), {
+                kind: "EXPIRED", command: label, stage: "대기 만료", queueMs: wait, elapsedMs: wait, workMs: 0,
+                queueAhead: item.queueAhead, queueExpiredCount: responseQueueExpiredCount.get(), notified: sent
+            });
+        } catch (expiredDiagnosticError) { /* 만료 안내 실패가 뒤의 요청을 막지 않는다. */ }
+    }
 }
 
 // 한 작업자가 접수 순서대로 실행하고 오류 후에도 다음 요청을 처리하는 함수
 function drainResponseQueue() {
     try {
     while (true) {
-        var request;
+        var request, expiredOnDrain = null;
         responseQueueLock.lock();
         try {
-            pruneExpiredResponseQueue(Date.now());
+            expiredOnDrain = pruneExpiredResponseQueue(Date.now());
             if (!responseQueue.length) { responseQueueRunning = false; responseQueueWorker = null; return; }
             request = responseQueue.shift();
-        } finally { responseQueueLock.unlock(); }
+        } finally {
+            responseQueueLock.unlock();
+            reportExpiredResponseQueue(expiredOnDrain);
+        }
         try {
             request.queueRoot = true;
             request.queueStartedAt = Date.now();
@@ -7837,7 +7868,7 @@ function drainResponseQueue() {
             if (isExpiredResponseRequest(request, Date.now())) {
                 responseQueueExpiredCount.incrementAndGet();
                 updateResponseQueueStage(request, "대기 만료");
-                // 임시 안내 중지: notifyResponseQueue(request, "⚠️ 대기가 길어 실행하지 않았어요. 명령어를 다시 입력해 주세요.");
+                reportExpiredResponseQueue([request]);
                 continue;
             }
             responseQueueThread.set(true);
@@ -9854,7 +9885,9 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
         updateResponseQueueStage(request, "펫 자료 로드");
         var chatViews = plainChatMemberMode && !dollOriginals && !getHowolGiftSession(ctx, sender) &&
             !isPetChallengeAnswerInput(data.petChallenge, getGuildWarAccountId(data, sender), room, msg) ? {} : null;
-        var petData = loadJsonFile(memberPetPath, undefined, dollOriginals, chatViews);
+        var shortcutPetRead = !dollOriginals && isDiagnosticShortcut(msg) && !getAutoDailyBatchContext() ? {} : null;
+        var petData = loadJsonFile(memberPetPath, undefined, dollOriginals || shortcutPetRead, chatViews);
+        if (shortcutPetRead) ctx.shortcutPetRead = shortcutPetRead;
         addResponseTiming("member_pet.json 로드", commonStepStart);
         var dollManualRequest = getDollManualRequest(msg);
         if (dollManualRequest) {
@@ -10115,15 +10148,18 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
         addResponseTiming("펫스킬 시스템 보정", commonStepStart);
         if (petSkillChanged) {
             commonStepStart = Date.now();
-            saveJsonFile(data, filePath);
+            // 첫 출석은 바로 아래 보상과 회원 저장을 합친다. 이미 출석했거나 배치인 경우 기존 순서를 유지한다.
+            var combineAttendance = msg === "ㅊㅊ" && data.member && data.member[sender] &&
+                !(parseInt(data.member[sender].today, 10) > 0) && !getAutoDailyBatchContext() && !!getDataSaveTransaction();
+            if (!combineAttendance) saveJsonFile(data, filePath);
             saveJsonFile(petData, memberPetPath);
             saveJsonFile(petSkillData, petSkillDataPath);
             addResponseTiming("펫스킬 보정 저장", commonStepStart);
         }
         if (msg === "ㅊㅊ") {
             var attendanceResult = processAttendanceForUser(data, petData, petSkillData, guildData, sender);
+            if (attendanceResult.ok || combineAttendance) saveJsonFile(data, filePath);
             if (attendanceResult.ok) {
-                saveJsonFile(data, filePath);
                 replyAdventureLevelResult(data, petData, guildData, sender, attendanceResult.levelUps, room, replier,
                     buildAttendanceCompleteMessage(data, petData, guildData, sender, attendanceResult));
             } else {
@@ -13176,6 +13212,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                 }
 
                 var legacyMentReplies = getGroupPremiumMentReplies(data, room, sender, request.msg, request.callbackEvent, ctx, isGroupChat);
+                var exploreBoxOpener = getExploreBoxOpener(msg);
                 var combineChatWithPetUpgrade = false;
                 var pendingCommandChat = false; // 명령 처리 성공 시 합산하고 거절되면 안내 전에 따로 저장할 채팅 보상
                 if (msg.length > 3) {
@@ -13193,7 +13230,8 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         pendingCommandChat = !combineChatWithPetUpgrade && !!data.member[sender].agree && !!data.member[sender].server &&
                             !castleSiegeFlag && !!petData[sender] && !chatExpResult.levelUps.length && !chatExpResult.reachedLimit &&
                             !(chatExpResult.boosterResult.usedBooster > 0 && Number(data.member[sender].boostercnt) === 0) &&
-                            (msg === "/홈알림" || /^\/(?:마음|사랑해|귀여워|멋져요|응원해|댓글|좋아홈)\s+.+$/.test(msg) ||
+                            (exploreBoxOpener || /^\/봉인금고오픈\s+\d+$/.test(msg) || /^\/펜던트오픈(?:\s+\d+)?$/.test(msg) ||
+                                msg === "/홈알림" || /^\/(?:마음|사랑해|귀여워|멋져요|응원해|댓글|좋아홈)\s+.+$/.test(msg) ||
                                 /^\/인증\s+[^\s]+\s+(?:남|여)\s+[\s\S]+$/.test(msg) && isAdminIdentity(sender)) &&
                             !getAutoDailyBatchContext() && !!getDataSaveTransaction();
                         if (!combineChatWithPetUpgrade && !pendingCommandChat) saveJsonFile(data, filePath);
@@ -23789,7 +23827,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     addPoint(data, targetUser, transferAmount);
                     var feeReceiverNew = transferFee > 0 ? addHappyFoundationFee(data, transferFee) : "";
 
-                    replier.reply(
+                    var transferSuccessMessage = (
                         "[" +
                         senderRankText +
                         "] 님이\n" +
@@ -23818,17 +23856,28 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
 
                     var expectedSenderPoint = roundToTwo(data.member[sender].point);
                     var expectedTargetPoint = roundToTwo(data.member[targetUser].point);
-                    saveJsonFile(data, filePath);
-                    var reloadedData = loadJsonFile(filePath);
+                    try {
+                        saveJsonFile(data, filePath);
+                        var reloadedData = loadJsonFile(filePath);
+                    } catch (transferSaveError) {
+                        // 복구 결과가 불명확할 수 있어 재이체를 유도하지 않는다.
+                        try { rollbackDataSaveTransaction(); }
+                        finally { notifyResponseQueue({ replier: replier }, "⚠️ 처리 중 오류가 발생했어요. 결과를 확인한 후 다시 이용해 주세요."); }
+                        throw transferSaveError;
+                    }
                     if (
-                        !reloadedData.member[sender] ||
-                        !reloadedData.member[targetUser] ||
+                        !reloadedData || !reloadedData.member ||
+                        !reloadedData.member[sender] || !reloadedData.member[targetUser] ||
+                        typeof reloadedData.member[sender].point !== "number" || typeof reloadedData.member[targetUser].point !== "number" ||
                         roundToTwo(reloadedData.member[sender].point) !== expectedSenderPoint ||
                         roundToTwo(reloadedData.member[targetUser].point) !== expectedTargetPoint
                     ) {
+                        rollbackDataSaveTransaction();
                         replier.reply("현재 이체가 정상 저장되지 않아 다시 시도해주세요.");
                         return;
                     }
+                    endDataSaveTransaction(); beginDataSaveTransaction(); // 양쪽 잔액 확인 후 확정하고 전송 실패와 분리한다.
+                    replier.reply(transferSuccessMessage);
                     return;
                 }
 
@@ -25488,6 +25537,11 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                 if (msg === "/펜던트오픈" || /^\/펜던트오픈\s+\d+$/.test(msg)) {
 
                     var pendantOpenResult = runPendantOpen(sender, data, petData, guildData, msg);
+                    if (pendantOpenResult.ok) {
+                        saveJsonFile(data, filePath);
+                        saveJsonFile(petData, memberPetPath);
+                        pendingCommandChat = false;
+                    }
                     replier.reply(pendantOpenResult.message);
                     if (pendantOpenResult.ok) {
                         if (pendantOpenResult.noticeMessages && pendantOpenResult.noticeMessages.length) {
@@ -25497,8 +25551,6 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         } else if (pendantOpenResult.noticeMessage) {
                             noticeMsg(pendantOpenResult.noticeMessage);
                         }
-                        saveJsonFile(data, filePath);
-                        saveJsonFile(petData, memberPetPath);
                     }
                     return;
                 }
@@ -28288,7 +28340,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     }
 
                     var heartHomeData = loadJsonFile(homeDataFile);
-                    var heartHomeSnapshot = getDataSaveTransaction() ? JSON.stringify(heartHomeData) : null;
+                    var heartHomeSnapshot = getDataSaveTransaction() ? { retainShopHome: true } : null; // 교체 전 홈 파일 자체를 롤백 사본으로 보존
                     heartHomeData = initSweetHomeUser(heartHomeData, sender);
                     heartHomeData = initSweetHomeUser(heartHomeData, heartTargetName);
                     var heartSenderHome = heartHomeData[sender];
@@ -29488,49 +29540,13 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     replier.reply(replyMsg);
                     return;
                 }
-                if (msg === "/정령박스오픈" || /^\/정령박스오픈\s+\d+$/.test(msg)) {
-                    runflowerBoxOpen(sender, data, petData, guildData, msg, replier, filePath);
+                if (exploreBoxOpener) {
+                    var exploreBoxMessage = null;
+                    var exploreBoxReply = { reply: function (text) { exploreBoxMessage = text; } };
+                    exploreBoxOpener(sender, data, petData, guildData, msg, exploreBoxReply);
                     saveJsonFile(data, filePath);
-                    return;
-                }
-                if (msg === "/강화박스오픈" || /^\/강화박스오픈\s+\d+$/.test(msg)) {
-                    runEnhanceBoxOpen(sender, data, petData, guildData, msg, replier, filePath);
-                    saveJsonFile(data, filePath);
-                    return;
-                }
-                if (msg === "/이벤박스오픈" || /^\/이벤박스오픈\s+\d+$/.test(msg) || msg === GLOBAL_CONFIG.petExplore.eventDungeon.openCommandAlias || /^\/이벤트박스오픈✡️\s+\d+$/.test(msg)) {
-                    runEventBoxOpen(sender, data, petData, guildData, msg, replier, filePath);
-                    saveJsonFile(data, filePath);
-                    return;
-                }
-                if (msg === "/펫먹이박스오픈" || /^\/펫먹이박스오픈\s+\d+$/.test(msg)) {
-                    runPetFoodBoxOpen(sender, data, petData, guildData, msg, replier, filePath);
-                    saveJsonFile(data, filePath);
-                    return;
-                }
-                if (msg === "/전도르박스오픈" || /^\/전도르박스오픈\s+\d+$/.test(msg)) {
-                    runJeondorBoxOpen(sender, data, petData, guildData, msg, replier, filePath);
-                    saveJsonFile(data, filePath);
-                    return;
-                }
-                if (msg === "/양계장박스오픈" || /^\/양계장박스오픈\s+\d+$/.test(msg)) {
-                    runMiniPetDungeonBoxOpen(sender, data, petData, guildData, msg, replier, filePath);
-                    saveJsonFile(data, filePath);
-                    return;
-                }
-                if (msg === "/행운의박스오픈" || /^\/행운의박스오픈\s+\d+$/.test(msg)) {
-                    runDdangDungeonBox(sender, data, petData, guildData, msg, replier, filePath);
-                    saveJsonFile(data, filePath);
-                    return;
-                }
-                if (msg === "/땅문서박스오픈" || /^\/땅문서박스오픈\s+\d+$/.test(msg)) {
-                    runLandDocumentDungeonBoxOpen(sender, data, petData, guildData, msg, replier);
-                    saveJsonFile(data, filePath);
-                    return;
-                }
-                if (msg === "/샵오픈박스오픈" || /^\/샵오픈박스오픈\s+\d+$/.test(msg)) {
-                    runShopOpenDungeonBoxOpen(sender, data, petData, guildData, msg, replier);
-                    saveJsonFile(data, filePath);
+                    pendingCommandChat = false;
+                    if (exploreBoxMessage !== null) replier.reply(exploreBoxMessage);
                     return;
                 }
                 if (isSealedVaultCommandMessage(msg)) {
@@ -29541,7 +29557,10 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     }
                     var sealedVaultEventId = /^\/봉인금고오픈\s+\d+$/.test(msg) ? getServerRaidEventId(request.callbackEvent) : null;
                     var sealedVaultResult = runSealedVaultCommand(sender, data, petData, guildData, msg, sealedVaultItemNames, sealedVaultEventId, petSkillData);
-                    if (sealedVaultResult.changed) saveJsonFile(data, filePath);
+                    if (sealedVaultResult.changed) {
+                        saveJsonFile(data, filePath);
+                        pendingCommandChat = false;
+                    }
                     replier.reply(sealedVaultResult.message);
                     for (var sealedVaultNoticeIndex = 0; sealedVaultNoticeIndex < sealedVaultResult.noticeMessages.length; sealedVaultNoticeIndex++) {
                         try {
@@ -29593,16 +29612,6 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     replier.reply("⚠️ 개봉 수량은 1 이상의 숫자만 입력할 수 있습니다.\n\n사용 방법: /만능상자오픈 숫자");
                     return;
                 }
-                if (msg === "/다이아박스오픈" || /^\/다이아박스오픈\s+\d+$/.test(msg)) {
-                    runDiamondMineBoxOpen(sender, data, petData, guildData, msg, replier);
-                    saveJsonFile(data, filePath);
-                    return;
-                }
-                if (msg === "/레이드박스오픈" || /^\/레이드박스오픈\s+\d+$/.test(msg)) {
-                    runGuildRaidBoxOpen(sender, data, petData, guildData, msg, replier);
-                    saveJsonFile(data, filePath);
-                    return;
-                }
                 if (msg === "/모험박스오픈" || /^\/모험박스오픈[ \t]+\d+$/.test(msg)) {
                     var mazeBoxMessage = "";
                     var mazeBoxReply = { reply: function (text) { mazeBoxMessage = text; } };
@@ -29615,16 +29624,6 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     var gemTicketCraft = combineGemDrawTicket(data, sender, msg, checkRank(data, petData, guildData, sender));
                     if (gemTicketCraft.ok) saveJsonFile(data, filePath);
                     replier.reply(gemTicketCraft.message);
-                    return;
-                }
-                if (msg === "/펜던트미궁박스오픈" || /^\/펜던트미궁박스오픈\s+\d+$/.test(msg)) {
-                    runPendantMazeBoxOpen(sender, data, petData, guildData, msg, replier);
-                    saveJsonFile(data, filePath);
-                    return;
-                }
-                if (msg === "/대마법박스오픈" || /^\/대마법박스오픈\s+\d+$/.test(msg)) {
-                    runArchmageMazeBoxOpen(sender, data, petData, guildData, msg, replier);
-                    saveJsonFile(data, filePath);
                     return;
                 }
                 if (msg === "/펫스킬북조합" || /^\/펫스킬북조합\s+\d+$/.test(msg)) {
@@ -37624,7 +37623,7 @@ function emitMainDiagnostic(ctx, row) {
             row.persisted = true;
         } catch (diagnosticWriteError) { row.persisted = false; }
         finally { if (output) { try { output.close(); } catch (closeError) {} } }
-        if (row.kind === "SLOW" || row.kind === "HOME_PERFORMANCE") return; // 지연은 07 확인용 기록만 유지하고 별도 알림은 보내지 않음
+        if (row.kind === "SLOW" || row.kind === "EXPIRED" || row.kind === "HOME_PERFORMANCE") return; // 지연은 07 확인용 기록만 유지하고 별도 알림은 보내지 않음
         var key = row.environment + "|" + row.kind + "|" + String(row.error || row.command || (row.writes && row.writes[0] ? row.writes[0].path : "")).substring(0, config.maxErrorChars);
         if (!mainDiagnosticNotices[key] && Object.keys(mainDiagnosticNotices).length >= config.noticeKeys) mainDiagnosticNotices = {};
         var prior = mainDiagnosticNotices[key], now = Date.now();
@@ -37670,14 +37669,15 @@ function getProtectedJsonSaveLock(path) {
     return protectedJsonSaveLocks[path];
 }
 
-// 검증된 백업 원문 또는 동일 세대의 회원 직렬화 결과를 임시 파일 전체와 UTF-8로 대조하는 함수
-function verifyMemberTempText(file, expected, byteLength) {
+// 디스크에서 읽어 검증한 백업은 바이트 전체를, 새 회원 본문은 UTF-8로 복원한 원문을 대조한다.
+function verifyMemberTempText(file, expected, byteLength, copyBytes) {
     if (file.length() !== byteLength) throw new Error("회원 임시 파일 크기 불일치");
     var input = new java.io.DataInputStream(new java.io.FileInputStream(file));
     try {
         var bytes = java.lang.reflect.Array.newInstance(java.lang.Byte.TYPE, byteLength);
         input.readFully(bytes);
-        if (input.read() !== -1 || String(new java.lang.String(bytes, "UTF-8")) !== expected) throw new Error("회원 임시 파일 원문 불일치");
+        var matches = copyBytes ? java.util.Arrays.equals(bytes, copyBytes) : String(new java.lang.String(bytes, "UTF-8")) === expected;
+        if (input.read() !== -1 || !matches) throw new Error("회원 임시 파일 원문 불일치");
     } finally { input.close(); }
 }
 
@@ -37737,15 +37737,19 @@ function writeVerifiedJsonFile(path, jsonText, skipManagedBackup, verifiedMember
         writeStage = "write-temp";
         var isMemberTarget = path === resolveActiveDataPath(filePath);
         var verifyMemberText = isMemberTarget && verifiedMemberBackup && verifiedMemberBackup.verifyChatText;
+        // 단축 명령의 변경 비교에서 직접 직렬화한 펫 본문만 임시 파일 전체와 대조한다.
+        var verifyShortcutPet = path === resolveActiveDataPath(memberPetPath) && typeof verifiedCopyText === "string" &&
+            verifiedCopyText === jsonText && repeatedSaveEntry && !repeatedSaveEntry.saved;
         // 같은 잠금에서 검증한 원문을 그대로 복사할 때만 임시 파일 전체 대조로 재파싱을 대신한다.
         var verifyBackupCopy = skipManagedBackup === true && typeof verifiedCopyText === "string" &&
             /^(?:member|member_pet|guildData|board|petSkillData|petHomeActivityData)_back2?\.json$/.test(String(targetFile.getName()));
         outputStream = new java.io.FileOutputStream(tempFile, false);
-        if (verifyMemberText || verifyBackupCopy) {
+        if (verifyMemberText || verifyBackupCopy || verifyShortcutPet) {
+            if (verifyBackupCopy && jsonText !== verifiedCopyText) throw new Error("회원 임시 파일 원문 불일치");
             var memberBytes = new java.lang.String(jsonText).getBytes("UTF-8");
             var memberByteLength = memberBytes.length;
             outputStream.write(memberBytes);
-            memberBytes = null;
+            if (!verifyBackupCopy) memberBytes = null;
         } else {
             writer = new java.io.OutputStreamWriter(outputStream, "UTF-8");
             writer.write(jsonText);
@@ -37759,8 +37763,9 @@ function writeVerifiedJsonFile(path, jsonText, skipManagedBackup, verifiedMember
 
         writeStage = "validate-temp";
         var raidAdmissionState = null; // 기존 임시 파일 검증 결과에서 작은 접수 상태만 보관
-        if (verifyMemberText || verifyBackupCopy) {
-            verifyMemberTempText(tempFile, verifyBackupCopy ? verifiedCopyText : jsonText, memberByteLength);
+        if (verifyMemberText || verifyBackupCopy || verifyShortcutPet) {
+            verifyMemberTempText(tempFile, jsonText, memberByteLength, memberBytes);
+            memberBytes = null;
             if (isMemberTarget) raidAdmissionState = "null";
         } else if (isMemberTarget) {
             var savedMemberText = FileStream.read(tempFile.getPath(), "utf-8");
@@ -37781,9 +37786,17 @@ function writeVerifiedJsonFile(path, jsonText, skipManagedBackup, verifiedMember
                 // 같은 명령 안에서 검증한 원문과 백업 직전 파일 전체가 일치해야 재검증을 생략한다.
                 var sameActivity = activityOriginal && !repeatedSaveTransaction.failed && !repeatedSaveTransaction.rollingBack &&
                     path === resolveActiveDataPath(petHomeActivityFile) && activityOriginal === String(currentJsonText);
-                if (!reuseMemberBackup && !sameActivity && !(recordOriginal &&
+                var shortcutRead = writeRequest && path === resolveActiveDataPath(memberPetPath) && getCurrentContext().shortcutPetRead;
+                var sameShortcutPet = shortcutRead && shortcutRead[path] && shortcutRead[path].transaction === repeatedSaveTransaction &&
+                    !repeatedSaveTransaction.failed && !repeatedSaveTransaction.rollingBack &&
+                    shortcutRead[path].text === String(currentJsonText); // 잠금 안에서 기존 검증 원문 전체가 같을 때만 재파싱 생략
+                var parsedBackupMember = reuseMemberBackup ? verifiedMemberBackup.data : null;
+                if (!reuseMemberBackup && !sameActivity && !sameShortcutPet && !(recordOriginal &&
                     !repeatedSaveTransaction.failed && !repeatedSaveTransaction.rollingBack && path === resolveActiveDataPath(boardPath) &&
-                    recordOriginal === String(currentJsonText))) parseManagedJsonContent(currentJsonText, path);
+                    recordOriginal === String(currentJsonText))) {
+                    var validatedBackup = parseManagedJsonContent(currentJsonText, path);
+                    if (isMemberTarget) parsedBackupMember = validatedBackup;
+                }
                 var currentPrimaryBackupFile = new java.io.File(managedBackupPath);
                 if (secondaryManagedBackupPath) {
                     var secondaryManagedBackupFile = new java.io.File(secondaryManagedBackupPath);
@@ -37803,14 +37816,14 @@ function writeVerifiedJsonFile(path, jsonText, skipManagedBackup, verifiedMember
                             }
                         }
                     } else if (!secondaryManagedBackupFile.exists()) {
-                        if (path === resolveActiveDataPath(filePath) && typeof MEMBER_STORAGE_SPLIT_CONFIG !== "undefined") preserveMemberSplitBackupStores(currentJsonText, 2, 0, false, reuseMemberBackup ? verifiedMemberBackup.data : null);
+                        if (path === resolveActiveDataPath(filePath) && typeof MEMBER_STORAGE_SPLIT_CONFIG !== "undefined") preserveMemberSplitBackupStores(currentJsonText, 2, 0, false, parsedBackupMember);
                         if (path === resolveActiveDataPath(filePath)) writeMemberSplitSlot(secondaryManagedBackupPath, currentJsonText, String(currentJsonText));
                         else writeVerifiedJsonFile(secondaryManagedBackupPath, currentJsonText, true, null, String(currentJsonText));
                     }
                 }
-                if (path === resolveActiveDataPath(filePath) && typeof MEMBER_STORAGE_SPLIT_CONFIG !== "undefined") preserveMemberSplitBackupStores(currentJsonText, 1, 0, false, reuseMemberBackup ? verifiedMemberBackup.data : null);
+                if (path === resolveActiveDataPath(filePath) && typeof MEMBER_STORAGE_SPLIT_CONFIG !== "undefined") preserveMemberSplitBackupStores(currentJsonText, 1, 0, false, parsedBackupMember);
                 // 회원 백업도 분리 백업과 같은 트랜잭션에 등록해 실패 시 함께 되돌린다.
-                if (path === resolveActiveDataPath(filePath)) writeMemberSplitSlot(managedBackupPath, currentJsonText, reuseMemberBackup ? String(currentJsonText) : null);
+                if (path === resolveActiveDataPath(filePath)) writeMemberSplitSlot(managedBackupPath, currentJsonText, parsedBackupMember ? String(currentJsonText) : null);
                 else writeVerifiedJsonFile(managedBackupPath, currentJsonText, true, null, String(currentJsonText));
             } else {
                 seedManagedBackup = true;
@@ -38024,7 +38037,7 @@ function saveJsonFile(data, path, skipManagedBackup, rollbackSnapshotText, skipU
                 throw new Error("Transactional JSON snapshot requires command transaction: " + path);
             }
             if (path === resolveActiveDataPath(filePath) && data.__adventureRecordContext && !getDataSaveTransaction()) { beginDataSaveTransaction(); splitOwnTransaction = true; }
-            // 샵오픈·좋아홈은 후속 저장이 끝날 때까지 교체 전 홈 원본을 같은 트랜잭션에 보관한다.
+            // 샵오픈·좋아홈·마음은 후속 저장이 끝날 때까지 교체 전 홈 원본을 같은 트랜잭션에 보관한다.
             if (rollbackSnapshotText && rollbackSnapshotText.retainShopHome === true && path === resolveActiveDataPath(homeDataFile)) {
                 if (!getDataSaveTransaction()) throw new Error("Transactional JSON snapshot requires command transaction: " + path);
                 writeMemberSplitSlot(path, jsonText, null, true);
@@ -38041,8 +38054,10 @@ function saveJsonFile(data, path, skipManagedBackup, rollbackSnapshotText, skipU
                     var commandSource = commandRead && commandRead[path];
                     if (commandSource && commandSource.member === data && commandSource.source && !data.__adventureRecordContext &&
                         !autoDailyBatch && rollbackSnapshotText == null && splitPlan.writes.length === 0 &&
-                        currentMemberSplitText === null && dataTransactionLock.getHoldCount() > 1) {
-                        currentMemberSplitText = getLockedJsonReadText(commandRead, path);
+                        dataTransactionLock.getHoldCount() > 1) {
+                        var lockedCommandText = getLockedJsonReadText(commandRead, path);
+                        if (currentMemberSplitText === null) currentMemberSplitText = lockedCommandText;
+                        else if (lockedCommandText !== currentMemberSplitText) commandSource = null;
                     } else commandSource = null;
                     if (currentMemberSplitText === null) commandSource = null;
                     if (currentMemberSplitText === null && canReuseChatRead) {
@@ -38111,11 +38126,15 @@ function saveJsonFile(data, path, skipManagedBackup, rollbackSnapshotText, skipU
                 }
                 if (splitPlan) for (var splitIndex = 0; splitIndex < splitPlan.writes.length; splitIndex++) writeMemberSplitSlot(splitPlan.writes[splitIndex].path, splitPlan.writes[splitIndex].text);
                 var verifyChatText = splitPlan && (commandSource || plainChatMemberRead && currentMemberSplitData === plainChatMemberRead.source) &&
-                    !isServerRaidLocked(jsonText); // 검증된 채팅·명령 원본과 동일한 세대의 직렬화 결과에만 적용
+                    !isServerRaidLocked(typeof jsonText === "string" ? splitPlan.member : jsonText); // 비교를 위해 직렬화했어도 잠금은 객체에서 확인
+                var petRead = !autoDailyBatch && comparedFileText !== null && path === resolveActiveDataPath(memberPetPath) &&
+                    pendantSaveContext.shortcutPetRead && pendantSaveContext.shortcutPetRead[path];
+                var shortcutPetText = petRead && petRead.transaction === getDataSaveTransaction() &&
+                    petRead.text === comparedFileText && typeof data === "object" ? commonSaveText : null;
                 writeVerifiedJsonFile(path, jsonText, transactionEntryResult.skipManagedBackup, splitPlan ? {
                     path: path, text: currentMemberSplitText, data: currentMemberSplitData,
                     backupNow: adventureRecordChanged ? adventureRecoveryNow : undefined, verifyChatText: verifyChatText
-                } : null);
+                } : null, shortcutPetText);
                 if (transactionEntryResult.entry) transactionEntryResult.entry.saved = true;
                 if (splitPlan) {
                     data.migrations[MEMBER_STORAGE_SPLIT_CONFIG.key] = splitPlan.marker;
@@ -73853,6 +73872,27 @@ function runTicketBoxOpen(sender, data, petData, guildData, msg, replier) {
   );
 }
   */
+
+// 기존 단일·수량 입력과 일치하는 탐험 상자만 선택해 채팅 집계와 보상을 함께 저장한다.
+function getExploreBoxOpener(msg) {
+    if (msg.indexOf("박스오픈") === -1 && msg !== GLOBAL_CONFIG.petExplore.eventDungeon.openCommandAlias) return null;
+    if (msg === "/정령박스오픈" || /^\/정령박스오픈\s+\d+$/.test(msg)) return runflowerBoxOpen;
+    if (msg === "/강화박스오픈" || /^\/강화박스오픈\s+\d+$/.test(msg)) return runEnhanceBoxOpen;
+    if (msg === "/이벤박스오픈" || /^\/이벤박스오픈\s+\d+$/.test(msg) || msg === GLOBAL_CONFIG.petExplore.eventDungeon.openCommandAlias || /^\/이벤트박스오픈✡️\s+\d+$/.test(msg)) return runEventBoxOpen;
+    if (msg === "/펫먹이박스오픈" || /^\/펫먹이박스오픈\s+\d+$/.test(msg)) return runPetFoodBoxOpen;
+    if (msg === "/전도르박스오픈" || /^\/전도르박스오픈\s+\d+$/.test(msg)) return runJeondorBoxOpen;
+    if (msg === "/양계장박스오픈" || /^\/양계장박스오픈\s+\d+$/.test(msg)) return runMiniPetDungeonBoxOpen;
+    if (msg === "/행운의박스오픈" || /^\/행운의박스오픈\s+\d+$/.test(msg)) return runDdangDungeonBox;
+    if (msg === "/땅문서박스오픈" || /^\/땅문서박스오픈\s+\d+$/.test(msg)) return runLandDocumentDungeonBoxOpen;
+    if (msg === "/샵오픈박스오픈" || /^\/샵오픈박스오픈\s+\d+$/.test(msg)) return runShopOpenDungeonBoxOpen;
+    if (msg === "/다이아박스오픈" || /^\/다이아박스오픈\s+\d+$/.test(msg)) return runDiamondMineBoxOpen;
+    if (msg === "/레이드박스오픈" || /^\/레이드박스오픈\s+\d+$/.test(msg)) return runGuildRaidBoxOpen;
+    if (msg === "/펜던트미궁박스오픈" || /^\/펜던트미궁박스오픈\s+\d+$/.test(msg)) return runPendantMazeBoxOpen;
+    if (msg === "/대마법박스오픈" || /^\/대마법박스오픈\s+\d+$/.test(msg)) return runArchmageMazeBoxOpen;
+    return null;
+}
+
+// 탐험 상자를 차감하고 획득 보상과 결과 문구를 만든다.
 function runExploreBoxOpen(sender, data, petData, guildData, replier, cmdLabel, boxName, msg, rollFn) {
     if (!data || !data.member || !data.member[sender]) return;
 
@@ -73908,9 +73948,7 @@ function runExploreBoxOpen(sender, data, petData, guildData, replier, cmdLabel, 
         data.member[sender].point = (data.member[sender].point || 0) + gainPoint;
     }
 
-    saveJsonFile(data, filePath);
-
-    // 출력
+    // 호출부가 채팅 집계와 보상을 저장한 뒤 결과를 전송한다.
     var out = "🎁[" + nick + "] 님 " + cmdLabel + "\n";
     out += "오픈: " + boxName + " x" + openCount + "\n";
     out += allsee + "\n";

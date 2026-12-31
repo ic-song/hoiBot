@@ -326,9 +326,12 @@ Status: VERIFIED
 
 - `executeDirectOperatorRequest`는 접수 잠금을 반납한 뒤 공정 잠금 `operatorCommandLock`으로 일반 운영자 직접 요청 한 건씩만 공통 잠금에 진입시킨다. `/봇살리기`·`/펫홈활동살리기`·`/데이터상태`·`/데이터복구`는 별도 `operatorRecoveryLock`을 사용한다. 직접 대기는 `operatorWaitMs`와 `workMs`에 반영하며 `/인형뽑기`는 `operatorDrawWaitMs`도 유지한다. MQ 대기 시간에는 합산하지 않는다.
 - 일반 명령의 최초 회원 로드는 `ctx.commandMemberRead`에 원문과 분리 세대를 보관한다. 같은 객체·경로·트랜잭션, 잠금 유지, 크기·수정 시각 일치 및 기존 쓰기가 없는 경우에만 `saveJsonFile`에서 재사용한다. 회원 재로드·저장 시 무효화한다. 별도 롤백 원문, 배치·이관·레이드 상세·분리 쓰기·퀘스트 기록은 이 경로에서 제외한다.
-- `writeVerifiedJsonFile`은 검증된 회원 원문의 주 백업과 동일 세대 회원 저장 시 UTF-8 바이트를 쓴 뒤 fsync하고 `verifyMemberTempText`로 임시 파일 길이와 전체 원문을 확인한다. 다른 파일과 레이드 진행 중인 회원 본문에는 기존 JSON 검증을 적용한다.
+- `writeVerifiedJsonFile`은 검증한 원문을 백업할 때 입력 문자열이 일치하는지 확인하고, 동기화한 임시 파일의 길이와 전체 바이트 및 EOF를 `verifyMemberTempText`로 대조한다. 새 회원 본문은 같은 세대에서 UTF-8 복원 원문을 대조한다. 레이드 잠금 여부는 직렬화 전 객체로 판단한다.
 - 일반 채팅의 회원 파일 저장은 같은 요청의 검증 원문과 분리 표식을 재사용한다. `compactChatDrawSales`는 잠금과 분리 세대를 검증한 회원 본문을 저장할 때 기존 대량 판매 영수증을 출력용 사본에서만 압축한다. 압축을 위해 별도로 저장하지 않는다. 같은 회원 객체·저장 트랜잭션에서 데이터 잠금을 유지했고 원본 크기와 수정 시각이 일치하면 저장 전 중복 읽기를 생략한다. 조건이 다르거나 분리 로그·퀘스트 기록을 함께 저장하면 현재 파일을 다시 읽고 검증한다.
-- 회원 주 백업의 임시 원문은 같은 저장에서 검증된 회원 원문과 일치해야 게시된다. 다른 백업과 파일에는 기존 구조 검증을 적용한다.
+- 회원 백업 시 검증한 객체를 `preserveMemberSplitBackupStores`에 넘겨 같은 원문을 다시 파싱하지 않는다. 펫도전은 발송 전후의 게시와 전달 상태 저장을 유지한다.
+- 단축 입력의 `ctx.shortcutPetRead`는 같은 트랜잭션에서 펫 백업 직전 원문과 전체가 일치해야 재파싱을 생략한다. 변경 비교 시 직접 직렬화한 첫 펫 저장은 검증된 읽기와 비교 원문이 일치하면 임시 파일을 UTF-8로 다시 읽어 전체 문자열을 대조한다. `ㅊㅊ` 첫 출석 시 스킬 보정이 필요하면 보정한 회원과 출석 보상을 함께 저장한다. 중복 출석과 일괄 처리에는 기존 순서를 적용한다.
+- `getExploreBoxOpener`는 탐험 상자 13종의 기존 입력 판정을 공유한다. `runExploreBoxOpen`이 차감과 보상 계산을 끝내면 호출부가 저장 후 응답한다. 별도 채팅 안내가 없는 정상 조건에서는 탐험 상자·봉인금고·펜던트 개봉과 채팅 보상을 함께 저장하고 거절 시에도 채팅 집계는 유지한다.
+- 마음표현은 홈 교체 전 원본을 `writeMemberSplitSlot`으로 보존한다. 활동 및 회원 저장에 실패하면 같은 트랜잭션으로 복구한다.
 
 - 2026-12-03 저장 보완: writeMemberSplitSlot은 회원 백업·레이드·운영 로그 파일에 한해 기존 파일의 선행 복사·SHA 재읽기 대신 writeVerifiedJsonFile이 교체 직전 보존한 .rollback 원본을 같은 폴더의 명령 임시 사본으로 이동한다. 새 본문의 UTF-8 쓰기·fsync·JSON 검증은 유지하고, 첫 원본만 보존해 연속 저장 후 실패도 명령 전 상태로 복구한다. 임시 파일 게시 실패 시 원래 이름을 복원하며, 명령 사본 이동 실패도 .rollback 참조를 통해 롤백한다.
 - 원본→.rollback 교체도 원본·검증 임시 파일이 남고 목적지가 비었을 때 원본 JSON을 확인한 뒤 이름 교체만 한 번 재시도한다. 지속 실패는 기존 오류로 처리한다. 느린 요청에는 queueAhead와 queuedBehind로 접수 당시 앞선 대기 수와 실행 중 작업의 공개 진단 상태를 기록한다. FIFO 순서·집계·보상·저장 잠금·2분 만료 정책과 사용자 문구는 유지한다.
@@ -1033,7 +1036,8 @@ Status: VERIFIED
 - 큐 접수 전 `room`, `msg`, `sender`를 `String(...)`으로 변환한다. Java 문자열 객체와 원시 문자열을 같은 명령·방·권한 비교에 사용하며, 공백 제거·별칭 추가·권한 확대는 하지 않는다.
 - `response(...)`는 실제 콜백의 `arguments`를 `getServerRaidCallbackEvent`로 접수 시 해석하고 `request.callbackEvent`에 보관한다. `processResponse`는 그 값을 사용하며 내부 8번째 인수인 큐 요청을 신뢰된 이벤트로 해석하지 않는다. 기본 7인수는 `null` 이벤트를 유지해 레이드 공격 진입에서 호출별 UUID를 생성하고, 기존 신뢰 어댑터 8번째 객체·선택적 네이티브 11인수의 메시지/방/운영자 식별값은 이전 규칙 그대로 보존한다. 확장 인수는 필수가 아니다.
 - `drainResponseQueue` → `executeResponseRequest` → `processResponse` 순으로 기존 데이터 흐름 잠금과 `dataTransactionLock.lock()`을 얻은 뒤 최신 데이터를 읽는다. Main 일반 채팅도 기존 글자수·경험치 처리를 위해 같은 큐를 사용한다. Info.js 콜백은 변경하지 않는다.
-- `GLOBAL_CONFIG.commandQueue`: 실행 중인 1건 외 대기 최대 128건, 꺼내기 시점에 접수 후 120,000ms를 초과한 요청은 실행하지 않는다. 공통 반복 요청 차단·접수 실패·대기 만료·실행 오류의 사용자 안내 전송 5곳은 임시 주석 처리되어 있다. 접수 제한·만료 폐기·운영자 과부하 알림·오류 로그는 유지하며, 처리 오류는 자동 재시도하지 않고 다음 요청을 계속한다. 개별 콘텐츠 안내와 운영 조회 전용 진단은 변경하지 않는다.
+- `GLOBAL_CONFIG.commandQueue`는 실행 중인 1건 외에 최대 128건을 대기시킨다. 접수·상태 조회·작업자 인출 및 실행 직전 120,000ms를 초과한 일반 요청은 한 번만 만료 처리하고 자동으로 재실행하지 않는다. 내부 예약은 만료 대상에서 제외한다.
+- `reportExpiredResponseQueue`는 MQ 잠금 해제 후 슬래시 명령과 등록된 단축 입력의 요청자에게 기존 만료 안내를 전송한다. 일반 채팅은 안내하지 않는다. 환경별 진단에 `EXPIRED`와 대기 시간, 명령 분류, 안내 결과를 남기며 운영 알림은 보내지 않는다. 과부하·접수 실패·공통 실행 오류 안내 중지 정책은 유지한다.
 - `responseQueueThread`가 설정된 현재 작업자의 내부 `response(...)` 재호출은 바로 실행한다. 자동일퀘의 캡처 응답·중첩 트랜잭션·DEV 컨텍스트를 유지하며 자기 큐를 기다리지 않는다.
 - 큐는 메모리에만 존재한다. 같은 명령도 입력마다 실행되며, 재시작 후 미실행 요청은 자동 재생하지 않는다. 실행에 들어간 명령은 기존 저장·백업·자동·수동 복구를 사용한다. 실제 MessengerBot의 지연 `replier` 응답과 재컴파일 동작은 운영자 적용 후 확인이 필요하다.
 - `saveJsonFile(...)` backs up only an actually saved managed JSON (`member`, pet, pet skill, or pet-home activity), keeps two fixed last-known-good generations, then uses a path-specific `ReentrantLock`, verified UTF-8 temporary file, disk sync, and rollback rename for the original/backup files.
@@ -6622,7 +6626,7 @@ Status: VERIFIED
 ## Save Flow
 
 - On successful transfer, subtracts transfer amount plus the configured fee from sender and adds transfer amount to target; `호이행복재단 회원권` still applies its existing half-fee benefit, and collected fees are added to the happy foundation ledger/captain before saving `member.json`
-- Reloads `member.json` immediately after save and verifies sender/target point values
+- `member.json` 저장 뒤 다시 읽어서 송신자와 수신자의 잔액을 확인한다. 불일치하면 롤백하고 저장 또는 재조회 오류는 기존 오류 흐름으로 전달한다. 두 잔액이 확인되면 트랜잭션을 확정한 뒤 완료 문구를 보내므로 응답 전송 예외가 이체를 취소하지 않는다.
 
 ## Related Commands
 
