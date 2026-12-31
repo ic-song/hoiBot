@@ -5965,6 +5965,12 @@ const GLOBAL_CONFIG = {
         batchUseMax: 10 // 티켓/횟수형 명령어 1회 최대 사용 횟수
     },
     miniPet: { // 미니펫 시스템 설정
+        legacyNoticeOrigins: [ // 뽑기 목록에 없는 기존 가입·패키지 지급 개체
+            { grade: "신화", name: "초보자전용미니펫", emoji: "🌱" },
+            { grade: "희귀", name: "초보자전용미니펫", emoji: "🌱" },
+            { grade: "창세", name: "컬렉션창세 미니펫", emoji: "🐹" },
+            { grade: "창조", name: "키보드워리어", emoji: "⚔️" }
+        ],
         hunterRate: 0.007, maxHunterRate: 0.015,
         edit: { nameMax: 4, appearanceMax: 5, cost: 1, nameItem: "미니펫이름변경권🙀(/미니펫이름)", appearanceItem: "미니펫외형변경권😺(/미니펫외형)" },
         robberyHistory: { fileName: "miniPetRobberyHistory.json", pendingName: "miniPetRobberyPending.json", backupName: "miniPetRobberyHistory_legacy.json", markerKey: "miniPetRobberySplit20261014", schemaVersion: 1 },
@@ -17864,7 +17870,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     let newPet = { name: "키보드워리어", emoji: "⚔️", grade: "창조", battleExp: 1150000, price: 100000 };
 
                     // 가방에 추가
-                    petData[sender].miniPetBag.push(JSON.parse(JSON.stringify(newPet)));
+                    petData[sender].miniPetBag.push(preserveMiniPetOrigin(newPet));
 
                     // 정렬/인덱스 갱신
                     if (typeof refreshMiniPetSortIndex === "function" && typeof miniPetData !== "undefined") {
@@ -21207,7 +21213,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     let newPet = { name: "컬렉션창조 미니펫", emoji: "🐹", grade: "창조", battleExp: 1, price: 1 };
 
                     // 가방에 추가
-                    petData[sender].miniPetBag.push(JSON.parse(JSON.stringify(newPet)));
+                    petData[sender].miniPetBag.push(preserveMiniPetOrigin(newPet));
 
                     // 정렬/인덱스 갱신(있으면 실행)
                     if (typeof refreshMiniPetSortIndex === "function" && typeof miniPetData !== "undefined") {
@@ -21308,7 +21314,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     }
 
                     var genesisReward = JSON.parse(JSON.stringify(genesisPackage.reward));
-                    petData[sender].miniPetBag.push(genesisReward);
+                    petData[sender].miniPetBag.push(preserveMiniPetOrigin(genesisReward));
                     refreshMiniPetSortIndex(petData, sender, miniPetData.gradeTable);
                     removeItem(data, sender, genesisConsumeItem, 1);
 
@@ -21355,7 +21361,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     if (!petData[sender]) petData[sender] = {};
                     if (!petData[sender].miniPetBag) petData[sender].miniPetBag = [];
                     var creationBoxReward = JSON.parse(JSON.stringify(creationBox.reward)); // 각 오픈마다 독립적인 미니펫 생성
-                    petData[sender].miniPetBag.push(creationBoxReward);
+                    petData[sender].miniPetBag.push(preserveMiniPetOrigin(creationBoxReward));
                     refreshMiniPetSortIndex(petData, sender, miniPetData.gradeTable);
                     removeItem(data, sender, creationBoxConsumeItem, 1);
                     // 기존 명령 트랜잭션에서 두 파일의 저장 실패를 함께 롤백한다.
@@ -21409,7 +21415,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     let newPet = { name: "컬렉션창세 미니펫", emoji: "🐹", grade: "창세", battleExp: 1, price: 1 };
 
                     // 가방에 추가
-                    petData[sender].miniPetBag.push(JSON.parse(JSON.stringify(newPet)));
+                    petData[sender].miniPetBag.push(preserveMiniPetOrigin(newPet));
 
                     // 정렬/인덱스 갱신(있으면 실행)
                     if (typeof refreshMiniPetSortIndex === "function" && typeof miniPetData !== "undefined") {
@@ -21465,7 +21471,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     let newPet = { name: "컬렉션창조 미니펫", emoji: "🐹", grade: "창조", battleExp: 1, price: 1 };
 
                     // 가방에 추가
-                    petData[sender].miniPetBag.push(JSON.parse(JSON.stringify(newPet)));
+                    petData[sender].miniPetBag.push(preserveMiniPetOrigin(newPet));
 
                     // 정렬/인덱스 갱신(있으면 실행)
                     if (typeof refreshMiniPetSortIndex === "function" && typeof miniPetData !== "undefined") {
@@ -21522,7 +21528,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     let newPet = { name: "컬렉션창세 미니펫", emoji: "🐹", grade: "창세", battleExp: 1, price: 1 };
 
                     // 가방에 추가
-                    petData[sender].miniPetBag.push(JSON.parse(JSON.stringify(newPet)));
+                    petData[sender].miniPetBag.push(preserveMiniPetOrigin(newPet));
 
                     // 정렬/인덱스 갱신(있으면 실행)
                     if (typeof refreshMiniPetSortIndex === "function" && typeof miniPetData !== "undefined") {
@@ -22774,10 +22780,12 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         miniTryCount = 100;
                     }
                     var miniPetUpgradePointBefore = Number(data.member[sender].point) || 0;
-                    replier.reply(runRepeatMiniPetUpgrade(sender, data, petData, guildData, petSkillData, miniBagIndex, miniTryCount));
+                    var upgradeNotices = [];
+                    var upgradeReply = runRepeatMiniPetUpgrade(sender, data, petData, guildData, petSkillData, miniBagIndex, miniTryCount, upgradeNotices);
                     if ((Number(data.member[sender].point) || 0) < miniPetUpgradePointBefore) recordAdventureQuestAction(data, sender, 11, "miniPetUpgradeAttempt", 0);
                     saveJsonFile(data, filePath);
                     saveJsonFile(petData, memberPetPath);
+                    request.drawOutput = { reply: upgradeReply, replier: replier, notices: upgradeNotices, replyFirst: false };
                     return;
                     var parts = msg.trim().split(/\s+/);
                     var idxParam = parts.length >= 2 ? parseInt(parts[1], 10) : null;
@@ -26470,7 +26478,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         let grade = getRandomGrade(miniPetData.gradeTable, miniDrawRates);
                         let pet = getRandomPetByGrade(miniPetData.miniPet, grade, miniDrawPools);
                         if (!pet) { replier.reply(drawStorageError(nickName)); return; }
-                        let newPet = JSON.parse(JSON.stringify(pet));
+                        let newPet = preserveMiniPetOrigin(JSON.parse(JSON.stringify(pet)));
                         bag.push(newPet);
                         if (isAlertGrade(grade)) {
                             alerts.push(newPet);
@@ -46887,7 +46895,7 @@ function sellAuctionItem(petData, data, subData, guildData, index, replier) {
                     replier.reply("❌ [" + checkRank(data, petData, guildData, highestBidder) + "] 님의 미니펫 가방이 가득 찼습니다. (최대 " + getMiniPetBagLimit(data, highestBidder) + "마리)");
                     return;
                 }
-                petData[highestBidder].miniPetBag.push({
+                petData[highestBidder].miniPetBag.push(preserveMiniPetOrigin({
                     name: name,
                     emoji: emoji,
                     grade: grade,
@@ -46895,7 +46903,7 @@ function sellAuctionItem(petData, data, subData, guildData, index, replier) {
                     battleExp: exp,
                     castleExp: exp,
                     raidExp: exp
-                });
+                }));
                 var message = "[" + checkRank(data, petData, guildData, highestBidder) + "] 님이\n[" + auctionedItem + "] 을(를)\n낙찰받아 미니펫을 획득했습니다.";
                 broadcastAuctionNotice(message);
                 saveJsonFile(petData, memberPetPath); // 미니펫 저장
@@ -51358,13 +51366,10 @@ function runMiniPetUpgradeOnce(sender, data, petData, guildData, petSkillData, i
         mini.raidExp = beforeRaid + gain;
         // 강화 중에는 가방 번호를 유지하고 /미니펫가방 조회 시 재정렬한다.
 
-        if (mini.upgrade == maxLv) {
-            noticeMsg("[" + nickname + "] 님의 [" + mini.name + (mini.emoji || "") + "] 미니펫이 +MAX💫에 도달했습니다! 축하해주세요!");
-        }
-
         return {
             ok: true,
             success: true,
+            maxNotice: curLv < maxLv && mini.upgrade === maxLv ? buildMiniPetMaxNotice(nickname, mini) : null,
             costSpent: true,
             message:
                 "[" +
@@ -51414,7 +51419,7 @@ function runMiniPetUpgradeOnce(sender, data, petData, guildData, petSkillData, i
     };
 }
 
-function runRepeatMiniPetUpgrade(sender, data, petData, guildData, petSkillData, idxParam, count) {
+function runRepeatMiniPetUpgrade(sender, data, petData, guildData, petSkillData, idxParam, count, notices) {
     var tryCount = parseInt(count, 10) || 1;
     var targetInfo = getMiniUpgradeTargetInfo(sender, petData, idxParam);
     if (!targetInfo.ok) {
@@ -51436,6 +51441,7 @@ function runRepeatMiniPetUpgrade(sender, data, petData, guildData, petSkillData,
         }
 
         actualTryCount++;
+        if (result.maxNotice && notices && !notices.length) notices.push(result.maxNotice);
         if (result.success) {
             successCount++;
         } else {
@@ -60224,13 +60230,51 @@ function sendDrawOutput(text, replier) {
     try { debuggerLog(replier ? "[뽑기 결과 전송 실패]" : "[뽑기 전체알림 전송 실패]"); } catch (ignored) {}
 }
 
+// 획득한 개체에만 이름과 외형의 원본을 붙여 장착·거래·개명 후에도 함께 보존한다.
+function preserveMiniPetOrigin(pet) {
+    if (pet && !pet.origin && typeof pet.name === "string" && pet.name) {
+        pet.origin = { name: pet.name, emoji: pet.emoji || "" };
+    }
+    return pet;
+}
+
+// 이전 개체는 변경 이력이 없고 등급·이름·외형이 실제 획득 목록과 모두 맞을 때만 원본으로 인정한다.
+function getMiniPetNoticeOrigin(pet) {
+    if (pet.origin) return typeof pet.origin.name === "string" && pet.origin.name ? pet.origin : null;
+    if (getMiniPetEditId(pet) || !pet.name) return null;
+    var pool = isElite(pet) ? ELITE_MINIPET_COMBINATION_REWARDS :
+        isMasterMiniPet(pet) ? MASTER_MINIPET_COMBINATION_REWARDS : miniPetData.miniPet;
+    var special = GLOBAL_CONFIG.guaranteedPackage;
+    var lists = [pool, [special.genesis.reward, special.creationRewardBox.reward], GLOBAL_CONFIG.miniPet.legacyNoticeOrigins];
+    for (var i = 0; i < lists.length; i++) {
+        for (var j = 0; j < lists[i].length; j++) {
+            var row = lists[i][j];
+            if (row && (row.grade === pet.grade || i === 0 && (isElite(pet) || isMasterMiniPet(pet))) && row.name === pet.name && (row.emoji || "") === (pet.emoji || "")) return row;
+        }
+    }
+    var rewards = MINI_PET_COMBINATION_REWARDS[pet.grade];
+    if (Array.isArray(rewards)) for (var k = 0; k < rewards.length; k++) {
+        if (rewards[k][0] === pet.name && rewards[k][1] === pet.emoji) return { name: rewards[k][0], emoji: rewards[k][1] };
+    }
+    return null;
+}
+
+// 확인된 원본만 최대 강화 전체알림에 사용하고 개인 화면의 표시명은 변경하지 않는다.
+function buildMiniPetMaxNotice(rank, pet) {
+    var origin = getMiniPetNoticeOrigin(pet);
+    var label = origin ? " [" + origin.name + (origin.emoji || "") + "]" : "";
+    return "🐹[전체알림]🎉\n\n[" + rank + "] 님의\n" + pet.grade + " 등급" + label +
+        " 미니펫이\n+MAX💫에 도달했습니다!\n\n👏 다 같이 축하해 주세요!";
+}
+
 // 전체알림 대상은 개봉 분기에서 결정하고 확률 다음 줄에 해당 카드만 붙인다.
 function buildDrawNotice(rank, mini, item, rate) {
     var cards = GLOBAL_CONFIG.rareNoticeCards, card = null, text;
     if (mini) {
-        if (item.grade === "창조" && item.name !== "컬렉션창조 미니펫") card = cards.miniPetCreation;
-        text = "🐹[전체알림]🎉\n\n[" + rank + "] 님이 " + item.grade + " 등급 미니펫 [" + item.name + item.emoji +
-            "] 을(를) 뽑았습니다!\n(매력도: " + numberWithCommas(item.battleExp) + "💞)";
+        var origin = item.origin || item; // 뽑기 직후의 원본이며 가방 표시명과 별개다.
+        if (item.grade === "창조" && origin.name !== "컬렉션창조 미니펫") card = cards.miniPetCreation;
+        text = "🐹[전체알림]🎉\n\n[" + rank + "] 님이 " + item.grade + " 등급 미니펫 [" + origin.name + (origin.emoji || "") +
+            "]" + (hasPetChallengeNameFinalConsonant(origin.name) ? "을" : "를") + " 뽑았습니다!\n(매력도: " + numberWithCommas(item.battleExp) + "💞)";
     } else {
         if (item.grade === GLOBAL_CONFIG.furniture.astraGrade) card = cards.furnitureAstra;
         else if (item.grade === "아르카나 루미에르") card = cards.furnitureArcana;
@@ -60436,7 +60480,13 @@ function advanceMiniPetEdit(data, petData, sender, room, isGroupChat, message, n
         if (typeof account.id !== "string" || !account.id) throw new Error("미니펫 변경 계정 ID 오류");
         key = environment + ":" + account.id;
         var roles = ["miniPet", "miniPetSupport"];
-        for (var r = 0; r < roles.length; r++) if (member[roles[r]] && !getMiniPetEditId(member[roles[r]])) { member[roles[r]].cosmeticId = String(java.util.UUID.randomUUID()); changed = true; }
+        for (var r = 0; r < roles.length; r++) {
+            var equipped = member[roles[r]];
+            if (!equipped || getMiniPetEditId(equipped)) continue;
+            if (!equipped.origin && getMiniPetNoticeOrigin(equipped)) preserveMiniPetOrigin(equipped);
+            equipped.cosmeticId = String(java.util.UUID.randomUUID());
+            changed = true;
+        }
         if (member.miniPet && member.miniPetSupport && getMiniPetEditId(member.miniPet) === getMiniPetEditId(member.miniPetSupport)) throw new Error("미니펫 변경 개체 ID 중복");
         miniPetEditSessions[key] = state;
         return { key: key, changed: changed, message: buildMiniPetEditMessage(state, member) };
@@ -64152,7 +64202,7 @@ function addMiniPetToUserBag(petData, receiver, name, emoji, grade, price, exp) 
         raidExp: exp
     };
     // 유저의 miniPetBag 배열에 push
-    petData[receiver].miniPetBag.push(miniPetObj);
+    petData[receiver].miniPetBag.push(preserveMiniPetOrigin(miniPetObj));
     return miniPetObj;
 }
 
@@ -64202,7 +64252,7 @@ function createMiniPetFromCombination(grade) {
     }
     if (!pool.length) return null;
     var picked = pool[Math.floor(Math.random() * pool.length)];
-    return { name: picked[0], emoji: picked[1], grade: grade, price: picked[2], battleExp: picked[2], castleExp: picked[2], raidExp: picked[2] };
+    return preserveMiniPetOrigin({ name: picked[0], emoji: picked[1], grade: grade, price: picked[2], battleExp: picked[2], castleExp: picked[2], raidExp: picked[2] });
 }
 
 var miniPetAutoCombinationPreviews = {};
@@ -64628,7 +64678,7 @@ function pickEliteMiniPetCombinationReward() {
 }
 
 function createEliteMiniPetFromCombination(reward) {
-    return {
+    return preserveMiniPetOrigin({
         name: reward.name,
         emoji: reward.emoji,
         grade: "엘리트",
@@ -64636,7 +64686,7 @@ function createEliteMiniPetFromCombination(reward) {
         battleExp: reward.charm,
         castleExp: reward.charm,
         raidExp: reward.charm
-    };
+    });
 }
 
 function formatEliteMiniPetCombinationReward(reward) {
@@ -64706,7 +64756,7 @@ function pickMasterMiniPetCombinationReward() {
 
 // 마스터 미니펫 조합 결과 생성 함수
 function createMasterMiniPetFromCombination(reward) {
-    return {
+    return preserveMiniPetOrigin({
         name: reward.name,
         emoji: reward.emoji,
         grade: "마스터",
@@ -64714,7 +64764,7 @@ function createMasterMiniPetFromCombination(reward) {
         battleExp: reward.charm,
         castleExp: reward.charm,
         raidExp: reward.charm
-    };
+    });
 }
 
 // 마스터 강화 구간을 공통 증가량 설정으로 표시한다.
@@ -67066,7 +67116,7 @@ function applyStarterPet(pet, user, petSkillData) {
 
     // 초보자전용미니펫 추가
     if (!pet.miniPet || pet.miniPet.name === "초보자전용미니펫") {
-        pet.miniPet = {
+        pet.miniPet = preserveMiniPetOrigin({
             name: "초보자전용미니펫",
             emoji: "🌱",
             grade: "신화",
@@ -67074,7 +67124,7 @@ function applyStarterPet(pet, user, petSkillData) {
             battleExp: 200000,
             castleExp: 200000,
             raidExp: 200000
-        };
+        });
     }
     return pet;
 }
@@ -85219,7 +85269,7 @@ function grantPackageActualReward(actual, user, reward, count) {
         if (reward.type === "mini") {
             if (!actual.pets[user]) actual.pets[user] = {};
             if (!actual.pets[user].miniPetBag) actual.pets[user].miniPetBag = [];
-            object.id = String(java.util.UUID.randomUUID()); actual.pets[user].miniPetBag.push(object); actual.petChanged = true;
+            object.id = String(java.util.UUID.randomUUID()); actual.pets[user].miniPetBag.push(preserveMiniPetOrigin(object)); actual.petChanged = true;
         } else if (reward.type === "pendant") {
             object.pendantId = "PND-" + String(java.util.UUID.randomUUID()); object.bound = false; getPendantBag(actual.pets, user).push(object); actual.petChanged = true;
         } else if (reward.type === "furniture") {

@@ -1372,6 +1372,7 @@ Status: VERIFIED
 - `getMiniUpgradeTargetInfo`
 - `runMiniPetUpgradeOnce`
 - `runRepeatMiniPetUpgrade`
+- `getMiniPetNoticeOrigin`, `buildMiniPetMaxNotice`, `flushCommittedDrawOutput`
 
 ## Data Usage
 
@@ -1385,6 +1386,7 @@ Status: VERIFIED
 
 - 강화 시 회원 포인트·강화석과 대상 미니펫의 강화·매력 수치를 변경한다.
 - 명령 흐름에서 `filePath`와 `memberPetPath`를 각각 한 번 저장한다.
+- 단일·반복 강화 모두 대상의 상한에 처음 도달한 성공만 전체알림 대상으로 모은다. 저장·잠금 해제 후 기존 방마다 한 번 전송하며 개인 출력은 변경된 이름과 외형을 유지한다. 원본이 확인되지 않은 개체는 전체알림에 등급만 표시한다.
 
 ## Related Commands
 
@@ -5395,6 +5397,7 @@ Status: VERIFIED
 - `updateDrawPackages`는 지정한 88종의 기존 수량만 변경한다. `registerDrawRecommendations`는 추천 8종과 판매금지를 등록한다. 패키지·아이템·시장 원본과 회원 자료를 같은 저장 트랜잭션에서 관리한다.
 - `/미니펫오픈`과 `/샵오픈`은 생략 시 1개, 최대 3,000개다. 시작 시 가방 한도는 일반 10칸, 프리미엄 15칸이다. `getBestDrawRates`가 정규화한 누적확률의 10제곱 차이로 14등급과 8등급을 계산한다. 후보 확인 후 개당 한 번 뽑아 저장한다.
 - 오픈 결과는 가방 정렬에서 이번 개봉분만 추린다. `buildDrawResult`는 등급 TOP 3와 매력순 개별 번호를 표시하고 3번째 또는 마지막 결과 뒤에 전체보기를 넣는다. 획득한 등급별 확률은 하단에 한 번씩 표시한다. `buildDrawNotice`는 당첨 문장·등급 확률·대상 카드를 구성한다.
+- `preserveMiniPetOrigin`은 획득·조합 결과에 `origin.name`과 `origin.emoji`를 보존한다. 기존 개체는 변경 ID가 없고 등급·이름·이모지가 획득 목록과 맞을 때만 첫 편집 전에 원본을 기록한다. 창세·창조 뽑기는 원래 이름에 따라 조사와 기본 외형을 표시한다.
 - `buildDrawReplyReceipt`는 3,500자를 넘는 응답을 잘라내지 않고 복원 검증을 통과한 경우만 압축해 저장한다. 같은 요청은 `getDrawReceipt`로 원문을 복원한다. 재추첨과 전체알림 재발송은 없다.
 - `/미니펫오픈`과 `/샵오픈`의 새 지급은 저장 확정 후 `request.drawOutput`에 기록한다. `flushCommittedDrawOutput`이 흐름·데이터 잠금을 해제한 후 원래 환경에서 미니펫은 결과→전체알림, 가구는 전체알림→결과 순서로 전송한다. 전송 실패로 지급을 되돌리지 않는다.
 - `/미니펫등급확률`과 별칭 `/미니펫확률`, `/미니펫가이드 6`, `/가구등급확률`은 개봉과 같은 확률을 사용한다. 가이드 24개와 호월 교육 3·6·8·9·10장에 변경된 보상과 매력을 안내한다.
