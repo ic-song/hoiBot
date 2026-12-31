@@ -327,14 +327,14 @@ Status: VERIFIED
 - `executeDirectOperatorRequest`는 접수 잠금을 반납한 뒤 공정 잠금 `operatorCommandLock`으로 일반 운영자 직접 요청 한 건씩만 공통 잠금에 진입시킨다. `/봇살리기`·`/펫홈활동살리기`·`/데이터상태`·`/데이터복구`는 별도 `operatorRecoveryLock`을 사용한다. 직접 대기는 `operatorWaitMs`와 `workMs`에 반영하며 `/인형뽑기`는 `operatorDrawWaitMs`도 유지한다. MQ 대기 시간에는 합산하지 않는다.
 - `getResponseDataFlowLock`은 JVM에서 공유하는 공정 쓰기 잠금으로 일반 MQ와 직접 운영 명령을 한 건씩 처리한다. 재컴파일 전후 큐의 대기 요청은 삭제하거나 복제하지 않는다. 내부·예약·긴급 복구는 기존 선택 규칙을 유지하며, 대기 분석에는 명령 흐름과 데이터 잠금 대기 시간을 함께 본다.
 - 직접 실행한 `/개발자노트`·`/요청횟수`의 권한과 정상 문구를 잠금 안에서 확정한 뒤 `replyOperatorReadResult`에 맡긴다. 저장 종료와 공통 잠금 해제 뒤 전송하며 기존 무응답 진단을 유지한다.
-- 일반 명령의 최초 회원 로드는 `ctx.commandMemberRead`에 원문과 분리 세대를 보관한다. 같은 객체·경로·트랜잭션, 잠금 유지, 크기·수정 시각 일치 및 기존 쓰기가 없는 경우에만 `saveJsonFile`에서 재사용한다. 회원 재로드·저장 시 무효화한다. 별도 롤백 원문, 배치·이관·레이드 상세·분리 쓰기·퀘스트 기록은 이 경로에서 제외한다.
+- 일반 명령의 최초 회원 로드는 `ctx.commandMemberRead`에 원문과 분리 세대를 보관한다. 같은 객체·경로·트랜잭션, 잠금 유지, 크기·수정 시각 일치 및 기존 쓰기가 없는 경우에만 `saveJsonFile`에서 재사용한다. 회원 재로드·저장 시 무효화한다. 개인톡·계정 정지 검사에서 재로드하면 최종 회원 객체에 대응하는 원문으로 갱신한다. 별도 롤백 원문, 배치·이관·레이드 상세·분리 쓰기·퀘스트 기록은 이 경로에서 제외한다.
 - `writeVerifiedJsonFile`은 검증한 원문을 백업할 때 입력 문자열이 일치하는지 확인하고, 동기화한 임시 파일의 길이와 전체 바이트 및 EOF를 `verifyMemberTempText`로 대조한다. 새 회원 본문은 같은 세대에서 UTF-8 복원 원문을 대조한다. 레이드 잠금 여부는 직렬화 전 객체로 판단한다.
 - 일반 채팅의 회원 파일 저장은 같은 요청의 검증 원문과 분리 표식을 재사용한다. `compactChatDrawSales`는 잠금과 분리 세대를 검증한 회원 본문을 저장할 때 기존 대량 판매 영수증을 출력용 사본에서만 압축한다. 압축을 위해 별도로 저장하지 않는다. 같은 회원 객체·저장 트랜잭션에서 데이터 잠금을 유지했고 원본 크기와 수정 시각이 일치하면 저장 전 중복 읽기를 생략한다. 조건이 다르거나 분리 로그·퀘스트 기록을 함께 저장하면 현재 파일을 다시 읽고 검증한다.
-- `canRotateChatMemberFile`은 분리 세대가 백업 캐시와 일치하는 최초 일반 채팅·일반 명령 저장에서 회원 원본 전체 바이트를 확인한다. 일반 명령은 같은 거래의 검증된 회원 원문이 있고 분리 파일 변경·인형 복구·기부 내역 압축이 없을 때 대상이다. `rotateChatMemberFile`은 검증된 새 회원 본문 게시 후 직전 원본을 1차 백업으로 이동하고 이전 백업은 트랜잭션 종료까지 보존한다. 이동 불가 시 기존 검증 복사로 처리하고 실패 시 기존 복구 순서를 따른다. 2차 백업 회전은 유지한다.
+- `canRotateChatMemberFile`은 분리 세대가 백업 캐시와 일치하는 최초 일반 채팅·일반 명령 저장에서 회원 원본 전체 바이트를 확인한다. 일반 명령은 같은 거래의 검증된 회원 원문이 있고 분리 파일 변경·인형 삭제·기부 내역 압축이 없을 때 대상이다. `/인형뽑기`도 같은 검사를 거치며 `stringifySnapshotJournal`로 복구 기록의 원문을 보존한다. `rotateManagedOriginal`은 검증된 새 본문 게시 후 직전 원본을 1차 백업으로 이동하고 이전 백업은 트랜잭션 종료까지 보존한다. 이동 불가 시 기존 검증 복사로 처리하고 실패 시 기존 복구 순서를 따른다. 2차 백업 회전은 유지한다. 펫홈 활동의 첫 저장도 같은 잠금에서 파일 전체 바이트가 일치할 때 원본을 이동하고 거래 복구용 원문은 별도로 유지한다.
 - 정상 종료한 최상위 명령의 UUID 임시 사본만 두 잠금을 놓은 뒤 `removeClosedTransactionFiles`에서 정리한다. 중첩 명령과 실패 복구는 기존 트랜잭션 경계를 유지한다.
-- `stringifyMemberWithDrawReceipts`는 회원 저장·변경 비교 시 이미 압축된 긴 뽑기 영수증을 출력용 사본에서 분리한다. 이스케이프가 필요한 값은 그대로 직렬화하고 위치·순서가 맞지 않으면 전체 직렬화한다. 디스크 원문 비교와 임시 파일 검증은 유지한다.
+- `stringifyMemberWithDrawReceipts`는 회원 저장·변경 비교 시 이미 압축된 긴 뽑기 영수증을 출력용 사본에서 분리하고 원문 길이를 포함한 버퍼에 직접 이어 붙인다. 이스케이프가 필요한 값은 그대로 직렬화하고 위치·순서가 맞지 않으면 전체 직렬화한다. 디스크 원문 비교와 임시 파일 검증은 유지한다.
 - `flushPlainChatOutput`은 잠금 해제 뒤 승급 카드·본문·다른 방 공지·가호 소진·일일 한도·프리미엄 멘트를 기존 순서로 보낸다. 전송 실패 시 확정된 보상을 재실행하지 않는다.
-- 회원 백업 시 검증한 객체를 `preserveMemberSplitBackupStores`에 넘겨 같은 원문을 다시 파싱하지 않는다. 펫도전은 발송 전후의 게시와 전달 상태 저장을 유지한다.
+- 회원 백업 시 검증한 객체를 `preserveMemberSplitBackupStores`에 넘겨 같은 원문을 다시 파싱하지 않는다. 펫도전은 발송 전후의 게시와 전달 상태 저장을 유지한다. `publishPetChallengeQuestionHistory`의 즉시 게시 중 검증한 기록과 디스크 원문 전체가 일치할 때만 기록을 재사용한다. 발송 후에도 회원 원문이 일치해야 직전 분리 표식을 재사용한다. 재시작 시에는 전체 검증한다.
 - 단축 입력의 `ctx.shortcutPetRead`는 같은 트랜잭션에서 펫 백업 직전 원문과 전체가 일치해야 재파싱을 생략한다. 변경 비교 시 직접 직렬화한 첫 펫 저장은 검증된 읽기와 비교 원문이 일치하면 임시 파일을 UTF-8로 다시 읽어 전체 문자열을 대조한다. `ㅊㅊ` 첫 출석 시 스킬 보정이 필요하면 보정한 회원과 출석 보상을 함께 저장한다. 중복 출석과 일괄 처리에는 기존 순서를 적용한다.
 - `getExploreBoxOpener`는 탐험 상자 13종의 기존 입력 판정을 공유한다. `runExploreBoxOpen`이 차감과 보상 계산을 끝내면 호출부가 저장 후 응답한다. 별도 채팅 안내가 없는 정상 조건에서는 탐험 상자·봉인금고·펜던트 개봉과 채팅 보상을 함께 저장하고 거절 시에도 채팅 집계는 유지한다.
 - 마음표현은 홈 교체 전 원본을 `writeMemberSplitSlot`으로 보존한다. 활동 및 회원 저장에 실패하면 같은 트랜잭션으로 복구한다.
@@ -1652,7 +1652,7 @@ Status: VERIFIED
 - `/마음 [닉네임] [수량]` and the four direct expression commands require both users to have an active hoi/newbie pass, share a daily `1 + active mutual follow count + 망므📙 5회` allowance, save target totals to `homeDataFile`, and save sender usage, badge stats, and target alerts to `petHomeActivityFile` with rollback handling. `호이 남`은 일일 사용 횟수 판정만 무제한이며 대상 패스·본인 사용 금지·통계·알림·저장 규칙은 그대로 적용된다. `/내마음`과 `/홈알림`에는 남은 횟수를 `무제한`으로 표시한다. 스킬 해제 후에는 이미 사용한 횟수는 유지하고 추가 한도만 즉시 사라진다.
 - `/팔로우` requires both users to have an active hoi/newbie pass, updates the sender's following and target's followers together, detects mutual relationships, awards relationship badges, and saves `petHomeActivityFile`; `/언팔로우` remains available after pass expiry and removes both sides of the relationship.
 - `/팔로워`, `/팔로잉`, and `/내마음` read preserved social relationships from `petHomeActivityFile`; list and benefit commands require an active pass. `/내마음`은 `망므📙` 장착 시 `+5회`를 별도 표시한다. Their standalone guide outputs identify the requesting user with `[checkRank] 님`. Follower/following lists show non-mutual users before mutual users without mutating the stored relationship order, and the headers show the related `/팔로우` and `/팔로잉` command guides.
-- `pendingCommandChat`은 /홈알림·마음표현 5종·/댓글·/좋아홈·/인증의 채팅 보상을 명령의 회원 저장에 합친다. 검증 거절은 답변 전에 채팅만 저장한다. 승급·가호 소진·한도 알림, 서버 미배정, 배치, 멘트는 기존 순서를 따른다.
+- `pendingCommandChat`은 /홈알림·마음표현 5종·/댓글·/좋아홈·/좋아요·/인증의 채팅 보상을 명령의 회원 저장에 합친다. 검증 거절은 답변 전에 채팅만 저장한다. 승급·가호 소진·한도 알림, 서버 미배정, 배치, 멘트는 기존 순서를 따른다.
 - /좋아홈은 검증한 활동 원문을 재사용하고 `retainShopHome`으로 후속 저장 실패 시 홈 원본을 복원한다. /홈뱃지·/홈뱃지전체·/홈뱃지정보는 활동 원문 전체가 같고 백업이 준비된 경우에만 쓰기를 생략한다. 신규 획득·알림·초기화가 있으면 기존대로 저장한다.
 - `/홈뱃지` rechecks achievement badges, including 10 feed activity badges for 1–365 distinct activity days, while the badge view/equip/unequip/permanent-delete commands include achievement, special, 57 original gacha badges, 20 MBTI gacha badges, and 50 relationship-type gacha badges stored in `petHomeActivityFile`; permanent deletion blocks re-grant from every path. These commands are available without a pass. 장착은 `/홈뱃지장착 [대표뱃지번호] [보조뱃지번호]`로 두 슬롯을 한 번에 지정하며 기존 단일 `/홈뱃지장착 [번호|ID]`는 대표 슬롯으로 호환된다. 해제도 장착된 뱃지번호 1~2개를 지정하고 30초 확인을 거치며, 대표만 제거되면 보조가 자동 승격한다. 같은 뱃지 중복 장착은 거부한다. 캐슬·레이드는 두 슬롯, 펫강화·탐험은 대표 슬롯만 적용하며 뱃지별 기본합계 100% 보정과 프리미엄 +3%p를 독립 계산한다. 보조로 장착된 뱃지의 옵션 카드에는 사용 가능한 1번 캐슬·2번 레이드만 표시하고, 저장된 3·4번 수치는 보존해 대표 장착 시 다시 표시한다.
 - `/홈뱃지오픈` consumes `data.member[sender].bag["홈뱃지뽑기🛡️(/홈뱃지오픈)"]`, opens 1 by default or 1–100 by full numeric guard, runs under the response data write lock, draws C/B/A/S at 55/30/12/3% then uniformly within the grade, stores unique `HB001`–`HB057` IDs in `petHomeActivityFile`, and grants 100,000,000 points immediately for each duplicate. Member points, tickets, and badge data roll back together on save failure. All results are sent in one reply with `allsee` before the fifth draw, and S results send an overall notice.
@@ -3180,7 +3180,7 @@ Status: VERIFIED
 - Main 관리자 시작·종료와 길드 가입자 개봉. 회원 데이터의 이벤트 상태가 지급·개봉을 제어하며 타이머는 없다.
 - claimQuestReward의 일반 일퀘 최초 지급 경로에서 상자를 1개 추가한다. 자유시장 등록·구매 및 가방 판매 금지.
 - 종료 상태(closing)를 먼저 저장하고 전체 회원의 미개봉 상자와 종료 완료를 같은 회원 파일에 저장한다. 회수 중 실패는 종료 명령 재시도로 처리한다. 회수 중 시작을 요청하면 /산타종료 재입력을 안내한다.
-- 개봉은 기존 명령 잠금 안에서 한 상자의 소모와 당첨 묶음 지급을 같은 회원 파일에 저장한다.
+- 개봉은 기존 명령 잠금 안에서 한 상자의 소모와 당첨 묶음 지급을 같은 회원 파일에 저장한다. `/산타오픈`은 원문이 같은 일반 채팅의 펫·스킬 사본을 한 번만 사용하고, 배치 외 개봉 성공 응답은 잠금을 해제한 뒤 `flushSavedCommandReply`로 보낸다.
 
 # /ㅋ · /퀘스트 · ㅇ · /일퀘완료 · /정리 · /자동일퀘
 

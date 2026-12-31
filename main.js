@@ -9065,7 +9065,11 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
         var supportCouponRequest = getSupportCouponRequest(msg);
         // 거래 장소 차단을 패스·출석 검사와 거래 데이터 변경보다 먼저 처리한다.
         if (!isGroupChat) {
-            if (!canReuseAdventureStatMemberData(adventureStatMemberSnapshot, data)) data = loadJsonFile(filePath);
+            if (!canReuseAdventureStatMemberData(adventureStatMemberSnapshot, data)) {
+                // 재검사에서 다시 읽은 최종 회원과 원문을 짝지어 이전 객체의 검증 정보를 버린다.
+                data = loadJsonFile(filePath, undefined, memberOriginals);
+                if (memberOriginals && !dollOriginals) ctx.commandMemberRead = memberOriginals;
+            }
             var isChatExperienceQueryOperator = getChatExperienceQueryTarget(msg) !== null && (isAdminIdentity(sender) || isMasterIdentity(sender));
             if (supportCouponRequest === null && !hasActiveHoiPassAccess(data, sender) && !isPassFreeHomeBadgeCommand(msg) && !(isMasterIdentity(sender) && getAttendanceNoticeCommandPrefix(msg)) && !isChatExperienceQueryOperator) {
                 var privateChatDetectionSent = recordBlockedPrivateChatAttempt(room, sender, msg);
@@ -9079,7 +9083,11 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
         }
 
         if (isAccountSuspensionBlockedMessage(msg)) {
-            if (!canReuseAdventureStatMemberData(adventureStatMemberSnapshot, data)) data = loadJsonFile(filePath);
+            if (!canReuseAdventureStatMemberData(adventureStatMemberSnapshot, data)) {
+                // 재검사에서 다시 읽은 최종 회원과 원문을 짝지어 이전 객체의 검증 정보를 버린다.
+                data = loadJsonFile(filePath, undefined, memberOriginals);
+                if (memberOriginals && !dollOriginals) ctx.commandMemberRead = memberOriginals;
+            }
             if (isAccountSuspended(data, sender)) {
                 replier.reply("계정정지 상태입니다 호월고객센터로 문의해주세요");
                 return;
@@ -9984,7 +9992,8 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
         }
         commonStepStart = Date.now();
         updateResponseQueueStage(request, "펫 자료 로드");
-        var chatViews = plainChatMemberMode && !dollOriginals && !getHowolGiftSession(ctx, sender) &&
+        // 산타 개봉은 일반 채팅이 남긴 읽기 사본만 꺼내 쓰며, 명령 종료 후 다시 공유하지 않는다.
+        var chatViews = (plainChatMemberMode || msg === "/산타오픈" && !getAutoDailyBatchContext()) && !dollOriginals && !getHowolGiftSession(ctx, sender) &&
             !isPetChallengeAnswerInput(data.petChallenge, getGuildWarAccountId(data, sender), room, msg) ? {} : null;
         var shortcutPetRead = !dollOriginals && (isDiagnosticShortcut(msg) || msg === "/가방" || msg === "/캐슬대전") &&
             !getAutoDailyBatchContext() ? {} : null;
@@ -10045,7 +10054,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
             replier = createRequesterReplier(replier, checkRank(data, petData, guildData, sender), sender);
         }
         if (msg === "/산타시작" || msg === "/산타종료" || msg === "/산타오픈") {
-            runSantaGiftCommand(msg, data, petData, guildData, sender, replier);
+            runSantaGiftCommand(msg, data, petData, guildData, sender, replier, request);
             return;
         }
         if (msg === "/스케줄") {
@@ -13334,7 +13343,8 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                             !(chatExpResult.boosterResult.usedBooster > 0 && Number(data.member[sender].boostercnt) === 0) &&
                             (msg === "/캐슬대전" && hasNormalizedCastleBattleRecord(data.member[sender].battle) ||
                                 exploreBoxOpener || /^\/봉인금고오픈\s+\d+$/.test(msg) || /^\/펜던트오픈(?:\s+\d+)?$/.test(msg) ||
-                                msg === "/홈알림" || /^\/(?:마음|사랑해|귀여워|멋져요|응원해|댓글|좋아홈)\s+.+$/.test(msg) ||
+                                msg === "/홈알림" || /^\/좋아요 [^\s][^\r\n]*$/.test(msg) ||
+                                /^\/(?:마음|사랑해|귀여워|멋져요|응원해|댓글|좋아홈)\s+.+$/.test(msg) ||
                                 /^\/인증\s+[^\s]+\s+(?:남|여)\s+[\s\S]+$/.test(msg) && isAdminIdentity(sender)) &&
                             !getAutoDailyBatchContext() && !!getDataSaveTransaction();
                         if (!combineChatWithPetUpgrade && !pendingCommandChat) saveJsonFile(data, filePath);
@@ -24440,6 +24450,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                                         updateResponseQueueStage(request, "회원·펫 저장");
                                         saveJsonFile(petData, memberPetPath, false, null, true);
                                         saveJsonFile(data, filePath, false, null, true);
+                                        pendingCommandChat = false;
                                         request.savedReply = { replier: replier, message: "💕", command: "/좋아요" };
                                         return;
                                     } else {
@@ -37934,8 +37945,8 @@ function canRotateChatMemberFile(backup, entry, transaction, backupPath, file) {
     return true;
 }
 
-// 새 회원 파일 게시 후 직전 원본을 1차 백업으로 옮기고 이전 백업은 거래 종료까지 보존한다.
-function rotateChatMemberFile(original, backupPath, transaction) {
+// 새 파일 게시 후 회원·홈 활동 원본을 1차 백업으로 옮기고 이전 백업은 거래 종료까지 보존한다.
+function rotateManagedOriginal(original, backupPath, transaction) {
     var lock = getProtectedJsonSaveLock(backupPath);
     lock.lock();
     try {
@@ -37957,6 +37968,22 @@ function rotateChatMemberFile(original, backupPath, transaction) {
     } finally { lock.unlock(); }
 }
 
+// 이미 검증한 JSON 원문을 복구 기록의 문자열로 넣는다. 제어 문자가 있는 원문은 기존 인코더에 맡긴다.
+function stringifySnapshotJournal(journal) {
+    var rows = journal.pending, parts = [];
+    var controls = java.util.regex.Pattern.compile("[\\x00-\\x1f]");
+    for (var i = 0; i < rows.length; i++) {
+        var row = rows[i];
+        if (!row || typeof row.name !== "string" || typeof row.text !== "string" || Object.keys(row).length !== 2) return JSON.stringify(journal);
+        var value = new java.lang.String(row.text);
+        if (controls.matcher(value).find()) return JSON.stringify(journal);
+        var replace = "replace(java.lang.CharSequence,java.lang.CharSequence)";
+        var escaped = value[replace]("\\", "\\\\")[replace]('"', '\\"');
+        parts.push('{"name":' + JSON.stringify(row.name) + ',"text":"' + String(escaped) + '"}');
+    }
+    return '{"pending":[' + parts.join(",") + ']}';
+}
+
 // JSON을 임시 파일에서 검증한 뒤 기존 파일과 교체하는 함수
 function writeVerifiedJsonFile(path, jsonText, skipManagedBackup, verifiedMemberBackup, verifiedCopyText) {
     assertMonsterSlotStorageReady();
@@ -37965,6 +37992,7 @@ function writeVerifiedJsonFile(path, jsonText, skipManagedBackup, verifiedMember
         var memberWriteContext = getCurrentContext();
         memberWriteContext.diamondLiveMemberText = null;
         memberWriteContext.commandMemberRead = null;
+        memberWriteContext.deliveryMemberRead = null;
         memberWriteContext.plainChatMemberRead = null; // 실패·복구를 포함한 쓰기 이후에는 이전 원문을 재사용하지 않음
     }
     assertAdventurePublicationReady(path);
@@ -37987,8 +38015,13 @@ function writeVerifiedJsonFile(path, jsonText, skipManagedBackup, verifiedMember
     try {
         // 현재 객체형 호출도 기존 내장 JSON 직렬화·원문 검증 경로로 처리한다.
         if (jsonText === null || typeof jsonText === "object" || typeof jsonText === "number" || typeof jsonText === "boolean") {
-            jsonText = verifiedMemberBackup && verifiedMemberBackup.verifyChatText ?
-                stringifyMemberWithDrawReceipts(jsonText) : JSON.stringify(jsonText);
+            if (jsonText && Array.isArray(jsonText.pending) && Object.keys(jsonText).length === 1 &&
+                path === resolveActiveDataPath(DATA_ROOT_PATH + "dollPending.json")) {
+                jsonText = stringifySnapshotJournal(jsonText);
+            } else {
+                jsonText = verifiedMemberBackup && verifiedMemberBackup.path === path && path === resolveActiveDataPath(filePath) ?
+                    stringifyMemberWithDrawReceipts(jsonText) : JSON.stringify(jsonText);
+            }
         }
         if (typeof jsonText !== "string") throw new Error("JSON stringify failed: " + path);
         ensureParentFolder(path);
@@ -38046,7 +38079,8 @@ function writeVerifiedJsonFile(path, jsonText, skipManagedBackup, verifiedMember
             if (isMemberTarget) raidAdmissionState = "null";
         } else if (isMemberTarget) {
             var savedMemberText = FileStream.read(tempFile.getPath(), "utf-8");
-            raidAdmissionState = buildServerRaidAdmissionState(parseManagedJsonContent(savedMemberText, path));
+            var savedMember = parseManagedJsonContent(savedMemberText, path);
+            raidAdmissionState = buildServerRaidAdmissionState(savedMember);
         } else parseManagedJsonContent(FileStream.read(tempFile.getPath(), "utf-8"), path);
 
         writeStage = "backup";
@@ -38056,10 +38090,18 @@ function writeVerifiedJsonFile(path, jsonText, skipManagedBackup, verifiedMember
         if (managedBackupPath && skipManagedBackup !== true) {
             if (targetFile.exists()) {
                 var reuseMemberBackup = verifiedMemberBackup && verifiedMemberBackup.path === path && path === resolveActiveDataPath(filePath); // 같은 저장 잠금에서 방금 읽고 검증한 회원 원문만 재사용
-                var currentJsonText = reuseMemberBackup ? verifiedMemberBackup.text : FileStream.read(path, "utf-8");
+                // 첫 홈 활동 저장은 잠금 안에서 원본 전체를 대조하고, 이전 백업과 독립된 롤백 원문을 보존한다.
+                var activityOriginal = repeatedSaveTransaction && repeatedSaveTransaction.petHomeActivityOriginalText;
+                var rotateActivity = activityOriginal && repeatedSaveEntry && !repeatedSaveEntry.saved &&
+                    repeatedSaveEntry.backupPath === managedBackupPath && repeatedSaveEntry.snapshotText === null &&
+                    !repeatedSaveEntry.snapshotPath && !repeatedSaveTransaction.entries[managedBackupPath] &&
+                    repeatedSaveTransaction.depth === 1 && dataTransactionLock.isHeldByCurrentThread() &&
+                    path === resolveActiveDataPath(petHomeActivityFile) &&
+                    matchesLockedJsonBytes(targetFile, new java.lang.String(activityOriginal).getBytes("UTF-8"));
+                if (rotateActivity) repeatedSaveEntry.snapshotText = activityOriginal;
+                var currentJsonText = reuseMemberBackup ? verifiedMemberBackup.text : rotateActivity ? activityOriginal : FileStream.read(path, "utf-8");
                 // 기록 명령에서 이미 검증한 원문과 현재 파일 전체가 일치할 때만 중복 파싱을 생략한다.
                 var recordOriginal = repeatedSaveTransaction && repeatedSaveTransaction.recordOriginalText;
-                var activityOriginal = repeatedSaveTransaction && repeatedSaveTransaction.petHomeActivityOriginalText;
                 // 같은 명령 안에서 검증한 원문과 백업 직전 파일 전체가 일치해야 재검증을 생략한다.
                 var sameActivity = activityOriginal && !repeatedSaveTransaction.failed && !repeatedSaveTransaction.rollingBack &&
                     path === resolveActiveDataPath(petHomeActivityFile) && activityOriginal === String(currentJsonText);
@@ -38098,13 +38140,13 @@ function writeVerifiedJsonFile(path, jsonText, skipManagedBackup, verifiedMember
                         else writeVerifiedJsonFile(secondaryManagedBackupPath, currentJsonText, true, null, String(currentJsonText));
                     }
                 }
-                rotateChatBackup = reuseMemberBackup && canRotateChatMemberFile(verifiedMemberBackup, repeatedSaveEntry, repeatedSaveTransaction, managedBackupPath, targetFile);
+                rotateChatBackup = rotateActivity || reuseMemberBackup && canRotateChatMemberFile(verifiedMemberBackup, repeatedSaveEntry, repeatedSaveTransaction, managedBackupPath, targetFile);
                 if (path === resolveActiveDataPath(filePath) && typeof MEMBER_STORAGE_SPLIT_CONFIG !== "undefined") preserveMemberSplitBackupStores(currentJsonText, 1, 0, false, parsedBackupMember);
                 // 회원 백업도 분리 백업과 같은 트랜잭션에 등록해 실패 시 함께 되돌린다.
                 if (isMemberTarget) {
                     if (!rotateChatBackup) writeMemberSplitSlot(managedBackupPath, currentJsonText, parsedBackupMember ? String(currentJsonText) : null);
                 }
-                else writeVerifiedJsonFile(managedBackupPath, currentJsonText, true, null, String(currentJsonText));
+                else if (!rotateActivity) writeVerifiedJsonFile(managedBackupPath, currentJsonText, true, null, String(currentJsonText));
             } else {
                 seedManagedBackup = true;
             }
@@ -38143,8 +38185,9 @@ function writeVerifiedJsonFile(path, jsonText, skipManagedBackup, verifiedMember
         }
         var publishedTransaction = getDataSaveTransaction();
         if (publishedTransaction && !publishedTransaction.rollingBack && publishedTransaction.entries[path]) publishedTransaction.entries[path].saved = true; // 교체 직후 등록해 후속 정리 실패도 원본 복구 대상에 포함
-        if (rotateChatBackup && !rotateChatMemberFile(rollbackFile, managedBackupPath, publishedTransaction)) {
-            writeMemberSplitSlot(managedBackupPath, currentJsonText, String(currentJsonText));
+        if (rotateChatBackup && !rotateManagedOriginal(rollbackFile, managedBackupPath, publishedTransaction)) {
+            if (isMemberTarget) writeMemberSplitSlot(managedBackupPath, currentJsonText, String(currentJsonText));
+            else writeVerifiedJsonFile(managedBackupPath, currentJsonText, true, null, String(currentJsonText));
         }
         if (snapshotOnPublish) {
             // 사본 복사·재읽기·fsync 대신 같은 폴더의 기존 원본을 이동해 명령 실패 시 복구한다.
@@ -38162,6 +38205,16 @@ function writeVerifiedJsonFile(path, jsonText, skipManagedBackup, verifiedMember
             try { debuggerLog("[WARN : JSON rollback cleanup] " + rollbackFile.getPath()); } catch (cleanupLogError) {} // 완료된 저장은 로그 전송 실패로 취소하지 않음
         }
         if (canReuseVerifiedJson) repeatedSaveEntry.verifiedJsonText = jsonText;
+        // 출제·결과 발송 직전 게시한 원문과 분리 표식만 현재 요청의 후속 저장까지 보관한다.
+        if (isMemberTarget && memberWriteContext.captureDeliveryMember && !getAutoDailyBatchContext() &&
+            dataTransactionLock.isHeldByCurrentThread() && (verifyMemberText || String(savedMemberText) === jsonText)) {
+            var publishedMarker = verifyMemberText ? verifiedMemberBackup.nextMarker : getMemberSplitMarker(savedMember);
+            if (publishedMarker && publishedMarker.phase === "COMPLETE") {
+                var deliverySource = { migrations: {} };
+                deliverySource.migrations[MEMBER_STORAGE_SPLIT_CONFIG.key] = copyJsonObjectShallow(publishedMarker);
+                memberWriteContext.deliveryMemberRead = { text: jsonText, source: deliverySource };
+            }
+        }
     } catch (e) {
         try { writeFailure = getJsonWriteDiagnostic(path, writeStage, e); } catch (diagnosticError) {}
         if (!targetFile.exists() && rollbackFile.exists()) {
@@ -38356,6 +38409,11 @@ function saveJsonFile(data, path, skipManagedBackup, rollbackSnapshotText, skipU
                     }
                     }
                     if (currentMemberSplitText === null) currentMemberSplitText = FileStream.read(path, "utf-8");
+                    // 발송 도중 파일이 바뀌면 기존 재파싱·세대 검사 경로로 돌아간다.
+                    var deliveryRead = pendantSaveContext.deliveryMemberRead;
+                    if (!commandSource && deliveryRead && !autoDailyBatch && rollbackSnapshotText == null &&
+                        !data.__adventureRecordContext && splitPlan.writes.length === 0 && dataTransactionLock.getHoldCount() > 1 &&
+                        deliveryRead.text === String(currentMemberSplitText)) commandSource = deliveryRead;
                     var currentMemberSplitData = commandSource ? commandSource.source : getMemberSplitSaveSource(path, currentMemberSplitText, canReuseChatRead ? plainChatMemberRead : null);
                     var currentMemberSplitMarker = getMemberSplitMarker(currentMemberSplitData);
                     var inputMemberSplitMarker = getMemberSplitMarker(data);
@@ -38418,9 +38476,9 @@ function saveJsonFile(data, path, skipManagedBackup, rollbackSnapshotText, skipU
                 var comparedPetText = !autoDailyBatch && comparedFileText !== null && path === resolveActiveDataPath(memberPetPath) &&
                     typeof data === "object" && !Array.isArray(data) && commonSaveText && commonSaveText.charAt(0) === "{" ? commonSaveText : null;
                 writeVerifiedJsonFile(path, jsonText, transactionEntryResult.skipManagedBackup, splitPlan ? {
-                    path: path, text: currentMemberSplitText, data: currentMemberSplitData,
+                    path: path, text: currentMemberSplitText, data: currentMemberSplitData, nextMarker: splitPlan.marker,
                     // 분리 저장이 없고 원문이 검증된 일반 명령도 같은 백업 이동 절차를 사용한다.
-                    lockedOriginal: !!(verifyChatText && commandSource && !dollRead && !dollDeletionState && !donationReceiptCompaction) ||
+                    lockedOriginal: !!(verifyChatText && commandSource && !dollDeletionState && !donationReceiptCompaction) ||
                         !!(verifyChatText && canReuseChatRead && plainChatMemberRead && !commandSource &&
                         currentMemberSplitData === plainChatMemberRead.source && plainChatMemberRead === pendantSaveContext.plainChatMemberRead &&
                         plainChatMemberRead.data === data && plainChatMemberRead.transaction === getDataSaveTransaction()),
@@ -52682,7 +52740,7 @@ function buildQuestRankHeader(data, petData, guildData, user) {
 }
 
 // 산타 시작·개봉·종료를 기존 명령 저장 잠금 안에서 처리하는 함수
-function runSantaGiftCommand(command, data, petData, guildData, sender, replier) {
+function runSantaGiftCommand(command, data, petData, guildData, sender, replier, request) {
     if (command !== "/산타오픈" && !isAdmin(sender)) return;
     var state = getSantaGiftStatus(data), item = GLOBAL_CONFIG.santaGift.itemName;
     var header = buildQuestRankHeader(data, petData, guildData, sender) + "\n";
@@ -52748,8 +52806,10 @@ function runSantaGiftCommand(command, data, petData, guildData, sender, replier)
         return;
     }
     endDataSaveTransaction(); beginDataSaveTransaction();
-    replier.reply(header + "🎅 메리 크리스마스!\n\n🎁 산타의 선물상자를 열었어요!\n" + lines.join("\n") +
-        "\n\n📦 남은 산타의 선물상자: " + numberWithCommas(held - 1) + "개");
+    var openMessage = header + "🎅 메리 크리스마스!\n\n🎁 산타의 선물상자를 열었어요!\n" + lines.join("\n") +
+        "\n\n📦 남은 산타의 선물상자: " + numberWithCommas(held - 1) + "개";
+    if (request && !getAutoDailyBatchContext()) request.savedReply = { replier: replier, message: openMessage, command: command };
+    else replier.reply(openMessage);
 }
 
 // 지급에 사용한 항목과 경험치 결과에서 상세 한 구역을 만드는 함수
@@ -59422,14 +59482,17 @@ function finishFreeMarketMutation(request) {
     batch.completed = true;
 }
 // 검증한 여러 변경 파일의 확정 원문을 먼저 보존한 뒤 기존 복구 경로로 게시하는 함수
-function publishOperationalRows(rows, historySplit) {
+function publishOperationalRows(rows, historySplit, questionPublication) {
     var journal = { version: 1, pending: rows };
     if (historySplit === true) journal.historySplit = true;
     validateAdventurePublication(journal);
     endDataSaveTransaction(); beginDataSaveTransaction();
-    writeVerifiedJsonFile(resolveActiveDataPath(DATA_ROOT_PATH + GLOBAL_CONFIG.adventurePublication.pendingName), journal, true);
+    // 출제 이력은 이 호출에서 검증한 두 원문만 재사용한다. 재시작·이관은 전체 검증을 거친다.
+    var encoded = questionPublication === true && !historySplit ?
+        '{"version":1,' + stringifySnapshotJournal({ pending: rows }).substring(1) : null;
+    writeVerifiedJsonFile(resolveActiveDataPath(DATA_ROOT_PATH + GLOBAL_CONFIG.adventurePublication.pendingName), encoded || journal, true);
     endDataSaveTransaction(); beginDataSaveTransaction();
-    recoverAdventurePublication();
+    recoverAdventurePublication(encoded, journal);
     endDataSaveTransaction(); beginDataSaveTransaction();
 }
 
@@ -59483,7 +59546,7 @@ function validateAdventurePublication(journal) {
 }
 
 // 집 확장 확정 자료의 검증·복구를 처리하는 함수
-function recoverAdventurePublication() {
+function recoverAdventurePublication(verifiedText, verifiedJournal) {
     dataTransactionLock.lock();
     var previous = adventurePublishingThread.get(), publicationTransaction = false;
     try {
@@ -59494,8 +59557,10 @@ function recoverAdventurePublication() {
             if (!rollback.renameTo(file)) throw new Error("모험가 성장 복구 원문 복원 실패");
         }
         if (!file.exists()) return false;
-        var journal = parseJsonContent(FileStream.read(path, "utf-8"), path);
-        validateAdventurePublication(journal);
+        var raw = FileStream.read(path, "utf-8");
+        var samePublication = verifiedText && verifiedJournal && verifiedText === String(raw);
+        var journal = samePublication ? verifiedJournal : parseJsonContent(raw, path);
+        if (!samePublication) validateAdventurePublication(journal);
         if (journal.pending === null) return false;
         if (getDataSaveTransaction()) {
             endDataSaveTransaction(); beginDataSaveTransaction();
@@ -60476,7 +60541,7 @@ function packLargeDrawSale(row) {
 function stringifyMemberWithDrawReceipts(source) {
     if (!source || !source.member || Array.isArray(source.member) || typeof source.toJSON === "function" ||
         typeof source.member.toJSON === "function") return JSON.stringify(source);
-    var output = null, parts = [], token, unsafe;
+    var output = null, parts = [], packedChars = 0, token, unsafe;
     var prefix = GLOBAL_CONFIG.guildCombatItems.receiptCompression.prefix;
     for (var user in source.member) {
         if (!Object.prototype.hasOwnProperty.call(source.member, user)) continue;
@@ -60501,21 +60566,23 @@ function stringifyMemberWithDrawReceipts(source) {
             copies[i] = copyJsonObjectShallow(row);
             copies[i].packedDraw = token + parts.length;
             parts.push(text);
+            packedChars += text.length;
         }
     }
     if (!output) return JSON.stringify(source);
-    var body = new java.lang.String(JSON.stringify(output)), result = new java.lang.StringBuilder(), start = 0;
+    var body = new java.lang.String(JSON.stringify(output)), start = 0;
+    var result = new java.lang.StringBuilder(body.length() + packedChars); // 대용량 영수증을 붙일 때 버퍼 재할당 방지
     // 키·순서·개수가 모두 맞을 때만 치환하고 충돌이나 누락은 기존 직렬화로 처리한다.
     var key = '"packedDraw":"';
     for (var index = 0; index < parts.length; index++) {
         var pos = body.indexOf(token, start);
         var marker = token + index;
         if (pos < key.length || !body.startsWith(key + marker + '"', pos - key.length)) return JSON.stringify(source);
-        result.append(body.substring(start, pos)).append(parts[index]);
+        result["append(java.lang.CharSequence,int,int)"](body, start, pos).append(parts[index]);
         start = pos + marker.length;
     }
     if (body.indexOf(token, start) !== -1) return JSON.stringify(source);
-    return String(result.append(body.substring(start)).toString());
+    return String(result["append(java.lang.CharSequence,int,int)"](body, start, body.length()).toString());
 }
 
 // 기존 판매 내역이 바뀌는 회원만 복사해 저장 실패 시 원본 객체와 백업을 그대로 둔다.
@@ -66280,8 +66347,8 @@ function publishPetChallengeQuestionHistory(data, store) {
     if (plan && plan.writes.length || data.__adventureRecordContext) throw new Error("펫 챌린지 출제 이력 외 분리 저장 변경 감지");
     publishOperationalRows([
         { name: data.petChallengeQuestionHistory.version === 2 ? getChallengeAccountFile(Object.keys(store.users)[0]) : GLOBAL_CONFIG.petChallenge.questionHistoryFile, text: JSON.stringify(store) },
-        { name: "member.json", text: JSON.stringify(plan ? plan.member : data) }
-    ]);
+        { name: "member.json", text: stringifyMemberWithDrawReceipts(plan ? plan.member : data) }
+    ], false, true);
 }
 
 // 이관 미리보기가 있는 사용자·방에서만 일반 확인 입력을 이관에 연결하는 함수
@@ -67102,11 +67169,15 @@ function runPetChallengeEntry(data, pets, guilds, skills, user, room, msg, reque
         }
     });
     if (result.changed || identityChanged) {
-        if (questionHistory) publishPetChallengeQuestionHistory(data, questionHistory);
-        else {
-            saveJsonFile(data, filePath);
-            endDataSaveTransaction(); beginDataSaveTransaction();
-        }
+        var deliveryContext = getCurrentContext();
+        deliveryContext.captureDeliveryMember = !!(result.delivery || result.text);
+        try {
+            if (questionHistory) publishPetChallengeQuestionHistory(data, questionHistory);
+            else {
+                saveJsonFile(data, filePath);
+                endDataSaveTransaction(); beginDataSaveTransaction();
+            }
+        } finally { deliveryContext.captureDeliveryMember = false; }
     }
     if (result.delivery) {
         var outcome = "uncertain";
