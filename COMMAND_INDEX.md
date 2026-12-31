@@ -357,9 +357,11 @@ Status: VERIFIED
 - `main.js`의 7인수 `response(...)`가 방·운영 명령 권한(`isResponseAdmissionDenied`), 레이드(`getServerRaidAdmissionBlock`), `/요청설정`의 시간·횟수·예외를 확인한 뒤 일반 요청을 메모리 `responseQueue`에 넣는다. 내부 자동 명령은 기존 현재 작업에서 실행한다. 회원·패스·길드 역할 등 데이터가 필요한 조건은 기존 실행 단계에서 확인한다.
 - 레이드 사전 검사는 기존 허용 명령·DEV 단축어·가입 및 확인 입력을 유지하고 차단 시 메시지를 보내지 않는다. 접수 후 레이드가 시작된 경우도 실행 단계에서 무응답 차단한다. 기한이 지난 회차는 기존 마감·정산 재개 경로로 전달한다.
 - `serverRaidAdmissionStates`는 환경별 회원 경로를 키로 쓰는 작은 문자열 캐시다. 실제 회원·분리 자료 로드 성공 또는 `writeVerifiedJsonFile` 원자 교체 성공 뒤 갱신한다. 미공개 자동일퀘 배치 객체·저장 실패는 공개하지 않으며, 기존 복구 쓰기도 같은 경로로 갱신한다. 접수 검사와 상태 조회는 파일 IO를 하지 않는다.
-- 요청 집계는 `responseQueueLock`으로 보호하며 접수 시 검사한 요청은 실행 시 다시 세지 않는다. 기준은 기존 감지와 같은 `시간 내 횟수 >= 설정 횟수`이며 설정된 예외 명령·방과 내부 자동 명령은 제외한다. 동일 명령 전용 별도 TTL은 없다.
+- `getUserRequestInfo`는 일반 채팅과 명령·단축어를 별도로 집계한다. `/요청횟수`는 두 집계의 합이다. 설정된 예외와 기존 감지 기준을 유지하고 MQ 접수 시 검사한 입력은 실행할 때 다시 세지 않는다. `reportRejectedResponse`는 거절 사유를 `REJECTED`로 기록한다. `RATE`는 첫 감지 시, `FULL`과 `WORKER`는 접수 실패 시 슬래시 명령과 등록된 단축 입력에만 기존 안내를 사용한다.
 - `isOperatorQueueChat`은 Admin·Master 단체방 일반 대화를 일반 MQ로 전달한다. 명령·단축어·오픈채팅봇·작성 세션 및 개인톡은 기존 직접 접수 경로를 유지한다. 개인톡 할인쿠폰은 기존 수신 콜백으로 처리한다. 직접 접수도 방·권한·요청 제한과 `processResponse`의 공통 잠금 및 저장 규칙을 따른다.
 - `pruneExpiredResponseQueue`는 접수·상태 조회·인출 시 120초를 초과한 일반 대기를 한 번만 집계하고 남은 순서를 유지한다. 탐험 예약·출발과 펫도전 예약은 제외하며 실행 중인 요청은 중단하지 않는다.
+- `acquireResponseLock`은 일반 MQ 요청과 일반 운영 명령의 접수 후 120초 중 남은 시간만 운영 명령·흐름·데이터 잠금에서 기다린다. 긴급 복구, 내부 호출, 예약은 제외한다. `expireWaitingResponse`는 실행 전 만료 위치를 기록한다.
+- `/좋아요`는 성공 시 기존 펫·회원 저장을 마치고 바로 반환한다. 이체·좋아요·다이아상자·포인트상자의 성공 문구는 저장 종료와 잠금 해제 뒤 `flushSavedCommandReply`로 전송한다. 전송 실패는 `REPLY_FAILED`로만 기록한다.
 - `/MQ상태`, `/mq상태`는 정확히 일치하는 두 별칭이며 관리자·MASTER 본인 명단으로 모든 방에서 MQ 밖 즉시 조회한다. 전체 테스트방 전용 모드는 유지한다. 메모리 저장, 대기/한도128, 최장 대기, 실제 작업자 상태·시작 오류, 진행 명령/단계/경과, 데이터 잠금 점유 명령(`getResponseQueueLockOwner`), 직접 처리 대기를 포함한 운영자 건수, 만료120초를 표시하며 명령 인수는 표시하지 않는다. 큐 잠금이 바쁘면 기다리지 않고 부분 상태를 표시한다.
 - 길드전쟁·몬스터 슬롯은 같은 요청에서 검증한 길드 자료를 재사용하며, 트랜잭션 변경·저장·복구 후에는 다시 읽는다. 처리된 두 명령에는 기존 MQ 세부 시간의 명령 실행 구간을 남긴다.
 - `responseQueueWorker`는 실제 Java 작업자다. 종료된 작업자는 다음 일반 접수에서 재시작하며 살아 있는 작업자는 교체하지 않는다. 종료 정리에서 후속 작업자의 상태를 지우지 않는다. 큐와 상태는 재컴파일·재시작 시 초기화된다.
@@ -1037,7 +1039,7 @@ Status: VERIFIED
 - `response(...)`는 실제 콜백의 `arguments`를 `getServerRaidCallbackEvent`로 접수 시 해석하고 `request.callbackEvent`에 보관한다. `processResponse`는 그 값을 사용하며 내부 8번째 인수인 큐 요청을 신뢰된 이벤트로 해석하지 않는다. 기본 7인수는 `null` 이벤트를 유지해 레이드 공격 진입에서 호출별 UUID를 생성하고, 기존 신뢰 어댑터 8번째 객체·선택적 네이티브 11인수의 메시지/방/운영자 식별값은 이전 규칙 그대로 보존한다. 확장 인수는 필수가 아니다.
 - `drainResponseQueue` → `executeResponseRequest` → `processResponse` 순으로 기존 데이터 흐름 잠금과 `dataTransactionLock.lock()`을 얻은 뒤 최신 데이터를 읽는다. Main 일반 채팅도 기존 글자수·경험치 처리를 위해 같은 큐를 사용한다. Info.js 콜백은 변경하지 않는다.
 - `GLOBAL_CONFIG.commandQueue`는 실행 중인 1건 외에 최대 128건을 대기시킨다. 접수·상태 조회·작업자 인출 및 실행 직전 120,000ms를 초과한 일반 요청은 한 번만 만료 처리하고 자동으로 재실행하지 않는다. 내부 예약은 만료 대상에서 제외한다.
-- `reportExpiredResponseQueue`는 MQ 잠금 해제 후 슬래시 명령과 등록된 단축 입력의 요청자에게 기존 만료 안내를 전송한다. 일반 채팅은 안내하지 않는다. 환경별 진단에 `EXPIRED`와 대기 시간, 명령 분류, 안내 결과를 남기며 운영 알림은 보내지 않는다. 과부하·접수 실패·공통 실행 오류 안내 중지 정책은 유지한다.
+- `reportExpiredResponseQueue`는 MQ 잠금 해제 후 `drainResponseExpiry`에서 만료 안내와 `EXPIRED` 진단을 순서대로 처리한다. 별도 대기 공간 부족이나 시작 실패 시 직접 처리한다. `sendExpiredResponseQueue`는 슬래시 명령과 등록된 단축 입력에만 기존 안내를 보내고 실제 만료 시점의 대기 시간을 기록한다. 공통 실행 오류 안내는 중지 상태를 유지한다.
 - `responseQueueThread`가 설정된 현재 작업자의 내부 `response(...)` 재호출은 바로 실행한다. 자동일퀘의 캡처 응답·중첩 트랜잭션·DEV 컨텍스트를 유지하며 자기 큐를 기다리지 않는다.
 - 큐는 메모리에만 존재한다. 같은 명령도 입력마다 실행되며, 재시작 후 미실행 요청은 자동 재생하지 않는다. 실행에 들어간 명령은 기존 저장·백업·자동·수동 복구를 사용한다. 실제 MessengerBot의 지연 `replier` 응답과 재컴파일 동작은 운영자 적용 후 확인이 필요하다.
 - `saveJsonFile(...)` backs up only an actually saved managed JSON (`member`, pet, pet skill, or pet-home activity), keeps two fixed last-known-good generations, then uses a path-specific `ReentrantLock`, verified UTF-8 temporary file, disk sync, and rollback rename for the original/backup files.
@@ -3855,7 +3857,7 @@ Status: VERIFIED
 ## Related Helpers
 
 - `initSweetHomeUser`
-- `generateRanking`
+- `buildNicknameWorldRanks`는 같은 조회의 스킬명과 한 회원의 캐슬·레이드 공통 계산을 재사용한다. 서버 순위는 소속 서버와 상위 10명만 출력하고 종합순위는 월드 순위까지 이어서 출력한다.
 - `buildWorldOverallRankingMessage`
 - `buildCombinedServerRankingMessage`
 - `buildServerRankingRows`
@@ -6633,6 +6635,7 @@ Status: VERIFIED
 
 - On successful transfer, subtracts transfer amount plus the configured fee from sender and adds transfer amount to target; `호이행복재단 회원권` still applies its existing half-fee benefit, and collected fees are added to the happy foundation ledger/captain before saving `member.json`
 - `member.json` 저장 뒤 다시 읽어서 송신자와 수신자의 잔액을 확인한다. 불일치하면 롤백하고 저장 또는 재조회 오류는 기존 오류 흐름으로 전달한다. 두 잔액이 확인되면 트랜잭션을 확정한 뒤 완료 문구를 보내므로 응답 전송 예외가 이체를 취소하지 않는다.
+- 원본 이벤트 ID가 있을 때만 `data.pointTransferReceipts`에 최근 128건을 잔액과 같이 저장하고 재조회로 확인한다. 같은 ID는 이체를 생략하고 `DUPLICATE`를 기록한다. 기본 7인자 콜백에서는 같은 금액의 별도 입력을 합치지 않는다.
 
 ## Related Commands
 
@@ -7055,8 +7058,7 @@ Status: VERIFIED
 
 ## Save Flow
 
-- Saves member data through `saveJsonFile(data, filePath)`
-- Saves cumulative diamond data through `saveJsonFile(currencyLogData, currencyLogPath)`
+- 회원과 누적 재화 로그를 저장한 뒤 `runDiamondBoxOpen`이 반환한 성공 문구를 전송한다. 미개봉 시에도 채팅 집계 등 변경이 있으면 저장한다.
 
 ## AI Notes
 
@@ -7688,7 +7690,7 @@ Status: VERIFIED
 
 ## Save Flow
 
-- Saves member data through `saveJsonFile(data, filePath)`
+- `runPointBoxOpen`이 반환한 성공 문구는 회원 저장이 끝난 뒤 전송한다. 미개봉 시에도 변경된 채팅 집계를 보존한다.
 
 ## AI Notes
 
@@ -8798,7 +8800,7 @@ Status: VERIFIED
 
 - `buildNicknameWorldRanks` (Info의 실제 종합순위 계산에만 사용), `checkRank`
 - `formatNicknameRankMessage`, `createContextReplier`, `formatRankNickname` (Info)
-- `generateRanking`, `buildWorldOverallRankingMessage` (Info)
+- `buildCombinedServerRankingMessage`, `buildWorldOverallRankingMessage` (Info)
 
 ## Data Usage / Save Flow
 

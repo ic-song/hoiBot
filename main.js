@@ -1356,6 +1356,8 @@ var dataTransactionLock = getLegacySharedLock("data", false); // 로드·변경�
 var responseQueueLock = new java.util.concurrent.locks.ReentrantLock(); // 접수·작업자 전환만 짧게 보호
 var responseQueue = []; // 데이터 대신 원래 입력과 접수 정보만 보관
 var responseQueueRunning = false;
+var responseExpiryPending = []; // 만료 안내는 명령 작업자와 분리하고 대기량을 제한
+var responseExpiryRunning = false;
 var responseQueueWorker = null; // 살아 있는 작업자를 중복 시작하지 않기 위한 실제 스레드
 var responseQueueActiveState = new java.util.concurrent.atomic.AtomicReference(); // 관리자 조회용 현재 작업의 작은 불변 원문
 var responseQueueFullCount = new java.util.concurrent.atomic.AtomicLong(); // 큐가 가득 차 실행하지 않은 요청 수
@@ -6229,6 +6231,7 @@ blockedNicknameTerms: [
         highRateThreshold: 50000 // 수익 수수료 고율 적용 기준금액
     },
     happyFoundation: { // 호이행복재단 설정
+        transferReceiptLimit: 128, // 안정적인 원본 ID가 있는 최근 이체의 재전달 방지
         transferFeeMin: 0.5, // 이체 수수료 최소 설정값
         transferFeeStep: 0.5, // 이체 수수료 변경 단위
         transferFeeMax: 25 // 이체 수수료 최대 설정값
@@ -7483,7 +7486,9 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
     if (privateCoupon) {
         if (!request.replier || typeof request.replier.reply !== "function") return;
     } else request.replier = createQueuedResponseReplier(room); // 일반 작업은 외부 콜백의 가변 응답 객체를 작업자에 넘기지 않는다.
-    var rejected = false, rateRejected = false, admitted = false, floodInfo = null;
+    var rejected = "", rateRejected = false, admitted = false, floodInfo = null;
+    var admissionCommand = getServerRaidAdmissionCommand(msg);
+    var chatRate = isPlainChatInput(admissionCommand) && !isDiagnosticShortcut(admissionCommand);
     var operatorContext = enterCommandContext(createCommandContext(isDevCommandMessage(msg), room));
     var directOperator;
     try {
@@ -7496,12 +7501,12 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
     try {
         var expiredOnAdmission = pruneExpiredResponseQueue(Date.now());
         request.admissionRateChecked = true;
-        if (!isExcludedRequestMonitoring(room, getServerRaidAdmissionCommand(msg), false) && isRapidUserRequest(sender)) {
+        if (!isExcludedRequestMonitoring(room, admissionCommand, false) && isRapidUserRequest(sender, chatRate)) {
             rateRejected = true;
-            floodInfo = getUserRequestInfo(sender);
+            floodInfo = getUserRequestInfo(sender, chatRate);
         } else if (!directRequest && responseQueue.length >= GLOBAL_CONFIG.commandQueue.capacity) {
             responseQueueFullCount.incrementAndGet();
-            rejected = true;
+            rejected = "FULL";
         } else if (!directRequest) {
             request.queueAhead = responseQueue.length;
             request.queuedBehind = responseQueueActiveState.get(); // 접수 당시 실행 중이던 명령과 단계만 보존
@@ -7509,16 +7514,13 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
             admitted = true;
         }
         if (!directRequest && responseQueue.length && !startQueuedResponseWorker()) {
-            if (admitted) responseQueue.pop();
-            rejected = true;
+            if (admitted) { responseQueue.pop(); rejected = "WORKER"; }
         }
     } finally { responseQueueLock.unlock(); }
     reportExpiredResponseQueue(expiredOnAdmission);
-    if (rateRejected) {
+    if (rateRejected || rejected) {
         if (floodInfo && floodInfo.isFirstDetect) notifyRequestFlood(request, floodInfo);
-        // 임시 안내 중지: notifyResponseQueue(request, "[" + sender + "]" + getUserRequestBlockMessage());
-    } else if (rejected) {
-        // 임시 안내 중지: notifyResponseQueue(request, "⚠️ 요청이 몰려 접수하지 못했어요. 잠시 후 다시 입력해 주세요.");
+        reportRejectedResponse(request, admissionCommand, rateRejected ? "RATE" : rejected, floodInfo);
     } else if (directRequest) {
         if (directOperator) responseQueueDirectOperators.incrementAndGet();
         try {
@@ -7556,12 +7558,32 @@ function executeDirectOperatorRequest(request) {
     var command = getServerRaidAdmissionCommand(request.msg).split(/\s/)[0];
     var gate = GLOBAL_CONFIG.commandQueue.recoveryCommands.indexOf(command) >= 0 ? operatorRecoveryLock : operatorCommandLock;
     var startedAt = Date.now();
-    gate.lock();
+    request.operatorDeadline = gate !== operatorRecoveryLock;
+    if (!acquireResponseLock(gate, request)) {
+        expireWaitingResponse(request, "운영 명령 잠금 대기");
+        return;
+    }
     try {
         request.operatorWaitMs = Math.max(0, Date.now() - startedAt);
         if (command === "/인형뽑기") request.operatorDrawWaitMs = request.operatorWaitMs;
         executeResponseRequest(request);
     } finally { gate.unlock(); }
+}
+
+// 접수 거절은 대기 만료와 구분하고 메시지 인수나 채팅 원문을 진단에 남기지 않는다.
+function reportRejectedResponse(request, command, reason, floodInfo) {
+    var slash = command.charAt(0) === "/", shortcut = isDiagnosticShortcut(command);
+    var label = slash ? command.split(/[\s,]/)[0] : shortcut ? command : isPlainChatInput(command) ? "일반 채팅" : "단축 명령";
+    if (slash && (!/^\/[가-힣ㄱ-ㅎA-Za-z0-9]+$/.test(label) || label.length > GLOBAL_CONFIG.commandQueue.statusCommandChars)) label = "단축 명령";
+    var sent = null;
+    if ((slash || shortcut) && (!floodInfo || floodInfo.isFirstDetect)) {
+        sent = notifyResponseQueue(request, floodInfo ? "[" + request.sender + "]" + getUserRequestBlockMessage() :
+            "⚠️ 요청이 몰려 접수하지 못했어요. 잠시 후 다시 입력해 주세요.");
+    }
+    try {
+        emitMainDiagnostic(createCommandContext(isDevCommandMessage(request.msg), request.room),
+            { kind: "REJECTED", command: label, stage: reason, notified: sent });
+    } catch (diagnosticError) { /* 진단 실패가 접수 결과를 바꾸지 않는다. */ }
 }
 
 // 기존 요청 감지 알림을 실행 대기 없이 운영자에게 전달하는 함수
@@ -7807,7 +7829,29 @@ function startQueuedResponseWorker() {
     }
 }
 
-// 예약 작업을 제외하고 기존 만료 기준을 초과한 대기 요청만 선별한다.
+// 일반 요청만 접수 시점부터 남은 시간을 적용한다. 내부 호출과 예약·긴급 복구는 기존대로 처리한다.
+function acquireResponseLock(lock, request) {
+    if (!(request.queueRoot || request.operatorDeadline) || request.petExploreTick || request.petExploreDeparture || request.petChallengeTick) {
+        lock.lock();
+        return true;
+    }
+    var remaining = GLOBAL_CONFIG.commandQueue.maxWaitMs - (Date.now() - request.receivedAt);
+    if (remaining < 0 || !lock.tryLock(remaining, java.util.concurrent.TimeUnit.MILLISECONDS)) return false;
+    if (!isExpiredResponseRequest(request, Date.now())) return true;
+    lock.unlock();
+    return false;
+}
+
+// 실행 전 잠금에서 만료된 요청만 한 번 집계하고 이미 시작한 저장에는 관여하지 않는다.
+function expireWaitingResponse(request, stage) {
+    responseQueueExpiredCount.incrementAndGet();
+    request.expiredStage = stage;
+    request.expiredAt = Date.now();
+    updateResponseQueueStage(request, "대기 만료");
+    reportExpiredResponseQueue([request]);
+}
+
+// 대기열과 잠금 진입 단계에서 같은 만료 기준을 사용한다.
 function isExpiredResponseRequest(request, now) {
     return !request.petExploreTick && !request.petExploreDeparture && !request.petChallengeTick &&
         now - request.receivedAt > GLOBAL_CONFIG.commandQueue.maxWaitMs;
@@ -7819,6 +7863,7 @@ function pruneExpiredResponseQueue(now) {
     for (var i = 0; i < size; i++) {
         if (isExpiredResponseRequest(responseQueue[i], now)) {
             if (!expired) expired = [];
+            responseQueue[i].expiredAt = now;
             expired.push(responseQueue[i]);
             continue;
         }
@@ -7834,7 +7879,42 @@ function pruneExpiredResponseQueue(now) {
 
 // MQ 잠금을 해제한 뒤 만료된 명령만 안내한다. 채팅·인수·발신자 원문은 진단에 남기지 않는다.
 function reportExpiredResponseQueue(expired) {
-    if (!expired) return;
+    if (!expired || !expired.length) return;
+    responseQueueLock.lock();
+    try {
+        if (responseExpiryPending.length + expired.length <= GLOBAL_CONFIG.commandQueue.capacity) {
+            if (!responseExpiryRunning) {
+                try {
+                    var worker = new java.lang.Thread(new java.lang.Runnable({ run: drainResponseExpiry }));
+                    worker.setName("hoiBot-expiry");
+                    worker.start();
+                    responseExpiryRunning = true;
+                } catch (workerError) { /* 시작 실패 시 잠금 밖에서 직접 안내한다. */ }
+            }
+            if (responseExpiryRunning) {
+                for (var i = 0; i < expired.length; i++) responseExpiryPending.push(expired[i]);
+                return;
+            }
+        }
+    } finally { responseQueueLock.unlock(); }
+    sendExpiredResponseQueue(expired);
+}
+
+// 대기 중인 안내를 한 번에 가져와 접수 잠금 밖에서 순서대로 전송한다.
+function drainResponseExpiry() {
+    while (true) {
+        responseQueueLock.lock();
+        try {
+            if (!responseExpiryPending.length) { responseExpiryRunning = false; return; }
+            var batch = responseExpiryPending;
+            responseExpiryPending = [];
+        } finally { responseQueueLock.unlock(); }
+        sendExpiredResponseQueue(batch);
+    }
+}
+
+// 만료된 명령에만 기존 안내를 보내고 실행 전에 중단된 위치를 기록한다.
+function sendExpiredResponseQueue(expired) {
     for (var i = 0; i < expired.length; i++) {
         try {
             var item = expired[i], command = getServerRaidAdmissionCommand(item.msg);
@@ -7842,11 +7922,11 @@ function reportExpiredResponseQueue(expired) {
             var label = slash ? command.split(/[\s,]/)[0].substring(0, GLOBAL_CONFIG.commandQueue.statusCommandChars) :
                 shortcut ? command : isPlainChatInput(command) ? "일반 채팅" : "단축 명령";
             if (slash && !/^\/[가-힣ㄱ-ㅎA-Za-z0-9]+$/.test(label)) label = "단축 명령";
-            var wait = Date.now() - item.receivedAt;
+            var wait = (item.expiredAt || Date.now()) - item.receivedAt;
             var sent = slash || shortcut ? notifyResponseQueue({ replier: createRequesterReplier(item.replier, item.sender, item.sender) },
                 "⚠️ 대기가 길어 실행하지 않았어요. 명령어를 다시 입력해 주세요.") : null;
             emitMainDiagnostic(createCommandContext(isDevCommandMessage(item.msg), item.room), {
-                kind: "EXPIRED", command: label, stage: "대기 만료", queueMs: wait, elapsedMs: wait, workMs: 0,
+                kind: "EXPIRED", command: label, stage: item.expiredStage || "대기 만료", queueMs: wait, elapsedMs: wait, workMs: 0,
                 queueAhead: item.queueAhead, queueExpiredCount: responseQueueExpiredCount.get(), notified: sent
             });
         } catch (expiredDiagnosticError) { /* 만료 안내 실패가 뒤의 요청을 막지 않는다. */ }
@@ -7872,9 +7952,7 @@ function drainResponseQueue() {
             request.queueStartedAt = Date.now();
             updateResponseQueueStage(request, "실행 전 확인");
             if (isExpiredResponseRequest(request, Date.now())) {
-                responseQueueExpiredCount.incrementAndGet();
-                updateResponseQueueStage(request, "대기 만료");
-                reportExpiredResponseQueue([request]);
+                expireWaitingResponse(request, "실행 전 확인");
                 continue;
             }
             responseQueueThread.set(true);
@@ -7957,14 +8035,20 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
         request.observedLockOwner = observedLockOwner === null ? null : String(observedLockOwner);
         request.flowLockAtEntry = String(commandDataFlowLock.writeLock());
     } catch (diagnosticError) {} // 진단 조회 실패에도 실제 잠금·명령 처리는 계속함
-    responseDataLock.lock();
+    if (!acquireResponseLock(responseDataLock, request)) {
+        expireWaitingResponse(request, "명령 흐름 잠금 대기");
+        return;
+    }
     var responseFlowLockAcquiredAt = Date.now(); // 데이터 잠금 대기를 포함한 흐름 잠금 보유 시작
     //데이터 검사
     try {
         updateResponseQueueStage(request, "데이터 잠금 대기");
         var responseDataLockStartMs = Date.now(); // 명령 흐름 잠금 획득 후 데이터 잠금 대기 시작 시각
         try { request.dataLockAtEntry = String(dataTransactionLock); } catch (diagnosticError) {}
-        dataTransactionLock.lock(); // 자동 작업이 보유한 잠금도 기다린 뒤 최신 데이터를 읽는다.
+        if (!acquireResponseLock(dataTransactionLock, request)) {
+            request.expiredStage = "데이터 잠금 대기";
+            return; // finally에서 흐름 잠금부터 해제한다.
+        }
         responseTransactionAcquired = true;
         var responseLockReadyMs = Date.now(); // 실제 공통 잠금 대기 종료 시각
         try { request.previousLockOwner = java.lang.System.getProperty(LEGACY_SHARED_LOCK_PREFIX + "owner"); } catch (diagnosticError) {}
@@ -9347,8 +9431,9 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
         if (request.operatorReadDiagnostic) request.operatorReadDiagnostic.stage = "공통 명령 전처리";
         addResponseTiming("공통 제한·이벤트 검사", commonAdmissionStartedAt);
         updateResponseQueueStage(request, "공통 명령 전처리");
-        if (!request.admissionRateChecked && !isExcludedRequestMonitoring(room, msg) && isRapidUserRequest(sender)) {
-            let requestInfo = getUserRequestInfo(sender);
+        var internalChatRate = !request.admissionRateChecked && isPlainChatInput(msg) && !isDiagnosticShortcut(msg);
+        if (!request.admissionRateChecked && !isExcludedRequestMonitoring(room, msg) && isRapidUserRequest(sender, internalChatRate)) {
+            let requestInfo = getUserRequestInfo(sender, internalChatRate);
             if (requestInfo.isFirstDetect) {
                 Api.replyRoom(
                     room90,
@@ -23787,6 +23872,12 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         return;
                     }
 
+                    var transferEvent = request.callbackEvent;
+                    var transferId = transferEvent && !transferEvent.invalid && typeof transferEvent.id === "string" ? transferEvent.id : "";
+                    if (transferId && data.pointTransferReceipts && data.pointTransferReceipts.indexOf(transferId) >= 0) {
+                        request.duplicateTransfer = true;
+                        return;
+                    }
                     var senderRankText = checkRank(data, petData, guildData, sender);
                     var targetUser = matchTransferNew[1];
                     var transferAmountResult = parseSafePointAmount(matchTransferNew[2]); // 안전 정수 범위 내 이체 금액 파싱
@@ -23883,6 +23974,12 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         "※ 이체 수수료는 " + (feeReceiverNew ? "[" + checkRank(data, petData, guildData, feeReceiverNew) + "]" : "호이행복재단♥️") + "으로 기부되며 어려운 이웃을 돕습니다."
                     );
 
+                    // 잔액과 동일한 회원 파일에 원본 ID만 기록한다. ID 없는 별도 입력은 합치지 않는다.
+                    if (transferId) {
+                        if (!data.pointTransferReceipts) data.pointTransferReceipts = [];
+                        data.pointTransferReceipts.push(transferId);
+                        if (data.pointTransferReceipts.length > GLOBAL_CONFIG.happyFoundation.transferReceiptLimit) data.pointTransferReceipts.shift();
+                    }
                     var expectedSenderPoint = roundToTwo(data.member[sender].point);
                     var expectedTargetPoint = roundToTwo(data.member[targetUser].point);
                     try {
@@ -23898,6 +23995,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         !reloadedData || !reloadedData.member ||
                         !reloadedData.member[sender] || !reloadedData.member[targetUser] ||
                         typeof reloadedData.member[sender].point !== "number" || typeof reloadedData.member[targetUser].point !== "number" ||
+                        (transferId && (!reloadedData.pointTransferReceipts || reloadedData.pointTransferReceipts.indexOf(transferId) < 0)) ||
                         roundToTwo(reloadedData.member[sender].point) !== expectedSenderPoint ||
                         roundToTwo(reloadedData.member[targetUser].point) !== expectedTargetPoint
                     ) {
@@ -23905,8 +24003,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         replier.reply("현재 이체가 정상 저장되지 않아 다시 시도해주세요.");
                         return;
                     }
-                    endDataSaveTransaction(); beginDataSaveTransaction(); // 양쪽 잔액 확인 후 확정하고 전송 실패와 분리한다.
-                    replier.reply(transferSuccessMessage);
+                    request.savedReply = { replier: replier, message: transferSuccessMessage, command: "/이체" };
                     return;
                 }
 
@@ -24328,7 +24425,11 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                                         data.member[sender].point -= 8;
                                         data.member[targetUserl].like++;
                                         data.member[sender].cntlike = Number(usedLikes) + 1;
-                                        replier.reply("💕");
+                                        updateResponseQueueStage(request, "회원·펫 저장");
+                                        saveJsonFile(petData, memberPetPath, false, null, true);
+                                        saveJsonFile(data, filePath, false, null, true);
+                                        request.savedReply = { replier: replier, message: "💕", command: "/좋아요" };
+                                        return;
                                     } else {
                                         replier.reply("포인트가 부족하여 좋아요를 보낼 수 없습니다. 😥");
                                     }
@@ -29612,9 +29713,10 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     return;
                 }
                 if (msg === "/다이아상자오픈" || /^\/다이아상자오픈\s+\d+$/.test(msg)) {
-                    runDiamondBoxOpen(sender, data, petData, guildData, currencyLogData, msg, replier);
-                    saveJsonFile(data, filePath);
-                    saveJsonFile(currencyLogData, currencyLogPath);
+                    var diamondBoxReply = runDiamondBoxOpen(sender, data, petData, guildData, currencyLogData, msg, replier);
+                    saveJsonFile(data, filePath, false, null, !diamondBoxReply);
+                    saveJsonFile(currencyLogData, currencyLogPath, false, null, !diamondBoxReply);
+                    if (diamondBoxReply) request.savedReply = { replier: replier, message: diamondBoxReply, command: "/다이아상자오픈" };
                     return;
                 }
                 if (msg === "/만능상자오픈" || /^\/만능상자오픈\s+\d+$/.test(msg)) {
@@ -29662,8 +29764,9 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     return;
                 }
                 if (msg === "/포인트상자오픈" || /^\/포인트상자오픈\s+\d+$/.test(msg)) {
-                    var openedPointBox = runPointBoxOpen(sender, data, petData, guildData, msg, replier);
-                    saveJsonFile(data, filePath, false, null, !openedPointBox); // 상자 미개봉이어도 앞서 변경된 채팅 집계는 보존
+                    var pointBoxReply = runPointBoxOpen(sender, data, petData, guildData, msg, replier);
+                    saveJsonFile(data, filePath, false, null, !pointBoxReply); // 미개봉 시에도 변경된 채팅 집계 보존
+                    if (pointBoxReply) request.savedReply = { replier: replier, message: pointBoxReply, command: "/포인트상자오픈" };
                     return;
                 }
                 if (msg.startsWith("/상자오픈")) {
@@ -34518,7 +34621,10 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
             if (commandContextEntered) exitCommandContext(prevCtx);
         } finally {
             try {
-                if (dataSaveTransactionEntered) endDataSaveTransaction();
+                if (dataSaveTransactionEntered) {
+                    endDataSaveTransaction();
+                    if (request.savedReply || request.duplicateTransfer) request.saveClosed = true;
+                }
             } finally {
                 try {
                     if (responseTransactionAcquired) {
@@ -34531,7 +34637,13 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         request.flowLockHeldMs = Math.max(0, Date.now() - responseFlowLockAcquiredAt);
                         responseDataLock.unlock();
                         if (request.drawOutput) flushCommittedDrawOutput(request, ctx);
-                    } finally { finishMainDiagnostic(request, ctx, responseFlowLockStartMs); }
+                        if (request.saveClosed && !request.diagnosticError && (request.savedReply || request.duplicateTransfer)) {
+                            flushSavedCommandReply(request, ctx);
+                        }
+                    } finally {
+                        if (request.expiredStage) expireWaitingResponse(request, request.expiredStage);
+                        else finishMainDiagnostic(request, ctx, responseFlowLockStartMs);
+                    }
                 }
             }
         }
@@ -35248,46 +35360,34 @@ function isCastleSiegeRoomOperatorCommand(sender, msg) {
 }
 
 // 유저 요청이 과부하 기준을 넘었는지 확인하는 함수
-function isRapidUserRequest(sender) {
-    responseQueueLock.lock();
-    try {
-    let now = Date.now();
-    let history = userRequestTracker[sender] || [];
-
-    history = history.filter(function (timestamp) {
-        return now - timestamp <= USER_REQUEST_WINDOW_MS;
-    });
-
-    history.push(now);
-    userRequestTracker[sender] = history;
-
-    return history.length >= USER_REQUEST_LIMIT;
-    } finally { responseQueueLock.unlock(); }
+function isRapidUserRequest(sender, chat) {
+    return getUserRequestInfo(sender, chat, true).isFlood;
 }
 
-// 유저 요청 감지 상태 정보를 반환하는 함수
-function getUserRequestInfo(sender) {
+// 일반 채팅과 명령의 감지 창을 분리하고 조회 시에는 횟수를 늘리지 않는다.
+function getUserRequestInfo(sender, chat, append) {
     responseQueueLock.lock();
     try {
-    let now = Date.now();
-    let history = userRequestTracker[sender] || [];
-
-    history = history.filter(function (timestamp) {
-        return now - timestamp <= USER_REQUEST_WINDOW_MS;
-    });
-
-    userRequestTracker[sender] = history;
-    return {
-        count: history.length,
-        isFlood: history.length >= USER_REQUEST_LIMIT,
-        isFirstDetect: history.length === USER_REQUEST_LIMIT
-    };
+        var key = (chat ? "chat:" : "cmd:") + sender;
+        var now = Date.now();
+        var history = (userRequestTracker[key] || []).filter(function (timestamp) {
+            return now - timestamp <= USER_REQUEST_WINDOW_MS;
+        });
+        if (append) history.push(now);
+        userRequestTracker[key] = history;
+        return {
+            count: history.length,
+            isFlood: history.length >= USER_REQUEST_LIMIT,
+            isFirstDetect: history.length === USER_REQUEST_LIMIT
+        };
     } finally { responseQueueLock.unlock(); }
 }
 
 // 유저의 최근 요청 횟수를 반환하는 함수
 function getUserRequestCount(sender) {
-    return getUserRequestInfo(sender).count;
+    responseQueueLock.lock();
+    try { return getUserRequestInfo(sender, true).count + getUserRequestInfo(sender, false).count; }
+    finally { responseQueueLock.unlock(); }
 }
 
 // DEV 명령어 접두사 여부를 확인하는 함수
@@ -37491,6 +37591,22 @@ function rollbackDataSaveTransaction() {
     }
 }
 
+// 저장 종료와 잠금 해제 뒤 원래 출력 서식을 유지하고 전송 실패와 중복 전달만 진단한다.
+function flushSavedCommandReply(request, ctx) {
+    var output = request.savedReply, previous = enterCommandContext(ctx);
+    try {
+        if (output) {
+            delete request.savedReply;
+            updateResponseQueueStage(request, "결과 전송");
+            if (notifyResponseQueue(output, output.message)) return;
+        }
+        try {
+            emitMainDiagnostic(ctx, { kind: output ? "REPLY_FAILED" : "DUPLICATE", id: request.diagnosticId,
+                command: output ? output.command : "/이체", stage: output ? "저장 후 전송 실패" : "중복 이체 차단" });
+        } catch (diagnosticError) { /* 확정한 거래는 전송·진단 실패로 취소하지 않는다. */ }
+    } finally { exitCommandContext(previous); }
+}
+
 // 저장이 확정된 개봉 결과만 잠금 해제 뒤 원래 방·환경·발송 순서로 한 번 전송한다.
 function flushCommittedDrawOutput(request, ctx) {
     var output = request.drawOutput, previous = enterCommandContext(ctx);
@@ -37652,7 +37768,8 @@ function emitMainDiagnostic(ctx, row) {
             row.persisted = true;
         } catch (diagnosticWriteError) { row.persisted = false; }
         finally { if (output) { try { output.close(); } catch (closeError) {} } }
-        if (row.kind === "SLOW" || row.kind === "EXPIRED" || row.kind === "HOME_PERFORMANCE") return; // 지연은 07 확인용 기록만 유지하고 별도 알림은 보내지 않음
+        if (row.kind === "SLOW" || row.kind === "EXPIRED" || row.kind === "HOME_PERFORMANCE" ||
+            row.kind === "REJECTED" || row.kind === "DUPLICATE" || row.kind === "REPLY_FAILED") return; // 07 확인용 기록만 유지
         var key = row.environment + "|" + row.kind + "|" + String(row.error || row.command || (row.writes && row.writes[0] ? row.writes[0].path : "")).substring(0, config.maxErrorChars);
         if (!mainDiagnosticNotices[key] && Object.keys(mainDiagnosticNotices).length >= config.noticeKeys) mainDiagnosticNotices = {};
         var prior = mainDiagnosticNotices[key], now = Date.now();
@@ -73888,7 +74005,7 @@ function runUniversalBoxOpen(sender, data, petData, guildData, msg) {
     return { changed: true, message: lines.join("\n"), noticeMessage: noticeMessage };
 }
 
-// 다이아상자를 열어 다이아를 지급하는 함수
+// 다이아상자를 열고 회원·재화 로그 저장 뒤 보낼 성공 문구를 반환한다.
 function runDiamondBoxOpen(sender, data, petData, guildData, currencyLogData, msg, replier) {
     if (!data || !data.member || !data.member[sender]) return;
 
@@ -73915,10 +74032,10 @@ function runDiamondBoxOpen(sender, data, petData, guildData, currencyLogData, ms
     var currentDiamond = data.member[sender].diamond || 0;
     var remainBox = bag[boxName] || 0;
 
-    replier.reply("💎 다이아상자 오픈 💎\n[" + nick + "] 님\n━━━━━━━━━━━━\n🎁 사용: 다이아상자💎 " + numberWithCommas(openCount) + "개\n✨ 획득: 다이아💎 " + numberWithCommas(openCount) + "개\n━━━━━━━━━━━━\n💰 보유 다이아: " + numberWithCommas(currentDiamond) + "개\n📦 남은 상자: " + numberWithCommas(remainBox) + "개");
+    return ("💎 다이아상자 오픈 💎\n[" + nick + "] 님\n━━━━━━━━━━━━\n🎁 사용: 다이아상자💎 " + numberWithCommas(openCount) + "개\n✨ 획득: 다이아💎 " + numberWithCommas(openCount) + "개\n━━━━━━━━━━━━\n💰 보유 다이아: " + numberWithCommas(currentDiamond) + "개\n📦 남은 상자: " + numberWithCommas(remainBox) + "개");
 }
 
-// 1억포인트상자를 열어 포인트를 지급하고 개봉 여부를 반환하는 함수
+// 포인트상자를 열고 회원 저장 뒤 보낼 성공 문구를 반환한다.
 function runPointBoxOpen(sender, data, petData, guildData, msg, replier) {
     if (!data || !data.member || !data.member[sender]) return false;
 
@@ -73946,8 +74063,7 @@ function runPointBoxOpen(sender, data, petData, guildData, msg, replier) {
     var currentPoint = data.member[sender].point || 0;
     var remainBox = bag[boxName] || 0;
 
-    replier.reply("🪙 포인트상자 오픈 🪙\n[" + nick + "] 님\n━━━━━━━━━━━━\n🎁 사용: 1억포인트상자🪙 " + numberWithCommas(openCount) + "개\n✨ 획득: 🅟" + numberWithCommas(rewardPoint * openCount) + "\n━━━━━━━━━━━━\n💰 보유 포인트: 🅟" + numberWithCommas(currentPoint) + "\n📦 남은 상자: " + numberWithCommas(remainBox) + "개");
-    return true;
+    return ("🪙 포인트상자 오픈 🪙\n[" + nick + "] 님\n━━━━━━━━━━━━\n🎁 사용: 1억포인트상자🪙 " + numberWithCommas(openCount) + "개\n✨ 획득: 🅟" + numberWithCommas(rewardPoint * openCount) + "\n━━━━━━━━━━━━\n💰 보유 포인트: 🅟" + numberWithCommas(currentPoint) + "\n📦 남은 상자: " + numberWithCommas(remainBox) + "개");
 }
 
 function rollDdangDungeonBox(data, sender) {

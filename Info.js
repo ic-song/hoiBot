@@ -1467,22 +1467,15 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
 			replier.reply(resultMsg);
 		} else if (msg === "/반지순위") {
 			replier.reply("반지순위는 펜던트 콘텐츠 전환으로 종료되었습니다.");
-		} else if (msg === "/종합순위" || msg === "ㅈㅈㅈ") {
+		} else if (msg === "/종합순위" || msg === "ㅈㅈㅈ" || msg === "/서버순위") {
 			petData = loadJsonFile(memberPetPath);
 			petSkillData = loadJsonFile(petSkillDataPath) || {};
 			let homeData = loadJsonFile(homeDataFile);
 			homeData = initSweetHomeUser(homeData, sender);
-			let rankData = generateRanking(data, petData, homeData, petSkillData, guildData);
-			let serverRows = buildServerRankingRows(rankData.rows, data);
+			let worldRows = buildNicknameWorldRanks(data, petData, homeData, petSkillData, guildData);
+			let serverRows = buildServerRankingRows(worldRows, data);
 			replier.reply(buildCombinedServerRankingMessage(serverRows, sender, data, petData, guildData));
-			replier.reply(buildWorldOverallRankingMessage(rankData.rows, sender, data, petData, guildData));
-		} else if (msg === "/서버순위") {
-			petData = loadJsonFile(memberPetPath);
-			petSkillData = loadJsonFile(petSkillDataPath) || {};
-			let homeData = loadJsonFile(homeDataFile);
-			homeData = initSweetHomeUser(homeData, sender);
-			let rankData = generateRanking(data, petData, homeData, petSkillData, guildData);
-			replier.reply(buildCombinedServerRankingMessage(buildServerRankingRows(rankData.rows, data), sender, data, petData, guildData));
+			if (msg !== "/서버순위") replier.reply(buildWorldOverallRankingMessage(worldRows, sender, data, petData, guildData));
 		}
 
 		if (msg == "/티어순위") {
@@ -2643,32 +2636,6 @@ function calculateRaidExp(memberName, data, petData, homeData, petSkillData, exc
 	return raidResult;
 }
 
-function generateRanking(data, petData, homeData, petSkillData, guildData) {
-	let userScores = buildNicknameWorldRanks(data, petData, homeData, petSkillData, guildData);
-
-	let rankingMsg1 = ""; // 상위 5명 메시지
-	let rankingMsg2 = ""; // 나머지 메시지
-
-	// 순위 메시지 생성
-	for (let i = 0; i < userScores.length; i++) {
-		let memberName = userScores[i].key;
-		let Rsender = checkRank(data, petData, guildData, memberName);
-		let rankEmoji = getRankEmoji(i + 1);
-		let message = rankEmoji + "[" + Rsender + "] - 👑 " + numberWithCommas(userScores[i].totalExp) + "\n";
-
-		if (i < 5) {
-			rankingMsg1 += message;
-		} else {
-			rankingMsg2 += message;
-		}
-	}
-
-	return {
-		rankingMsg1: rankingMsg1,
-		rankingMsg2: rankingMsg2,
-		rows: userScores
-	};
-}
 
 // 기존 소속값을 현재 서버 순위의 최종 표시 명칭으로 변환하는 함수
 function normalizeRankServerName(serverName) {
@@ -4027,10 +3994,10 @@ function getMemberRankEmojiForDisplay(member) {
 
 // 월드·서버 종합순위에서 함께 사용하는 점수·동률 순서의 순위표를 생성하는 함수
 function buildNicknameWorldRanks(data, petData, homeData, petSkillData, guildData) {
-    var rows = [];
+    var rows = [], rankSkillNames = Object.create(null); // 이번 순위 조회에만 스킬명 변환 결과를 공유
     for (var name in data.member) {
         if (!Object.prototype.hasOwnProperty.call(data.member, name)) continue;
-        var castleRaidCommon = {}; // 회원별 한 쌍 안에서만 공유하며 순위의 원본 합산값은 그대로 유지
+        var castleRaidCommon = { rankPair: { skillNames: rankSkillNames } }; // 캐슬·레이드 공통 계산은 같은 회원에만 재사용
         var score = petData[name] ? (calculateCastleExp(name, data, petData, homeData, petSkillData, false, guildData, castleRaidCommon) || 0) +
             (calculateRaidExp(name, data, petData, homeData, petSkillData, false, guildData, castleRaidCommon) || 0) + calculatePetUpgradeCharm(name, data, petData) : 0;
         rows.push({ key: name, totalExp: score });
