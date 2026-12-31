@@ -6,6 +6,14 @@ The source code is always the source of truth. This log is a reusable reference 
 
 ---
 
+## 2026-12-31 - /펫도전 출제 이력 저장 중 Rhino 문자열 호출 오류
+
+- 제보에서 `/펫도전`은 대기 0ms, 실행 434ms 후 `TypeError: Cannot find function replace(java.lang.CharSequence,java.lang.CharSequence)`로 중단됐다. 마지막 단계 표시는 펫스킬 자료 로드였으며 실제 호출은 운영 기준 `a154f460`의 main.js 37981행 `stringifySnapshotJournal`이다.
+- `runPetChallengeEntry` → `publishPetChallengeQuestionHistory` → `publishOperationalRows`에서 복구 기록을 구성할 때 첫 번째 Java 치환의 결과가 JS 문자열이면 두 번째 Java 메서드를 지정할 수 없다. Rhino 1.7.15의 Java 기본형 자동 포장을 끄고 같은 명령에서 동일 예외를 재현했다. 운영 기기의 정확한 설정은 확인하지 않았다.
+- `feature/bugFix-snapshot-journal`의 `0a3cfd42`에서 main.js와 COMMAND_INDEX.md를 수정했다. 출제·인형 복구 기록은 내장 JSON 인코더를 사용한다. 회원 영수증 문자열 조립에는 substring과 배열 join을 사용한다. 복구 파일 형식, 저장 순서와 검증은 유지했다.
+- 검증한 범위는 격리된 Rhino의 실제 명령 처리와 저장이다. 수정 전 정상 설정과 수정 후 포장을 끈 설정에서 `/펫도전`과 `/인형뽑기`의 응답과 백업 제외 JSON 689개가 일치했다. 양쪽 복구 기록은 모두 완료 상태였다. Node 구문 검사와 Git 공백 검사도 통과했다.
+- 현재 로컬 수정과 재현 시험을 완료했다. 운영 적용 뒤 다음 07 기록에서 같은 오류의 재발 여부를 확인한다.
+
 ## 2026-12-14 - /펫탐험정산 레벨업 시 정산 중단 (ver_3.022)
 
 - 제보: ver_3.020에서 수동 정산 중 레벨업 발생 시 자동일퀘 집계 함수의 배열 연결에서 예외가 발생했다. 제보 기록의 쓰기 목록은 비어 있다.
