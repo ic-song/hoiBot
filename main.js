@@ -7431,10 +7431,10 @@ function canUsePlainChatFastPath(data, petData, petSkillData, sender, room, mess
 }
 
 // 기존 채팅 경험치의 승급·가호 소진·한도 응답을 같은 문구와 순서로 전송하는 함수
-function replyChatExperienceResult(data, petData, guildData, sender, room, chatExpResult, replier) {
+function replyChatExperienceResult(data, petData, guildData, sender, room, chatExpResult, replier, deferred) {
     if (chatExpResult && chatExpResult.levelUps.length > 0) {
         var chatLevelMessage = buildAdventureLevelUpMessage(data, petData, guildData, sender, chatExpResult.levelUps);
-        replyAdventureLevelResult(data, petData, guildData, sender, chatExpResult.levelUps, room, replier, chatLevelMessage);
+        replyAdventureLevelResult(data, petData, guildData, sender, chatExpResult.levelUps, room, replier, chatLevelMessage, deferred);
     }
     var chatBoosterDepletionMessage = chatExpResult ? buildAdventureBoosterDepletionMessage(data, petData, guildData, sender, chatExpResult.boosterResult) : "";
     if (chatBoosterDepletionMessage) replier.reply(chatBoosterDepletionMessage);
@@ -8002,6 +8002,12 @@ function executeResponseRequest(request) {
     }
 }
 
+// 직접 조회는 권한 검사와 결과 확정을 마친 뒤 실제 전송 동안 MQ가 다음 작업을 할 수 있게 한다.
+function replyOperatorReadResult(request, replier, command, message) {
+    if (request.operatorDeadline) request.savedReply = { replier: replier, message: message, command: command };
+    else replier.reply(message);
+}
+
 // 두 운영 조회 명령의 무응답 원인을 본인 권한 범위 안에서 안내하는 함수
 function buildOperatorReadFailureMessage(request, diagnostic) {
     var lines = ["⚠️ " + diagnostic.command + " 처리 확인", "ver_" + HoiBotVersion, "확인 단계: " + diagnostic.stage];
@@ -8022,7 +8028,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
     var miniGameRequestAt = request.receivedAt; // 실제 접수 시각으로 리셋·회차 경계 판정
     var miniGameRequestGameId = request.gameId;
     if (isRetiredHoiRoom(room) || GLOBAL_CONFIG.maintenance.testRoomOnly && room !== testRoom) return;
-    var responseDataLock = getResponseDataFlowLock(msg, sender);
+    var responseDataLock = getResponseDataFlowLock(msg, sender, request);
     var responseTransactionAcquired = false;
     var dataSaveTransactionEntered = false;
     var commandContextEntered = false;
@@ -9826,7 +9832,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
             }
             if (!requestCountAllowed) return;
             if (request.operatorReadDiagnostic) request.operatorReadDiagnostic.stage = "요청횟수 응답 전송";
-            replier.reply("[" + sender + "] 최근 " + getUserRequestWindowSeconds() + "초 요청 횟수: " + getUserRequestCount(sender) + "회");
+            replyOperatorReadResult(request, replier, msg, "[" + sender + "] 최근 " + getUserRequestWindowSeconds() + "초 요청 횟수: " + getUserRequestCount(sender) + "회");
             return;
         }
 
@@ -10103,11 +10109,11 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
             var plainChatSaveStartedAt = Date.now();
             if (msg.length > 3 || plainAutoAttackChanged) saveJsonFile(data, filePath, false, null, false, ctx.plainChatMemberRead);
             addResponseTiming("일반 채팅 저장", plainChatSaveStartedAt);
-            updateResponseQueueStage(request, "일반 채팅 결과 전송");
-            var plainChatReplyStartedAt = Date.now();
-            replyChatExperienceResult(data, petData, guildData, sender, room, plainChatExp, replier);
-            replyPremiumMentMessages(premiumMentReplies, premiumMentReplier, ctx);
-            addResponseTiming("일반 채팅 결과 전송", plainChatReplyStartedAt);
+            // 보상 계산과 문구 확정까지 잠금 안에서 끝내고, 방 전송은 저장·잠금 해제 뒤에 수행한다.
+            var chatOutput = { messages: [], replier: replier, premium: premiumMentReplies, rawReplier: premiumMentReplier };
+            replyChatExperienceResult(data, petData, guildData, sender, room, plainChatExp,
+                { reply: function (text) { chatOutput.messages.push(text); } }, chatOutput);
+            if (chatOutput.messages.length || chatOutput.promotion || premiumMentReplies) request.chatOutput = chatOutput;
             // 정상 채팅을 마친 두 원본만 반환한다. 세션·보정·저장 실패·명령 경로에서는 폐기한다.
             if (chatViews && chatViews.pet && chatViews.skills && !guildData) {
                 plainChatFileViews[chatViews.pet.path] = chatViews.pet;
@@ -13421,7 +13427,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         return;
                     }
                     if (request.operatorReadDiagnostic) request.operatorReadDiagnostic.stage = "개발자노트 생성·전송";
-                    replier.reply(buildHoiBotChangeLogMessage(hoiBotChangeLogData));
+                    replyOperatorReadResult(request, replier, msg, buildHoiBotChangeLogMessage(hoiBotChangeLogData));
                     return;
                 }
                 if (msg === "/리셋" && (sender == "오픈채팅봇" || sender == "호이 남")) {
@@ -34623,7 +34629,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
             try {
                 if (dataSaveTransactionEntered) {
                     endDataSaveTransaction();
-                    if (request.savedReply || request.duplicateTransfer) request.saveClosed = true;
+                    if (request.savedReply || request.duplicateTransfer || request.chatOutput) request.saveClosed = true;
                 }
             } finally {
                 try {
@@ -34637,6 +34643,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         request.flowLockHeldMs = Math.max(0, Date.now() - responseFlowLockAcquiredAt);
                         responseDataLock.unlock();
                         if (request.drawOutput) flushCommittedDrawOutput(request, ctx);
+                        if (request.saveClosed && !request.diagnosticError && request.chatOutput) flushPlainChatOutput(request, ctx);
                         if (request.saveClosed && !request.diagnosticError && (request.savedReply || request.duplicateTransfer)) {
                             flushSavedCommandReply(request, ctx);
                         }
@@ -35473,8 +35480,11 @@ function isAutoDailyQuestRunComplete(data, petData, sender) {
         (parseInt(miniBattle && miniBattle.count, 10) || 0) >= GLOBAL_CONFIG.daily.miniPetBattleMax + bonusRuns;
 }
 
-// 복합 데이터 변경 명령은 단독 처리하고 일반 응답끼리는 병렬 처리를 허용하는 잠금 반환 함수
-function getResponseDataFlowLock(msg, sender) {
+// 재컴파일 전후의 MQ 작업자는 기존 JVM 공정 잠금에서 한 요청씩 교대한다. 내부 호출은 읽기 잠금을 승격하지 않는다.
+function getResponseDataFlowLock(msg, sender, request) {
+    // 직접 처리는 기존 운영자 게이트에서 한 건만 진입하므로 MQ와 공정하게 순서를 나눈다.
+    if (request && (request.queueRoot || request.operatorDeadline) && !request.petExploreTick && !request.petExploreDeparture && !request.petChallengeTick &&
+        !commandDataFlowLock.getReadHoldCount()) return commandDataFlowLock.writeLock();
     var packageChoice = /^(?:dev\/\s*\/?)?\d+[ \t]*$/.test(msg) && (Admins.indexOf(sender) !== -1 || Master.indexOf(sender) !== -1 || sender === "오픈채팅봇");
     return (packageChoice || isAutoDailyEntryCommandMessage(msg) || isExclusiveDataMutationCommandMessage(msg)) ? commandDataFlowLock.writeLock() : commandDataFlowLock.readLock();
 }
@@ -37591,6 +37601,25 @@ function rollbackDataSaveTransaction() {
     }
 }
 
+// 일반 채팅의 확정된 문구만 전송한다. 회원·펫 객체를 다시 읽거나 보상을 재실행하지 않는다.
+function flushPlainChatOutput(request, ctx) {
+    var output = request.chatOutput, previous = enterCommandContext(ctx), started = Date.now();
+    delete request.chatOutput;
+    try {
+        updateResponseQueueStage(request, "일반 채팅 결과 전송");
+        var level = output.promotion;
+        if (level) sendAdventurePromotion(level.delivery, level.room, output.replier, level.body);
+        for (var i = 0; i < output.messages.length; i++) output.replier.reply(output.messages[i]);
+        replyPremiumMentMessages(output.premium, output.rawReplier, ctx);
+    } catch (sendError) {
+        try { emitMainDiagnostic(ctx, { kind: "REPLY_FAILED", id: request.diagnosticId, command: "일반 채팅", stage: "저장 후 전송 실패" }); }
+        catch (diagnosticError) { /* 확정된 채팅 보상은 유지한다. */ }
+    } finally {
+        exitCommandContext(previous);
+        if (request.responseTimingRows) request.responseTimingRows.push({ label: "일반 채팅 결과 전송", ms: Date.now() - started });
+    }
+}
+
 // 저장 종료와 잠금 해제 뒤 원래 출력 서식을 유지하고 전송 실패와 중복 전달만 진단한다.
 function flushSavedCommandReply(request, ctx) {
     var output = request.savedReply, previous = enterCommandContext(ctx);
@@ -37827,6 +37856,43 @@ function verifyMemberTempText(file, expected, byteLength, copyBytes) {
     } finally { input.close(); }
 }
 
+// 같은 요청·분리 세대의 최초 채팅 저장만 원본 이동을 허용하고 기존 파일을 바이트 단위로 확인한다.
+function canRotateChatMemberFile(backup, entry, transaction, backupPath, file) {
+    if (!backup || !backup.chatOriginal || !entry || entry.saved || entry.snapshotText !== backup.text ||
+        transaction.entries[backupPath] || transaction.depth !== 1 || !dataTransactionLock.isHeldByCurrentThread()) return false;
+    var marker = getMemberSplitMarker(backup.data), key = backup.path + ":1:";
+    if (!marker || marker.phase !== "COMPLETE" ||
+        memberSplitBackupCache[key + "raid"] !== marker.id + ":" + marker.raidRevision ||
+        memberSplitBackupCache[key + "logs"] !== marker.id + ":" + marker.logsRevision) return false;
+    var bytes = new java.lang.String(backup.text).getBytes("UTF-8");
+    if (file.length() !== bytes.length) return false;
+    verifyMemberTempText(file, backup.text, bytes.length, bytes);
+    return true;
+}
+
+// 새 회원 파일 게시 후 직전 원본을 1차 백업으로 옮기고 이전 백업은 거래 종료까지 보존한다.
+function rotateChatMemberFile(original, backupPath, transaction) {
+    var lock = getProtectedJsonSaveLock(backupPath);
+    lock.lock();
+    try {
+        var backup = new java.io.File(backupPath);
+        if (!backup.isFile() || new java.io.File(backupPath + ".tmp").exists() ||
+            new java.io.File(backupPath + ".rollback").exists()) return false;
+        var retained = new java.io.File(resolveActiveDataPath(DATA_ROOT_PATH + GLOBAL_CONFIG.storage.transactionPrefix + String(java.util.UUID.randomUUID())));
+        if (retained.exists() || !backup.renameTo(retained)) return false;
+        var entry = { path: backupPath, snapshotPath: String(retained.getPath()), saved: true };
+        transaction.entries[backupPath] = entry;
+        transaction.order.push(backupPath);
+        transaction.temporaryFiles.push(entry.snapshotPath);
+        if (original.renameTo(backup)) return true;
+        if (!retained.renameTo(backup)) throw new Error("회원 백업 원본 복구 실패");
+        delete transaction.entries[backupPath];
+        transaction.order.pop();
+        transaction.temporaryFiles.pop();
+        return false; // 이동할 수 없으면 기존 검증 복사로 전환
+    } finally { lock.unlock(); }
+}
+
 // JSON을 임시 파일에서 검증한 뒤 기존 파일과 교체하는 함수
 function writeVerifiedJsonFile(path, jsonText, skipManagedBackup, verifiedMemberBackup, verifiedCopyText) {
     assertMonsterSlotStorageReady();
@@ -37883,14 +37949,14 @@ function writeVerifiedJsonFile(path, jsonText, skipManagedBackup, verifiedMember
         writeStage = "write-temp";
         var isMemberTarget = path === resolveActiveDataPath(filePath);
         var verifyMemberText = isMemberTarget && verifiedMemberBackup && verifiedMemberBackup.verifyChatText;
-        // 단축 명령의 변경 비교에서 직접 직렬화한 펫 본문만 임시 파일 전체와 대조한다.
-        var verifyShortcutPet = path === resolveActiveDataPath(memberPetPath) && typeof verifiedCopyText === "string" &&
+        // 변경 비교에서 직접 직렬화한 펫 본문은 임시 파일과 전체 대조한다. 기존 백업 검증은 별도로 수행한다.
+        var verifyPetText = path === resolveActiveDataPath(memberPetPath) && typeof verifiedCopyText === "string" &&
             verifiedCopyText === jsonText && repeatedSaveEntry && !repeatedSaveEntry.saved;
         // 같은 잠금에서 검증한 원문을 그대로 복사할 때만 임시 파일 전체 대조로 재파싱을 대신한다.
         var verifyBackupCopy = skipManagedBackup === true && typeof verifiedCopyText === "string" &&
             /^(?:member|member_pet|guildData|board|petSkillData|petHomeActivityData)_back2?\.json$/.test(String(targetFile.getName()));
         outputStream = new java.io.FileOutputStream(tempFile, false);
-        if (verifyMemberText || verifyBackupCopy || verifyShortcutPet) {
+        if (verifyMemberText || verifyBackupCopy || verifyPetText) {
             if (verifyBackupCopy && jsonText !== verifiedCopyText) throw new Error("회원 임시 파일 원문 불일치");
             var memberBytes = new java.lang.String(jsonText).getBytes("UTF-8");
             var memberByteLength = memberBytes.length;
@@ -37909,7 +37975,7 @@ function writeVerifiedJsonFile(path, jsonText, skipManagedBackup, verifiedMember
 
         writeStage = "validate-temp";
         var raidAdmissionState = null; // 기존 임시 파일 검증 결과에서 작은 접수 상태만 보관
-        if (verifyMemberText || verifyBackupCopy || verifyShortcutPet) {
+        if (verifyMemberText || verifyBackupCopy || verifyPetText) {
             verifyMemberTempText(tempFile, jsonText, memberByteLength, memberBytes);
             memberBytes = null;
             if (isMemberTarget) raidAdmissionState = "null";
@@ -37919,7 +37985,7 @@ function writeVerifiedJsonFile(path, jsonText, skipManagedBackup, verifiedMember
         } else parseManagedJsonContent(FileStream.read(tempFile.getPath(), "utf-8"), path);
 
         writeStage = "backup";
-        var seedManagedBackup = false;
+        var seedManagedBackup = false, rotateChatBackup = false;
         var managedBackupPath = getManagedJsonBackupPath(path);
         var secondaryManagedBackupPath = getManagedJsonSecondaryBackupPath(path);
         if (managedBackupPath && skipManagedBackup !== true) {
@@ -37967,9 +38033,12 @@ function writeVerifiedJsonFile(path, jsonText, skipManagedBackup, verifiedMember
                         else writeVerifiedJsonFile(secondaryManagedBackupPath, currentJsonText, true, null, String(currentJsonText));
                     }
                 }
+                rotateChatBackup = reuseMemberBackup && canRotateChatMemberFile(verifiedMemberBackup, repeatedSaveEntry, repeatedSaveTransaction, managedBackupPath, targetFile);
                 if (path === resolveActiveDataPath(filePath) && typeof MEMBER_STORAGE_SPLIT_CONFIG !== "undefined") preserveMemberSplitBackupStores(currentJsonText, 1, 0, false, parsedBackupMember);
                 // 회원 백업도 분리 백업과 같은 트랜잭션에 등록해 실패 시 함께 되돌린다.
-                if (path === resolveActiveDataPath(filePath)) writeMemberSplitSlot(managedBackupPath, currentJsonText, parsedBackupMember ? String(currentJsonText) : null);
+                if (isMemberTarget) {
+                    if (!rotateChatBackup) writeMemberSplitSlot(managedBackupPath, currentJsonText, parsedBackupMember ? String(currentJsonText) : null);
+                }
                 else writeVerifiedJsonFile(managedBackupPath, currentJsonText, true, null, String(currentJsonText));
             } else {
                 seedManagedBackup = true;
@@ -38009,6 +38078,9 @@ function writeVerifiedJsonFile(path, jsonText, skipManagedBackup, verifiedMember
         }
         var publishedTransaction = getDataSaveTransaction();
         if (publishedTransaction && !publishedTransaction.rollingBack && publishedTransaction.entries[path]) publishedTransaction.entries[path].saved = true; // 교체 직후 등록해 후속 정리 실패도 원본 복구 대상에 포함
+        if (rotateChatBackup && !rotateChatMemberFile(rollbackFile, managedBackupPath, publishedTransaction)) {
+            writeMemberSplitSlot(managedBackupPath, currentJsonText, String(currentJsonText));
+        }
         if (snapshotOnPublish) {
             // 사본 복사·재읽기·fsync 대신 같은 폴더의 기존 원본을 이동해 명령 실패 시 복구한다.
             writeStage = "retain-transaction-original";
@@ -38161,7 +38233,11 @@ function saveJsonFile(data, path, skipManagedBackup, rollbackSnapshotText, skipU
             }
             ensureParentFolder(path);
             var comparedFileText = null; // 변경 비교에 읽은 원문을 회원 분리 검증에서도 재사용
-            if (skipUnchanged === true && rollbackSnapshotText == null &&
+            // 같은 명령이 이미 게시한 회원 본문은 백업 보완·분리 변경이 없고 디스크 전체가 같을 때만 생략한다.
+            var activeSave = splitPlan && !autoDailyBatch && !donationReceiptCompaction && getDataSaveTransaction();
+            var repeatMember = activeSave && !activeSave.failed && !activeSave.rollingBack && activeSave.entries[path] &&
+                activeSave.entries[path].saved && !data.__adventureRecordContext && !dollDeletionState && skipManagedBackup !== true;
+            if ((skipUnchanged === true || repeatMember) && rollbackSnapshotText == null &&
                 (path === resolveActiveDataPath(filePath) || path === resolveActiveDataPath(memberPetPath) ||
                     path === resolveActiveDataPath(petHomeActivityFile)) &&
                 (!splitPlan || splitPlan.writes.length === 0)) {
@@ -38273,14 +38349,15 @@ function saveJsonFile(data, path, skipManagedBackup, rollbackSnapshotText, skipU
                 if (splitPlan) for (var splitIndex = 0; splitIndex < splitPlan.writes.length; splitIndex++) writeMemberSplitSlot(splitPlan.writes[splitIndex].path, splitPlan.writes[splitIndex].text);
                 var verifyChatText = splitPlan && (commandSource || plainChatMemberRead && currentMemberSplitData === plainChatMemberRead.source) &&
                     !isServerRaidLocked(typeof jsonText === "string" ? splitPlan.member : jsonText); // 비교를 위해 직렬화했어도 잠금은 객체에서 확인
-                var petRead = !autoDailyBatch && comparedFileText !== null && path === resolveActiveDataPath(memberPetPath) &&
-                    pendantSaveContext.shortcutPetRead && pendantSaveContext.shortcutPetRead[path];
-                var shortcutPetText = petRead && petRead.transaction === getDataSaveTransaction() &&
-                    petRead.text === comparedFileText && typeof data === "object" ? commonSaveText : null;
+                var comparedPetText = !autoDailyBatch && comparedFileText !== null && path === resolveActiveDataPath(memberPetPath) &&
+                    typeof data === "object" && !Array.isArray(data) && commonSaveText && commonSaveText.charAt(0) === "{" ? commonSaveText : null;
                 writeVerifiedJsonFile(path, jsonText, transactionEntryResult.skipManagedBackup, splitPlan ? {
                     path: path, text: currentMemberSplitText, data: currentMemberSplitData,
+                    chatOriginal: !!(verifyChatText && canReuseChatRead && plainChatMemberRead && !commandSource &&
+                        currentMemberSplitData === plainChatMemberRead.source && plainChatMemberRead === pendantSaveContext.plainChatMemberRead &&
+                        plainChatMemberRead.data === data && plainChatMemberRead.transaction === getDataSaveTransaction()),
                     backupNow: adventureRecordChanged ? adventureRecoveryNow : undefined, verifyChatText: verifyChatText
-                } : null, shortcutPetText);
+                } : null, comparedPetText);
                 if (transactionEntryResult.entry) transactionEntryResult.entry.saved = true;
                 if (splitPlan) {
                     data.migrations[MEMBER_STORAGE_SPLIT_CONFIG.key] = splitPlan.marker;
@@ -46205,10 +46282,19 @@ function buildAdventurePromotionDelivery(finalLevel, levelUps, nickname) {
 }
 
 // 저장 후 기존 성장 본문과 승급 카드·전체알림을 순서대로 전송하는 함수
-function replyAdventureLevelResult(data, petData, guildData, user, levelUps, room, replier, body) {
+function replyAdventureLevelResult(data, petData, guildData, user, levelUps, room, replier, body, deferred) {
     var member = data.member[user], promotion = getAdventurePromotion(levelUps);
     if (!promotion) { replier.reply(body); return; }
     var delivery = buildAdventurePromotionDelivery(member.lv, levelUps, checkRank(data, petData, guildData, user));
+    if (deferred) {
+        deferred.promotion = { delivery: delivery, body: body, room: room };
+        return;
+    }
+    sendAdventurePromotion(delivery, room, replier, body);
+}
+
+// 승급 카드·성장 결과·다른 방 알림을 원래 순서로 보낸다.
+function sendAdventurePromotion(delivery, room, replier, body) {
     if (delivery.card) replyProfileMessage(replier, delivery.card, "모험가 승급 이미지");
     replyProfileMessage(replier, body, "모험가 성장 결과");
     noticeMsgExceptRoom(delivery.notice, room);
