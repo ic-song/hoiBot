@@ -343,7 +343,7 @@ const GLOBAL_CONFIG = {
 	}
 };
 //랭크.txt 로드, 오류로그 세이브용
-var sdcard = android.os.Environment.getExternalStorageDirectory().getAbsolutePath();
+var sdcard = String(android.os.Environment.getExternalStorageDirectory().getAbsolutePath());
 var gmEducationInfoCache = {};
 const DATA_ROOT_PATH = "/sdcard/호이랜드/";
 const DEV_DATA_ROOT_PATH = "/sdcard/호이랜드_dev/";
@@ -2382,11 +2382,15 @@ function isAccountSuspensionBlockedMessage(msg) {
 	if (msg.indexOf("/") === 0) return true;
 	return ACCOUNT_SUSPENSION_BLOCKED_PLAIN_MESSAGES.indexOf(msg) !== -1;
 }
+// Java로 바이트를 넘길 때만 JS 원문을 UTF-8로 인코딩한다.
+function toUtf8Bytes(text) {
+	return new java.lang.String(String(text)).getBytes("UTF-8");
+}
+
 function save(folderName, fileName, str) {
 	var c = new java.io.File(sdcard + "/" + folderName + "/" + fileName);
 	var d = new java.io.FileOutputStream(c);
-	var e = new java.lang.String(str);
-	d.write(e.getBytes());
+	d.write(toUtf8Bytes(str));
 	d.close();
 }
 
@@ -3099,7 +3103,7 @@ function getInfoDollCharmRows(dolls, legacy) {
 		if (!doll || typeof doll !== "object") return null;
 		return [doll.id, doll.name, doll.grade, doll.minTenths, doll.maxTenths, doll.largeTenths, doll.giantTenths, doll.special === true];
 	});
-	var digest = java.security.MessageDigest.getInstance("SHA-256").digest(new java.lang.String(JSON.stringify(rows)).getBytes("UTF-8"));
+	var digest = java.security.MessageDigest.getInstance("SHA-256").digest(toUtf8Bytes(JSON.stringify(rows)));
 	var hex = "";
 	for (var i = 0; i < digest.length; i++) hex += ("0" + ((digest[i] & 255).toString(16))).slice(-2);
 	if (hex !== digestExpected) throw new Error("인형 고정 목록 기존 ID 정의 불일치: " + dolls.length + "종");
@@ -3325,14 +3329,20 @@ function formatDate2(dateString) {
 		return month + "월 " + day + "일";
 	}
 }
+// 날짜와 남은 시간의 한 자리 값에만 0을 붙인다.
+function formatTwoDigits(value) {
+	var text = String(value);
+	return text.length === 1 ? "0" + text : text;
+}
+
 // 날짜와 시간 형식 변환 함수
 function formatDateTime(dateString) {
 	var date = new Date(dateString);
 	var year = date.getFullYear();
-	var month = (date.getMonth() + 1).toString().padStart(2, "0"); // 월은 0부터 시작하므로 +1
-	var day = date.getDate().toString().padStart(2, "0");
-	var hours = date.getHours().toString().padStart(2, "0");
-	var minutes = date.getMinutes().toString().padStart(2, "0");
+	var month = formatTwoDigits(date.getMonth() + 1); // 월은 0부터 시작하므로 +1
+	var day = formatTwoDigits(date.getDate());
+	var hours = formatTwoDigits(date.getHours());
+	var minutes = formatTwoDigits(date.getMinutes());
 	return year + "-" + month + "-" + day + " " + hours + ":" + minutes;
 }
 // active 값에 따라 해당하는 title 가져오기
@@ -3597,7 +3607,7 @@ function getPetSkillSlotCount(data, petSkillData, user) {
 }
 // 숫자 3자리마다 쉼표 추가 함수
 function numberWithCommas(x) {
-	return x.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+	return String(x.toString()).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 }
 // 주간 목표를 조회 시 진행도로, 수령 시 남은 횟수로 표시한다.
 function buildWeeklyQuestSummary(status, remaining) {
@@ -5429,7 +5439,7 @@ function getAdventureGemFileName(id, receipt) {
     if (typeof id !== "string" || !id || id.length > 512) throw new Error("보석 계정 식별자 형식 오류");
     var keys = getAdventureGemFileName.keys || (getAdventureGemFileName.keys = {}), token = keys["$" + id];
     if (!token) {
-        var digest = java.security.MessageDigest.getInstance("SHA-256").digest(new java.lang.String(id).getBytes("UTF-8")), parts = [];
+        var digest = java.security.MessageDigest.getInstance("SHA-256").digest(toUtf8Bytes(id)), parts = [];
         for (var i = 0; i < digest.length; i++) { var hex = (digest[i] & 255).toString(16); parts.push(hex.length === 1 ? "0" + hex : hex); }
         token = keys["$" + id] = parts.join("");
     }

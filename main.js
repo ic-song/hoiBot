@@ -940,7 +940,7 @@ function getAttendanceServerSortOrder(serverName) {
 }
 
 //sd카드에 호이랜드 폴더를 생성 및 경로 지정
-var sdcard = android.os.Environment.getExternalStorageDirectory().getAbsolutePath();
+var sdcard = String(android.os.Environment.getExternalStorageDirectory().getAbsolutePath());
 var folder = new java.io.File(sdcard, "호이랜드");
 folder.mkdirs();
 const DATA_ROOT_PATH = "/sdcard/호이랜드/";
@@ -8707,7 +8707,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     var memberStorageRepairBackup = resolveActiveDataPath(MEMBER_STORAGE_SPLIT_CONFIG.backupPrefix + "log_recovery_" + memberStorageRepairId + ".json");
                     if (new java.io.File(memberStorageRepairBackup).exists()) throw new Error("잔류 로그 복구 백업이 이미 존재합니다.");
                     readPublishedMemberSplitStore(memberStorageMarker, "raid"); // 현재 회원이 참조하는 레이드도 정상일 때만 백업 세트를 재구성
-                    writeVerifiedJsonFile(memberStorageRepairBackup, FileStream.read(resolveActiveDataPath(filePath), "utf-8"), true);
+                    writeVerifiedJsonFile(memberStorageRepairBackup, readRecoveryJsonText(resolveActiveDataPath(filePath)), true);
                     var memberStorageRepairSetPath = memberStorageRepairBackup.replace(/\.json$/, "_backup_set.json");
                     if (new java.io.File(memberStorageRepairSetPath).exists()) throw new Error("잔류 로그 복구 백업 세트가 이미 존재합니다.");
                     var memberStorageRepairPaths = [resolveActiveDataPath(filePath), getManagedJsonBackupPath(resolveActiveDataPath(filePath)), getManagedJsonSecondaryBackupPath(resolveActiveDataPath(filePath))];
@@ -9304,7 +9304,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                 replyGuildMarbleSafely(replier, buildHoiNumberedGuide(msg, "/마블가이드", HOI_GUIDE_COPY.marble));
                 return;
             }
-            var marbleOriginalText = new java.io.File(marblePath).exists() ? FileStream.read(marblePath, "utf-8") : null;
+            var marbleOriginalText = new java.io.File(marblePath).exists() ? readRecoveryJsonText(marblePath) : null;
             var marbleStore = marbleOriginalText === null ? { schemaVersion: marbleConfig.schemaVersion, guilds: {} } : requireGuildMarbleStore(JSON.parse(marbleOriginalText));
             var marbleAccountIndex = buildServerRaidAccountIndex(data);
             var marbleContext = { data: data, petData: marblePetData, guildData: marbleGuildData, accounts: marbleAccountIndex,
@@ -9336,7 +9336,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         var marbleMemberPlan = buildMemberSplitSavePlan(data);
                         if (marbleMemberPlan && marbleMemberPlan.writes.length !== 0) throw new Error("길드마블 처리 중 관련 없는 회원 상세 변경 감지");
                     }
-                    var marbleJournal = { schemaVersion: marbleConfig.schemaVersion, pending: { memberText: FileStream.read(resolveActiveDataPath(filePath), "utf-8"), marbleText: marbleOriginalText } };
+                    var marbleJournal = { schemaVersion: marbleConfig.schemaVersion, pending: { memberText: readRecoveryJsonText(resolveActiveDataPath(filePath)), marbleText: marbleOriginalText } };
                     validateGuildMarblePending(marbleJournal);
                     writeVerifiedJsonFile(marblePendingPath, marbleJournal, true);
                     saveJsonFile(data, filePath);
@@ -9987,7 +9987,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
         // 정지·개인톡 검사에서 다시 읽은 최종 회원에 삭제 기록 문맥을 연결한다.
         if ((/^\/계삭진행(?:\s|$)/.test(msg) || /^\/계정잠수삭제(?:\s|$)/.test(msg)) && isMasterIdentity(sender) && data.migrations && data.migrations[GLOBAL_CONFIG.adventureQuest.history.markerKey] === true) {
             var adventureDeletionPath = resolveActiveDataPath(DATA_ROOT_PATH + GLOBAL_CONFIG.adventureQuest.history.fileName);
-            var adventureDeletionText = FileStream.read(adventureDeletionPath, "utf-8");
+            var adventureDeletionText = readRecoveryJsonText(adventureDeletionPath);
             var adventureDeletionStore = requireAdventureRecordStore(loadJsonFile(adventureDeletionPath));
             Object.defineProperty(data, "__adventureRecordContext", { value: { store: adventureDeletionStore, text: adventureDeletionText, deletion: true }, configurable: true, enumerable: false });
         }
@@ -10036,7 +10036,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
             catch (manualDollError) { replier.reply(buildDollManualHelp(String(manualDollError.message || manualDollError))); return; }
             var manualDollNames = ["member_pet.json", "dollIndex.json", manualDollShard], manualDollOriginals = [];
             for (var manualDollFileIndex = 0; manualDollFileIndex < manualDollNames.length; manualDollFileIndex++) {
-                var manualDollText = FileStream.read(resolveActiveDataPath(DATA_ROOT_PATH + manualDollNames[manualDollFileIndex]), "utf-8");
+                var manualDollText = readRecoveryJsonText(resolveActiveDataPath(DATA_ROOT_PATH + manualDollNames[manualDollFileIndex]));
                 parseJsonContent(manualDollText, manualDollNames[manualDollFileIndex]);
                 manualDollOriginals.push({ name: manualDollNames[manualDollFileIndex], text: manualDollText });
             }
@@ -10540,7 +10540,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                 var dollSnapshotText = getLockedJsonReadText(dollOriginals, dollSnapshotPath);
                 var compareDollPet = dollSnapshotName === "member_pet.json" && !dollPetChanged;
                 if (dollSnapshotText === null) {
-                    dollSnapshotText = FileStream.read(dollSnapshotPath, "utf-8");
+                    dollSnapshotText = readRecoveryJsonText(dollSnapshotPath);
                     if (!compareDollPet) parseJsonContent(dollSnapshotText, dollSnapshotName);
                 }
                 if (compareDollPet) {
@@ -12649,7 +12649,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
 
                 var freeMarketRollbackText = null;
                 if (marketRegistration || marketCancelSelection || /^\/(?:자유시장구매|거래소강제취소)\s+\d+$/.test(msg)) {
-                    freeMarketRollbackText = FileStream.read(resolveActiveDataPath(freeMarketPath), "utf-8"); // 거래 시작 전 시장 원문을 같은 명령의 롤백에 사용
+                    freeMarketRollbackText = readRecoveryJsonText(resolveActiveDataPath(freeMarketPath)); // 거래 시작 전 시장 원문을 같은 명령의 롤백에 사용
                     parseJsonContent(freeMarketRollbackText, freeMarketPath);
                 }
 
@@ -12802,7 +12802,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         replier.reply("❌ 자유시장 등록 가능 건수를 초과했습니다.\n현재: " + furnitureMarketActiveCount + "/" + furnitureMarketLimit + "건\n요청: +1건");
                         return;
                     }
-                    var furnitureHomeDataRollbackText = FileStream.read(resolveActiveDataPath(homeDataFile), "utf-8"); // 가구 변경 전 원문 보존
+                    var furnitureHomeDataRollbackText = readRecoveryJsonText(resolveActiveDataPath(homeDataFile)); // 가구 변경 전 원문 보존
                     var furnitureHomeData = parseJsonContent(furnitureHomeDataRollbackText, homeDataFile);
                     furnitureHomeData = initSweetHomeUser(furnitureHomeData, sender);
                     var furnitureMarketBag = sortFurnitureList(furnitureHomeData[sender].furnitureBag || []);
@@ -12910,7 +12910,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         replier.reply(marketManageHeader + "❌ 선택한 상품을 확인할 수 없습니다.\n/자유시장취소에서 다시 선택해주세요.");
                         return;
                     }
-                    var cancelHomeDataRollbackText = FileStream.read(resolveActiveDataPath(homeDataFile), "utf-8"); // 가구 변경 전 원문 보존
+                    var cancelHomeDataRollbackText = readRecoveryJsonText(resolveActiveDataPath(homeDataFile)); // 가구 변경 전 원문 보존
                     var cancelHomeData = parseJsonContent(cancelHomeDataRollbackText, homeDataFile);
                     returnFreeMarketItemToOwner(data, petData, petSkillData, cancelHomeData, cancelListing, sender);
                     removeFreeMarketListing(freeMarketCancelData, cancelListing.id);
@@ -12942,7 +12942,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         replier.reply("❌ 존재하지 않는 자유시장 번호입니다.");
                         return;
                     }
-                    var forceHomeDataRollbackText = FileStream.read(resolveActiveDataPath(homeDataFile), "utf-8"); // 가구 변경 전 원문 보존
+                    var forceHomeDataRollbackText = readRecoveryJsonText(resolveActiveDataPath(homeDataFile)); // 가구 변경 전 원문 보존
                     var forceHomeData = parseJsonContent(forceHomeDataRollbackText, homeDataFile);
                     returnFreeMarketItemToOwner(data, petData, petSkillData, forceHomeData, forceListing, forceListing.seller);
                     removeFreeMarketListing(freeMarketForceData, forceListing.id);
@@ -13026,7 +13026,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         replier.reply("❌ 다이아가 부족하거나 판매 가격을 확인해야 합니다.\n필요: 💎" + numberWithCommas(buyPrice) + "\n보유: 💎" + numberWithCommas(data.member[sender].diamond || 0));
                         return;
                     }
-                    var buyHomeDataRollbackText = FileStream.read(resolveActiveDataPath(homeDataFile), "utf-8"); // 가구 변경 전 원문 보존
+                    var buyHomeDataRollbackText = readRecoveryJsonText(resolveActiveDataPath(homeDataFile)); // 가구 변경 전 원문 보존
                     var buyHomeData = parseJsonContent(buyHomeDataRollbackText, homeDataFile);
                     validateFreeMarketReturnStorage(data, petData, petSkillData, buyHomeData, buyListing, sender);
                     if (buyListing.type === "miniPet") {
@@ -22286,7 +22286,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     var adventureRecordConfig = GLOBAL_CONFIG.adventureQuest.history;
                     if (data.migrations && data.migrations[adventureRecordConfig.markerKey] === true) {
                         var adventureRecordPath = resolveActiveDataPath(DATA_ROOT_PATH + adventureRecordConfig.fileName);
-                        var adventureRecordText = FileStream.read(adventureRecordPath, "utf-8");
+                        var adventureRecordText = readRecoveryJsonText(adventureRecordPath);
                         var adventureRecordStore = parseJsonContent(adventureRecordText, adventureRecordPath);
                         attachAdventureRecordStore(data, adventureRecordStore, sender, adventureRecordText);
                     }
@@ -24106,7 +24106,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                 }
                 if (/^\/서버이동\s+\S(?:.*\S)?$/.test(msg) && isAdmin(sender)) {
                     var commandRemoved = msg.replace("/서버이동", "").trim(); // "호이 남 호이서버1[30]"
-                    var validServers = Object.values(roomToServer).map(normalizeHoiServerLabel);
+                    var validServers = Object.keys(roomToServer).map(function (key) { return normalizeHoiServerLabel(roomToServer[key]); });
                     for (var transferLabelIndex = 0; transferLabelIndex < GLOBAL_CONFIG.serverTransfer.labels.length; transferLabelIndex++) {
                         var transferLabel = GLOBAL_CONFIG.serverTransfer.labels[transferLabelIndex];
                         if (validServers.indexOf(transferLabel) === -1) validServers.push(transferLabel);
@@ -24922,7 +24922,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                                 saveJsonFile(titleData, memberTitlePath);
                             } else {
                                 validAuctionItems.push({
-                                    item: Object.assign({}, item),
+                                    item: copyJsonObjectShallow(item),
                                     originalIndex: item.originalIndex
                                 });
                             }
@@ -25357,7 +25357,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                             var robberyBatch = getAutoDailyBatchContext();
                             var robberySnapshotNames = ["member.json", "member_pet.json", GLOBAL_CONFIG.miniPet.robberyHistory.fileName];
                             robberyHistorySnapshots = [];
-                            for (var rs = 0; rs < robberySnapshotNames.length; rs++) robberyHistorySnapshots.push({ name: robberySnapshotNames[rs], text: FileStream.read(resolveActiveDataPath(DATA_ROOT_PATH + robberySnapshotNames[rs]), "utf-8") });
+                            for (var rs = 0; rs < robberySnapshotNames.length; rs++) robberyHistorySnapshots.push({ name: robberySnapshotNames[rs], text: readRecoveryJsonText(resolveActiveDataPath(DATA_ROOT_PATH + robberySnapshotNames[rs])) });
                             var robberySavePending = { pending: robberyHistorySnapshots };
                             validateMiniPetRobberyPending(robberySavePending);
                             if (!robberyBatch || !robberyBatch.robberyPending) {
@@ -34447,9 +34447,9 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     var robberyMigrationPending = null;
                     if (!robberyAlreadySeparated || robberyMigration.users.length > 0) {
                         robberyMigrationPending = { pending: [
-                            { name: "member.json", text: FileStream.read(resolveActiveDataPath(filePath), "utf-8") },
-                            { name: "member_pet.json", text: FileStream.read(resolveActiveDataPath(memberPetPath), "utf-8") },
-                            { name: robberyCleanupConfig.fileName, text: robberyAlreadySeparated ? FileStream.read(robberyCleanupPath, "utf-8") : null }
+                            { name: "member.json", text: readRecoveryJsonText(resolveActiveDataPath(filePath)) },
+                            { name: "member_pet.json", text: readRecoveryJsonText(resolveActiveDataPath(memberPetPath)) },
+                            { name: robberyCleanupConfig.fileName, text: robberyAlreadySeparated ? readRecoveryJsonText(robberyCleanupPath) : null }
                         ] };
                         validateMiniPetRobberyPending(robberyMigrationPending);
                         var robberyLegacyPath = resolveActiveDataPath(DATA_ROOT_PATH + robberyCleanupConfig.backupName);
@@ -35068,7 +35068,7 @@ function buildDataCleanupResultMessage(summary) {
 // 대기 중에는 원본 목록 대신 정리 대상의 작은 SHA-256 값만 보관하는 함수
 function getDataCleanupSignature(targets) {
     var digest = java.security.MessageDigest.getInstance("SHA-256");
-    var bytes = digest.digest(new java.lang.String(JSON.stringify(targets)).getBytes("UTF-8")), hex = "";
+    var bytes = digest.digest(toUtf8Bytes(JSON.stringify(targets))), hex = "";
     for (var i = 0; i < bytes.length; i++) hex += ("0" + (bytes[i] & 255).toString(16)).slice(-2);
     return hex;
 }
@@ -36657,7 +36657,7 @@ function readPendingJsonStatus(path) {
 // 메모리에 전체 JSON을 만들지 않고 변경 비교에 사용할 SHA-256을 계산하는 함수
 function getJsonValueFingerprint(value) {
     var digest = java.security.MessageDigest.getInstance("SHA-256");
-    writeJsonStream({ write: function (part) { digest.update(new java.lang.String(String(part)).getBytes("UTF-8")); } }, value);
+    writeJsonStream({ write: function (part) { digest.update(toUtf8Bytes(part)); } }, value);
     return getJsonDigestHex(digest.digest());
 }
 
@@ -36668,12 +36668,17 @@ function getJsonDigestHex(hash) {
     return hex;
 }
 
+// 복구용 JSON은 공백·BOM까지 그대로 보존하고 Java 문자열 포장만 제거한다.
+function readRecoveryJsonText(path) {
+    var text = FileStream.read(path, "utf-8");
+    if (text === null || text === undefined) throw new Error("복구 원문을 읽을 수 없습니다: " + path);
+    return String(text);
+}
+
 // 파일 원문을 필요한 순간에만 읽어 대형 백업 목록의 동시 원문 보관을 피하는 함수
 function defineJsonFileText(target, key, path) {
     Object.defineProperty(target, key, { enumerable: true, configurable: true, get: function () {
-        var text = FileStream.read(path, "utf-8");
-        if (text === null || text === undefined) throw new Error("복구 원문을 읽을 수 없습니다: " + path);
-        return text;
+        return readRecoveryJsonText(path);
     } });
     return target;
 }
@@ -36973,7 +36978,7 @@ function recoverMemberSplitPublication() {
     dataTransactionLock.lock();
     var entered = false;
     try {
-        var memberPath = resolveActiveDataPath(filePath), memberText = FileStream.read(memberPath, "utf-8");
+        var memberPath = resolveActiveDataPath(filePath), memberText = readRecoveryJsonText(memberPath);
         var member = parseJsonContent(memberText, memberPath), marker = getMemberSplitMarker(member);
         if (!marker || marker.phase !== "COMPLETE") return false;
         var raidPath = getMemberSplitStorePath("raid", marker.raidRevision), currentRaid = readMemberSplitStore(raidPath, "raid");
@@ -36985,7 +36990,7 @@ function recoverMemberSplitPublication() {
             if (matching.id === marker.id && matching.revision === marker.raidRevision) return false; // 정상적인 기존 백업 선택 경로 유지
         }
         if (currentRaid.id !== marker.id || currentRaid.revision >= marker.raidRevision) throw new Error("회원 게시 복구 저장 슬롯이 일치하지 않습니다.");
-        var backupPath = getManagedJsonBackupPath(memberPath), backupText = FileStream.read(backupPath, "utf-8");
+        var backupPath = getManagedJsonBackupPath(memberPath), backupText = readRecoveryJsonText(backupPath);
         var backup = parseJsonContent(backupText, backupPath), prior = getMemberSplitMarker(backup);
         if (!prior) throw new Error("회원 게시 복구 백업이 없습니다.");
         var priorRaid = readPublishedMemberSplitStore(prior, "raid"), logs = readPublishedMemberSplitStore(marker, "logs");
@@ -37119,7 +37124,7 @@ function preserveMemberSplitBackupStores(memberText, generation, sourceGeneratio
 // 회원 파일 분리 전후의 실제 UTF-8 저장 바이트 수를 구하는 함수
 function getMemberSplitByteLength(data) {
     var bytes = 0;
-    writeJsonStream({ write: function (part) { bytes += new java.lang.String(String(part)).getBytes("UTF-8").length; } }, data);
+    writeJsonStream({ write: function (part) { bytes += toUtf8Bytes(part).length; } }, data);
     return bytes;
 }
 
@@ -37267,7 +37272,7 @@ function loadJsonFile(path, memberStoreMode, lockedOriginals, chatViews, admissi
                 lockedOriginals[path] = original;
             }
             if (viewKey && !chatViews.consumeOnly && viewText !== null) chatViews[viewKey] = viewHit ? priorView :
-                { path: path, text: viewText, bytes: new java.lang.String(viewText).getBytes("UTF-8"), value: loadedData };
+                { path: path, text: viewText, bytes: toUtf8Bytes(viewText), value: loadedData };
             return loadedData;
         }
         if (autoDailyBatch && autoDailyBatch.managedPaths[path]) autoDailyBatch.files[path] = null;
@@ -37550,7 +37555,7 @@ function restoreManagedJsonFromBackup(path, reason) {
             continue;
         }
         try {
-            var backupText = FileStream.read(backupPath, "utf-8");
+            var backupText = readRecoveryJsonText(backupPath);
             var restoredData = parseManagedJsonContent(backupText, backupPath);
             validateMemberSplitRecovery(restoredData, path);
             writeVerifiedJsonFile(path, backupText, true);
@@ -37572,7 +37577,7 @@ function restoreManagedJsonFromSelectedBackup(path, generation, reason) {
     if (!backupPath) throw new Error("지원하지 않는 보호 파일입니다.");
     var backupFile = new java.io.File(backupPath);
     if (!backupFile.exists()) throw new Error(generation + "차 백업 파일이 없습니다.");
-    var backupText = FileStream.read(backupPath, "utf-8");
+    var backupText = readRecoveryJsonText(backupPath);
     var restoredData = parseManagedJsonContent(backupText, backupPath);
     validateMemberSplitRecovery(restoredData, path);
     writeVerifiedJsonFile(path, backupText, true);
@@ -37667,7 +37672,7 @@ function rollbackDataSaveTransaction() {
                 if (entry.created === true) {
                     createdEntries.push(entry);
                 } else if (entry.snapshotPath) {
-                    writeVerifiedJsonFile(entry.path, FileStream.read(entry.snapshotPath, "utf-8"), true);
+                    writeVerifiedJsonFile(entry.path, readRecoveryJsonText(entry.snapshotPath), true);
                 } else if (entry.snapshotText !== null) {
                     writeVerifiedJsonFile(entry.path, entry.snapshotText, true);
                 } else {
@@ -37910,7 +37915,7 @@ function emitMainDiagnostic(ctx, row) {
         row.atKst = formatServerRaidKstTime(at);
         row.environment = ctx && ctx.isDev ? "DEV" : "PROD";
         if (!row.id) row.id = String(java.util.UUID.randomUUID());
-        var text = JSON.stringify(row) + "\n", bytes = new java.lang.String(text).getBytes("UTF-8");
+        var text = JSON.stringify(row) + "\n", bytes = toUtf8Bytes(text);
         var file = new java.io.File(root + config.fileName), previous = new java.io.File(root + config.previousFileName);
         var output = null;
         try {
@@ -38001,7 +38006,7 @@ function canRotateChatMemberFile(backup, entry, transaction, backupPath, file) {
     if (!marker || marker.phase !== "COMPLETE" ||
         memberSplitBackupCache[key + "raid"] !== marker.id + ":" + marker.raidRevision ||
         memberSplitBackupCache[key + "logs"] !== marker.id + ":" + marker.logsRevision) return false;
-    var bytes = new java.lang.String(backup.text).getBytes("UTF-8");
+    var bytes = toUtf8Bytes(backup.text);
     if (file.length() !== bytes.length) return false;
     if (!matchesLockedJsonBytes(file, bytes)) throw new Error("회원 임시 파일 원문 불일치");
     return true;
@@ -38059,7 +38064,8 @@ function writeVerifiedJsonFile(path, jsonText, skipManagedBackup, verifiedMember
     lock.lock();
     if (outerWrite) writeRequest.verifiedWriteInProgress = true;
     try {
-        // 현재 객체형 호출도 기존 내장 JSON 직렬화·원문 검증 경로로 처리한다.
+        // 이미 직렬화한 Java 문자열을 JSON 객체로 오인해 한 번 더 인코딩하지 않는다.
+        if (jsonText instanceof java.lang.String) jsonText = String(jsonText);
         if (jsonText === null || typeof jsonText === "object" || typeof jsonText === "number" || typeof jsonText === "boolean") {
             // Android Rhino에서 Java 문자열 반환값은 JS 문자열일 수 있어 복구 원문은 내장 JSON 인코더로 처리한다.
             jsonText = verifiedMemberBackup && verifiedMemberBackup.path === path && path === resolveActiveDataPath(filePath) ?
@@ -38098,7 +38104,7 @@ function writeVerifiedJsonFile(path, jsonText, skipManagedBackup, verifiedMember
         outputStream = new java.io.FileOutputStream(tempFile, false);
         if (verifyMemberText || verifyBackupCopy || verifyPetText) {
             if (verifyBackupCopy && jsonText !== verifiedCopyText) throw new Error("회원 임시 파일 원문 불일치");
-            var memberBytes = new java.lang.String(jsonText).getBytes("UTF-8");
+            var memberBytes = toUtf8Bytes(jsonText);
             var memberByteLength = memberBytes.length;
             outputStream.write(memberBytes);
             if (!verifyBackupCopy) memberBytes = null;
@@ -38143,9 +38149,9 @@ function writeVerifiedJsonFile(path, jsonText, skipManagedBackup, verifiedMember
                     repeatedSaveEntry.backupPath === managedBackupPath && repeatedSaveEntry.snapshotText === null &&
                     !repeatedSaveEntry.snapshotPath && !repeatedSaveTransaction.entries[managedBackupPath] &&
                     repeatedSaveTransaction.depth === 1 && dataTransactionLock.isHeldByCurrentThread() &&
-                    matchesLockedJsonBytes(targetFile, new java.lang.String(priorText).getBytes("UTF-8"));
+                    matchesLockedJsonBytes(targetFile, toUtf8Bytes(priorText));
                 if (rotateOriginal) repeatedSaveEntry.snapshotText = priorText;
-                var currentJsonText = reuseMemberBackup ? verifiedMemberBackup.text : rotateOriginal ? priorText : FileStream.read(path, "utf-8");
+                var currentJsonText = reuseMemberBackup ? verifiedMemberBackup.text : rotateOriginal ? priorText : readRecoveryJsonText(path);
                 // 기록 명령에서 이미 검증한 원문과 현재 파일 전체가 일치할 때만 중복 파싱을 생략한다.
                 var recordOriginal = repeatedSaveTransaction && repeatedSaveTransaction.recordOriginalText;
                 // 같은 명령 안에서 검증한 원문과 백업 직전 파일 전체가 일치해야 재검증을 생략한다.
@@ -38166,7 +38172,7 @@ function writeVerifiedJsonFile(path, jsonText, skipManagedBackup, verifiedMember
                             (verifiedMemberBackup && typeof verifiedMemberBackup.backupNow === "number" ? verifiedMemberBackup.backupNow : Date.now()) - secondaryManagedBackupFile.lastModified() >= MANAGED_BACKUP_SECONDARY_ROTATION_MS;
                         if (shouldRotateSecondary) {
                             try {
-                                var currentPrimaryBackupText = FileStream.read(managedBackupPath, "utf-8");
+                                var currentPrimaryBackupText = readRecoveryJsonText(managedBackupPath);
                                 var primaryBackupData = parseManagedJsonContent(currentPrimaryBackupText, managedBackupPath);
                                 if (path === resolveActiveDataPath(filePath) && typeof MEMBER_STORAGE_SPLIT_CONFIG !== "undefined") preserveMemberSplitBackupStores(currentPrimaryBackupText, 2, 1, false, primaryBackupData);
                                 if (path === resolveActiveDataPath(filePath)) writeMemberSplitSlot(secondaryManagedBackupPath, currentPrimaryBackupText, String(currentPrimaryBackupText));
@@ -38216,7 +38222,7 @@ function writeVerifiedJsonFile(path, jsonText, skipManagedBackup, verifiedMember
             if (!canRetryBackup || !targetFile.renameTo(rollbackFile)) throw new Error("Current JSON file backup failed: " + path);
             if (renameRetry) renameRetry.retried = true;
         }
-        if (snapshotOnPublish) snapshotEntry.snapshotPath = rollbackFile.getPath();
+        if (snapshotOnPublish) snapshotEntry.snapshotPath = String(rollbackFile.getPath());
         writeStage = "temp-to-original";
         if (!tempFile.renameTo(targetFile)) {
             try { renameRetry = getJsonWriteDiagnostic(path, writeStage, "renameTo returned false"); } catch (diagnosticError) {}
@@ -38309,6 +38315,7 @@ function getLockedPlainChatMemberText(path, data, chatRead) {
 
 // JSON 파일 저장 함수 (요청한 경로에 한해 변경 없는 관리 파일의 쓰기 생략 허용)
 function saveJsonFile(data, path, skipManagedBackup, rollbackSnapshotText, skipUnchanged, plainChatMemberRead, dollRead) {
+    if (rollbackSnapshotText instanceof java.lang.String) rollbackSnapshotText = String(rollbackSnapshotText);
     assertMonsterSlotStorageReady();
     assertAdventurePublicationReady(path);
     if (data === null || (typeof data !== "object" && typeof data !== "function")) {
@@ -38428,7 +38435,7 @@ function saveJsonFile(data, path, skipManagedBackup, rollbackSnapshotText, skipU
             }
             if (isProtectedManagedJsonPath(path) || typeof rollbackSnapshotText === "string" || isJsonRollbackSnapshot(rollbackSnapshotText)) {
                 if (splitPlan) {
-                    if (isJsonRollbackSnapshot(rollbackSnapshotText)) rollbackSnapshotText = FileStream.read(rollbackSnapshotText.snapshotPath, "utf-8");
+                    if (isJsonRollbackSnapshot(rollbackSnapshotText)) rollbackSnapshotText = readRecoveryJsonText(rollbackSnapshotText.snapshotPath);
                     if (!getDataSaveTransaction()) { beginDataSaveTransaction(); splitOwnTransaction = true; }
                     var canReuseChatRead = !data.__adventureRecordContext && !splitPlan.context && splitPlan.writes.length === 0;
                     var currentMemberSplitText = comparedFileText;
@@ -38450,7 +38457,7 @@ function saveJsonFile(data, path, skipManagedBackup, rollbackSnapshotText, skipU
                         jsonText = stringifyMemberWithDrawReceipts(jsonText, true);
                     }
                     }
-                    if (currentMemberSplitText === null) currentMemberSplitText = FileStream.read(path, "utf-8");
+                    if (currentMemberSplitText === null) currentMemberSplitText = readRecoveryJsonText(path);
                     // 발송 도중 파일이 바뀌면 기존 재파싱·세대 검사 경로로 돌아간다.
                     var deliveryRead = pendantSaveContext.deliveryMemberRead;
                     if (!commandSource && deliveryRead && !autoDailyBatch && rollbackSnapshotText == null &&
@@ -39624,7 +39631,7 @@ function runServerRaidNotices(ctx, worker) {
             dataTransactionLock.lock();
             beginDataSaveTransaction();
             try {
-                var receiptText = FileStream.read(resolveActiveDataPath(receiptPath), "utf-8");
+                var receiptText = readRecoveryJsonText(resolveActiveDataPath(receiptPath));
                 var receipt = requireServerRaidNoticeReceipts(parseJsonContent(receiptText, receiptPath));
                 if (receipt.generation === row.generation) {
                     receipt.sent[getServerRaidNoticeReceiptKey(row.id, row.room)] = true;
@@ -42439,7 +42446,7 @@ function packGuildCombatDonationReceipts(receipts) {
         var output = new java.io.ByteArrayOutputStream();
         var zip = new java.util.zip.GZIPOutputStream(output);
         try {
-            zip.write(new java.lang.String(text).getBytes("UTF-8"));
+            zip.write(toUtf8Bytes(text));
         } finally {
             zip.close();
         }
@@ -45919,7 +45926,7 @@ function getNextIntervalTime(data, intervalMinutes) {
         }
         const remainingMinutes = Math.floor(timeDiff / (1000 * 60));
         const remainingSeconds = Math.floor((timeDiff % (1000 * 60)) / 1000);
-        return "⏱탐험 시간: " + remainingMinutes.toString().padStart(2, "0") + "분 " + remainingSeconds.toString().padStart(2, "0") + "초 후";
+        return "⏱탐험 시간: " + formatTwoDigits(remainingMinutes) + "분 " + formatTwoDigits(remainingSeconds) + "초 후";
     }
 }
 // 저장된 옛 표기를 현재 티어 키로 보정하는 함수
@@ -46704,11 +46711,11 @@ function applyAdventureLevelRenewal(data) {
 function buildAdventureLevelResetBackupPath(now) {
     var date = now instanceof Date ? now : new Date();
     var year = String(date.getFullYear());
-    var month = String(date.getMonth() + 1).padStart(2, "0");
-    var day = String(date.getDate()).padStart(2, "0");
-    var hour = String(date.getHours()).padStart(2, "0");
-    var minute = String(date.getMinutes()).padStart(2, "0");
-    var second = String(date.getSeconds()).padStart(2, "0");
+    var month = formatTwoDigits(date.getMonth() + 1);
+    var day = formatTwoDigits(date.getDate());
+    var hour = formatTwoDigits(date.getHours());
+    var minute = formatTwoDigits(date.getMinutes());
+    var second = formatTwoDigits(date.getSeconds());
     return GLOBAL_CONFIG.level.resetBackupPathPrefix + year + month + day + "_" + hour + minute + second + "_" + String(date.getTime()) + ".json";
 }
 
@@ -51985,11 +51992,15 @@ function loadJsonFile(path) {
 }
 */
 
+// Java로 바이트를 넘길 때만 JS 원문을 UTF-8로 인코딩한다.
+function toUtf8Bytes(text) {
+    return new java.lang.String(String(text)).getBytes("UTF-8");
+}
+
 function save(folderName, fileName, str) {
     var c = new java.io.File(sdcard + "/" + folderName + "/" + fileName);
     var d = new java.io.FileOutputStream(c);
-    var e = new java.lang.String(str);
-    d.write(e.getBytes());
+    d.write(toUtf8Bytes(str));
     d.close();
 }
 function getDiceEmoji(number) {
@@ -52007,7 +52018,7 @@ function formatDate2(dateString) {
 }
 // 숫자 3자리마다 쉼표 추가 함수
 function numberWithCommas(x) {
-    return x.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    return String(x.toString()).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 }
 // 범용 포맷터
 function roundToTwo(value) {
@@ -52124,8 +52135,15 @@ function getHappyFoundationCaptainDisplay(data, petData, guildData) {
     }
     return "없음";
 }
+// 날짜와 남은 시간의 한 자리 값에만 0을 붙인다.
+function formatTwoDigits(value) {
+    var text = String(value);
+    return text.length === 1 ? "0" + text : text;
+}
+
 // 날짜 및 시간 포맷터 (입력으로 Date 객체, 타임스탬프 숫자, 또는 날짜 문자열 허용)
 function formatDateTime(input) {
+    if (input instanceof java.lang.String) input = String(input);
     var date;
     if (input instanceof Date) {
         date = input;
@@ -52144,10 +52162,10 @@ function formatDateTime(input) {
     }
     if (isNaN(date.getTime())) return "";
     var yy = date.getFullYear();
-    var mm = (date.getMonth() + 1).toString().padStart(2, "0");
-    var dd = date.getDate().toString().padStart(2, "0");
-    var hh = date.getHours().toString().padStart(2, "0");
-    var mi = date.getMinutes().toString().padStart(2, "0");
+    var mm = formatTwoDigits(date.getMonth() + 1);
+    var dd = formatTwoDigits(date.getDate());
+    var hh = formatTwoDigits(date.getHours());
+    var mi = formatTwoDigits(date.getMinutes());
     return yy + "-" + mm + "-" + dd + " " + hh + ":" + mi;
 }
 // 현재 날짜 문자열 반환 함수
@@ -56532,7 +56550,7 @@ Object.values = function (obj) {
 function updateBag(memberName, data) {
     let bagItem = data.member[memberName].bag; //가방 불러오기
     var resVal = 0;
-    const arrUnit = Object.values(castleItem);
+    const arrUnit = Object.keys(castleItem).map(function (key) { return castleItem[key]; });
     for (var i = 0; i < 99; i++) {
         if (i == 3 || i == 98 || i == 99 || i == 100 || i == 101 || i == 102) {
             continue;
@@ -68344,7 +68362,7 @@ function recoverAdventureRecordPending(cleanupIdle) {
         if ((pending.version === 2 || pending.version === 3) ? !row.exists : row.text === null) {
             var absent = new java.io.File(path);
             if (absent.exists() && !absent.delete()) throw new Error("퀘스트 기록 복구 파일 제거 실패");
-        } else writeVerifiedJsonFile(path, (pending.version === 2 || pending.version === 3) ? FileStream.read(path + GLOBAL_CONFIG.adventureQuest.history.snapshotSuffix, "utf-8") : row.text, true);
+        } else writeVerifiedJsonFile(path, (pending.version === 2 || pending.version === 3) ? readRecoveryJsonText(path + GLOBAL_CONFIG.adventureQuest.history.snapshotSuffix) : row.text, true);
     }
     writeVerifiedJsonFile(pendingPath, { pending: null }, true);
     cleanupAdventureRecordRecoveryFiles();
@@ -72756,7 +72774,7 @@ function runPendantUpgradeRecoveryEntry() {
             validateGuildWarRecoveryReferences(references);
             for (var j = names.length - 1; j >= 0; j--) {
                 var path = resolveActiveDataPath(DATA_ROOT_PATH + names[j]);
-                if (journal.pending[j].exists) writeVerifiedJsonFile(path, FileStream.read(path + config.snapshotSuffix, "utf-8"), true);
+                if (journal.pending[j].exists) writeVerifiedJsonFile(path, readRecoveryJsonText(path + config.snapshotSuffix), true);
                 else if (new java.io.File(path).exists() && !new java.io.File(path).delete()) throw new Error("펜던트 강화 복구 제거 실패");
             }
             memberSplitBackupCache = {};
@@ -81790,7 +81808,7 @@ function runDiceTournamentWork(ctx) {
 
 // 분리 원문과 파일 이름을 대조하기 위한 UTF-8 지문을 계산하는 함수
 function getSplitTextDigest(text) {
-    return getJsonDigestHex(java.security.MessageDigest.getInstance("SHA-256").digest(new java.lang.String(text).getBytes("UTF-8")));
+    return getJsonDigestHex(java.security.MessageDigest.getInstance("SHA-256").digest(toUtf8Bytes(text)));
 }
 
 // 완료된 전쟁만 불변 파일에 모으고 미지급 보상이 남은 전쟁은 기존 저장 경로에 유지하는 함수
@@ -82431,7 +82449,7 @@ function recoverGuildWarPublication() {
     if (journal.memberChanged) validateGuildWarRecoveryReferences(references);
     for (var r = journal.pending.length - 1; r >= 0; r--) {
         var saved = journal.pending[r], path = resolveActiveDataPath(DATA_ROOT_PATH + saved.name);
-        if (saved.exists) writeVerifiedJsonFile(path, FileStream.read(path + config.snapshotSuffix, "utf-8"), true);
+        if (saved.exists) writeVerifiedJsonFile(path, readRecoveryJsonText(path + config.snapshotSuffix), true);
         else { var absent = new java.io.File(path); if (absent.exists() && !absent.delete()) throw new Error("길드전쟁 복구 파일 제거 실패"); }
     }
     writeVerifiedJsonFile(pendingPath, { version: 1, pending: null }, true);
@@ -83259,7 +83277,7 @@ function getAdventureGemFileName(id, receipt) {
     if (typeof id !== "string" || !id || id.length > 512) throw new Error("보석 계정 식별자 형식 오류");
     var keys = getAdventureGemFileName.keys || (getAdventureGemFileName.keys = {}), token = keys["$" + id];
     if (!token) {
-        var digest = java.security.MessageDigest.getInstance("SHA-256").digest(new java.lang.String(id).getBytes("UTF-8")), parts = [];
+        var digest = java.security.MessageDigest.getInstance("SHA-256").digest(toUtf8Bytes(id)), parts = [];
         for (var i = 0; i < digest.length; i++) { var hex = (digest[i] & 255).toString(16); parts.push(hex.length === 1 ? "0" + hex : hex); }
         token = keys["$" + id] = parts.join("");
     }

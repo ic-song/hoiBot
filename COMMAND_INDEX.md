@@ -322,6 +322,11 @@ Status: VERIFIED
 - `/데이터정리`, `/필터데이터정리`, 나머지 동기화·파일 생성·복구·정기 지급은 유지한다. 공용 저장·로드·자동 복구, 완료 표식과 기존 보상 원장은 삭제하지 않는다.
 - 꽃집 보상 호출·파서·명령 전용 요약과 스타터 회수 미리보기 함수도 제거했다. 기존 자료를 검증하는 헬퍼는 보존한다.
 
+## Rhino 문자열과 저장 호환성
+
+- `main.js`와 `Info.js`는 각각 `toUtf8Bytes`로 UTF-8 바이트를 만들고, `numberWithCommas`는 JS 문자열로 변환한 뒤 정규식을 적용한다. 날짜와 탐험 대기 시간에는 `formatTwoDigits`를 사용한다.
+- Main의 `readRecoveryJsonText`는 호출자가 결정한 경로에서 복구 원문을 읽어 BOM과 공백을 보존한다. `saveJsonFile`은 Java 문자열로 받은 롤백 원문을 거래 등록 전에 변환하고, `writeVerifiedJsonFile`은 Java 문자열을 JSON으로 다시 감싸지 않는다. 기존 파싱, 임시 파일 검증, 백업 회전 및 복구 순서를 유지한다.
+
 ## MQ 접수 제약 · /MQ상태 · /mq상태
 
 - `executeDirectOperatorRequest`는 접수 잠금을 반납한 뒤 공정 잠금 `operatorCommandLock`으로 일반 운영자 직접 요청 한 건씩만 공통 잠금에 진입시킨다. `/봇살리기`·`/펫홈활동살리기`·`/데이터상태`·`/데이터복구`는 별도 `operatorRecoveryLock`을 사용한다. 직접 대기는 `operatorWaitMs`와 `workMs`에 반영하며 `/인형뽑기`는 `operatorDrawWaitMs`도 유지한다. MQ 대기 시간에는 합산하지 않는다.
