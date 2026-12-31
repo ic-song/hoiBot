@@ -1512,7 +1512,7 @@ const GLOBAL_CONFIG = {
         {"name":"가구 추천","desc":"117,900원","rewards":[{"type":"item","name":"가구 별채 세트🖼️","count":1},{"type":"item","name":"샵오픈폭탄패키지🏡(중)","count":1},{"type":"item","name":"덤프트럭 패키지🛞","count":1},{"type":"skill","name":"베란다 확장","count":1}]},
         {"name":"슬롯 PICK","desc":"50,000원","rewards":[{"type":"item","name":"슬롯패키지🎰[1]","count":1},{"type":"item","name":"포인트왕창패키지🪙[3]","count":1},{"type":"item","name":"모험가 패키지🎯[2]","count":1}]}
     ],
-    drawSale: { stone: "미니펫 강화석💫", junk: "잡템☠️", chance: 0.5, receiptLimit: 10 },
+    drawSale: { stone: "미니펫 강화석💫", junk: "잡템☠️", chance: 0.5, receiptLimit: 10, packTargetCount: 128 },
     supportCoupon: {
         itemName: "후원 할인쿠폰🎟️(/할인오픈)",
         fileName: "hoi-coupons-20261130-v1.json",
@@ -7563,6 +7563,24 @@ function notifyRequestFlood(request, info) {
     catch (error) { try { debuggerLog("[요청 감지 알림 실패] " + error); } catch (ignored) {} }
 }
 
+// 원문 대신 정확히 등록된 비슬래시 명령만 진단 이름으로 허용한다.
+function isDiagnosticShortcut(command) {
+    return command.charAt(0) !== "/" && (command === "ㅊㅊ" || command === "ㄹㄹ" || isAttendanceGameCommand(command));
+}
+
+// MQ·잠금 점유·지연 기록에서 같은 명령 이름을 사용하고 세션 입력·인수는 숨긴다.
+function getRequestDiagnosticLabel(request, command) {
+    if (request.packageGrantAnswer) return "/패키지지급";
+    if (request.diamondChoiceAlias) return "/다이아조합선택";
+    if (command.charAt(0) === "/") return command.split(/[\s,]/)[0].substring(0, GLOBAL_CONFIG.commandQueue.statusCommandChars);
+    if (request.diagnosticSession || userState[request.sender] || worldNewsDraftState[getWorldNewsDraftKey(request.sender, request.room)]) {
+        request.diagnosticSession = true;
+        return "세션 응답";
+    }
+    if (isDiagnosticShortcut(command)) return command;
+    return isPlainChatInput(command) ? "일반 채팅" : "단축 명령";
+}
+
 // 현재 최상위 MQ 작업의 단계와 경과 기준만 개인정보 없이 공개하는 함수
 function updateResponseQueueStage(request, stage) {
     if (request.queueStage !== stage) request.queueStageStartedAt = Date.now();
@@ -7570,8 +7588,7 @@ function updateResponseQueueStage(request, stage) {
     publishMainDiagnosticOwner(request);
     if (!request.queueRoot) return;
     var command = getServerRaidAdmissionCommand(request.msg);
-    var sessionInput = userState[request.sender] || worldNewsDraftState[getWorldNewsDraftKey(request.sender, request.room)];
-    var label = command.charAt(0) === "/" ? command.split(/[\s,]/)[0].substring(0, GLOBAL_CONFIG.commandQueue.statusCommandChars) : sessionInput ? "세션 응답" : isPlainChatInput(command) ? "일반 채팅" : "단축 명령";
+    var label = getRequestDiagnosticLabel(request, command);
     request.queueCommand = request.petExploreTick ? "내부 예약" : label;
     responseQueueActiveState.set(JSON.stringify({ command: request.queueCommand, stage: stage, stageStartedAt: request.queueStageStartedAt, startedAt: request.queueStartedAt, receivedAt: request.receivedAt }));
 }
@@ -7594,7 +7611,7 @@ function getResponseQueueLockOwner() {
         if (raw === null || !dataTransactionLock.isLocked()) return null;
         var owner = JSON.parse(String(raw));
         if (!owner || !owner.id || typeof owner.command !== "string") return null;
-        if (owner.command === "일반 채팅" || owner.command === "단축 명령") return owner.command;
+        if (owner.command === "일반 채팅" || owner.command === "단축 명령" || owner.command === "세션 응답" || isDiagnosticShortcut(owner.command)) return owner.command;
         return /^\/[가-힣ㄱ-ㅎA-Za-z0-9]+$/.test(owner.command) ? owner.command.substring(0, GLOBAL_CONFIG.commandQueue.statusCommandChars) : "단축 명령";
     } catch (ignored) { return null; }
 }
@@ -7995,10 +8012,16 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
             if (/^\/(?:ㅁㅂ|ㅁㄱ|ㅁㅌ|ㅎㅈ|ㅊㄹ)$/.test(msg) || /^\/\d+$/.test(msg) && isPackageGrantAnswer(sender, msg.substring(1))) msg = msg.substring(1);
         }
         var packageGrantChoice = isPackageGrantAnswer(sender, msg) ? msg : ""; // 확인 숫자는 최초 지급 요청과 같은 권한·대전 제한을 적용한다.
-        if (packageGrantChoice) msg = getPackageGrantSession(sender).pending.command;
+        if (packageGrantChoice) {
+            request.packageGrantAnswer = true; // 유효한 세션의 응답만 지급 명령으로 기록하고 입력 숫자는 제외한다.
+            msg = getPackageGrantSession(sender).pending.command;
+        }
         var diamondEarlyInput = String(msg).trim(); // 선택 별칭도 공통 출석·정지·전투 제한을 같은 명령으로 통과
         if (ctx.isDev && /^\/(?:변환하기|안하기)$/.test(diamondEarlyInput)) diamondEarlyInput = diamondEarlyInput.substring(1);
-        if (diamondEarlyInput === "변환하기") msg = "/다이아조합선택 1";
+        if (diamondEarlyInput === "변환하기") {
+            request.diamondChoiceAlias = true;
+            msg = "/다이아조합선택 1";
+        }
         else if (diamondEarlyInput === "안하기") {
             request.diamondLiveFailureNick = sender;
             var diamondAliasData = loadJsonFile(filePath, "bootstrap"), diamondAliasGuild = loadJsonFile(guildPath);
@@ -8009,6 +8032,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
             var diamondAliasAccountId = diamondAliasMember && diamondAliasMember.serverRaidAccount && diamondAliasMember.serverRaidAccount.id;
             var diamondAliasAnyPending = diamondAliasAccountId && diamondAliasData.diamondLiveMarket && diamondAliasData.diamondLiveMarket.pending["$" + diamondAliasAccountId];
             if (diamondAliasPending || !diamondAliasAnyPending && diamondLiveCancelAliasScopes[diamondAliasScope] >= diamondAliasNow) {
+                request.diamondChoiceAlias = true;
                 msg = "/다이아조합선택 2";
                 if (diamondAliasPending) {
                     var diamondAliasId = diamondAliasData.member[sender].serverRaidAccount.id;
@@ -13153,6 +13177,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
 
                 var legacyMentReplies = getGroupPremiumMentReplies(data, room, sender, request.msg, request.callbackEvent, ctx, isGroupChat);
                 var combineChatWithPetUpgrade = false;
+                var pendingCommandChat = false; // 명령 처리 성공 시 합산하고 거절되면 안내 전에 따로 저장할 채팅 보상
                 if (msg.length > 3) {
                     updateResponseQueueStage(request, "채팅 집계");
                     var legacyChatStartedAt = Date.now();
@@ -13164,7 +13189,14 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         combineChatWithPetUpgrade = !!data.member[sender].agree && !castleSiegeFlag && !!petData[sender] &&
                             getPetUpgradeRequestCount(msg) > 0 && !chatExpResult.levelUps.length && !chatExpResult.reachedLimit &&
                             !(chatExpResult.boosterResult.usedBooster > 0 && Number(data.member[sender].boostercnt) === 0);
-                        if (!combineChatWithPetUpgrade) saveJsonFile(data, filePath);
+                        // 채팅 안내·서버 배정·배치가 없는 경우에만 뒤의 회원 저장과 합친다.
+                        pendingCommandChat = !combineChatWithPetUpgrade && !!data.member[sender].agree && !!data.member[sender].server &&
+                            !castleSiegeFlag && !!petData[sender] && !chatExpResult.levelUps.length && !chatExpResult.reachedLimit &&
+                            !(chatExpResult.boosterResult.usedBooster > 0 && Number(data.member[sender].boostercnt) === 0) &&
+                            (msg === "/홈알림" || /^\/(?:마음|사랑해|귀여워|멋져요|응원해|댓글|좋아홈)\s+.+$/.test(msg) ||
+                                /^\/인증\s+[^\s]+\s+(?:남|여)\s+[\s\S]+$/.test(msg) && isAdminIdentity(sender)) &&
+                            !getAutoDailyBatchContext() && !!getDataSaveTransaction();
+                        if (!combineChatWithPetUpgrade && !pendingCommandChat) saveJsonFile(data, filePath);
                     }
                     //서버데이터 넣기
                     if (!data.member[sender].server) {
@@ -13183,6 +13215,17 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     // 약관동의 안할 시 사용불가
                     saveJsonFile(data, filePath);
                     return;
+                }
+                if (pendingCommandChat) {
+                    var commandChatReplier = replier;
+                    // 대상·권한·한도 검사로 일찍 종료하더라도 기존 채팅 보상을 안내 전에 확정한다.
+                    replier = { reply: function (message) {
+                        if (pendingCommandChat) {
+                            pendingCommandChat = false;
+                            saveJsonFile(data, filePath);
+                        }
+                        return commandChatReplier.reply(message);
+                    } };
                 }
                 if (combineChatWithPetUpgrade) {
                     runPetUpgradeCommand(msg, sender, data, petData, guildData, petSkillData, replier);
@@ -15099,7 +15142,9 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     }
                     var searchAuthTarget = searchAuthMatch[1] + " " + searchAuthMatch[2];
                     var searchAuthLightData = loadJsonFile(attendanceLightPath);
-                    var searchAuthLightSnapshot = JSON.stringify(searchAuthLightData);
+                    // 가입자도 경량 기록의 중복 여부는 확인하며, 변경 가능한 미가입자만 복구 원문을 준비한다.
+                    var searchAuthLightSnapshot = Object.prototype.hasOwnProperty.call(data.member, searchAuthTarget) && data.member[searchAuthTarget] ?
+                        null : JSON.stringify(searchAuthLightData);
                     var searchAuthResult = applySearchAuthentication(data, searchAuthTarget, sender, searchAuthMatch[3], searchAuthLightData);
                     if (!searchAuthResult.ok) {
                         replier.reply(searchAuthResult.message);
@@ -15107,6 +15152,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     }
                     if (searchAuthResult.lightTarget) saveJsonFile(searchAuthLightData, attendanceLightPath, false, searchAuthLightSnapshot);
                     saveJsonFile(data, filePath);
+                    pendingCommandChat = false;
                     replier.reply("🎙️ 호월 검색인증 완료 🎙️\n━━━━━━━━━━━━\n👤 대상: " + searchAuthTarget +
                         "\n🏰 서버: " + (searchAuthResult.server ? normalizeHoiServerLabel(searchAuthResult.server) : "소속 서버 없음") +
                         "\n🔎 검색어: " + searchAuthResult.keyword + "\n👑 인증 담당: " + sender +
@@ -27764,7 +27810,8 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     return;
                 }
                 if (msg === "/홈뱃지" || msg === "/홈뱃지전체" || /^\/홈뱃지정보\s+\S(?:.*\S)?$/.test(msg)) {
-                    var petHomeActivityDataForBadgeView = requirePetHomeActivityData(loadJsonFile(petHomeActivityFile));
+                    var badgeViewOriginals = {};
+                    var petHomeActivityDataForBadgeView = useLoadedPetHomeActivityData(loadJsonFile(petHomeActivityFile, undefined, badgeViewOriginals), badgeViewOriginals);
                     var newlyAwardedViewBadges = awardPetHomeAchievementBadges(petHomeActivityDataForBadgeView, sender);
                     addPetHomeBadgeAwardAlerts(petHomeActivityDataForBadgeView, sender, newlyAwardedViewBadges);
                     if (msg === "/홈뱃지") {
@@ -27780,7 +27827,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         }
                         var badgeInfoSocial = getPetHomeSocialUser(petHomeActivityDataForBadgeView, sender);
                         var badgeInfoStatus = petHomeStringListContains(badgeInfoSocial.badges, badgeInfo.id) ? "✅ 보유 중" : (petHomeStringListContains(badgeInfoSocial.deletedBadgeIds, badgeInfo.id) ? "🗑 영구 삭제" : "▫️ 미획득");
-                        saveJsonFile(petHomeActivityDataForBadgeView, petHomeActivityFile);
+                        saveJsonFile(petHomeActivityDataForBadgeView, petHomeActivityFile, false, null, true);
                         replyPetHomeBadgeImage(replier, badgeInfo.id);
                         replier.reply(
                             "[" + checkRank(data, petData, guildData, sender) + "] 님\n" +
@@ -27790,7 +27837,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         );
                         return;
                     }
-                    saveJsonFile(petHomeActivityDataForBadgeView, petHomeActivityFile);
+                    saveJsonFile(petHomeActivityDataForBadgeView, petHomeActivityFile, false, null, true);
                     return;
                 }
                 if (/^\/홈뱃지승계(?:\s|$)/.test(msg) || msg === "승계한다" ||
@@ -28181,7 +28228,8 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     try {
                         // 읽음 외에 소셜 초기화·일일 갱신도 있으므로 저장 원문이 동일한 경우에만 쓰기를 생략한다.
                         saveJsonFile(petHomeActivityDataForAlert, petHomeActivityFile, false, null, !homeReadChanged);
-                        saveJsonFile(data, filePath, false, null, previousHomeAlertOpenCnt === data.member[sender].homeAlertOpenCnt);
+                        saveJsonFile(data, filePath, false, null, !pendingCommandChat && previousHomeAlertOpenCnt === data.member[sender].homeAlertOpenCnt);
+                        pendingCommandChat = false;
                     } catch (homeAlertSaveError) {
                         if (homeProfile) homeProfile.outcome = "SAVE_FAILED";
                         restorePetHomeSocialUser(petHomeActivityDataForAlert, sender, homeAlertSocialSnapshot);
@@ -28277,7 +28325,8 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     try {
                         saveJsonFile(heartHomeData, homeDataFile, false, heartHomeSnapshot);
                         saveJsonFile(petHomeActivityDataForHeart, petHomeActivityFile);
-                        saveJsonFile(data, filePath, false, null, previousPassHeartGiveCnt === data.member[sender].passHeartGiveCnt);
+                        saveJsonFile(data, filePath, false, null, !pendingCommandChat && previousPassHeartGiveCnt === data.member[sender].passHeartGiveCnt);
+                        pendingCommandChat = false;
                     } catch (heartSaveError) {
                         if (previousPassHeartGiveCnt === undefined) delete data.member[sender].passHeartGiveCnt;
                         else data.member[sender].passHeartGiveCnt = previousPassHeartGiveCnt;
@@ -28546,6 +28595,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     addPetHomeBadgeAwardAlerts(petHomeActivityDataForComment, targetName, commentAwardedBadges);
                     try {
                         saveJsonFile(data, filePath);
+                        pendingCommandChat = false;
                         saveJsonFile(petHomeCommentsData, petHomeCommentsFile, false, commentFileSnapshot);
                         saveJsonFile(petHomeActivityDataForComment, petHomeActivityFile);
                     } catch (petHomeCommentSaveError) {
@@ -29392,18 +29442,19 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         return;
                     }
 
-                    var petHomeActivityDataForLike = requirePetHomeActivityData(loadJsonFile(petHomeActivityFile));
+                    var likeActivityOriginals = {};
+                    var petHomeActivityDataForLike = useLoadedPetHomeActivityData(loadJsonFile(petHomeActivityFile, undefined, likeActivityOriginals), likeActivityOriginals);
                     var previousHomeLikePoint = data.member[sender].point;
                     var previousTargetLikeCnt = targetHome.likeCnt;
-                    var likeTargetSocialSnapshot = snapshotPetHomeSocialUser(petHomeActivityDataForLike, targetName);
+                    var likeTargetSocialSnapshot = snapshotPetHomeSocialUser(petHomeActivityDataForLike, targetName, true);
                     var hadPreviousLikeAlerts = petHomeActivityDataForLike.alerts.hasOwnProperty(targetName);
-                    var previousLikeAlerts = JSON.parse(JSON.stringify(getPetHomeAlertList(petHomeActivityDataForLike, targetName)));
+                    var previousLikeAlerts = JSON.parse(JSON.stringify(getPetHomeAlertList(petHomeActivityDataForLike, targetName, true)));
                     data.member[sender].homeLikeCnt = (data.member[sender].homeLikeCnt || 0) + 1;
                     addPoint(data, senderName, -cost);
                     // 대상 유저 좋아홈 증가
                     targetHome.likeCnt = targetHome.likeCnt || 0;
                     targetHome.likeCnt += 1;
-                    addPetHomeActivityAlert(petHomeActivityDataForLike, targetName, "home_like", senderName, "");
+                    addPetHomeActivityAlert(petHomeActivityDataForLike, targetName, "home_like", senderName, "", true);
                     addPetHomeBadgeStat(petHomeActivityDataForLike, targetName, "receivedHomeLikes", 1);
                     var likeAwardedBadges = awardPetHomeAchievementBadges(petHomeActivityDataForLike, targetName);
                     addPetHomeBadgeAwardAlerts(petHomeActivityDataForLike, targetName, likeAwardedBadges);
@@ -29411,7 +29462,9 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     let replyMsg = "[" + nickName + "] 님이 [" + targetNickName + "] 님에게\n" + "좋아홈💌 을 보냈습니다!";
                     try {
                         saveJsonFile(data, filePath);
-                        saveJsonFile(homeData, homeDataFile);
+                        pendingCommandChat = false;
+                        // 활동 저장 실패 시 교체 전 홈도 회원과 함께 복구한다.
+                        saveJsonFile(homeData, homeDataFile, false, { retainShopHome: true });
                         saveJsonFile(petHomeActivityDataForLike, petHomeActivityFile);
                     } catch (petHomeLikeSaveError) {
                         data.member[sender].point = previousHomeLikePoint;
@@ -29422,6 +29475,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         restorePetHomeSocialUser(petHomeActivityDataForLike, targetName, likeTargetSocialSnapshot);
                         if (hadPreviousLikeAlerts) petHomeActivityDataForLike.alerts[targetName] = previousLikeAlerts;
                         else delete petHomeActivityDataForLike.alerts[targetName];
+                        if (getDataSaveTransaction() && getDataSaveTransaction().rollbackAttempted) throw petHomeLikeSaveError;
                         try {
                             saveJsonFile(data, filePath);
                             saveJsonFile(homeData, homeDataFile);
@@ -37427,7 +37481,7 @@ function publishMainDiagnosticOwner(request) {
         if (!request.diagnosticId || !dataTransactionLock.isHeldByCurrentThread()) return;
         var command = getServerRaidAdmissionCommand(request.msg);
         java.lang.System.setProperty(LEGACY_SHARED_LOCK_PREFIX + "owner", JSON.stringify({ id: request.diagnosticId, thread: String(java.lang.Thread.currentThread().getName()),
-            command: command.charAt(0) === "/" ? command.split(/[\s,]/)[0].substring(0, GLOBAL_CONFIG.commandQueue.statusCommandChars) : isPlainChatInput(command) ? "일반 채팅" : "단축 명령", stage: request.queueStage }));
+            command: getRequestDiagnosticLabel(request, command), stage: request.queueStage }));
     } catch (diagnosticError) {}
 }
 
@@ -37524,7 +37578,8 @@ function finishMainDiagnostic(request, ctx, flowStartedAt) {
             queueMs >= config.slowQueueMs || workMs >= config.slowWorkMs ? "SLOW" : null;
         if (!kind) return;
         var command = getServerRaidAdmissionCommand(request.msg);
-        emitMainDiagnostic(ctx, { kind: kind, id: request.diagnosticId, command: command.charAt(0) === "/" ? command.split(/[\s,]/)[0].substring(0, GLOBAL_CONFIG.commandQueue.statusCommandChars) : isPlainChatInput(command) ? "일반 채팅" : "단축 명령",
+        emitMainDiagnostic(ctx, { kind: kind, id: request.diagnosticId, command: getRequestDiagnosticLabel(request, command),
+            packageGrantAnswer: request.packageGrantAnswer, diamondChoiceAlias: request.diamondChoiceAlias,
             elapsedMs: now - request.receivedAt, queueMs: queueMs, workMs: workMs, operatorWaitMs: request.operatorWaitMs, operatorDrawWaitMs: request.operatorDrawWaitMs, stage: request.queueStage,
             flowLockHeldMs: request.flowLockHeldMs, dataLockHeldMs: request.dataLockHeldMs,
             verifiedWriteMs: request.verifiedWriteMs, replyMs: request.replyMs, noticeMs: request.noticeMs,
@@ -37969,7 +38024,7 @@ function saveJsonFile(data, path, skipManagedBackup, rollbackSnapshotText, skipU
                 throw new Error("Transactional JSON snapshot requires command transaction: " + path);
             }
             if (path === resolveActiveDataPath(filePath) && data.__adventureRecordContext && !getDataSaveTransaction()) { beginDataSaveTransaction(); splitOwnTransaction = true; }
-            // 샵오픈은 회원 저장이 끝날 때까지 교체 전 홈 원본을 같은 트랜잭션에 보관한다.
+            // 샵오픈·좋아홈은 후속 저장이 끝날 때까지 교체 전 홈 원본을 같은 트랜잭션에 보관한다.
             if (rollbackSnapshotText && rollbackSnapshotText.retainShopHome === true && path === resolveActiveDataPath(homeDataFile)) {
                 if (!getDataSaveTransaction()) throw new Error("Transactional JSON snapshot requires command transaction: " + path);
                 writeMemberSplitSlot(path, jsonText, null, true);
@@ -37992,6 +38047,10 @@ function saveJsonFile(data, path, skipManagedBackup, rollbackSnapshotText, skipU
                     if (currentMemberSplitText === null) commandSource = null;
                     if (currentMemberSplitText === null && canReuseChatRead) {
                         currentMemberSplitText = getLockedPlainChatMemberText(path, data, plainChatMemberRead);
+                    // 잠금과 분리 세대가 유효한 일반 채팅에서만 기존 대량 판매 내역을 출력 사본에 압축한다.
+                    if (currentMemberSplitText !== null && !autoDailyBatch && !donationReceiptCompaction && !isServerRaidLocked(data)) {
+                        jsonText = compactChatDrawSales(jsonText);
+                    }
                     }
                     if (currentMemberSplitText === null) currentMemberSplitText = FileStream.read(path, "utf-8");
                     var currentMemberSplitData = commandSource ? commandSource.source : getMemberSplitSaveSource(path, currentMemberSplitText, canReuseChatRead ? plainChatMemberRead : null);
@@ -59957,7 +60016,41 @@ function recordDrawReceipt(member, request, receipt) {
     receipt.id = getDrawRequestKey(request);
     receipt.time = request.receivedAt;
     receipt.command = request.msg;
-    member.drawReceipts = [receipt].concat(member.drawReceipts || []).slice(0, GLOBAL_CONFIG.drawSale.receiptLimit);
+    member.drawReceipts = [packLargeDrawSale(receipt)].concat(member.drawReceipts || []).slice(0, GLOBAL_CONFIG.drawSale.receiptLimit);
+}
+
+// 기존 영수증 판독기로 원복할 수 있는 대량 판매만 압축하고 조회 키와 처리 시각은 밖에도 유지한다.
+function packLargeDrawSale(row) {
+    if (!row || row.packedDraw || !Array.isArray(row.targets) || typeof row.reply !== "string" ||
+        typeof row.id !== "string" || typeof row.command !== "string" || typeof row.time !== "number" ||
+        (row.targets.length < GLOBAL_CONFIG.drawSale.packTargetCount && row.reply.length <= GLOBAL_CONFIG.drawTickets.receiptPackThreshold)) return row;
+    var packed = packGuildCombatDonationReceipts(row); // UTF-8 압축 후 전체 원문이 일치하고 작아진 경우만 문자열 반환
+    return typeof packed === "string" ? { packedDraw: packed, id: row.id, time: row.time, command: row.command } : row;
+}
+
+// 기존 판매 내역이 바뀌는 회원만 복사해 저장 실패 시 원본 객체와 백업을 그대로 둔다.
+function compactChatDrawSales(source) {
+    var output = source;
+    for (var name in source.member) {
+        if (!Object.prototype.hasOwnProperty.call(source.member, name)) continue;
+        var member = source.member[name], rows = member && member.drawReceipts;
+        if (!Array.isArray(rows)) continue;
+        var updated = null;
+        for (var i = 0; i < rows.length; i++) {
+            var packed = packLargeDrawSale(rows[i]);
+            if (packed === rows[i]) continue;
+            if (!updated) updated = rows.slice();
+            updated[i] = packed;
+        }
+        if (!updated) continue;
+        if (output === source) {
+            output = copyJsonObjectShallow(source);
+            output.member = copyJsonObjectShallow(source.member);
+        }
+        output.member[name] = copyJsonObjectShallow(member);
+        output.member[name].drawReceipts = updated;
+    }
+    return output;
 }
 
 // 모든 대상의 존재 및 최대 보상 보관 가능 여부를 추첨 전에 확인한다.
