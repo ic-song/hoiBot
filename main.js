@@ -37968,22 +37968,6 @@ function rotateManagedOriginal(original, backupPath, transaction) {
     } finally { lock.unlock(); }
 }
 
-// 이미 검증한 JSON 원문을 복구 기록의 문자열로 넣는다. 제어 문자가 있는 원문은 기존 인코더에 맡긴다.
-function stringifySnapshotJournal(journal) {
-    var rows = journal.pending, parts = [];
-    var controls = java.util.regex.Pattern.compile("[\\x00-\\x1f]");
-    for (var i = 0; i < rows.length; i++) {
-        var row = rows[i];
-        if (!row || typeof row.name !== "string" || typeof row.text !== "string" || Object.keys(row).length !== 2) return JSON.stringify(journal);
-        var value = new java.lang.String(row.text);
-        if (controls.matcher(value).find()) return JSON.stringify(journal);
-        var replace = "replace(java.lang.CharSequence,java.lang.CharSequence)";
-        var escaped = value[replace]("\\", "\\\\")[replace]('"', '\\"');
-        parts.push('{"name":' + JSON.stringify(row.name) + ',"text":"' + String(escaped) + '"}');
-    }
-    return '{"pending":[' + parts.join(",") + ']}';
-}
-
 // JSON을 임시 파일에서 검증한 뒤 기존 파일과 교체하는 함수
 function writeVerifiedJsonFile(path, jsonText, skipManagedBackup, verifiedMemberBackup, verifiedCopyText) {
     assertMonsterSlotStorageReady();
@@ -38015,13 +37999,9 @@ function writeVerifiedJsonFile(path, jsonText, skipManagedBackup, verifiedMember
     try {
         // 현재 객체형 호출도 기존 내장 JSON 직렬화·원문 검증 경로로 처리한다.
         if (jsonText === null || typeof jsonText === "object" || typeof jsonText === "number" || typeof jsonText === "boolean") {
-            if (jsonText && Array.isArray(jsonText.pending) && Object.keys(jsonText).length === 1 &&
-                path === resolveActiveDataPath(DATA_ROOT_PATH + "dollPending.json")) {
-                jsonText = stringifySnapshotJournal(jsonText);
-            } else {
-                jsonText = verifiedMemberBackup && verifiedMemberBackup.path === path && path === resolveActiveDataPath(filePath) ?
-                    stringifyMemberWithDrawReceipts(jsonText) : JSON.stringify(jsonText);
-            }
+            // Android Rhino에서 Java 문자열 반환값은 JS 문자열일 수 있어 복구 원문은 내장 JSON 인코더로 처리한다.
+            jsonText = verifiedMemberBackup && verifiedMemberBackup.path === path && path === resolveActiveDataPath(filePath) ?
+                stringifyMemberWithDrawReceipts(jsonText) : JSON.stringify(jsonText);
         }
         if (typeof jsonText !== "string") throw new Error("JSON stringify failed: " + path);
         ensureParentFolder(path);
@@ -59489,7 +59469,7 @@ function publishOperationalRows(rows, historySplit, questionPublication) {
     endDataSaveTransaction(); beginDataSaveTransaction();
     // 출제 이력은 이 호출에서 검증한 두 원문만 재사용한다. 재시작·이관은 전체 검증을 거친다.
     var encoded = questionPublication === true && !historySplit ?
-        '{"version":1,' + stringifySnapshotJournal({ pending: rows }).substring(1) : null;
+        JSON.stringify(journal) : null;
     writeVerifiedJsonFile(resolveActiveDataPath(DATA_ROOT_PATH + GLOBAL_CONFIG.adventurePublication.pendingName), encoded || journal, true);
     endDataSaveTransaction(); beginDataSaveTransaction();
     recoverAdventurePublication(encoded, journal);
@@ -60541,7 +60521,7 @@ function packLargeDrawSale(row) {
 function stringifyMemberWithDrawReceipts(source) {
     if (!source || !source.member || Array.isArray(source.member) || typeof source.toJSON === "function" ||
         typeof source.member.toJSON === "function") return JSON.stringify(source);
-    var output = null, parts = [], packedChars = 0, token, unsafe;
+    var output = null, parts = [], token, unsafe;
     var prefix = GLOBAL_CONFIG.guildCombatItems.receiptCompression.prefix;
     for (var user in source.member) {
         if (!Object.prototype.hasOwnProperty.call(source.member, user)) continue;
@@ -60566,23 +60546,23 @@ function stringifyMemberWithDrawReceipts(source) {
             copies[i] = copyJsonObjectShallow(row);
             copies[i].packedDraw = token + parts.length;
             parts.push(text);
-            packedChars += text.length;
         }
     }
     if (!output) return JSON.stringify(source);
-    var body = new java.lang.String(JSON.stringify(output)), start = 0;
-    var result = new java.lang.StringBuilder(body.length() + packedChars); // 대용량 영수증을 붙일 때 버퍼 재할당 방지
+    var body = JSON.stringify(output), start = 0;
+    var result = []; // 문자열 연결은 Rhino 기본 배열로 처리해 Java 오버로드 선택을 피한다.
     // 키·순서·개수가 모두 맞을 때만 치환하고 충돌이나 누락은 기존 직렬화로 처리한다.
     var key = '"packedDraw":"';
     for (var index = 0; index < parts.length; index++) {
         var pos = body.indexOf(token, start);
         var marker = token + index;
-        if (pos < key.length || !body.startsWith(key + marker + '"', pos - key.length)) return JSON.stringify(source);
-        result["append(java.lang.CharSequence,int,int)"](body, start, pos).append(parts[index]);
+        if (pos < key.length || body.substring(pos - key.length, pos + marker.length + 1) !== key + marker + '"') return JSON.stringify(source);
+        result.push(body.substring(start, pos), parts[index]);
         start = pos + marker.length;
     }
     if (body.indexOf(token, start) !== -1) return JSON.stringify(source);
-    return String(result["append(java.lang.CharSequence,int,int)"](body, start, body.length()).toString());
+    result.push(body.substring(start));
+    return result.join("");
 }
 
 // 기존 판매 내역이 바뀌는 회원만 복사해 저장 실패 시 원본 객체와 백업을 그대로 둔다.
