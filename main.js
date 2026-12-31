@@ -4506,7 +4506,7 @@ const GLOBAL_CONFIG = {
             ] }
         ]
     },
-    packageGrant: { fileName: "packageGrantStats.json", pendingName: "packageGrantPending.json", detailMaxLength: 3500, footerReserve: 250, maxCount: 10000,
+    packageGrant: { fileName: "packageGrantStats.json", pendingName: "packageGrantPending.json", detailMaxLength: 3500, footerReserve: 250, maxCount: 10000, logLimit: 1000,
         choices: "✅ 지급하려면 1\n❌ 취소하려면 2\n👉 채팅에 숫자만 입력해 주세요.",
         changed: "⚠️ 패키지 목록이 변경됐어요.\n/패키지리스트에서 번호를 다시 확인해 주세요." },
     gmEducation: {
@@ -21821,6 +21821,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                     return;
                 }
 
+                var bulkGrant = isBulkPackageGrantCommand(msg);
                 var packageGrantAnswer = !!packageGrantChoice;
                 if (isPackageGrantCommand(msg) || packageGrantAnswer) {
                     if (!(isAdmin(sender) || isMaster(sender))) return;
@@ -21878,29 +21879,49 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                             numberWithCommas(packageParsed.count) + "개를 지급할까요?\n━━━━━━━━━━━━\n" + GLOBAL_CONFIG.packageGrant.choices);
                         return;
                     }
+                }
+                if (bulkGrant || packageGrantAnswer) {
+                    if (!(isAdmin(sender) || isMaster(sender))) return;
+                    if (bulkGrant) packageGrantCommand = msg;
                     var packageLogData = loadJsonFile(packageLogPath); // 지급 로그 데이터
                     var packageStatsPath = resolveActiveDataPath(DATA_ROOT_PATH + GLOBAL_CONFIG.packageGrant.fileName);
                     if (!new java.io.File(packageStatsPath).exists() && (new java.io.File(packageStatsPath + ".rollback").exists() || new java.io.File(getManagedJsonBackupPath(packageStatsPath)).exists() || new java.io.File(getManagedJsonSecondaryBackupPath(packageStatsPath)).exists())) throw new Error("패키지 실적 원본 누락: /데이터복구 packageGrantStats 1로 백업을 확인해 주세요.");
                     var packageStats = new java.io.File(packageStatsPath).exists() ? requirePackageGrantStore(loadJsonFile(packageStatsPath)) : createPackageGrantStore();
                     if (!packageStats.historyImported) importPackageGrantHistory(packageStats, packageLogData, data);
                     if (serverRaidEvent && serverRaidEvent.invalid) throw new Error("패키지 지급 메시지 식별값 오류");
-                    var packageEventId = packageDraft.id; // 최초 지급 요청의 영수증 ID
+                    var packageEventId = bulkGrant ? getServerRaidEventId(serverRaidEvent) || "grant:" + String(java.util.UUID.randomUUID()) : packageDraft.id;
                     var packagePrevious = findPackageGrantRecord(packageStats, packageEventId);
                     if (packagePrevious) {
                         if (packagePrevious.operatorId !== getPackageGrantIdentity(data, sender) || packagePrevious.command !== packageGrantCommand) throw new Error("패키지 지급 요청 식별값 충돌");
                         replier.reply(packagePrevious.reply);
                         return;
                     }
-                    var packageGrantResult = hasHalloweenPackageReward(packageSelected) ?
-                        runHalloweenEntry("packageGrant", { ctx: ctx, data: data, petData: petData, guildData: guildData, sender: sender, target: packageParsed.target, room: room, message: packageGrantCommand, packageInfo: packageInfoData, packageLog: packageLogData, event: { id: packageEventId }, deferPackageGrant: true }) :
-                        grantPackageToUser(data, sender, packageGrantCommand, packageInfoData, packageLogData);
+                    var bulkPlan = null;
+                    if (bulkGrant) {
+                        packageInfoData = requirePackageInfoData(loadJsonFile(packageInfoPath));
+                        bulkPlan = planBulkPackageGrant(data, sender, msg, packageInfoData, getPackageGrantSession(sender).list);
+                        if (!bulkPlan.ok) { replier.reply(bulkPlan.message); return; }
+                        bulkPlan.id = packageEventId;
+                        bulkPlan.operatorId = getPackageGrantIdentity(data, sender);
+                        bulkPlan.targetId = getPackageGrantIdentity(data, bulkPlan.target);
+                        packageParsed = bulkPlan;
+                    }
+                    var grantTime = Date.now(); // 같은 주문의 모든 항목은 동일한 월에 반영한다.
+                    var packageGrantResult;
+                    if (bulkGrant ? bulkPlan.halloween : hasHalloweenPackageReward(packageSelected)) {
+                        packageGrantResult = runHalloweenEntry("packageGrant", { ctx: ctx, data: data, petData: petData, guildData: guildData, sender: sender,
+                            target: packageParsed.target, room: room, message: packageGrantCommand, packageInfo: packageInfoData, packageLog: packageLogData,
+                            event: { id: packageEventId }, deferPackageGrant: true, bulkPlan: bulkPlan, now: grantTime });
+                    } else if (bulkGrant) packageGrantResult = applyBulkPackageGrant(data, sender, bulkPlan, packageLogData, grantTime);
+                    else packageGrantResult = grantPackageToUser(data, sender, packageGrantCommand, packageInfoData, packageLogData);
                     if (packageGrantResult.ok) {
-                        recordPackageGrant(packageStats, data, sender, packageParsed, packageSelected, packageEventId, packageGrantCommand, packageGrantResult.message, Date.now());
+                        recordPackageGrant(packageStats, data, sender, packageParsed, packageSelected, packageEventId, packageGrantCommand, packageGrantResult.message, grantTime);
                         var packagePublication = buildPackageGrantPublication(data, packageGrantResult.packageLogData, packageStats, packageGrantResult.packageGrantFiles || []);
                         writeVerifiedJsonFile(resolveActiveDataPath(DATA_ROOT_PATH + GLOBAL_CONFIG.packageGrant.pendingName), packagePublication, true);
                         endDataSaveTransaction(); beginDataSaveTransaction(); // 접수된 지급은 재시작 때 같은 내용으로 완결한다.
                         recoverPackageGrantPending();
                         endDataSaveTransaction(); beginDataSaveTransaction(); // 응답 전송 실패로 확정 지급을 취소하지 않는다.
+                        if (bulkPlan) refreshBulkGrantPendingIds(data, sender, bulkPlan, ctx.rootPath);
                     }
                     replier.reply(packageGrantResult.message);
                     return;
@@ -35297,7 +35318,7 @@ function isExclusiveDataMutationCommandMessage(msg) {
     if (isFreeMarketRegisterCommand(command) || command === "자유시장거래" || /^\/(?:거래확인|자유시장구매|자유시장취소|거래소강제취소)(?:\s|$)/.test(command) || /^\/자유시장가격수정\s+(?:[1-9]\d*|선택[a-f0-9]{8}-[1-9]\d*)\s+\d+$/.test(command)) return true;
     if (/^\/길드공헌(?:추가)?(?:\s|$)/.test(command) || command === "/전체오픈" || command === "/정리" || command === "ㅇㅇㅇ") return true;
     if (getDiceTournamentRequest(command) || getHowolMysteryRequest(command) || isDevCommandMessage(msg) && command === "/ㅊㄹ" || getGuildWarRequest(command) || getHalloweenRequest(command) || getHowolDramaRequest(command)) return true;
-    if (/^\/패키지(?:사용|지급)(?:\s|$)/.test(command) || getMediumDiamondBoxOpenRequest(command) !== null) return true;
+    if (/^\/패키지(?:사용|지급|지급일괄)(?:\s|$)/.test(command) || getMediumDiamondBoxOpenRequest(command) !== null) return true;
     if (command === "/정산") return true;
     if (command === "/리셋") return true; // 전체 경기 환급·미니게임 초기화를 다른 복합 저장과 직렬화
     if (/^\/(?:길드서버이동|미니펫이름|미니펫외형)(?:\s|$)/.test(command)) return true;
@@ -35564,7 +35585,7 @@ function isMatzangOperatorCommandMessage(msg) {
         "/맞짱시작", "/휴식", "/맞짱종료", "/맞짱시간체크", "/디버깅모드", "/매력버프체크",
         "/미정", "/미출석가입", "/미가입출첵서버초기화", "/정보", "/미니펫정보",
         "/미출석", "/타이틀목록", "/펫타이틀목록", "/펫주인", "/포인트확인",
-        "/패키지리스트", "/패키지추가", "/패키지수정", "/패키지지급", "/패키지알림", "/패키지가방",
+        "/패키지리스트", "/패키지추가", "/패키지수정", "/패키지지급", "/패키지지급일괄", "/패키지알림", "/패키지가방",
         "/데이터백업", "/데이터상태", "/데이터복구", "/데이터정리", "/봇살리기", "/펫홈활동살리기", "/글자수전체정리",
         "/요청횟수", "/요청설정", "/요청예외명령추가", "/요청예외명령삭제", "/요청예외방추가", "/요청예외방삭제",
         "/계정정지", "/계정정지해제", "/계정정지리스트", "/휴면계정", "/휴면계정리스트", "/휴면해제",
@@ -38212,7 +38233,7 @@ function isServerRaidAdditionalCommand(msg) {
         /^\/인증\s+[^\s]+\s+(?:남|여)\s+[\s\S]+$/.test(msg) ||
         /^\/(?:미정|정보)\s+\S(?:.*\S)?\s*$/.test(msg) ||
         /^\/패키지가방\s+.+$/.test(msg) ||
-        isPackageGrantCommand(msg) ||
+        isPackageGrantCommand(msg) || isBulkPackageGrantCommand(msg) ||
         /^\/이체\s+[^\r\n]+\s+\d+\s*$/.test(msg) ||
         parsePackageUseCommand(msg) !== null;
 }
@@ -53243,7 +53264,7 @@ function getUserPackageBagList(data, user, packageInfoData) {
 }
 
 // 패키지 지급/사용 로그 항목 추가 함수
-function appendPackageLog(packageLogData, type, packageInfo, target, count, by, beforeCount, afterCount) {
+function appendPackageLog(packageLogData, type, packageInfo, target, count, by, beforeCount, afterCount, batchDate) {
     assertPackageLogData(packageLogData);
     packageLogData.lastId += 1;
     packageLogData.logs.push({
@@ -53256,10 +53277,10 @@ function appendPackageLog(packageLogData, type, packageInfo, target, count, by, 
         by: by,
         before: beforeCount,
         after: afterCount,
-        date: new Date().toISOString()
+        date: batchDate || new Date().toISOString()
     });
-    if (packageLogData.logs.length > 1000) {
-        packageLogData.logs = packageLogData.logs.slice(packageLogData.logs.length - 1000);
+    if (!batchDate && packageLogData.logs.length > GLOBAL_CONFIG.packageGrant.logLimit) {
+        packageLogData.logs = packageLogData.logs.slice(packageLogData.logs.length - GLOBAL_CONFIG.packageGrant.logLimit);
     }
     return packageLogData;
 }
@@ -54486,6 +54507,108 @@ function getPackageGrantFingerprint(info) {
     return info ? JSON.stringify([info.id, info.name, getPackageBagItemName(info), info.enabled !== false, info.rewards]) : null;
 }
 
+// 이번 일괄 지급으로 처음 고정 ID를 받은 계정만 같은 환경의 단일 지급 대기에 연결한다.
+function refreshBulkGrantPendingIds(data, sender, plan, rootPath) {
+    var assigned = Object.create(null);
+    if (plan.operatorId === "legacy:" + sender) assigned[plan.operatorId] = getPackageGrantIdentity(data, sender);
+    if (plan.targetId === "legacy:" + plan.target) assigned[plan.targetId] = getPackageGrantIdentity(data, plan.target);
+    if (!Object.keys(assigned).length) return;
+    var prefix = "packageGrant:[" + JSON.stringify(rootPath) + ",";
+    var keys = Object.keys(userState);
+    for (var i = 0; i < keys.length; i++) {
+        if (keys[i].indexOf(prefix) !== 0) continue;
+        var draft = userState[keys[i]] && userState[keys[i]].pending;
+        if (!draft) continue;
+        if (assigned[draft.operatorId]) draft.operatorId = assigned[draft.operatorId];
+        if (assigned[draft.targetId]) draft.targetId = assigned[draft.targetId];
+    }
+}
+
+// 단일 지급과 분리된 일괄 지급 입력만 받는다. 항목 오류는 전량 미지급으로 응답한다.
+function isBulkPackageGrantCommand(msg) {
+    return msg === "/패키지지급일괄" || /^\/패키지지급일괄[ \t]+[^\r\n]+$/.test(msg);
+}
+
+// 저장을 시작하지 않은 일괄 지급 요청의 실패 사유를 표시한다.
+function bulkPackageGrantFailure(target, reason) {
+    return { ok: false, message: "❌ 패키지 일괄 지급 실패\n━━━━━━━━━━━━━━\n👤 대상 · " + target +
+        "\n⚠️ " + reason + "\n\n지급된 패키지가 없습니다." };
+}
+
+// 닉네임에 포함된 공백과 숫자를 보존하고 대상 경계가 두 가지로 해석되면 거절한다.
+function resolveBulkPackageTarget(members, body) {
+    var matches = [], names = Object.keys(members);
+    for (var i = 0; i < names.length; i++) {
+        var name = names[i];
+        if (!name || body.indexOf(name) !== 0 || !members[name]) continue;
+        var rest = body.substring(name.length);
+        if (rest && !/^[ \t]/.test(rest)) continue;
+        matches.push({ target: name, args: rest.trim() });
+    }
+    if (matches.length > 1) matches = matches.filter(function (entry) { return !entry.args || /^[+-]?\d/.test(entry.args); });
+    return matches.length === 1 ? matches[0] : null;
+}
+
+// 최신 목록과 보유량을 한 번씩 읽고 반복 상품도 앞 항목의 예상 잔량부터 검사한다.
+function planBulkPackageGrant(data, sender, msg, packages, displayed) {
+    var body = msg.substring("/패키지지급일괄".length).trim();
+    var match = resolveBulkPackageTarget(data.member, body);
+    if (!match) return bulkPackageGrantFailure(body.split(/[ \t]+[+-]?\d/)[0], "대상 유저를 한 명으로 확인할 수 없습니다.");
+    var target = match.target, tokens = match.args ? match.args.split(/[ \t]+/) : [];
+    var pairError = "패키지 번호와 수량을 한 쌍씩 입력해 주세요.";
+    if (!tokens.length || tokens.length % 2 !== 0) return bulkPackageGrantFailure(target, pairError);
+    var list = getPackageListEntries(packages), bag = data.member[target].bag || {};
+    var balances = Object.create(null), rows = [], total = 0, halloween = false;
+    var lines = ["📦 패키지 일괄 지급 완료", "━━━━━━━━━━━━━━", "👤 대상 · " + target, "🛠 지급자 · " + sender, "━━━━━━━━━━━━━━"];
+    for (var i = 0; i < tokens.length; i += 2) {
+        var number = Number(tokens[i]), count = parsePackagePositiveCount(tokens[i + 1]);
+        if (!/^\d+$/.test(tokens[i]) || !isPointShopSafeCount(number) || number < 1) return bulkPackageGrantFailure(target, "패키지 번호가 올바르지 않습니다.");
+        if (count === null || count > GLOBAL_CONFIG.packageGrant.maxCount) return bulkPackageGrantFailure(target, "지급 수량은 1 이상 10000 이하만 가능합니다.");
+        var info = list[number - 1];
+        if (!info) return bulkPackageGrantFailure(target, number + "번 패키지가 존재하지 않습니다.");
+        if (info.enabled === false) return bulkPackageGrantFailure(target, "비활성화된 패키지는 지급할 수 없습니다.");
+        if (displayed && displayed[number - 1] !== getPackageGrantFingerprint(info)) return bulkPackageGrantFailure(target, GLOBAL_CONFIG.packageGrant.changed.replace(/^⚠️ /, ""));
+        var item = getPackageBagItemName(info);
+        if (!item || item === "__proto__") return bulkPackageGrantFailure(target, "패키지명이 올바르지 않습니다.");
+        var before = balances[item]; // 중복 항목은 같은 가방 키의 이전 지급 결과를 사용
+        if (before === undefined) before = Object.prototype.hasOwnProperty.call(bag, item) ? bag[item] : 0;
+        if (typeof before === "string" && /^\d+$/.test(before)) before = Number(before);
+        if (!isSearchAuthenticationCount(before) || !isSearchAuthenticationCount(before + count) || !isSearchAuthenticationCount(total + count)) {
+            return bulkPackageGrantFailure(target, "패키지 보유 수량의 안전한 처리 범위를 초과했습니다.");
+        }
+        balances[item] = before + count;
+        rows.push({ listNumber: number, info: info, item: item, count: count, before: before, after: balances[item] });
+        halloween = halloween || hasHalloweenPackageReward(info);
+        total += count;
+        lines.push("✅ " + (info.name || item) + " ×" + count);
+    }
+    lines.push("━━━━━━━━━━━━━━", "🎁 총 " + rows.length + "건 · " + total + "개 지급 완료");
+    return { ok: true, target: target, rows: rows, halloween: halloween, message: lines.join("\n") };
+}
+
+// 검증한 순서대로 가방과 지급 내역을 변경한다. 저장은 호출부의 기존 지급 복구 기록으로 한 번만 한다.
+function applyBulkPackageGrant(data, sender, plan, logs, now, account, txId) {
+    assertPackageLogData(logs);
+    if (!isSearchAuthenticationCount(logs.lastId) || !isSearchAuthenticationCount(logs.lastId + plan.rows.length)) throw new Error("패키지 로그 번호 범위 초과");
+    var member = data.member[plan.target], bag = member.bag || (member.bag = {});
+    var date = new Date(now).toISOString();
+    for (var i = 0; i < plan.rows.length; i++) {
+        var row = plan.rows[i];
+        bag[row.item] = row.after;
+        appendPackageLog(logs, "GRANT", row.info, plan.target, row.count, sender, row.before, row.after, date);
+        var log = logs.logs[logs.logs.length - 1];
+        log.batchId = plan.id;
+        log.batchIndex = i + 1;
+        if (account && hasHalloweenPackageReward(row.info)) {
+            account.orders.push({ kind: "packageGrant", operator: sender, target: plan.target, at: now, txId: txId + ":" + (i + 1),
+                command: "/패키지지급 " + plan.target + " " + row.listNumber + " " + row.count, log: log });
+        }
+    }
+    var keep = Math.max(GLOBAL_CONFIG.packageGrant.logLimit, plan.rows.length); // 대량 주문도 이번 건의 앞부분은 유지
+    if (logs.logs.length > keep) logs.logs = logs.logs.slice(-keep);
+    return { ok: true, message: plan.message, packageLogData: logs };
+}
+
 // 공백 포함 이름과 마지막 두 양의 정수 인자만 지급 명령으로 허용하는 함수
 function isPackageGrantCommand(msg) {
     return /^\/패키지지급[ \t]+[^\r\n]+[ \t]+\d+[ \t]+(?:\d+|[1-9]\d{0,2}(?:,\d{3})+)$/.test(String(msg));
@@ -54565,7 +54688,21 @@ function recordPackageGrant(store, data, sender, parsed, packageInfo, id, comman
     var operatorId = getPackageGrantIdentity(data, sender), at = new Date(now).toISOString();
     for (var i = 0; i < store.records.length; i++) if (store.records[i].operatorId === "legacy:" + sender) store.records[i].operatorId = operatorId;
     if (store.trackedFrom === null) store.trackedFrom = at;
-    store.records.push({ id: id, at: at, operatorId: operatorId, operator: sender, targetId: getPackageGrantIdentity(data, parsed.target), target: parsed.target, packageName: packageInfo.name || getPackageBagItemName(packageInfo), listNumber: parsed.listNumber, quantity: parsed.count, command: command, reply: reply });
+    var rows = parsed.rows || [{ info: packageInfo, listNumber: parsed.listNumber, count: parsed.count }];
+    var targetId = getPackageGrantIdentity(data, parsed.target);
+    for (var index = 0; index < rows.length; index++) {
+        var row = rows[index];
+        // 첫 항목에만 전체 명령과 완료 문구를 보존해 같은 이벤트의 재전달에 응답한다.
+        store.records.push({ id: index === 0 ? id : "batch:" + JSON.stringify([id, index + 1]), at: at,
+            operatorId: operatorId, operator: sender, targetId: targetId, target: parsed.target,
+            packageName: row.info.name || getPackageBagItemName(row.info), listNumber: row.listNumber, quantity: row.count,
+            command: index === 0 ? command : "", reply: index === 0 ? reply : "" });
+        if (parsed.rows) {
+            var record = store.records[store.records.length - 1];
+            record.batchId = id;
+            record.batchIndex = index + 1;
+        }
+    }
     requirePackageGrantStore(store);
 }
 
@@ -54634,7 +54771,9 @@ function buildPackageGrantStatsMessage(store, data, sender, request) {
     }
     if (full.join("\n\n").length + 30 <= detailBudget) full.push("━━━━━━━━━━━━", "📋 패키지 지급 상세 기록");
     for (var g = 0; g < rows.length; g++) {
-        rows[g].records.sort(function(a,b) { return Date.parse(b.at)-Date.parse(a.at) || a.id.localeCompare(b.id); });
+        rows[g].records.sort(function(a,b) {
+            return Date.parse(b.at) - Date.parse(a.at) || (a.batchId || a.id).localeCompare(b.batchId || b.id) || (a.batchIndex || 0) - (b.batchIndex || 0);
+        });
         if (request.all) {
             var groupLine = "👤 [" + rows[g].name + "] · " + rows[g].records.length + "회 / " + numberWithCommas(rows[g].quantity) + "개";
             if (full.join("\n\n").length + groupLine.length + 2 > detailBudget) { omitted = true; break; }
@@ -78619,10 +78758,11 @@ function runHalloweenEntry(mode, args) {
         if (mode === "packageUse" && !state.active) return { message: actor + "님\n현재 할로윈 이벤트가 진행 중이 아닙니다. 패키지는 소모하지 않았습니다." };
         refreshHalloweenAccount(state, account, now);
         if (mode === "packageUse") result = usePackageFromBag(data, args.petData, args.guildData, sender, args.message, args.packageInfo, args.packageLog, { state: state, account: account, at: now, txId: context.txId }, args.actual);
+        else if (args.bulkPlan) result = applyBulkPackageGrant(data, sender, args.bulkPlan, args.packageLog, now, account, context.txId);
         else result = grantPackageToUser(data, sender, args.message, args.packageInfo, args.packageLog);
         result.changed = result.ok === true; result.memberChanged = result.ok === true;
-        result.message = actor + "님\n" + result.message;
-        if (result.ok) account.orders.push({ kind: mode, operator: sender, target: target, at: now, txId: context.txId, command: args.message, log: result.packageLogData.logs[result.packageLogData.logs.length - 1] });
+        if (!args.bulkPlan) result.message = actor + "님\n" + result.message;
+        if (result.ok && !args.bulkPlan) account.orders.push({ kind: mode, operator: sender, target: target, at: now, txId: context.txId, command: args.message, log: result.packageLogData.logs[result.packageLogData.logs.length - 1] });
     } else result = applyHalloweenCommand(request, context);
     if (result.changed && replayGuard) {
         var receipt = { message: args.message, room: args.room, at: now, reply: result.message, txId: context.txId };

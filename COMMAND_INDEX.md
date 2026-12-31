@@ -3307,6 +3307,7 @@ Status: VERIFIED
 - `/패키지리스트제거`
 - `/패키지활성`
 - `/패키지지급`
+- `/패키지지급일괄 [닉네임] [번호] [수량] ...`
 - `/패키지실적 [전체 또는 담당자 아이디] [YYYY-MM]`
 - `/패키지알림`
 - `/패키지가방`
@@ -3323,6 +3324,8 @@ Status: VERIFIED
 - `requirePackageInfoData` validates the loaded array without injecting defaults; list/add/edit/remove/enable/grant/bag/use and shop catalog lookups share the stored catalog. Removed entries stay removed after reload.
 - `packageInfo.json` load results are not normalized to an empty list; missing or invalid package data should follow the existing load/error flow
 - `packageLog.json` is also not auto-created during grant/use; missing or invalid log data should follow the existing load/error flow
+- `isBulkPackageGrantCommand`는 단일 지급 확인창과 별도로 동작한다. `resolveBulkPackageTarget`은 공백을 포함한 닉네임을 검사한다. `planBulkPackageGrant`는 최신 목록과 조회 당시 상품, 항목별 수량 1~10,000, 같은 가방 항목의 누적 보유량을 검증한다.
+- `applyBulkPackageGrant`는 순서대로 가방과 `packageLog.json`의 전후 수량을 반영한다. `recordPackageGrant`는 각 쌍에 같은 지급 식별값과 개별 순번을 남긴다. `buildPackageGrantPublication`과 `recoverPackageGrantPending`이 회원·분리 자료·로그·실적·해당 이벤트 계정을 한 건으로 확정한다. 최초 지급자·대상의 새 계정 ID는 `refreshBulkGrantPendingIds`로 같은 환경의 기존 단일 지급 대기에만 연결한다.
 - `/패키지실적`은 `/교육실적`과 같은 MASTER·교육방 판정을 사용한다. 기본은 자신의 현재 KST 월이며 공백 포함 담당자와 지난달·전체 조회를 지원한다. 지급 횟수/수량을 별도로 표시하고 횟수 동률은 1등·1등·3등, 동률 내 닉네임 정렬, 상단 최대3명·전체보기 당시 상품명/번호/대상/시각·최신순을 제공한다. 출력 제한 시 표시 건수와 원본 전체 건수를 안내한다.
 - 신뢰된 원본 이벤트 ID가 있으면 같은 사건은 기존 응답만 반환한다. 기본 7인수 콜백은 계속 지원하며 ID 없는 별도 메시지는 새 지급으로 처리한다. 내부 UUID만으로 원본 ID 없는 별도 메시지의 재전달을 구별한다고 가정하지 않는다.
 - `/패키지사용`은 기존·신규 패키지 모두 `GLOBAL_CONFIG.package.maxUseOnce` 기준으로 한 번에 최대 1,000개까지 사용한다
