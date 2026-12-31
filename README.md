@@ -146,6 +146,20 @@ tools\05_skills_설치.bat
 각 브랜치는 역할별로 분리해 사용합니다.
 번호가 붙은 `tools/` 배치파일도 자동 연결 흐름을 보장하지 않으며, 필요한 목적에 맞춰 개별 실행합니다.
 
+### 운영 반영 전 Rhino 호환성 검사
+
+개발 PC에서 `tools/02_수정내용올리기.bat`를 실행하면 커밋 전에 검사합니다. 병합 결과에서 검사 대상이나 검사기가 달라지면 운영 브랜치 push 전에 다시 확인합니다. 실패하면 표시된 파일과 오류를 확인하세요. 직접 반영할 때는 저장소 루트에서 다음 명령으로 같은 검사를 실행합니다.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/check_rhino_compat.ps1
+```
+
+- 개발 PC에 Java가 필요합니다. 최초 실행 때 Maven Central의 Rhino 1.7.15를 내려받아 SHA-256을 확인하고 `%LOCALAPPDATA%\hoiBot\Rhino`에 보관합니다. 오프라인에서는 환경 변수 `HOIBOT_RHINO_JAR`에 동일 버전 JAR의 전체 경로를 지정합니다.
+- `main.js`, `Info.js`, `notice.js`의 구문과 호환성에 취약한 호출을 검사합니다. Main·Info의 문자열, 시간, UTF-8 변환과 Main의 복구 원문은 Java 기본형 자동 포장을 켜고 끈 상태에서 확인합니다.
+- 봇 초기화, 게임 데이터 접근, 기기 연결 없이 실행합니다. 명령별 보상·저장·복구 검증은 별도로 진행합니다.
+
+### 브랜치 반영 순서
+
 `feature/prod`에는 작업 커밋이나 후속 수정 커밋을 직접 만들지 않습니다. 운영 반영이 필요하면 먼저 작업 브랜치에 커밋하고 push한 뒤, 해당 검증 커밋만 `feature/prod`에 merge 또는 cherry-pick으로 반영합니다.
 
 버그 수정은 `feature/bugFix`에서 처리하고, 검증된 커밋만 `feature/prod`에 반영합니다.

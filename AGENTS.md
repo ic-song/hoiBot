@@ -220,6 +220,7 @@ response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
 - Open PRs back into `feature/prod` for operational changes.
 - When the user says "prod까지 올려줘" or "운영반영해줘", treat it as a request to push the current task branch and then reflect the validated work into `feature/prod`.
 - For production-facing code/data/bug-fix changes, add a new top entry to `data/hoiBotChangeLog.json` before production reflection.
+- For legacy script changes, run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/check_rhino_compat.ps1` on the development PC before production reflection. If the merge changes the checked scripts, rerun it on the merge result before pushing `feature/prod`. Resolve a failed check before pushing. This is a local Rhino check and does not access the Android device.
 - Before reflecting production-facing code/data/bug-fix changes, explicitly verify the source-branch diff includes both `data/hoiBotChangeLog.json` and `main.js`; if either is missing, stop and add the developer-note/version update on the source branch before touching `feature/prod`.
 - Treat `data/hoiBotChangeLog.json` as the source for the user-facing `/개발자노트` command.
 - Each `data/hoiBotChangeLog.json` entry must increase the latest version by `0.001`, use the reflection date, and summarize the user-visible fix or change in `changes`.

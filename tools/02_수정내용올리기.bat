@@ -15,8 +15,8 @@ echo.
 echo  작업 브랜치 : %BRANCH_NAME%
 echo  운영 브랜치 : %BASE_BRANCH%
 echo.
-echo  현재 수정한 내용을 커밋/푸시한 뒤
-echo  %BASE_BRANCH% 직접 병합과 push까지 진행합니다.
+echo  Rhino 검사 후 수정한 내용을 커밋하고 push합니다.
+echo  %BASE_BRANCH% 병합 후 변경된 스크립트를 확인하고 push합니다.
 echo ============================================================
 echo.
 
@@ -91,6 +91,10 @@ set COMMIT_MSG=%WORK_MSG%
 echo.
 echo [STEP 4/7] 변경내용 담기
 echo ------------------------------------------------------------
+echo [CHECK] Rhino JavaScript compatibility
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0check_rhino_compat.ps1"
+if errorlevel 1 goto FAIL_RHINO
+
 git add --all -- .
 if errorlevel 1 goto FAIL_ADD
 
@@ -127,6 +131,12 @@ git merge %BRANCH_NAME%
 if errorlevel 1 goto FAIL_PROD_MERGE
 echo.
 
+rem Check the merged candidate again if the remote branch changed the scripts.
+git diff --quiet %BRANCH_NAME% HEAD -- main.js Info.js notice.js tools/check_rhino_compat.js tools/check_rhino_compat.ps1
+if not errorlevel 1 goto RHINO_VERIFIED
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0check_rhino_compat.ps1"
+if errorlevel 1 goto FAIL_RHINO
+:RHINO_VERIFIED
 git push origin %BASE_BRANCH%
 if errorlevel 1 goto FAIL_PROD_PUSH
 
@@ -149,6 +159,11 @@ echo [FAIL] 프로젝트 폴더 이동 실패
 echo BAT 파일 위치를 확인하세요.
 echo 예상 위치: HOIBOT/tools/
 echo ========================================
+pause
+exit /b 1
+
+:FAIL_RHINO
+echo [FAIL] Rhino check failed. See the error above. Production push stopped.
 pause
 exit /b 1
 
