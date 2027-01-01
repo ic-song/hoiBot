@@ -10501,7 +10501,8 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                 return;
             }
             // 이용권이 없으면 추첨·복구 자료를 읽지 않고 기존 부족 안내를 반환한다.
-            if (dollRequest.kind === "draw" && getDollDrawTicketCount(data, petData, sender) < 1) {
+            var checkedDollTickets = dollRequest.kind === "draw" ? getDollDrawTicketCount(data, petData, sender) : null;
+            if (checkedDollTickets !== null && checkedDollTickets < 1) {
                 var dollLackResult = { ok: false, lack: true };
                 if (isDebuggerFlag) { try { debuggerLog(buildDollDrawDebugMessage(dollLackResult)); } catch (dollLackDebugError) {} }
                 replier.reply(buildDollDrawMessage(data, petData, guildData, null, sender, dollLackResult));
@@ -10537,7 +10538,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
             }
             var dollResult = dollRequest.kind === "box" ?
                 applyDollBoxOpen(data, petData, dollCatalogCache, dollStore, dollIndex, sender, dollEventId, dollDateText, dollRequest, null, petSkillData) :
-                applyDollDraw(data, petData, dollCatalogCache, dollStore, dollIndex, sender, dollEventId, dollDateText, null, petSkillData);
+                applyDollDraw(data, petData, dollCatalogCache, dollStore, dollIndex, sender, dollEventId, dollDateText, null, petSkillData, checkedDollTickets);
             if (dollResult.duplicate) return;
             dollStepStartedAt = recordDollTiming(dollTimingRows, "추첨·보상 계산", dollStepStartedAt);
             if (!dollResult.ok) {
@@ -21854,10 +21855,8 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                                         var medalPrice = medalItemInfo.price || 0;
                                         var medalBasePrice = medalPrice * 1;
 
-                                        var medalTaxRate = 0;
-                                        if (getHoiCastleTaxRate(data, petSkillData) > 0) {
-                                            medalTaxRate = getHoiCastleTaxRate(data, petSkillData);
-                                        }
+                                        var medalTaxRate = getHoiCastleTaxRate(data, petSkillData);
+                                        if (!(medalTaxRate > 0)) medalTaxRate = 0;
 
                                         var medalTax = Math.round(medalBasePrice * (medalTaxRate / 100));
                                         var medalTotalPrice = medalBasePrice + medalTax;
@@ -21868,7 +21867,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                                             addPoint(data, sender, -medalTotalPrice);
 
                                             // 성주 수익 반영
-                                            applyTax(medalBasePrice, data, guildData, undefined, petSkillData);
+                                            applyTax(medalBasePrice, data, guildData, medalTax, petSkillData, false, medalTaxRate);
 
                                             addItem(data, sender, medalItemName, 1);
 
@@ -21896,7 +21895,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                                         resultMsg += "\n━━━━━━━━━━━━━━━\n\n\n" + questRewardResult.detailMessage;
                                     }
                                 }
-                                if ((cleanupBoosterResult && cleanupBoosterResult.ok) || questRewardResult.message) saveJsonFile(data, filePath);
+                                if ((cleanupBoosterResult && cleanupBoosterResult.ok) || questRewardResult.message) saveJsonFile(data, filePath, false, null, true);
                                 replyAdventureLevelResult(data, petData, guildData, sender, questRewardResult.levelUps, room, replier,
                                     cleanupQuestHeader + "\n" + resultMsg.trim());
                                 if (questRewardResult.boosterDepletionMessage) replier.reply(questRewardResult.boosterDepletionMessage);
@@ -38070,6 +38069,22 @@ function rotateManagedOriginal(original, backupPath, transaction) {
     } finally { lock.unlock(); }
 }
 
+// 잠금 안에서 만드는 슬롯·인형 복구 원문만 새 JSON의 전체 대조 대상으로 제한한다.
+function isGeneratedGameJournal(path, value) {
+    if (!value || typeof value !== "object" || !Object.prototype.hasOwnProperty.call(value, "pending") ||
+        !value.pending || !dataTransactionLock.isHeldByCurrentThread()) return false;
+    if (path === resolveActiveDataPath(DATA_ROOT_PATH + GLOBAL_CONFIG.monsterSlotStorage.pendingName)) {
+        return !!monsterSlotPublishingThread.get() && value.version === 1 && typeof value.pending.memberText === "string" &&
+            typeof value.pending.slotText === "string";
+    }
+    if (path !== resolveActiveDataPath(DATA_ROOT_PATH + "dollPending.json") || !Array.isArray(value.pending) || !value.pending.length) return false;
+    for (var i = 0; i < value.pending.length; i++) {
+        var row = value.pending[i];
+        if (!row || typeof row.name !== "string" || typeof row.text !== "string") return false;
+    }
+    return true;
+}
+
 // JSON을 임시 파일에서 검증한 뒤 기존 파일과 교체하는 함수
 function writeVerifiedJsonFile(path, jsonText, skipManagedBackup, verifiedMemberBackup, verifiedCopyText) {
     assertMonsterSlotStorageReady();
@@ -38099,6 +38114,9 @@ function writeVerifiedJsonFile(path, jsonText, skipManagedBackup, verifiedMember
     lock.lock();
     if (outerWrite) writeRequest.verifiedWriteInProgress = true;
     try {
+        // 직접 생성한 복구 객체만 사전 검증한다. 외부 원문과 복원·초기화는 기존 재파싱을 유지한다.
+        var verifyJournal = isGeneratedGameJournal(path, jsonText);
+        if (verifyJournal) validateManagedJsonValue(jsonText, path);
         // 이미 직렬화한 Java 문자열을 JSON 객체로 오인해 한 번 더 인코딩하지 않는다.
         if (jsonText instanceof java.lang.String) jsonText = String(jsonText);
         if (jsonText === null || typeof jsonText === "object" || typeof jsonText === "number" || typeof jsonText === "boolean") {
@@ -38137,7 +38155,7 @@ function writeVerifiedJsonFile(path, jsonText, skipManagedBackup, verifiedMember
         var verifyBackupCopy = skipManagedBackup === true && typeof verifiedCopyText === "string" &&
             /^(?:member|member_pet|guildData|board|petSkillData|petHomeActivityData)_back2?\.json$/.test(String(targetFile.getName()));
         outputStream = new java.io.FileOutputStream(tempFile, false);
-        if (verifyMemberText || verifyBackupCopy || verifyPetText) {
+        if (verifyMemberText || verifyBackupCopy || verifyPetText || verifyJournal) {
             if (verifyBackupCopy && jsonText !== verifiedCopyText) throw new Error("회원 임시 파일 원문 불일치");
             var memberBytes = toUtf8Bytes(jsonText);
             var memberByteLength = memberBytes.length;
@@ -38156,7 +38174,7 @@ function writeVerifiedJsonFile(path, jsonText, skipManagedBackup, verifiedMember
 
         writeStage = "validate-temp";
         var raidAdmissionState = null; // 기존 임시 파일 검증 결과에서 작은 접수 상태만 보관
-        if (verifyMemberText || verifyBackupCopy || verifyPetText) {
+        if (verifyMemberText || verifyBackupCopy || verifyPetText || verifyJournal) {
             verifyMemberTempText(tempFile, jsonText, memberByteLength, memberBytes);
             memberBytes = null;
             if (isMemberTarget) raidAdmissionState = "null";
@@ -38349,7 +38367,7 @@ function getLockedPlainChatMemberText(path, data, chatRead) {
 }
 
 // JSON 파일 저장 함수 (요청한 경로에 한해 변경 없는 관리 파일의 쓰기 생략 허용)
-function saveJsonFile(data, path, skipManagedBackup, rollbackSnapshotText, skipUnchanged, plainChatMemberRead, dollRead) {
+function saveJsonFile(data, path, skipManagedBackup, rollbackSnapshotText, skipUnchanged, plainChatMemberRead, dollRead, slotPlan) {
     if (rollbackSnapshotText instanceof java.lang.String) rollbackSnapshotText = String(rollbackSnapshotText);
     assertMonsterSlotStorageReady();
     assertAdventurePublicationReady(path);
@@ -38369,7 +38387,11 @@ function saveJsonFile(data, path, skipManagedBackup, rollbackSnapshotText, skipU
             return;
         }
         var memberSave = path === resolveActiveDataPath(filePath);
-        var splitPlan = memberSave && typeof MEMBER_STORAGE_SPLIT_CONFIG !== "undefined" ? buildMemberSplitSavePlan(data) : null;
+        // 슬롯 게시 직전 같은 잠금에서 확인한 무변경 분리 계획만 이번 저장에 한해 재사용한다.
+        var reuseSlotPlan = memberSave && slotPlan && monsterSlotPublishingThread.get() && dataTransactionLock.isHeldByCurrentThread() &&
+            !autoDailyBatch && slotPlan.writes.length === 0 && slotPlan.member.member === data.member;
+        var splitPlan = memberSave && typeof MEMBER_STORAGE_SPLIT_CONFIG !== "undefined" ?
+            (reuseSlotPlan ? slotPlan : buildMemberSplitSavePlan(data)) : null;
         var jsonText = splitPlan ? splitPlan.member : data;
         var donationReceiptCompaction = memberSave ? planGuildCombatDonationReceiptCompaction(jsonText) : null;
         if (donationReceiptCompaction) jsonText = donationReceiptCompaction.fileData;
@@ -47800,9 +47822,10 @@ function applyOneTimeCastleTaxRate(data) {
  * @returns {number} - 세금이 적용된 후의 포인트
  */
 
-function applyTax(point, data, guildData, taxAmountOverride, petSkillData, pointShopTax) {
+function applyTax(point, data, guildData, taxAmountOverride, petSkillData, pointShopTax, cleanupTaxRate) {
     // 세율과 성주 정보가 있는지 확인
-    var taxRate = pointShopTax ? getPointShopTaxRate(data, petSkillData) : getHoiCastleTaxRate(data, petSkillData); // 구매 경로에 맞는 기본 세율
+    var taxRate = pointShopTax ? getPointShopTaxRate(data, petSkillData) :
+        typeof cleanupTaxRate === "number" ? cleanupTaxRate : getHoiCastleTaxRate(data, petSkillData); // 정리 자동 구매는 결제에 쓴 세율을 그대로 정산
     if (taxRate > 0) {
         var lord = data.HoiCastle && data.HoiCastle.lord; // 미점령일 때는 이전 영주에게 귀속하지 않음
 
@@ -47833,7 +47856,7 @@ function applyTax(point, data, guildData, taxAmountOverride, petSkillData, point
         addHappyFoundationLedgerAmount(data, foundationAmount);
 
         // 세금이 적용된 금액 반환
-        if (lord) saveJsonFile(guildData, guildPath);
+        if (lord) saveJsonFile(guildData, guildPath, false, null, typeof cleanupTaxRate === "number" && !guildFundAmount);
         return taxedPoint;
     } else {
         return point;
@@ -56945,9 +56968,9 @@ function runOpenAll(sender, data, petData, replier, guildData) {
     const openBox = function (boxName, itemName, minReward, maxReward, unit) {
         if (bag[boxName]) {
             let openCount = bag[boxName];
-            let totalQty = 0;
+            let totalQty = 0, rewardRange = maxReward - minReward + 1;
             for (let i = 0; i < openCount; i++) {
-                totalQty += Math.floor(Math.random() * (maxReward - minReward + 1)) + minReward;
+                totalQty += Math.floor(Math.random() * rewardRange) + minReward;
             }
             bag[itemName] = (bag[itemName] || 0) + totalQty;
             delete bag[boxName];
@@ -56959,18 +56982,18 @@ function runOpenAll(sender, data, petData, replier, guildData) {
         if (bag[boxName]) {
             let count = bag[boxName];
             delete bag[boxName];
-            let total = 0,
-                msgs = new java.lang.StringBuilder();
+            let total = 0, lines = new java.lang.StringBuilder(), rewardLabels = []; // 상자 종류별 8가지 금액 표기만 재사용
             for (let i = 0; i < count; i++) {
-                let reward = (Math.floor(Math.random() * 8) + 1) * multiplier;
+                let roll = Math.floor(Math.random() * 8) + 1;
+                let reward = roll * multiplier;
                 total += reward;
-                if (i > 0) msgs.append("\n");
-                msgs.append(String(i + 1 + ". " + emoji + " " + numberWithCommas(reward)));
+                if (!rewardLabels[roll]) rewardLabels[roll] = ". " + emoji + " " + numberWithCommas(reward);
+                lines.append((i > 0 ? "\n" : "") + (i + 1) + rewardLabels[roll]);
             }
             data.member[sender].point = (data.member[sender].point || 0) + total;
             totPoint += total;
             totalResults1.push(boxName + " " + count + "개 오픈");
-            totalResults2.push(emoji + "\n" + String(msgs.toString()) + "\n");
+            totalResults2.push(emoji + "\n" + String(lines.toString()) + "\n");
             totalResults3.push(emoji + " 오픈 획득 포인트: 🅟" + numberWithCommas(total) + "획득" + emoji);
         }
     };
@@ -77639,10 +77662,12 @@ function getDollDrawTicketCount(data, petData, user) {
 }
 
 // 인형 뽑기 1회의 소모·보상·기록 변경을 계산하는 함수
-function applyDollDraw(data,petData,catalog,store,index,user,id,today,randomValue,skills) {
+function applyDollDraw(data,petData,catalog,store,index,user,id,today,randomValue,skills,checkedTickets) {
     var config=GLOBAL_CONFIG.doll, member=data.member[user], pet=petData[user];
     if (isDollAcquisitionReplay(store.users[user], id)) return { ok:false, duplicate:true };
-    var tickets=getDollDrawTicketCount(data,petData,user);
+    // 같은 잠금에서 확인한 이용권 수량이 그대로일 때만 진입 검사를 재사용한다.
+    var tickets = typeof checkedTickets === "number" && member && pet && member.bag && member.bag[config.ticketName] === checkedTickets ?
+        checkedTickets : getDollDrawTicketCount(data,petData,user);
     if (tickets < 1) return { ok:false, lack:true };
     var random=randomValue || Math.random;
     var rates = getDollDrawChanceParts(member);
@@ -86838,7 +86863,7 @@ function runMonsterSlotStoragePublishEntry(data, store, previousSlotText, change
     try {
         writeVerifiedJsonFile(pendingPath, journal, true);
         writeMemberSplitSlot(slotPath, store);
-        saveJsonFile(data, filePath);
+        saveJsonFile(data, filePath, false, null, false, null, null, plan);
         writeVerifiedJsonFile(pendingPath, { version: 1, pending: null }, true);
         endDataSaveTransaction(); beginDataSaveTransaction(); // 결과 전송 실패는 확정된 지급을 취소하지 않음
     } catch (error) {
