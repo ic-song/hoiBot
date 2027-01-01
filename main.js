@@ -1353,6 +1353,7 @@ var commandContextThreadLocal = new java.lang.ThreadLocal();
 const LEGACY_SHARED_LOCK_PREFIX = "hoibot.legacy.main.lock."; // GLOBAL_CONFIG 이전 저장 계층 부트스트랩에 필요한 JVM 공용 키
 var commandDataFlowLock = getLegacySharedLock("flow", true); // 재컴파일된 인스턴스도 같은 명령 흐름 잠금 사용
 var dataTransactionLock = getLegacySharedLock("data", false); // 로드·변경·저장을 인스턴스 사이에서도 직렬화
+var premiumNoticeExecutor = null; // 첫 발송 이후 남은 방만 순차 처리하는 전용 실행기
 var responseQueueLock = new java.util.concurrent.locks.ReentrantLock(); // 접수·작업자 전환만 짧게 보호
 var responseQueue = []; // 데이터 대신 원래 입력과 접수 정보만 보관
 var responseQueueRunning = false;
@@ -7449,7 +7450,10 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
     if (isRetiredHoiRoom(room)) return;
     msg = String(msg);
     sender = String(sender);
-    if (GLOBAL_CONFIG.maintenance.testRoomOnly && room !== testRoom) return;
+    if (GLOBAL_CONFIG.maintenance.testRoomOnly && room !== testRoom) {
+        recordAdmissionBlock(msg, "MAINTENANCE");
+        return;
+    }
     if (msg === "/MQ상태" || msg === "/mq상태") {
         var statusContext = createCommandContext(false, room), statusPrevious = enterCommandContext(statusContext);
         try { if (isAdminIdentity(sender) || isMasterIdentity(sender)) Api.replyRoom(room, buildResponseQueueStatusMessage(room === testRoom)); }
@@ -7469,10 +7473,14 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
     }
     var callbackEvent = getServerRaidCallbackEvent(arguments, packageName);
     if (!responseQueueThread.get()) {
-        if (isResponseAdmissionDenied(room, msg, sender, isGroupChat, callbackEvent)) return;
+        if (isResponseAdmissionDenied(room, msg, sender, isGroupChat, callbackEvent)) {
+            recordAdmissionBlock(msg, "ADMISSION");
+            return;
+        }
         var raidAdmissionBlock = getServerRaidAdmissionBlock(room, msg, sender, isGroupChat);
         if (raidAdmissionBlock) {
-            return; // 기존 레이드 차단 입력은 안내 전송·MQ 접수·파일 IO 없이 종료
+            recordAdmissionBlock(msg, "RAID");
+            return; // 기존 레이드 차단은 안내 전송·MQ 접수 없이 종료
         }
     }
     var request = { room: room, msg: msg, sender: sender, isGroupChat: isGroupChat, replier: replier,
@@ -7571,6 +7579,18 @@ function executeDirectOperatorRequest(request) {
     } finally { gate.unlock(); }
 }
 
+// 접수 전 차단은 원문이나 사용자 정보를 기록하지 않고 명령 종류와 차단 위치만 남긴다.
+function recordAdmissionBlock(msg, reason) {
+    try {
+        var command = getServerRaidAdmissionCommand(msg);
+        if (command.charAt(0) !== "/" && !isDiagnosticShortcut(command) && !/^[ㄱ-ㅎㅏ-ㅣ]+$/.test(command)) return;
+        var label = command.split(/[\s,]/)[0];
+        if (!/^\/[가-힣ㄱ-ㅎA-Za-z]+$/.test(label) || label.length > GLOBAL_CONFIG.commandQueue.statusCommandChars) label = "단축 명령";
+        emitMainDiagnostic(createCommandContext(isDevCommandMessage(msg)), {
+            kind: "REJECTED", stage: reason, command: label, beforeQueue: true });
+    } catch (ignored) { /* 차단 정책을 유지한다. */ }
+}
+
 // 접수 거절은 대기 만료와 구분하고 메시지 인수나 채팅 원문을 진단에 남기지 않는다.
 function reportRejectedResponse(request, command, reason, floodInfo) {
     var slash = command.charAt(0) === "/", shortcut = isDiagnosticShortcut(command);
@@ -7583,7 +7603,7 @@ function reportRejectedResponse(request, command, reason, floodInfo) {
     }
     try {
         emitMainDiagnostic(createCommandContext(isDevCommandMessage(request.msg), request.room),
-            { kind: "REJECTED", command: label, stage: reason, notified: sent });
+            { kind: "REJECTED", command: label, stage: reason, beforeQueue: true, notified: sent });
     } catch (diagnosticError) { /* 진단 실패가 접수 결과를 바꾸지 않는다. */ }
 }
 
@@ -26565,7 +26585,9 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         }
                     }
                     // 알림 메시지 전송
-                    noticeMsg(getHoiPassPremiumHeader(data, sender) + "[" + checkRank(data, petData, guildData, sender) + "]\n[확성기📢]: " + noticeMessage);
+                    var broadcast = startPremiumNotice(request, ctx, room, getHoiPassPremiumHeader(data, sender) + "[" + checkRank(data, petData, guildData, sender) + "]\n[확성기📢]: " + noticeMessage);
+                    if (!broadcast) return; // 전송 가능한 방이 없으면 무료 횟수와 확성기를 보존
+                    request.premiumNotice = broadcast;
                     if (usePremiumFreeNotice) data.member[sender].noticePremiumCount++;
                     else {
                         data.member[sender].noticeItemCount++; // 오늘 공지 아이템 사용 횟수 증가
@@ -34705,7 +34727,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
             try {
                 if (dataSaveTransactionEntered) {
                     var closedFiles = endDataSaveTransaction(true);
-                    if (request.savedReply || request.duplicateTransfer || request.chatOutput) request.saveClosed = true;
+                    if (request.savedReply || request.duplicateTransfer || request.chatOutput || request.premiumNotice) request.saveClosed = true;
                 }
             } finally {
                 try {
@@ -34720,6 +34742,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
                         recordFlowOwner(null);
                         responseDataLock.unlock();
                         if (closedFiles) removeClosedTransactionFiles(closedFiles);
+                        if (request.premiumNotice && request.saveClosed && !request.diagnosticError) dispatchPremiumNotice(request.premiumNotice);
                         if (request.drawOutput) flushCommittedDrawOutput(request, ctx);
                         if (request.saveClosed && !request.diagnosticError && request.chatOutput) flushPlainChatOutput(request, ctx);
                         if (request.saveClosed && !request.diagnosticError && (request.savedReply || request.duplicateTransfer)) {
@@ -35645,14 +35668,23 @@ function createContextReplier(replier, ctx) {
             message = normalizeGuildAttackTicketName(normalizeGuildCombatName(message));
             var output = ctx.header(formatHalloweenMessage(formatNicknameRankMessage(message), ctx));
             var startedAt = ctx.diagnosticRequest ? Date.now() : null;
-            var profile = ctx.diagnosticRequest && ctx.diagnosticRequest.homePerformance;
+            var tracked = ctx.diagnosticRequest, profile = tracked && tracked.homePerformance;
+            if (tracked) {
+                tracked.replyCalls = (tracked.replyCalls || 0) + 1;
+                if (tracked.firstReplyStartMs === undefined) tracked.firstReplyStartMs = startedAt - tracked.receivedAt;
+            }
             var sent;
             try { sent = replier.reply(output); return sent; }
-            catch (sendError) { if (profile) profile.replyFailures++; throw sendError; }
+            catch (sendError) { sent = false; throw sendError; }
             finally {
+                var failed = isExplicitReplyFailure(sent);
+                if (tracked) {
+                    if (failed) tracked.replyFailures = (tracked.replyFailures || 0) + 1;
+                    tracked.lastReplyEndMs = Date.now() - tracked.receivedAt;
+                }
                 if (profile) {
                     profile.replyCalls++;
-                    if (sent === false) profile.replyFailures++;
+                    if (failed) profile.replyFailures++;
                     profile.outputChars += output.length;
                     profile.lastReplyApiReturnedMs = getPetHomePerformanceElapsed(profile);
                     if (profile.firstReplyApiReturnedMs === undefined) profile.firstReplyApiReturnedMs = profile.lastReplyApiReturnedMs;
@@ -37866,22 +37898,25 @@ function finishMainDiagnostic(request, ctx, flowStartedAt) {
         var queueMs = request.queueStartedAt ? Math.max(0, request.queueStartedAt - request.receivedAt) : 0;
         var workMs = Math.max(0, now - (request.queueStartedAt || flowStartedAt)) + (request.operatorWaitMs || 0); // 실제 실행·잠금 대기를 포함하고 MQ 대기는 제외
         var kind = request.diagnosticError || request.diagnosticWarning ? "ERROR" : request.diagnosticWrites ? "STORAGE" : request.diagnosticNotices ? "RECOVERY" :
-            queueMs >= config.slowQueueMs || workMs >= config.slowWorkMs ? "SLOW" : null;
+            request.replyFailures ? "REPLY_FAILED" :
+            queueMs >= config.slowQueueMs || workMs >= config.slowWorkMs ? "SLOW" : request.noticeAttempts !== undefined ? "NOTICE_DISPATCH" : null;
         if (!kind && (!(request.queueRoot || request.operatorDeadline) ||
             fastDiagnosticCount.incrementAndGet() % config.fastSampleInterval !== 0)) return;
         var command = getServerRaidAdmissionCommand(request.msg);
         var label = getRequestDiagnosticLabel(request, command);
         var shortcut = label === "단축 명령" ? (/^[ㄱ-ㅎㅏ-ㅣ]+$/.test(command) ? "JAMO" :
             /^\d+$/.test(command) ? "NUMBER" : "OTHER") : undefined;
+        var delivery = { receivedAt: request.receivedAt, calls: request.replyCalls || 0, failures: request.replyFailures || 0,
+            firstStartMs: request.firstReplyStartMs, lastEndMs: request.lastReplyEndMs, noticeAttempts: request.noticeAttempts, noticeAccepted: request.noticeAccepted };
         if (!kind) {
             // 빠른 요청은 인수·대화·발신자 없이 일부만 기록하고 운영 알림을 보내지 않는다.
-            emitMainDiagnostic(ctx, { kind: "SAMPLE", interval: config.fastSampleInterval,
+            emitMainDiagnostic(ctx, { kind: "SAMPLE", id: request.diagnosticId, delivery: delivery, interval: config.fastSampleInterval,
                 command: label, shortcut: shortcut, queueAhead: request.queueAhead, queueMs: queueMs,
                 workMs: workMs, elapsedMs: now - request.receivedAt, flowLockHeldMs: request.flowLockHeldMs,
                 dataLockHeldMs: request.dataLockHeldMs, operatorWaitMs: request.operatorWaitMs });
             return;
         }
-        emitMainDiagnostic(ctx, { kind: kind, id: request.diagnosticId, command: label, shortcut: shortcut,
+        emitMainDiagnostic(ctx, { kind: kind, id: request.diagnosticId, delivery: delivery, command: label, shortcut: shortcut,
             observedFlow: request.observedFlow,
             packageGrantAnswer: request.packageGrantAnswer, diamondChoiceAlias: request.diamondChoiceAlias,
             elapsedMs: now - request.receivedAt, queueMs: queueMs, workMs: workMs, operatorWaitMs: request.operatorWaitMs, operatorDrawWaitMs: request.operatorDrawWaitMs, stage: request.queueStage,
@@ -37928,7 +37963,7 @@ function emitMainDiagnostic(ctx, row) {
             row.persisted = true;
         } catch (diagnosticWriteError) { row.persisted = false; }
         finally { if (output) { try { output.close(); } catch (closeError) {} } }
-        if (row.kind === "SAMPLE" || row.kind === "SLOW" || row.kind === "EXPIRED" || row.kind === "HOME_PERFORMANCE" ||
+        if (row.kind === "NOTICE_RESULT" || row.kind === "NOTICE_DISPATCH" || row.kind === "SAMPLE" || row.kind === "SLOW" || row.kind === "EXPIRED" || row.kind === "HOME_PERFORMANCE" ||
             row.kind === "REJECTED" || row.kind === "DUPLICATE" || row.kind === "REPLY_FAILED") return; // 07 확인용 기록만 유지
         var key = row.environment + "|" + row.kind + "|" + String(row.error || row.command || (row.writes && row.writes[0] ? row.writes[0].path : "")).substring(0, config.maxErrorChars);
         if (!mainDiagnosticNotices[key] && Object.keys(mainDiagnosticNotices).length >= config.noticeKeys) mainDiagnosticNotices = {};
@@ -47604,6 +47639,78 @@ function calculateCriticalDamageWithPet(pet, damage) {
         return Math.round(damage * getCritMultiplier(upgradeLevel)); //  301+ 배수 반영
     }
     return damage;
+}
+
+// Rhino에서 자바 Boolean으로 감싸진 false도 구분하고 기존 void 반환은 유지한다.
+function isExplicitReplyFailure(result) {
+    return result === false || (result != null && typeof result === "object" &&
+        result instanceof java.lang.Boolean && String(result) === "false");
+}
+
+// 발송을 한 번만 시도하고 한 방의 예외가 다음 방 전송을 막지 않게 한다.
+function sendPremiumNoticeRoom(job) {
+    var target = job.rooms[job.next++];
+    try {
+        if (!isExplicitReplyFailure(Api.replyRoom(target, job.text))) {
+            job.sent++;
+            return true;
+        }
+    } catch (sendError) { job.exceptions++; }
+    return false;
+}
+
+// 원문·방 이름 없이 접수 ID로 마지막 발송 결과를 연결한다.
+function recordPremiumNotice(job) {
+    try {
+        emitMainDiagnostic(job, { kind: job.sent === job.rooms.length && job.sent ? "NOTICE_RESULT" : "REPLY_FAILED",
+            id: job.id, command: "/알림", stage: "발송 완료", targets: job.rooms.length, sent: job.sent,
+            failed: job.next - job.sent, exceptions: job.exceptions, fallback: job.fallback,
+            elapsedMs: Date.now() - job.receivedAt });
+    } catch (ignored) { /* 진단 오류로 다시 보내지 않는다. */ }
+}
+
+// 입력방이 대상이면 먼저 시도하고 첫 성공 후 남은 발송에 필요한 값만 복사한다.
+function startPremiumNotice(request, ctx, room, message) {
+    var text = formatNicknameRankMessage(message), targets = getNoticeTargetRooms(ctx), rooms = [];
+    for (var i = 0; i < targets.length; i++) {
+        if (isRetiredHoiRoom(targets[i]) || rooms.indexOf(targets[i]) >= 0) continue;
+        if (targets[i] === room) rooms.unshift(targets[i]);
+        else rooms.push(targets[i]);
+    }
+    var job = { id: request.diagnosticId, receivedAt: request.receivedAt, isDev: ctx.isDev, rootPath: ctx.rootPath,
+        rooms: rooms, text: ctx.isDev ? ctx.header(text) : text, next: 0, sent: 0, exceptions: 0 };
+    var started = Date.now();
+    while (job.next < rooms.length && !sendPremiumNoticeRoom(job)) { /* 첫 성공까지만 시도 */ }
+    recordMainRequestDuration(request, "noticeMs", started);
+    request.noticeAttempts = job.next;
+    request.noticeAccepted = job.sent;
+    if (!job.sent) { recordPremiumNotice(job); return null; }
+    return job;
+}
+
+// 저장 확정 뒤 회원 자료나 명령 컨텍스트를 다시 열지 않고 남은 방에만 전달한다.
+function finishPremiumNotice(job) {
+    while (job.next < job.rooms.length) sendPremiumNoticeRoom(job);
+    recordPremiumNotice(job);
+}
+
+// 발송 적체와 스레드 수를 제한하고 실행 거절 시 잠금 밖에서 직접 마무리한다.
+function dispatchPremiumNotice(job) {
+    if (job.next === job.rooms.length) { recordPremiumNotice(job); return; }
+    try {
+        responseQueueLock.lock();
+        try {
+            if (!premiumNoticeExecutor) {
+                var concurrent = java.util.concurrent;
+                premiumNoticeExecutor = new concurrent.ThreadPoolExecutor(0, 1, 10, concurrent.TimeUnit.SECONDS,
+                    new concurrent.ArrayBlockingQueue(GLOBAL_CONFIG.commandQueue.capacity));
+            }
+        } finally { responseQueueLock.unlock(); }
+        premiumNoticeExecutor.execute(new java.lang.Runnable({ run: function () { finishPremiumNotice(job); } }));
+    } catch (dispatchError) {
+        job.fallback = true;
+        finishPremiumNotice(job);
+    }
 }
 
 /**

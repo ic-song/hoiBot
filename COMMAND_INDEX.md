@@ -375,6 +375,7 @@ Status: VERIFIED
 - `main.js`의 7인수 `response(...)`가 방·운영 명령 권한(`isResponseAdmissionDenied`), 레이드(`getServerRaidAdmissionBlock`), `/요청설정`의 시간·횟수·예외를 확인한 뒤 일반 요청을 메모리 `responseQueue`에 넣는다. 내부 자동 명령은 기존 현재 작업에서 실행한다. 회원·패스·길드 역할 등 데이터가 필요한 조건은 기존 실행 단계에서 확인한다.
 - 레이드 사전 검사는 기존 허용 명령·DEV 단축어·가입 및 확인 입력을 유지하고 차단 시 메시지를 보내지 않는다. 접수 후 레이드가 시작된 경우도 실행 단계에서 무응답 차단한다. 기한이 지난 회차는 기존 마감·정산 재개 경로로 전달한다.
 - `serverRaidAdmissionStates`는 환경별 회원 경로를 키로 쓰는 작은 문자열 캐시다. 실제 회원·분리 자료 로드 성공 또는 `writeVerifiedJsonFile` 원자 교체 성공 뒤 갱신한다. 미공개 자동일퀘 배치 객체·저장 실패는 공개하지 않으며, 기존 복구 쓰기도 같은 경로로 갱신한다. 접수 검사와 상태 조회는 파일 IO를 하지 않는다.
+- `recordAdmissionBlock`은 점검(MAINTENANCE), 접수 정책(ADMISSION), 레이드(RAID) 차단을 명령 단위로 기록한다. 일반 응답의 `delivery`는 접수 시각과 첫 API 호출·마지막 반환까지의 경과(ms), 호출·실패 횟수를 담는다. 빠른 정상 요청은 기존 표본만 기록하며 false 및 예외는 표본에서 제외하지 않는다. 보상이나 전송을 재시도하지 않는다.
 - `getUserRequestInfo`는 일반 채팅과 명령·단축어를 별도로 집계한다. `/요청횟수`는 두 집계의 합이다. 설정된 예외와 기존 감지 기준을 유지하고 MQ 접수 시 검사한 입력은 실행할 때 다시 세지 않는다. `reportRejectedResponse`는 거절 사유를 `REJECTED`로 기록한다. `RATE`는 첫 감지 시, `FULL`과 `WORKER`는 접수 실패 시 슬래시 명령과 등록된 단축 입력에만 기존 안내를 사용한다.
 - `isOperatorQueueChat`은 Admin·Master 단체방 일반 대화를 일반 MQ로 전달한다. 명령·단축어·오픈채팅봇·작성 세션 및 개인톡은 기존 직접 접수 경로를 유지한다. 개인톡 할인쿠폰은 기존 수신 콜백으로 처리한다. 직접 접수도 방·권한·요청 제한과 `processResponse`의 공통 잠금 및 저장 규칙을 따른다.
 - `pruneExpiredResponseQueue`는 접수·상태 조회·인출 시 120초를 초과한 일반 대기를 한 번만 집계하고 남은 순서를 유지한다. 탐험 예약·출발과 펫도전 예약은 제외하며 실행 중인 요청은 중단하지 않는다.
@@ -5682,16 +5683,18 @@ Status: VERIFIED
 - `removeItem`
 - `isHoiPassPremiumActive`
 - `getHoiPassPremiumHeader`
-- `noticeMsg`
+- `startPremiumNotice`, `dispatchPremiumNotice`, `finishPremiumNotice`, `recordPremiumNotice`
 ## Data Usage
 - `guildData.territoryWar.active`
 - `data.member[sender].noticePremiumCount`
 - `data.member[sender].noticeItemCount`
 - `data.member[sender].bag["확성기📢(/알림 내용 30자)"]`
 ## Save Flow
-- 호이패스 프리미엄 이용자가 최대 40글자의 알림을 전체방에 전송한 뒤 무료 횟수 또는 확성기 아이템 사용 횟수를 반영하고 `member.json`을 저장한다.
+- 호이패스 프리미엄 이용자가 최대 40글자의 알림을 입력방이 대상이면 그 방부터 시도해 첫 전송 수락 후 무료 횟수 또는 확성기 아이템 사용 횟수를 반영하고 `member.json`을 저장한다.
 ## AI Notes
 - 일반 `/알림`의 전체방 전송은 디버깅모드 여부와 무관하며, DEV 컨텍스트 공지는 기존 테스트방 격리를 유지한다.
+- 모든 방에서 false 또는 예외가 나면 횟수와 아이템을 보존한다. 일부 성공 시 한 번만 차감한다. 저장 종료와 잠금 해제 후 남은 방을 메모리 실행기에서 순차 발송하고 실행 거절 시 직접 마친다. 재시작 시 미발송분은 재전송하지 않는다.
+- `NOTICE_DISPATCH` 또는 지연·오류 기록과 `NOTICE_RESULT` 또는 `REPLY_FAILED`를 같은 id로 연결한다. API 수락은 수신 확인을 보장하지 않는다.
 ## Related Commands
 - `/길드영지시작`
 - `/길드영지종료`
