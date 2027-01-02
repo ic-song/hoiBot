@@ -1368,7 +1368,6 @@ var responseQueueLastCompletedState = new java.util.concurrent.atomic.AtomicRefe
 var mainDiagnosticNoticeSending = new java.util.concurrent.atomic.AtomicBoolean(false);
 var mainDiagnosticNotices = {}; // 반복 알림만 제한하며 오류·지연 원문은 별도 로그에 보존
 var responseQueueLastStartError = "";
-var operatorCommandLock = getLegacySharedLock("operator-draw", true).writeLock(); // 기존 인형뽑기와 같은 공정 잠금으로 운영 명령을 직렬화
 var operatorRecoveryLock = getLegacySharedLock("operator-recovery", true).writeLock(); // 긴급 복구는 일반 운영 명령의 대기를 우회
 var responseQueueDirectOperators = new java.util.concurrent.atomic.AtomicInteger(); // MQ를 우회한 운영자 요청의 실행 중 건수
 var plainChatFileViews = {}; // 데이터 잠금 안에서 환경별 펫·스킬 원문과 읽기 전용 조회 결과만 보관
@@ -7498,13 +7497,12 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
     var rejected = "", rateRejected = false, admitted = false, floodInfo = null;
     var admissionCommand = getServerRaidAdmissionCommand(msg);
     var chatRate = isPlainChatInput(admissionCommand) && !isDiagnosticShortcut(admissionCommand);
-    var operatorContext = enterCommandContext(createCommandContext(isDevCommandMessage(msg), room));
-    var directOperator;
-    try {
-        directOperator = (isAdminIdentity(sender) || isMasterIdentity(sender)) &&
-            (privateCoupon || !isOperatorQueueChat(request, getCurrentContext()));
+    var directOperator = false;
+    if (GLOBAL_CONFIG.commandQueue.recoveryCommands.indexOf(admissionCommand) >= 0 || /^\/데이터복구\s+\S+\s+[12]$/.test(admissionCommand)) {
+        var operatorContext = enterCommandContext(createCommandContext(isDevCommandMessage(msg), room));
+        try { directOperator = isAdminIdentity(sender) || isMasterIdentity(sender); }
+        finally { exitCommandContext(operatorContext); }
     }
-    finally { exitCommandContext(operatorContext); }
     var directRequest = directOperator || privateCoupon; // 개인 쿠폰 번호는 살아 있는 수신 콜백에만 답장
     responseQueueLock.lock();
     try {
@@ -7534,7 +7532,7 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
         if (directOperator) responseQueueDirectOperators.incrementAndGet();
         try {
             responseQueueThread.set(true);
-            if (directOperator && !privateCoupon) executeDirectOperatorRequest(request);
+            if (directOperator) executeDirectOperatorRequest(request);
             else executeResponseRequest(request);
         }
         catch (directError) {
@@ -7548,35 +7546,14 @@ function response(room, msg, sender, isGroupChat, replier, imageDB, packageName)
     }
 }
 
-// 단체방의 일반 대화만 MQ에 넣고 운영 명령·작성 중인 응답·예약 입력은 직접 처리한다.
-function isOperatorQueueChat(request, ctx) {
-    var sender = request.sender, room = request.room;
-    if (!request.isGroupChat || request.petExploreTick || sender === "오픈채팅봇" || !isPlainChatInput(request.msg)) return false;
-    if (userState[sender] || worldNewsDraftState[getWorldNewsDraftKey(sender, room)]) return false;
-    var gift = getHowolGiftSession(ctx, sender);
-    if (gift && gift.room === room && request.receivedAt < gift.until) return false;
-    for (var key in miniPetEditSessions) {
-        var edit = miniPetEditSessions[key];
-        if (edit && edit.sender === sender && edit.room === room && request.receivedAt < edit.expiresAt) return false;
-    }
-    return true;
-}
-
-// 접수 잠금 밖에서 일반 운영 명령과 긴급 복구를 각각 한 건씩만 공통 잠금에 진입시킨다.
+// 운영자 긴급 복구만 일반 대기열을 우회하며 진행 중인 저장이 끝난 뒤 실행한다.
 function executeDirectOperatorRequest(request) {
-    var command = getServerRaidAdmissionCommand(request.msg).split(/\s/)[0];
-    var gate = GLOBAL_CONFIG.commandQueue.recoveryCommands.indexOf(command) >= 0 ? operatorRecoveryLock : operatorCommandLock;
     var startedAt = Date.now();
-    request.operatorDeadline = gate !== operatorRecoveryLock;
-    if (!acquireResponseLock(gate, request)) {
-        expireWaitingResponse(request, "운영 명령 잠금 대기");
-        return;
-    }
+    operatorRecoveryLock.lock();
     try {
         request.operatorWaitMs = Math.max(0, Date.now() - startedAt);
-        if (command === "/인형뽑기") request.operatorDrawWaitMs = request.operatorWaitMs;
         executeResponseRequest(request);
-    } finally { gate.unlock(); }
+    } finally { operatorRecoveryLock.unlock(); }
 }
 
 // 접수 전 차단은 원문이나 사용자 정보를 기록하지 않고 명령 종류와 차단 위치만 남긴다.
@@ -7852,7 +7829,7 @@ function startQueuedResponseWorker() {
 
 // 일반 요청만 접수 시점부터 남은 시간을 적용한다. 내부 호출과 예약·긴급 복구는 기존대로 처리한다.
 function acquireResponseLock(lock, request) {
-    if (!(request.queueRoot || request.operatorDeadline) || request.petExploreTick || request.petExploreDeparture || request.petChallengeTick) {
+    if (!request.queueRoot || request.petExploreTick || request.petExploreDeparture || request.petChallengeTick) {
         lock.lock();
         return true;
     }
@@ -8023,9 +8000,9 @@ function executeResponseRequest(request) {
     }
 }
 
-// 직접 조회는 권한 검사와 결과 확정을 마친 뒤 실제 전송 동안 MQ가 다음 작업을 할 수 있게 한다.
+// 큐에서 처리한 조회 결과는 공통 잠금을 반납한 뒤 전송한다.
 function replyOperatorReadResult(request, replier, command, message) {
-    if (request.operatorDeadline) request.savedReply = { replier: replier, message: message, command: command };
+    if (request.queueRoot) request.savedReply = { replier: replier, message: message, command: command };
     else replier.reply(message);
 }
 
@@ -8068,7 +8045,7 @@ function processResponse(room, msg, sender, isGroupChat, replier, imageDB, packa
         expireWaitingResponse(request, "명령 흐름 잠금 대기");
         return;
     }
-    recordFlowOwner(request.queueRoot ? "MQ" : request.operatorDeadline ? "OPERATOR" : "INTERNAL", request);
+    recordFlowOwner(request.queueRoot ? "MQ" : request.operatorWaitMs !== undefined ? "OPERATOR" : "INTERNAL", request);
     var responseFlowLockAcquiredAt = Date.now(); // 데이터 잠금 대기를 포함한 흐름 잠금 보유 시작
     //데이터 검사
     try {
@@ -35582,8 +35559,8 @@ function isAutoDailyQuestRunComplete(data, petData, sender) {
 
 // 재컴파일 전후의 MQ 작업자는 기존 JVM 공정 잠금에서 한 요청씩 교대한다. 내부 호출은 읽기 잠금을 승격하지 않는다.
 function getResponseDataFlowLock(msg, sender, request) {
-    // 직접 처리는 기존 운영자 게이트에서 한 건만 진입하므로 MQ와 공정하게 순서를 나눈다.
-    if (request && (request.queueRoot || request.operatorDeadline) && !request.petExploreTick && !request.petExploreDeparture && !request.petChallengeTick &&
+    // 운영자 게임 명령도 같은 큐 순서와 쓰기 잠금을 사용한다.
+    if (request && request.queueRoot && !request.petExploreTick && !request.petExploreDeparture && !request.petChallengeTick &&
         !commandDataFlowLock.getReadHoldCount()) return commandDataFlowLock.writeLock();
     var packageChoice = /^(?:dev\/\s*\/?)?\d+[ \t]*$/.test(msg) && (Admins.indexOf(sender) !== -1 || Master.indexOf(sender) !== -1 || sender === "오픈채팅봇");
     return (packageChoice || isAutoDailyEntryCommandMessage(msg) || isExclusiveDataMutationCommandMessage(msg)) ? commandDataFlowLock.writeLock() : commandDataFlowLock.readLock();
@@ -37901,7 +37878,7 @@ function finishMainDiagnostic(request, ctx, flowStartedAt) {
         var kind = request.diagnosticError || request.diagnosticWarning ? "ERROR" : request.diagnosticWrites ? "STORAGE" : request.diagnosticNotices ? "RECOVERY" :
             request.replyFailures ? "REPLY_FAILED" :
             queueMs >= config.slowQueueMs || workMs >= config.slowWorkMs ? "SLOW" : request.noticeAttempts !== undefined ? "NOTICE_DISPATCH" : null;
-        if (!kind && (!(request.queueRoot || request.operatorDeadline) ||
+        if (!kind && (!request.queueRoot ||
             fastDiagnosticCount.incrementAndGet() % config.fastSampleInterval !== 0)) return;
         var command = getServerRaidAdmissionCommand(request.msg);
         var label = getRequestDiagnosticLabel(request, command);
@@ -37920,7 +37897,7 @@ function finishMainDiagnostic(request, ctx, flowStartedAt) {
         emitMainDiagnostic(ctx, { kind: kind, id: request.diagnosticId, delivery: delivery, command: label, shortcut: shortcut,
             observedFlow: request.observedFlow,
             packageGrantAnswer: request.packageGrantAnswer, diamondChoiceAlias: request.diamondChoiceAlias,
-            elapsedMs: now - request.receivedAt, queueMs: queueMs, workMs: workMs, operatorWaitMs: request.operatorWaitMs, operatorDrawWaitMs: request.operatorDrawWaitMs, stage: request.queueStage,
+            elapsedMs: now - request.receivedAt, queueMs: queueMs, workMs: workMs, operatorWaitMs: request.operatorWaitMs, stage: request.queueStage,
             flowLockHeldMs: request.flowLockHeldMs, dataLockHeldMs: request.dataLockHeldMs,
             verifiedWriteMs: request.verifiedWriteMs, replyMs: request.replyMs, noticeMs: request.noticeMs,
             error: request.diagnosticError ? String(request.diagnosticError).substring(0, config.maxErrorChars) : null, stack: request.diagnosticStack || null,
@@ -38517,8 +38494,8 @@ function saveJsonFile(data, path, skipManagedBackup, rollbackSnapshotText, skipU
                     }
                     }
                     if (currentMemberSplitText === null) currentMemberSplitText = readRecoveryJsonText(path);
-                    // 발송 도중 파일이 바뀌면 기존 재파싱·세대 검사 경로로 돌아간다.
-                    var deliveryRead = pendantSaveContext.deliveryMemberRead;
+                    // 슬롯 게시 또는 발송 도중 파일이 바뀌면 기존 재파싱·세대 검사 경로로 돌아간다.
+                    var deliveryRead = reuseSlotPlan && slotPlan.slotOriginal || pendantSaveContext.deliveryMemberRead;
                     if (!commandSource && deliveryRead && !autoDailyBatch && rollbackSnapshotText == null &&
                         !data.__adventureRecordContext && splitPlan.writes.length === 0 && dataTransactionLock.getHoldCount() > 1 &&
                         deliveryRead.text === String(currentMemberSplitText)) commandSource = deliveryRead;
@@ -86892,12 +86869,16 @@ function runMonsterSlotStoragePublishEntry(data, store, previousSlotText, change
         hasVerifiedSlotSource ? previousSlotText : undefined,
         verifiedMemberRead && verifiedMemberRead.member === data ? verifiedMemberRead : null
     );
+    // 거래 경계를 넘기 전에 검증한 분리 표식은 저장 직전 원문 전체가 일치할 때만 사용한다.
+    if (plan && verifiedMemberRead && verifiedMemberRead.member === data && verifiedMemberRead.text === journal.pending.memberText) {
+        plan.slotOriginal = verifiedMemberRead;
+    }
     endDataSaveTransaction(); beginDataSaveTransaction(); // 앞선 공통 저장과 슬롯 게시의 복구 경계를 분리
     var previous = monsterSlotPublishingThread.get();
     monsterSlotPublishingThread.set(java.lang.Boolean.TRUE);
     try {
         writeVerifiedJsonFile(pendingPath, journal, true);
-        writeMemberSplitSlot(slotPath, store);
+        writeMemberSplitSlot(slotPath, store, null, true); // 교체 전 슬롯 원본을 거래 종료까지 이동 보관
         saveJsonFile(data, filePath, false, null, false, null, null, plan);
         writeVerifiedJsonFile(pendingPath, { version: 1, pending: null }, true);
         endDataSaveTransaction(); beginDataSaveTransaction(); // 결과 전송 실패는 확정된 지급을 취소하지 않음
