@@ -6,6 +6,13 @@ The source code is always the source of truth. This log is a reusable reference 
 
 ---
 
+## 2027-01-02 - 봇 시작 중 모험 게시 복구 기록 파싱 오류
+
+- 제보 화면의 `SyntaxError: Expected end of stream at char 1`은 ver_3.080의 `parseJsonContent`(main.js:36773), `recoverAdventurePublication`(59760), 최상위 초기화(7047)와 일치한다. 당시 원문은 확보되지 않았다. 09:43 및 10:36의 07 스냅샷에서 `adventureGrowthPending.json`은 완료 상태로 정상 파싱된다. 어떤 쓰기가 원문을 손상시켰는지는 확인되지 않았다.
+- 활성 기록이 깨졌을 때 대기 행이 유효한 롤백 기록을 검사한다. 모든 행의 원문이 현재 게시 파일과 동일할 때만 손상본을 별도 이름으로 보존하고 기존 완료 처리를 계속한다. 롤백이 없거나 유효하지 않거나 게시 원문이 다르면 실패를 유지한다.
+- 10:36 스냅샷의 10:33~10:37 구간에서 지연 표본 190건 중 73건이 /슬롯이었다. 가장 느린 표본은 전체 104.917초 중 큐에서 102.385초를 대기했다. /슬롯은 같은 명령에서 확인한 정상 분리 회원 원문과 디스크 원문 전체가 같을 때 재파싱을 생략한다.
+- `feature/bugFix-adventure-publication`에서 Node 구문 검사와 Rhino 1.7.15 전체 컴파일을 수행했다. 격리 시험은 동일 파싱 오류, 정상 게시, 중단된 교체, 복구 후 재시도, 원본 보존, 복구 불가 사례, DEV/PROD 분리, 슬롯 원문 일치 및 불일치를 확인했다. 07 회원 파일을 읽기 전용으로 사용한 Rhino 검증 함수의 중앙값은 86.77ms에서 0.12ms로 줄었다. 운영 기기의 총 명령 지연과 큐 대기 변화는 확인이 필요하다.
+
 ## 2026-12-31 - /펫도전 출제 이력 저장 중 Rhino 문자열 호출 오류
 
 - 제보에서 `/펫도전`은 대기 0ms, 실행 434ms 후 `TypeError: Cannot find function replace(java.lang.CharSequence,java.lang.CharSequence)`로 중단됐다. 마지막 단계 표시는 펫스킬 자료 로드였으며 실제 호출은 운영 기준 `a154f460`의 main.js 37981행 `stringifySnapshotJournal`이다.

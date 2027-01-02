@@ -37297,6 +37297,8 @@ function loadJsonFile(path, memberStoreMode, lockedOriginals, chatViews, admissi
                 original.text = String(fileContent);
                 if (memberPathRead && splitMarker && splitMarker.phase === "COMPLETE") {
                     original.member = loadedData;
+                    original.monsterSlotSplit = !!(loadedData.monsterSlotStorage && loadedData.monsterSlotStorage.version === 1 &&
+                        loadedData.member && typeof loadedData.member === "object" && !Array.isArray(loadedData.member));
                     original.source = { migrations: {} };
                     original.source.migrations[MEMBER_STORAGE_SPLIT_CONFIG.key] = copyJsonObjectShallow(splitMarker);
                 }
@@ -59743,6 +59745,26 @@ function validateAdventurePublication(journal) {
     if (!journal.pending.length) throw new Error("확정 게시 원본 누락");
 }
 
+// 완료 기록 교체 중 남은 사본이 현재 게시 파일과 모두 일치할 때만 손상된 기록을 복구한다.
+function restoreDamagedAdventurePublication(path, file, rollback, originalError) {
+    if (!rollback.exists()) throw originalError;
+    var journal;
+    try {
+        journal = parseJsonContent(FileStream.read(path + ".rollback", "utf-8"), path + ".rollback");
+        validateAdventurePublication(journal);
+    } catch (rollbackError) { throw originalError; }
+    // 대기 행이 없는 사본은 손상된 파일에 새 지급이 있었는지 판단할 수 없다.
+    if (journal.pending === null) throw originalError;
+    for (var i = 0; i < journal.pending.length; i++) {
+        var row = journal.pending[i], target = resolveActiveDataPath(DATA_ROOT_PATH + row.name);
+        if (!new java.io.File(target).exists() || String(FileStream.read(target, "utf-8")) !== row.text) throw originalError;
+    }
+    var damaged = new java.io.File(path + ".corrupt-" + String(java.util.UUID.randomUUID()));
+    if (damaged.exists() || !file.renameTo(damaged)) throw originalError;
+    if (!rollback.renameTo(file)) throw new Error("Adventure publication rollback restore failed: " + path);
+    return journal;
+}
+
 // 집 확장 확정 자료의 검증·복구를 처리하는 함수
 function recoverAdventurePublication(verifiedText, verifiedJournal) {
     dataTransactionLock.lock();
@@ -59757,8 +59779,15 @@ function recoverAdventurePublication(verifiedText, verifiedJournal) {
         if (!file.exists()) return false;
         var raw = FileStream.read(path, "utf-8");
         var samePublication = verifiedText && verifiedJournal && verifiedText === String(raw);
-        var journal = samePublication ? verifiedJournal : parseJsonContent(raw, path);
-        if (!samePublication) validateAdventurePublication(journal);
+        var journal = verifiedJournal;
+        if (!samePublication) {
+            try {
+                journal = parseJsonContent(raw, path);
+                validateAdventurePublication(journal);
+            } catch (journalError) {
+                journal = restoreDamagedAdventurePublication(path, file, rollback, journalError);
+            }
+        }
         if (journal.pending === null) return false;
         if (getDataSaveTransaction()) {
             endDataSaveTransaction(); beginDataSaveTransaction();
@@ -86785,12 +86814,14 @@ function migrateMonsterSlotStorage(data) {
 }
 
 // 슬롯 게시 복구 기록의 두 원문을 쓰기 전에 모두 검증하는 함수
-function requireMonsterSlotStoragePending(journal, verifiedSlotText) {
+function requireMonsterSlotStoragePending(journal, verifiedSlotText, verifiedMemberRead) {
     if (!journal || journal.version !== 1 || !Object.prototype.hasOwnProperty.call(journal, "pending")) throw new Error("몬스터 슬롯 복구 기록 확인 필요");
     if (journal.pending === null) return journal;
     var pending = journal.pending;
     if (!pending || typeof pending.memberText !== "string" || pending.slotText !== null && typeof pending.slotText !== "string") throw new Error("몬스터 슬롯 복구 원문 확인 필요");
-    var member = JSON.parse(pending.memberText), split = isMonsterSlotStorageSplit(member);
+    // 이번 명령에서 검증한 원문과 디스크에 있던 원문 전체가 같을 때만 회원 파싱을 생략한다.
+    var split = verifiedMemberRead && verifiedMemberRead.monsterSlotSplit === true && verifiedMemberRead.text === pending.memberText ?
+        true : isMonsterSlotStorageSplit(JSON.parse(pending.memberText));
     if (split !== (pending.slotText !== null)) throw new Error("몬스터 슬롯 복구 파일 조합 확인 필요");
     if (pending.slotText !== null && pending.slotText !== verifiedSlotText) requireMonsterSlotStorage(JSON.parse(pending.slotText));
     return journal;
@@ -86853,9 +86884,13 @@ function runMonsterSlotStoragePublishEntry(data, store, previousSlotText, change
     for (var user in data.member) if (Object.prototype.hasOwnProperty.call(data.member, user) && Object.prototype.hasOwnProperty.call(data.member[user], "monsterSlot")) throw new Error("몬스터 슬롯 회원 필드 잔존");
     var config = GLOBAL_CONFIG.monsterSlotStorage, pendingPath = resolveActiveDataPath(DATA_ROOT_PATH + config.pendingName);
     var slotPath = resolveActiveDataPath(DATA_ROOT_PATH + config.fileName);
+    var memberPath = resolveActiveDataPath(filePath);
+    var memberRead = getCurrentContext().commandMemberRead;
+    var verifiedMemberRead = hasVerifiedSlotSource && memberRead && memberRead[memberPath];
     var journal = requireMonsterSlotStoragePending(
-        { version: 1, pending: { memberText: String(FileStream.read(resolveActiveDataPath(filePath), "utf-8")), slotText: previousSlotText } },
-        hasVerifiedSlotSource ? previousSlotText : undefined
+        { version: 1, pending: { memberText: String(FileStream.read(memberPath, "utf-8")), slotText: previousSlotText } },
+        hasVerifiedSlotSource ? previousSlotText : undefined,
+        verifiedMemberRead && verifiedMemberRead.member === data ? verifiedMemberRead : null
     );
     endDataSaveTransaction(); beginDataSaveTransaction(); // 앞선 공통 저장과 슬롯 게시의 복구 경계를 분리
     var previous = monsterSlotPublishingThread.get();
